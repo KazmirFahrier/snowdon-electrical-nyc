@@ -273,7 +273,8 @@ for it in LT["exterior"]["items"]:
         continue
     # entrance sconces on LP-EM, one at each exterior exit door, in the order place.py keys them (ext:ent:<i>)
     doors = set(it["doors"])
-    loads = [(e["level"], e["x"], e["y"], ENT_OFF, luminaire_va(it["type"])) for e in EXIT_SIGNS if e["mark"] in doors]
+    assert all(s["mark"] in doors for s in it["sconces"]), "type K sconce at a door that is not an exterior exit"
+    loads = [(s["level"], s["x"], s["y"], ENT_OFF, luminaire_va(it["type"])) for s in it["sconces"]]
     grps = em_groups(loads)
     for k, g in enumerate(grps):
         em_ckt(f"Exterior: {it['area']}" + (f" ({k + 1})" if len(grps) > 1 else ""), [loads[j] for j in g],
@@ -287,11 +288,34 @@ for lvl, ks in sorted(by_lvl.items()):
     loads = [(lvl, EXIT_SIGNS[k]["x"], EXIT_SIGNS[k]["y"], EXIT_OFF, luminaire_va("X")) for k in ks]
     em_ckt(f"Exit signs {lvl}", loads, [dict(src="exit", i=k) for k in ks], f"{len(ks)} edge-lit LED signs")
 
+
+def balance_em(cs):
+    """Order the LP-EM circuits for even phase loads. Revit (b4_circuits.py) gives the circuits slots 1, 2, 3, ... in
+    this order, so circuit k lands on phase "ABC"[(k // 2) % 3]. The largest circuit goes first to the lightest phase
+    that still has a slot. Spec 26 24 16 3.3: phases within 10 % of their average; no phase above its third of the
+    ELI-1 rating."""
+    pat = ["ABC"[(k // 2) % 3] for k in range(len(cs))]
+    load, by = {p: 0.0 for p in "ABC"}, {p: [] for p in "ABC"}
+    for c in sorted(cs, key=lambda c: -c["va"]):
+        p = min((q for q in "ABC" if len(by[q]) < pat.count(q)), key=lambda q: load[q])
+        by[p].append(c)
+        load[p] += c["va"]
+    avg = sum(load.values()) / 3
+    assert max(load.values()) <= D.ELI_KVA * 1000 / 3, f"LP-EM phase above its third of ELI-1: {load}"
+    assert max(abs(v - avg) for v in load.values()) <= 0.10 * avg, f"LP-EM phases not within 10 %: {load}"
+    return [by[p].pop(0) for p in pat], load
+
+
+PANELS["LP-EM"]["circuits"], _em_load = balance_em(PANELS["LP-EM"]["circuits"])
+PANELS["LP-EM"]["phase_va"] = {p: round(v) for p, v in _em_load.items()}
+
 # ------------------------------------------------------------------------------------------------
 # Receptacles and equipment from the modeled devices
 # ------------------------------------------------------------------------------------------------
 by = defaultdict(list)
 for i, d in enumerate(dev):
+    if d.get("ckt"):
+        continue          # joins a scheduled branch circuit of its panel (unit bathroom GFCI: unit panels below)
     by[(d["circuit"], d["room"], d["kind"])].append(i)
 for (panel, room, kind), idx in sorted(by.items()):
     if panel in ("HDP",) or kind in ("PANEL", "DISC"):
@@ -330,8 +354,9 @@ for (panel, room, kind), idx in sorted(by.items()):
             tag = d["note"].split()[0]
             k = next((k for k in D.KITCHEN if k[0] == tag), None)
             if k:
-                ckt(panel, f"{k[0]} {k[1]}", k[2], 2 if k[3] == 1 and k[2] > 2000 else k[3], k[4], "kitchen",
-                    [dict(src="dev", i=i)], volts=208)
+                # the poles come from design.py as they are, so the panel schedule, the E-601 note and CALC-01 agree
+                assert k[3] in (2, 3), f"{k[0]} is a 208 V load: 2 or 3 poles"
+                ckt(panel, f"{k[0]} {k[1]}", k[2], k[3], k[4], "kitchen", [dict(src="dev", i=i)], volts=208)
                 continue
             k = next(k for k in D.KITCHEN_OTHER if k[0] == tag)
             poles = k[3]
@@ -358,12 +383,17 @@ for u in D.UNITS:
     for c in D.unit_branch_circuits(u):
         if u["number"] in detailed_units and (c["desc"].startswith("Lighting") or c["desc"].startswith("Receptacles")):
             continue          # modeled luminaires and receptacles carry these circuits on the detailed floor
-        elems = []
+        # modeled devices on this scheduled circuit: the bathroom GFCI of the detailed units (devices.py BATH_REC)
+        elems = [dict(src="dev", i=i) for i, d in enumerate(dev) if d["circuit"] == p and d.get("ckt") == c["desc"]]
         if c["desc"].startswith("Smoke/CO") and u["number"] in erv_dev:
             elems = [dict(src="dev", i=erv_dev[u["number"]])]
         kind = ("ltg" if c["desc"].startswith("Lighting") else "rec" if "ecept" in c["desc"] or "SA" in c["desc"]
                 or "Laundry" in c["desc"] else "hvac" if "Heat pump" in c["desc"] or "ERV" in c["desc"] else "appl")
         ckt(p, c["desc"], c["va"], c["poles"], c["a"], kind, elems, prot=c.get("prot", ""), note=c.get("note", ""))
+    # a unit with modeled receptacles has its bathroom GFCI on the bathroom circuit (210.11(C)(3))
+    if any(d["circuit"] == p and d["kind"] == "DUP" for d in dev):
+        bath = [c for c in PANELS[p]["circuits"] if c["desc"] == "Bathroom receptacles"]
+        assert len(bath) == 1 and bath[0]["elems"], f"{p}: no modeled bathroom receptacle"
 
 # ------------------------------------------------------------------------------------------------
 # Tenant panels: HVAC, sign, controls, and receptacles of the tenants drawn by reference
@@ -379,10 +409,19 @@ for t in D.TENANT:
     ckt(p, "Lighting controls, EMS, fire/smoke dampers", 300, 1, 20, "other")
     have = sum(1 for c in PANELS[p]["circuits"] if c["kind"] == "rec")
     if have == 0:
+        # receptacles of the floors drawn by reference (offices 301 and 501 are laid out as office 401, E-203).
+        # Each circuit names its room (408.4(A)). In offices the first half of the circuits, which are the full ones,
+        # are automatically controlled and marked, as on OP-401: at least 50 % of the receptacles (NYCECC C405.13).
         n = t["receptacles"]
-        for k in range(math.ceil(n / MAX_REC)):
+        room = "/".join(t["rooms"])
+        nk = math.ceil(n / MAX_REC)
+        nc = math.ceil(nk / 2) if t["use"] == "office" else 0
+        for k in range(nk):
             m = min(MAX_REC, n - k * MAX_REC)
-            ckt(p, f"Receptacles ({k + 1}) - typical-floor reference", 180 * m, 1, 20, "rec")
+            desc = (f"Controlled receptacles (C405.13) {room} ({k + 1})" if k < nc
+                    else f"Receptacles {room}" + (f" ({k - nc + 1})" if nk - nc > 1 else ""))
+            ckt(p, desc, 180 * m, 1, 20, "rec")
+        assert 2 * sum(min(MAX_REC, n - k * MAX_REC) for k in range(nc)) >= n or t["use"] != "office", p
         if t["use"] == "office":
             ckt(p, "Copier / break room appliances", 1500, 1, 20, "rec")
 

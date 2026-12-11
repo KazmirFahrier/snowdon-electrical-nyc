@@ -63,12 +63,14 @@ SPACES = {
     "501": ("Office, open plan", "C", 9.0, 2.5, 35.0, 0, "OP-501", "occupancy zones <= 600 ft2, daylight zones, dimming", ""),
 }
 # means-of-egress illumination on the central inverter (BC 1008.3, 1008.3.5): space -> every n-th luminaire of the
-# layout is on LP-EM through a UL 924 relay (1 = all). P05 holds the service disconnect (BC 1008.3.3 item 1);
-# retail 108 has an occupant load of 77 (> 74 for one exit, so two exits and aisle lighting, BC 1008.3.1). Cafe 101
+# layout is on LP-EM through a UL 924 relay (1 = all). P05 holds the service disconnect and utility 107 the central
+# inverter ELI-1 and panel LP-EM: both are electrical equipment rooms (BC 1008.3.3 item 1). Retail 108 has an
+# occupant load of 77 (> 74 for one exit, so two exits and aisle lighting, BC 1008.3.1). Cafe 101
 # carries its own 43 occupants and the 57 of mezzanine 200, which egresses through it (BC 1004.1.1.1.2; 15 ft2 net
 # per person, Table 1004.1.3): 100 > 74 for one exit (Table 1006.2.1), so the cafe aisles, the mezzanine path and
 # the stair between them are on the inverter (BC 1008.3.1 items 1 and 3)
-EM_EVERY = {"201": 1, "302": 1, "402": 1, "502": 1, "106": 1, "P01": 1, "P05": 1, "108": 3, "101": 2, "200": 2}
+EM_EVERY = {"201": 1, "302": 1, "402": 1, "502": 1, "106": 1, "P01": 1, "P05": 1, "107": 1, "108": 3, "101": 2,
+            "200": 2}
 OCC_FT2 = {"101": 15.0, "200": 15.0, "108": 30.0}     # Table 1004.1.3: tables and chairs 15 net, mercantile 30 gross
 LEVEL_Z = {lv["name"]: lv["elev"] for lv in ARCH["levels"]}
 # stairs S1-S3: floor levels served, from the stair doors (S10-S16, S20-S26, S30-S36; S1 has no door at L2 but lands
@@ -518,6 +520,41 @@ def exterior():
                 complies=total_w <= allow, points=dict(park=park, roof=roof, canopy=canopy, band=band))
 
 
+def entrance_sconces(signs, marks):
+    """Type K landing sconces, one per exterior exit door, in the order of the exit signs at those doors (place.py
+    keys them ext:ent:<i>). The exit sign stays over the door; the sconce goes on the wall line 1 ft past the jamb, so
+    the plan shows both. Of the two sides it takes the one with building wall behind it (a street-level room within
+    the fewest feet across the wall line), and on a tie the side away from the nearest other door."""
+    width = {d["mark"]: d["width_ft"] for d in exterior_exit_doors()}
+    others = [(door_mark(d), door_xy(d)) for d in ARCH["doors"] if d["level"].startswith("L1") and door_xy(d)]
+    l1 = [n for n, r in ROOMS.items() if r["level"].startswith("L1")]
+
+    def wall_gap(x, y, nx, ny):
+        for s in (0.6, 1.5, 2.5):
+            for sg in (1, -1):
+                px, py = np.array([x + sg * s * nx]), np.array([y + sg * s * ny])
+                if any(inside(px, py, loops_xy(n))[0] for n in l1):
+                    return s
+        return 99.0
+
+    out = []
+    for e in signs:
+        if e["mark"] not in marks:
+            continue
+        ux, uy = math.cos(e["rot"]), math.sin(e["rot"])
+        a = width.get(e["mark"], 3.0) / 2 + 1.0
+        _, (ox, oy, _) = min(((math.hypot(p[0] - e["x"], p[1] - e["y"]), p) for m, p in others if m != e["mark"]),
+                             key=lambda t: t[0])
+        away = -1.0 if (ox - e["x"]) * ux + (oy - e["y"]) * uy > 0 else 1.0
+        sg = min((away, -away), key=lambda s: wall_gap(e["x"] + s * a * ux, e["y"] + s * a * uy, -uy, ux))
+        out.append(dict(mark=e["mark"], level=e["level"], x=round(e["x"] + sg * a * ux, 3),
+                        y=round(e["y"] + sg * a * uy, 3), rot=e["rot"]))
+    # no sconce on an exit sign (E-102 must show both symbols and both tags)
+    assert all(math.hypot(k["x"] - s["x"], k["y"] - s["y"]) >= 2.0 for k in out for s in signs
+               if s["level"] == k["level"]), "type K sconce on an exit sign"
+    return out
+
+
 DESIGN = {}
 
 if __name__ == "__main__":
@@ -540,11 +577,15 @@ if __name__ == "__main__":
     egr = [egress(n, k) for n, k in EM_EVERY.items()] + [cafe_egr]
     units = [unit_layout(n) for n in TYPICAL_UNITS]
     ext = exterior()
+    signs = exit_signs()
+    ent = ext["items"][-1]
+    ent["sconces"] = entrance_sconces(signs, ent["doors"])
+    assert len(ent["sconces"]) == ent["count"], "one type K sconce per exterior exit door"
     out = dict(llf=LLF, spaces=list(DESIGN.values()), stairs=st, accent=acc, retail_extra_allowance=round(extra, 1),
                accent_w=acc_w, general_w=general, trk_w=trk, tclp_w=tclp, allowance_w=round(allow, 1),
                retail_extra_used_w=round(used, 1), allowance_total_w=round(allow_total, 1),
                pct_of_allowance=round(100 * tclp / allow_total, 1), pct_general=round(100 * general / allow, 1),
-               egress=egr, exit_signs=exit_signs(), units=units, exterior=ext)
+               egress=egr, exit_signs=signs, units=units, exterior=ext)
     json.dump(out, open(os.path.join(ROOT, "data", "lighting.json"), "w"), indent=1)
     print(f"{'room':6} {'space':28} {'typ'} {'n':>3} {'W':>5} {'W/ft2':>6} {'allow':>6} {'avg':>5} {'min':>5} "
           f"{'tgt':>4}")

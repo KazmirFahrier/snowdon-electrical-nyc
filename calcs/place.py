@@ -32,6 +32,13 @@ NUDGE = json.load(open(_NP)) if os.path.exists(_NP) else {}
 
 def el(key, cat, family, typ, level, x, y, off, rot=0.0, **params):
     assert key not in KEYS, key
+    # Stair S2 stands in the Block 37 part of the street level, but its street door S22A is hosted on L1 - Block 43,
+    # so lighting.py puts the S2 street landings and the S22A exit sign and sconce on that level. The Block 37 plan
+    # shows only elements on L1 - Block 37 and the Block 43 plan starts at x 0.8 (sheetset.py AREAS), so these are
+    # hosted on L1 - Block 37 at the same elevation and appear on E-102.
+    if level == "L1 - Block 43" and x < 0.8:
+        off += L.LEVEL_Z["L1 - Block 43"] - L.LEVEL_Z["L1 - Block 37"]
+        level = "L1 - Block 37"
     # coordination moves (calcs/nudges.py); room luminaires are moved in lighting.py and panels in the panel loop
     n = NUDGE.get(key)
     if n and not key.startswith(("ltg:", "unit_ltg:", "panel:")) and abs(n["orig"][0] - x) < 0.3 and \
@@ -73,6 +80,12 @@ def wall_snap(num, x, y):
     if not L.inside(np.array([px + nx * 0.5]), np.array([py + ny * 0.5]), loops)[0]:
         nx, ny = -nx, -ny
     return px, py, math.atan2(-nx, ny), (nx, ny), (ux, uy)
+
+
+def in_front(num, x, y, rot, d=0.5):
+    """True when the point d ft in front of a wall element (its family +Y) is inside room num."""
+    import numpy as np
+    return bool(L.inside(np.array([x - math.sin(rot) * d]), np.array([y + math.cos(rot) * d]), L.loops_xy(num))[0])
 
 
 # ------------------------------------------------------------------------------------------------ luminaires
@@ -125,11 +138,11 @@ for label, (grp, lvl, typ, off) in EXT_GROUPS.items():
         k = f"ext:{grp}:{i}"
         el(k, "luminaire", "SNW Luminaire", f"Type {typ}", lvl, x, y, off)
         EXT_KEYS[label].append(k)
+# type K landing sconces beside the exterior exit doors, clear of the exit signs (lighting.py entrance_sconces)
 EXT_KEYS["entrances"] = []
-ENT_DOORS = set(LT["exterior"]["items"][-1]["doors"])
-for e in [e for e in EXITS if e["mark"] in ENT_DOORS]:
-    k = f"ext:ent:{len(EXT_KEYS['entrances'])}"
-    el(k, "luminaire", "SNW Luminaire", "Type K", e["level"], e["x"], e["y"], 8.0, e["rot"], SNW_Emergency=1)
+for i, s in enumerate(LT["exterior"]["items"][-1]["sconces"]):
+    k = f"ext:ent:{i}"
+    el(k, "luminaire", "SNW Luminaire", "Type K", s["level"], s["x"], s["y"], 8.0, s["rot"], SNW_Emergency=1)
     EXT_KEYS["entrances"].append(k)
 
 # ------------------------------------------------------------------------------------------------ devices
@@ -145,9 +158,12 @@ for i, d in enumerate(DEV["power"]):
         fam, typ, off = "SNW Load Connection", "Equipment connection" if kitchen else "Junction box", 2.0 if kitchen else 9.0
     else:
         fam, typ, off = DEV_MAP[d["kind"]]
-    rot, x, y = 0.0, d["x"], d["y"]
+    rot, x, y = d.get("rot", 0.0), d["x"], d["y"]
+    off = d.get("off", off)
     room = d.get("room")
-    if room in ROOMS and d["kind"] in ("DUP", "GFCI", "CDUP", "EVSE", "EVCAP", "DISC"):
+    # a device that comes with its facing (unit bathroom GFCI, devices.py BATH_REC) is on an inner wall of its room:
+    # snapping it to the room boundary would move it to the outside wall
+    if "rot" not in d and room in ROOMS and d["kind"] in ("DUP", "GFCI", "CDUP", "EVSE", "EVCAP", "DISC"):
         try:
             x, y, rot, (nx, ny), _ = wall_snap(room, d["x"], d["y"])
             if fam == "SNW Load Connection":
@@ -215,6 +231,7 @@ PANEL_ROOM = {"MSB": "P05", "MC-R": "P05", "MC-C": "P05", "HDP": "P05", "LP-H": 
 P05_LAYOUT = {"MSB": (51.2, -18.0), "HDP": (51.2, -6.0), "MC-R": (68.6, -16.0), "MC-C": (67.4, -7.0),
               "LP-H": (66.2, -0.8), "MP-H": (66.6, -3.4)}
 PANEL_POS = {}
+PANEL_ROOMS = {}      # the room each panel is kept in (place.json panels 'room'; nudges.py checks against it)
 PANEL_NUDGE = {"RP-108": (0.0, 2.0)}
 for p in P.PANELS.values():
     name = p["name"]
@@ -231,12 +248,20 @@ for p in P.PANELS.values():
     rot = 0.0
     if room is not None:
         x, y, rot, _, _ = wall_snap(room, x, y)
+        PANEL_ROOMS[name] = room
     # COORD-01: RP-108 moved 2 ft along its wall, clear of the W18x55 spandrel beam (bottom 5.9 ft above the floor)
     dx, dy = PANEL_NUDGE.get(name, (0.0, 0.0))
     x, y = x + dx, y + dy
     n = NUDGE.get(f"panel:{name}")
     if n and abs(n["orig"][0] - x) < 0.3 and abs(n["orig"][1] - y) < 0.3:
-        x, y = x + n["d"][0], y + n["d"][1]
+        # a stored move must keep the point 0.5 ft in front of the panel in its room; nudges.py refuses the same
+        # moves, so nudges.json never keeps one that is not applied here
+        if room is None or in_front(room, x + n["d"][0], y + n["d"][1], rot):
+            x, y = x + n["d"][0], y + n["d"][1]
+        else:
+            print(f"place.py: coordination move of panel {name} not applied: it would leave room {room}")
+    # NEC 240.24(B): a unit panel stays in its own unit, where the occupant can reach it
+    assert not name.startswith("U-") or in_front(room, x, y, rot), f"panel {name} is not in unit {room}"
     PANEL_POS[name] = (x, y, rot)
     dist = "120/208 1PH 3W" if p["phases"] == 1 else "120/208 Wye"
     el(f"panel:{name}", "panel", fam, "Standard", p["level"], x, y, 0.0, rot, panel_name=name, mains=p["bus_a"],
@@ -317,7 +342,8 @@ assert all(c["a"] <= P.EM_A for c in CIRCUITS if c["panel"] == "LP-EM" and c["ki
 
 OUT = dict(elements=ELEMS, circuits=CIRCUITS,
            panels=[dict(name=p["name"], fed_from=p["fed_from"], phases=p["phases"], mains=p["bus_a"],
-                        mcb=p["mains_a"], aic_ka=p["aic_ka"], family=p["family"]) for p in P.PANELS.values()])
+                        mcb=p["mains_a"], aic_ka=p["aic_ka"], family=p["family"], room=PANEL_ROOMS.get(p["name"]))
+                   for p in P.PANELS.values()])
 if __name__ == "__main__":
     json.dump(OUT, open(os.path.join(ROOT, "data", "place.json"), "w"), indent=0)
     from collections import Counter

@@ -224,9 +224,17 @@ def route_len(xy_from, z_from, xy_to, z_to, via_riser=True):
     return h + abs(z_to - z_from) + 2 * 9.0 + CEIL_DROP     # up to/down from ceiling at both ends
 
 
+# Unit panels go on the unit's own wall nearest the corridor (room_anchor), except where that spot is in the bathroom
+# or the laundry closet (NEC 240.24(E)): rooms are whole units, so the anchor does not see them. There the panel
+# goes 1 ft inside another wall of the same unit, and place.py snaps it to that wall: the entry-hall wall of the
+# two-story studios 204 and 406; the corridor wall of corner units 309 and 410, east of the reach-in closet beside
+# the bathroom (its opening is at x 53.45; no panel in or at a clothes closet, 240.24(D)) and short of the entry
+# vestibule (x 56.45); and the entry-foyer wall south of the entry door in 507.
+UNIT_PANEL_XY = {"204": (-18.76, 14.5), "406": (-18.76, 14.5), "309": (55.0, 10.26), "410": (55.0, 10.26),
+                 "507": (52.38, 2.0)}
 for u in UNITS:
     c = corridor_centroid(u["level"] if u["level"] != "L1 - Block 37" else "L2")
-    u["panel_xy"] = room_anchor(u["number"], c)
+    u["panel_xy"] = UNIT_PANEL_XY.get(u["number"]) or room_anchor(u["number"], c)
     u["panel_level"] = u["level"]
 
 
@@ -253,7 +261,7 @@ KITCHEN = [
     ("K3", "Fryer, 50 lb", 14000, 3, 50),
     ("K4", "Griddle, 36 in", 10800, 3, 40),
     ("K5", "Dishwasher, high-temp door type with booster", 18500, 3, 70),
-    ("K6", "Espresso machine", 5600, 1, 35),
+    ("K6", "Espresso machine, 208 V 1-ph", 5600, 2, 35),
     ("K7", "Heat-pump water heater, commercial, 6 kW backup", 6000, 3, 25),
 ]
 KITCHEN_OTHER = [
@@ -370,12 +378,13 @@ HOUSE = [
     # tag, description, VA, kind ('motor', 'elev', 'cont' x 1.25, 'rec', 'heat'), phases, notes
     ("HL", "House lighting on LP-H: " + ", ".join(f"{s['number']} {s['name']}" for s in LPH_SPACES),
      round(LPH_LTG_VA), "cont", 3, "LTG-01 luminaires / 0.9 pf, x 1.25 (210.19, continuous); the egress lighting "
-                                   "(garage, P05, lobby, corridors, stairs) is on LP-EM, in ELI"),
+                                   "(garage, P05 and 107, lobby, corridors, stairs) is on LP-EM, in ELI"),
     ("XL", "Exterior lighting on LP-H: " + ", ".join(it["area"].split(" (")[0] for it in LPH_EXT),
      round(LPH_EXT_VA), "cont", 3, "LTG-01 luminaires / 0.9 pf, x 1.25 (continuous); the exit-landing sconces are "
                                    "on LP-EM, in ELI"),
     ("ELI", f"Central lighting inverter ELI-1, {ELI_KVA:.0f} kVA: all LP-EM loads (egress lighting of the garage, "
-            "P05, lobby, corridors and stairs, exit-landing sconces, exit signs)", ELI_KVA * 1000 * 1.25, "cont", 3,
+            "P05 and 107, lobby, corridors and stairs, exit-landing sconces, exit signs)", ELI_KVA * 1000 * 1.25,
+     "cont", 3,
      f"input at full output plus recharge, continuous; covers every LP-EM load, the garage general lighting taken "
      f"at its Table 220.12 minimum: {GARAGE_MIN_VA:,.0f} VA + 1.25 x "
      f"{sum(va for k, va in EM_VA.items() if k != 'P01'):,.0f} VA (other LP-EM luminaires) = {EM_CHECK_VA:,.0f} VA, "

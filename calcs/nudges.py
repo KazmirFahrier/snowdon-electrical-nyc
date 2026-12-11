@@ -6,7 +6,9 @@ data/coord.json) into data/nudges.json, which calcs/lighting.py and calcs/place.
 Each entry is  key -> {"orig": [x, y, z] before any move, "d": [dx, dy, dz] total move in ft}.  A ceiling luminaire
 takes the first offset that keeps it inside its room, at least 1 ft from the walls and 3 ft from the other
 luminaires; wall-mounted elements and panels take the first offset found (the search in b6_coord already keeps them
-on their wall and clear of walls, doors and casework).  Entries accumulate, so a later clean check keeps them.
+on their wall and clear of walls, doors and casework), except that a panel may not leave the room place.py keeps it
+in (place.json panels 'room'), the same check place.py makes.  Entries accumulate, so a later clean check keeps
+them.
 """
 import json
 import math
@@ -20,6 +22,7 @@ ROOMS = {r["number"]: r for r in ARCH["rooms"]}
 NPATH = os.path.join(ROOT, "data", "nudges.json")
 N = json.load(open(NPATH)) if os.path.exists(NPATH) else {}
 EL = {e["key"]: e for e in P["elements"]}
+PROOM = {p["name"]: p.get("room") for p in P.get("panels", [])}
 
 
 def loops(num):
@@ -64,7 +67,7 @@ def add(key, e, off):
     N[key] = dict(orig=[round(v, 3) for v in orig], d=[round(v, 3) for v in d])
 
 
-moved, stuck = [], []
+moved, stuck, refused = [], [], []
 for key, cands in sorted(C.get("fixes", {}).items()):
     e = EL.get(key)
     if e is None:
@@ -86,10 +89,27 @@ for key, cands in sorted(C.get("fixes", {}).items()):
     moved.append((key, pick))
 for name, off in sorted(C.get("panel_fixes", {}).items()):
     key = f"panel:{name}"
-    if key in EL:
-        add(key, EL[key], [off[0], off[1], 0.0])
-        moved.append((key, off))
+    if key not in EL:
+        continue
+    e = EL[key]
+    # A panel stays in the room place.py keeps it in: the service equipment in P05, EVP in P01, ELI-1 and LP-EM in
+    # 107, a tenant panel in its tenant room, a unit panel in its unit (NEC 240.24(B)). b6_coord slides panels along
+    # their wall and can cross into the next room, so a move that puts the point 0.5 ft in front of the panel outside
+    # that room is refused. place.py skips such a move too, so storing it would only grow an entry that is never used.
+    room = PROOM.get(name)
+    if room in ROOMS:
+        fx = e["x"] + off[0] - 0.5 * math.sin(e["rot"])
+        fy = e["y"] + off[1] + 0.5 * math.cos(e["rot"])
+        inside = False
+        for lp in loops(room):
+            inside ^= in_poly(fx, fy, lp)
+        if not inside:
+            refused.append(key)
+            continue
+    add(key, e, [off[0], off[1], 0.0])
+    moved.append((key, off))
 json.dump(N, open(NPATH, "w"), indent=1, sort_keys=True)
-print(f"moved {len(moved)}, no clear position {len(stuck)}: {stuck}; nudges.json holds {len(N)}")
+print(f"moved {len(moved)}, no clear position {len(stuck)}: {stuck}; refused, would leave the panel's room "
+      f"{len(refused)}: {refused}; nudges.json holds {len(N)}")
 for k, o in moved:
     print("  ", k, [round(v, 2) for v in o])
