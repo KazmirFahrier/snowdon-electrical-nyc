@@ -1,0 +1,15 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\b4_circuits.py",
+ "seconds": 34.09,
+ "result": {
+  "circuits": 581,
+  "failed": 0,
+  "fails": [],
+  "schedules": 38
+ },
+ "log_tail": [
+  "circuits made 581 failed 0",
+  "spares MP-H 0 of 1"
+ ]
+}

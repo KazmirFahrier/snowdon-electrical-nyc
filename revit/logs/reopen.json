@@ -1,0 +1,9 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\reopen.py",
+ "seconds": 18.21,
+ "result": {
+  "reopened": "SNW-E"
+ },
+ "log_tail": []
+}

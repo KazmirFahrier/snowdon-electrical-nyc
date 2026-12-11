@@ -74,6 +74,15 @@ def run_request(uiapp, req_path):
     except Exception:
         status = "error"
         LOG(traceback.format_exc())
+        # a script that fails inside a transaction leaves the document locked: roll back what it left open
+        try:
+            from Autodesk.Revit.DB import Transaction, TransactionStatus
+            for v in list(ns.values()):
+                if isinstance(v, Transaction) and v.GetStatus() == TransactionStatus.Started:
+                    v.RollBack()
+                    LOG("rolled back open transaction: " + v.GetName())
+        except Exception:
+            LOG("rollback check failed: " + traceback.format_exc())
     out = {"status": status, "script": script, "seconds": round(time.time() - t0, 2),
            "result": ns.get("RESULT"), "log_tail": lines[-40:]}
     try:

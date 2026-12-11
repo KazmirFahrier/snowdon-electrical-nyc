@@ -1,0 +1,9 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\b4_typemarks.py",
+ "seconds": 0.84,
+ "result": {
+  "types": 44
+ },
+ "log_tail": []
+}

@@ -1,0 +1,341 @@
+"""Panels, equipment locations and branch circuits for every panel in the building -> data/panels.json.
+
+The Revit build (revit/py/b3_place.py, b4_circuits.py) reads this file: it places the panels and equipment,
+circuits the modeled luminaires and devices, and adds a load-connector element for each circuit that has no
+modeled device (appliances, equipment, and the floors drawn by typical-floor reference). The panel schedules on
+E-601 therefore come from Revit circuits, and their connected loads match this file.
+
+Run after design.py, lighting.py and devices.py:  python3 calcs/panels.py
+"""
+import json
+import math
+import os
+import sys
+from collections import OrderedDict, defaultdict
+
+sys.path.insert(0, os.path.dirname(__file__))
+import design as D  # noqa: E402
+import nec  # noqa: E402
+from photometry import TYPES  # noqa: E402
+
+ROOT = D.ROOT
+LT = json.load(open(os.path.join(ROOT, "data", "lighting.json")))
+DEV = json.load(open(os.path.join(ROOT, "data", "devices.json")))
+FEED = {f["name"]: f for f in D.FEEDERS}
+PF_LED = 0.9
+MAX_LTG_VA = 1500.0          # 20 A, 120 V circuit: continuous limit 1,920 VA; design to 1,500 VA
+EM_LTG_VA = 1200.0           # LP-EM 15 A fused circuits: continuous limit 1,440 VA; design to 1,200 VA
+EM_A = 15
+MAX_REC = 6                  # receptacle outlets per 20 A circuit (6 x 180 VA)
+# egress luminaires on the inverter (LTG-01): space -> every n-th luminaire of its layout on LP-EM (1 = all)
+EM_EVERY = {s["number"]: s["em_every"] for s in LT["spaces"] if s.get("em_every")}
+EM_SPACES = tuple(EM_EVERY)
+
+PANELS = OrderedDict()
+
+
+def add_panel(name, family, phases, mains, bus, fed_from, level, xy, rot=0.0, aic=None, note="", mcb=True):
+    PANELS[name] = dict(name=name, family=family, phases=phases, mains_a=mains, bus_a=bus, fed_from=fed_from,
+                        level=level, x=round(xy[0], 2), y=round(xy[1], 2), rot=rot,
+                        aic_ka=aic, note=note, mcb=mcb, circuits=[])
+
+
+def ckt(panel, desc, va, poles, amps, kind, elems=None, prot="", note="", volts=None):
+    volts = volts or (120 if poles == 1 else 208)
+    PANELS[panel]["circuits"].append(dict(desc=desc, va=round(va), poles=poles, a=amps, kind=kind,
+                                          elems=elems or [], prot=prot, note=note, volts=volts))
+
+
+def aic(name):
+    return round(D.EQUIP_AIC.get(name, 10000) / 1000)
+
+
+# ------------------------------------------------------------------------------------------------
+# Equipment in the service room P05 (layout drawn on E-401) and the rest of the distribution
+# ------------------------------------------------------------------------------------------------
+# P05 runs x 51.1 to about 66-69.8 ft and y -28.2 to 2.2 ft (Parking level); door on the north wall at x 53.5.
+add_panel("MSB", "switchboard", 3, D.SVC_OCPD, D.MSB_BUS, "Con Edison", "Parking", (52.6, -18.0), rot=math.pi / 2,
+          aic=200, note="main switchboard: Con Ed CT section, 2500 A main fused switch, distribution", mcb=True)
+add_panel("MC-R", "meter_center", 3, FEED["MC-R"]["ocpd"], 1200, "MSB", "Parking", (64.2, -16.0),
+          rot=-math.pi / 2, aic=aic("MC-R"), note="residential meter center, 21 meter positions with unit mains")
+add_panel("MC-C", "meter_center", 3, FEED["MC-C"]["ocpd"], 800, "MSB", "Parking", (64.6, -6.0), rot=-math.pi / 2,
+          aic=aic("MC-C"), note="commercial meter center, 7 tenant meter positions")
+add_panel("HDP", "distribution", 3, FEED["HDP"]["ocpd"], D.HDP_BUS, "MSB", "Parking", (52.6, -5.0), rot=math.pi / 2,
+          aic=aic("HDP"), note="house distribution panel (fusible), CT-metered house service")
+for name, xy, rot in (("LP-H", (65.6, -0.4), -math.pi / 2), ("MP-H", (62.0, 1.7), math.pi)):
+    f = FEED[name]
+    add_panel(name, "panelboard", 3, f["ocpd"], max(100, f["ocpd"]), "HDP", "Parking", xy, rot=rot, aic=aic(name))
+f = FEED["EVP"]
+add_panel("EVP", "panelboard", 3, f["ocpd"], next(b for b in (400, 600, 800) if b >= f["ocpd"]), "HDP", "Parking",
+          D.EVP_XY, rot=0.0, aic=aic("EVP"), note="EV charging panel, garage")
+f = FEED["RP-H"]
+add_panel("RP-H", "panelboard", 3, f["ocpd"], 100, "HDP", "R2", (50.0, 10.0), aic=aic("RP-H"),
+          note="roof panel, common-area heat pumps")
+em_xy = D.ROOMS[D.EM_ROOM]["pt"][:2]
+# east wall of utility 107: the north wall carries the domestic water piping and ducts (COORD-01)
+add_panel("ELI-1", "inverter", 3, FEED["ELI-1"]["ocpd"], 30, "HDP", "L1 - Block 37", (8.0, 32.0),
+          aic=aic("ELI-1"), note="central lighting inverter, UL 924, 6 kVA, 90 min (BC 2702, NEC 700.12(C))")
+add_panel("LP-EM", "panelboard", 3, 30, 100, "ELI-1", "L1 - Block 37", (8.0, 26.8),
+          aic=10, note="emergency lighting panel on the inverter output (700.10 separation); fusible, 15 A Class J "
+                       "branch fuses, selectively coordinated with the 30 A Class J inverter output fuse (700.32)", mcb=False)
+for name in ("EL-1", "EL-2"):
+    pass
+for u in D.UNITS:
+    add_panel(u["panel"], "unit_panel", 1, u["feeder_ocpd"], u["panel_bus"], "MC-R", u["panel_level"],
+              u["panel_xy"], aic=aic(u["panel"]), note=f"unit {u['number']}")
+for t in D.TENANT:
+    add_panel(t["panel"], "panelboard", 3, t["feeder_ocpd"], t["panel_bus"], "MC-C", t["level"], t["panel_xy"],
+              aic=aic(t["panel"]), note=f"{t['use']} tenant, rooms {', '.join(t['rooms'])}")
+
+# ------------------------------------------------------------------------------------------------
+# Feeders as circuits of the upstream equipment (so Revit builds the distribution tree)
+# ------------------------------------------------------------------------------------------------
+for name in ("MC-R", "MC-C", "HDP"):
+    f = FEED[name]
+    ckt("MSB", f"Feeder {name}", f["load_va"], 3, f["ocpd"], "feeder", [dict(src="panel", name=name)],
+        note=f"{f['sets']} x 4 x {f['size']} Cu, {f['egc']} EGC")
+
+for u in D.UNITS:
+    f = FEED[u["panel"]]
+    ckt("MC-R", f"Unit {u['number']} panel {u['panel']}", f["load_va"], 2, f["ocpd"], "feeder",
+        [dict(src="panel", name=u["panel"])], note=f"{f['size']} Cu, {f['length']} ft")
+for t in D.TENANT:
+    f = FEED[t["panel"]]
+    ckt("MC-C", f"{t['use'].title()} tenant panel {t['panel']}", f["load_va"], 3, f["ocpd"], "feeder",
+        [dict(src="panel", name=t["panel"])], note=f"{f['size']} Cu")
+for name in ("EVP", "LP-H", "MP-H", "RP-H", "ELI-1"):
+    f = FEED[name]
+    ckt("HDP", f"Panel {name}", f["load_va"], 3, f["ocpd"], "feeder", [dict(src="panel", name=name)],
+        note=f"{f['size']} Cu")
+ckt("HDP", f"PV inverter INV-1, {D.PV_INV_KW:.0f} kW (source, 705.12(B)(3)(2))", 0, 3, D.PV_OCPD, "pv", [],
+    note="backfed breaker at the far end of the HDP bus, load side of the house meter; 120 % rule")
+dev = DEV["power"]
+for name, idx_kind in (("EL-1", "P02"), ("EL-2", "P03")):
+    f = FEED[name]
+    i = next(i for i, d in enumerate(dev) if d["kind"] == "DISC" and d["room"] == idx_kind)
+    ckt("HDP", f"Elevator {name[-1]} hydraulic pump, 30 hp, via fused disconnect", 88 * 208 * math.sqrt(3), 3,
+        f["ocpd"], "motor", [dict(src="dev", i=i)],
+        note=f"{f['size']} Cu, 430.22; {f['ocpd']} A Class J time-delay (430.52); 620.51; 620.62 selective")
+ckt("ELI-1", "Emergency lighting panel LP-EM (inverter output)", 6000, 3, 30, "feeder",
+    [dict(src="panel", name="LP-EM")], note="30 A Class J output fuse; 2:1 over the LP-EM 15 A Class J (700.32)")
+
+# ------------------------------------------------------------------------------------------------
+# Lighting circuits from the modeled luminaires
+# ------------------------------------------------------------------------------------------------
+
+
+def chunk_by_va(items, va_each, limit):
+    out, cur, tot = [], [], 0.0
+    for it in items:
+        if cur and tot + va_each > limit:
+            out.append(cur)
+            cur, tot = [], 0.0
+        cur.append(it)
+        tot += va_each
+    if cur:
+        out.append(cur)
+    return out
+
+
+def luminaire_va(t):
+    return TYPES[t]["w"] / PF_LED
+
+
+for s in LT["spaces"]:
+    num, t = s["number"], s["type"]
+    va = luminaire_va(t)
+    every = EM_EVERY.get(num, 0)
+    allpts = list(range(len(s["points"])))
+    split = [("LP-EM", [i for i in allpts if every and i % every == 0]),
+             (s["panel"], [i for i in allpts if not (every and i % every == 0)])]
+    for panel, pts in split:
+        if not pts:
+            continue
+        lim = EM_LTG_VA if panel == "LP-EM" else MAX_LTG_VA
+        part = " (egress)" if panel == "LP-EM" and every > 1 else ""
+        for k, grp in enumerate(chunk_by_va(pts, va, lim)):
+            ckt(panel, f"Lighting {num} {s['name']}{part}" + (f" ({k + 1})" if len(pts) * va > lim else ""),
+                va * len(grp), 1, EM_A if panel == "LP-EM" else 20, "ltg",
+                [dict(src="ltg", space=num, i=i) for i in grp],
+                note=("egress lighting, UL 924 relay" if panel == "LP-EM" else s["controls"][:60]))
+for s in LT["stairs"]:
+    va = luminaire_va("G") * s["count"]
+    n = math.ceil(va / EM_LTG_VA)
+    for k in range(n):
+        ckt("LP-EM", f"Stair {s['number']} lighting, all landings" + (f" ({k + 1})" if n > 1 else "")
+            + " (typical-floor reference)", va / n, 1, EM_A, "ltg", [], note="egress lighting, bi-level sensors")
+for a in LT["accent"]:
+    room = a["number"]
+    ckt(f"RP-{room}", f"Display track lighting {room} (separate control, C405.2.5)", a["count"] * luminaire_va("E"),
+        1, 20, "ltg", [], note=f"{a['count']} heads x {TYPES['E']['w']} W")
+for u in LT["units"]:
+    num = u["number"]
+    pts = list(range(len(u["points"])))
+    grps = chunk_by_va(pts, luminaire_va(u["type"]), 700.0)        # 15 A dwelling circuits, two per unit
+    if len(grps) < 2 and len(pts) > 1:
+        grps = [pts[: len(pts) // 2], pts[len(pts) // 2:]]
+    for k, grp in enumerate(grps):
+        ckt(f"U-{num}", f"Lighting {k + 1}", luminaire_va(u["type"]) * len(grp), 1, 15, "ltg",
+            [dict(src="unit_ltg", unit=num, i=i) for i in grp], prot="AFCI", volts=120)
+ext_panel = "LP-H"
+for it in LT["exterior"]["items"]:
+    va = it["count"] * luminaire_va(it["type"])
+    on_em = it["area"].startswith("Building entrances")
+    n = math.ceil(va / EM_LTG_VA) if on_em else 1
+    for k in range(n):
+        ckt("LP-EM" if on_em else ext_panel, f"Exterior: {it['area']}" + (f" ({k + 1})" if n > 1 else ""), va / n, 1,
+            EM_A if on_em else 20, "ltg", [],
+            note="astronomical time switch + photocell" + ("; exit landings, BC 1008.3.2 item 5" if on_em else ""))
+# exit signs on LP-EM: one circuit per level (modeled where placed by b3; load allowance here)
+for lvl, n in (("Parking", 6), ("L1", 8), ("L2", 4), ("L3", 4), ("L4", 4), ("L5", 4)):
+    ckt("LP-EM", f"Exit signs {lvl}", n * TYPES["X"]["w"] / PF_LED, 1, EM_A, "ltg", [], note=f"{n} edge-lit LED signs")
+
+# ------------------------------------------------------------------------------------------------
+# Receptacles and equipment from the modeled devices
+# ------------------------------------------------------------------------------------------------
+by = defaultdict(list)
+for i, d in enumerate(dev):
+    by[(d["circuit"], d["room"], d["kind"])].append(i)
+for (panel, room, kind), idx in sorted(by.items()):
+    if panel in ("HDP",) or kind in ("PANEL", "DISC"):
+        continue
+    if kind in ("DUP", "CDUP", "GFCI"):
+        label = {"DUP": "Receptacles", "CDUP": "Controlled receptacles (C405.13)", "GFCI": "GFCI receptacles"}[kind]
+        prot = "AFCI" if panel.startswith("U-") else ("GFCI" if kind == "GFCI" else "")
+        for k, grp in enumerate([idx[j:j + MAX_REC] for j in range(0, len(idx), MAX_REC)]):
+            ckt(panel, f"{label} {room}" + (f" ({k + 1})" if len(idx) > MAX_REC else ""), 180 * len(grp), 1, 20,
+                "rec", [dict(src="dev", i=i) for i in grp], prot=prot)
+    elif kind == "FBOX":
+        for k, grp in enumerate([idx[j:j + 2] for j in range(0, len(idx), 2)]):
+            ckt(panel, f"Floor boxes {room} ({k + 1})", 360 * len(grp), 1, 20, "rec", [dict(src="dev", i=i) for i in grp])
+    elif kind in ("EVSE", "EVCAP"):
+        for i in idx:
+            d = dev[i]
+            sp = d["note"].split("space ")[-1]
+            ckt(panel, ("EVSE " if kind == "EVSE" else "EV-capable space ") + sp, D.EVSE_VA, 2, 40, "ev",
+                [dict(src="dev", i=i)], note="Level 2, 625.40 individual branch circuit" if kind == "EVSE"
+                else "capacity, raceway and box only (LL55/2024)")
+    elif kind == "MOTOR":
+        for i in idx:
+            d = dev[i]
+            if "exhaust fan" in d["note"]:
+                ckt(panel, d["note"].split(",")[0].replace("garage exhaust fan ", "Garage exhaust fan "),
+                    16.7 * 208 * math.sqrt(3), 3, 30, "motor", [dict(src="dev", i=i)], note="5 hp, 16.7 A (T430.250)")
+            elif "booster" in d["note"]:
+                ckt(panel, "Domestic water booster pump set (duplex, 7.5 hp each)", 24.2 * 208 * math.sqrt(3), 3, 60,
+                    "motor", [dict(src="dev", i=i)], note="one pump running; control panel")
+            elif "sump" in d["note"]:
+                ckt(panel, "Sump / ejector pump control panel (duplex, 2 hp each)", 7.5 * 208 * math.sqrt(3), 3, 20,
+                    "motor", [dict(src="dev", i=i)])
+    elif kind == "JBOX" and panel == "KP-101":
+        for i in idx:
+            d = dev[i]
+            tag = d["note"].split()[0]
+            k = next((k for k in D.KITCHEN if k[0] == tag), None)
+            if k:
+                ckt(panel, f"{k[0]} {k[1]}", k[2], 2 if k[3] == 1 and k[2] > 2000 else k[3], k[4], "kitchen",
+                    [dict(src="dev", i=i)], volts=208)
+                continue
+            k = next(k for k in D.KITCHEN_OTHER if k[0] == tag)
+            poles = k[3]
+            cord = k[0] in ("K12", "K13")          # cord-and-plug in the kitchen: 210.8(B)(2)
+            ckt(panel, f"{k[0]} {k[1]}", k[2], poles, k[4], "motor" if "hp" in k[1] or "unit" in k[1] else "other",
+                [dict(src="dev", i=i)], prot="GFCI" if cord else "",
+                note=(k[5] + "; " if k[5] else "") + ("GFCI, 210.8(B)(2)" if cord else ""),
+                volts=120 if poles == 1 else 208)
+    elif kind == "JBOX":
+        for i in idx:
+            d = dev[i]
+            if panel.startswith("U-"):
+                continue      # unit ERV joins the unit's "Smoke/CO alarms, ERV" circuit below
+            ckt(panel, d["note"].split(" heat")[0] + " ERV", 240, 1, 15, "hvac", [dict(src="dev", i=i)])
+
+# ------------------------------------------------------------------------------------------------
+# Unit panels: the remaining branch circuits from the 220.82 circuit list (design.py)
+# ------------------------------------------------------------------------------------------------
+detailed_units = {u["number"] for u in LT["units"]}
+erv_dev = {d["note"].split()[0].replace("HRU", "")[:3]: i for i, d in enumerate(dev)
+           if d["kind"] == "JBOX" and d["circuit"].startswith("U-")}
+for u in D.UNITS:
+    p = u["panel"]
+    for c in D.unit_branch_circuits(u):
+        if u["number"] in detailed_units and (c["desc"].startswith("Lighting") or c["desc"].startswith("Receptacles")):
+            continue          # modeled luminaires and receptacles carry these circuits on the detailed floor
+        elems = []
+        if c["desc"].startswith("Smoke/CO") and u["number"] in erv_dev:
+            elems = [dict(src="dev", i=erv_dev[u["number"]])]
+        kind = ("ltg" if c["desc"].startswith("Lighting") else "rec" if "ecept" in c["desc"] or "SA" in c["desc"]
+                or "Laundry" in c["desc"] else "hvac" if "Heat pump" in c["desc"] or "ERV" in c["desc"] else "appl")
+        ckt(p, c["desc"], c["va"], c["poles"], c["a"], kind, elems, prot=c.get("prot", ""), note=c.get("note", ""))
+
+# ------------------------------------------------------------------------------------------------
+# Tenant panels: HVAC, sign, controls, and receptacles of the tenants drawn by reference
+# ------------------------------------------------------------------------------------------------
+for t in D.TENANT:
+    p = t["panel"]
+    va = t["hvac_va"]
+    fla = va / (208 * math.sqrt(3))
+    mocp = nec.std_ocpd_at_least(fla * 1.25 * 1.4)
+    ckt(p, f"VRF heat pump {t['tons']:.1f} ton (roof)", va, 3, mocp, "hvac", note=f"MCA {fla * 1.25:.1f} A (assumed)")
+    if t["use"] in ("retail", "restaurant"):
+        ckt(p, "Sign outlet (600.5(A))", 1200, 1, 20, "other")
+    ckt(p, "Lighting controls, EMS, fire/smoke dampers", 300, 1, 20, "other")
+    have = sum(1 for c in PANELS[p]["circuits"] if c["kind"] == "rec")
+    if have == 0:
+        n = t["receptacles"]
+        for k in range(math.ceil(n / MAX_REC)):
+            m = min(MAX_REC, n - k * MAX_REC)
+            ckt(p, f"Receptacles ({k + 1}) - typical-floor reference", 180 * m, 1, 20, "rec")
+        if t["use"] == "office":
+            ckt(p, "Copier / break room appliances", 1500, 1, 20, "rec")
+
+# ------------------------------------------------------------------------------------------------
+# House panels: remaining house loads
+# ------------------------------------------------------------------------------------------------
+H = {h["tag"]: h for h in D.HOUSE_ROWS}
+# 3,000 VA continuous on two circuits: 1,500 VA x 1.25 = 15.6 A each on 20 A (210.19(A)(1), 210.20(A))
+ckt("LP-H", "Telecom room: equipment racks, BDA head end", 1500, 1, 20, "other", note="continuous")
+ckt("LP-H", "Access control and intercom power supplies", 1500, 1, 20, "other", note="continuous")
+for e, room in (("1", "P02"), ("2", "P03")):
+    ckt("LP-H", f"Elevator {e} car lights, fan and car-top receptacle", 1200, 1, 20, "other",
+        note=f"620.22(A); lockable disconnect in machine room {room} (620.53); GFCI receptacle device, "
+             "lighting not on its load side (620.6)")
+    ckt("LP-H", f"Elevator {e} machine room {room} lighting and receptacle", 900, 1, 20, "other",
+        note="620.23(A); GFCI receptacle (620.6)")
+    ckt("LP-H", f"Elevator {e} pit lighting and receptacle", 900, 1, 20, "other",
+        note="620.24(A); GFCI receptacle, light switch at the pit ladder (620.24(B))")
+ckt("LP-H", "Elevator machine room ductless cooling MR-1", 2400, 2, 20, "hvac")
+ckt("LP-H", "Elevator machine room ductless cooling MR-2", 2400, 2, 20, "hvac")
+garage_rec = sum(c["va"] for c in PANELS["LP-H"]["circuits"] if c["kind"] == "rec")
+rest = H["HR"]["va"] - garage_rec
+for k in range(math.ceil(rest / 1080)):
+    ckt("LP-H", f"House receptacles: corridors and roof service ({k + 1})", min(1080, rest - k * 1080), 1, 20, "rec")
+for k in range(2):
+    ckt("LP-H", f"Roof bandstand receptacles ({k + 1})", 540, 1, 20, "rec", prot="GFCI",
+        note="210.8(B)(3); weather-resistant, in-use covers (406.9(B))")
+ckt("LP-H", "Roof bandstand event power", 3600, 2, 30, "rec", prot="GFCI",
+    note="2-pole GFCI breaker, 210.8(B)(3); in-use cover (406.9(B))")
+ckt("MP-H", "Corridor make-up air ERV", 3000, 3, 15, "hvac")
+for k in range(6):
+    ckt("MP-H", f"Unit heater UH-{k + 1}, 3 kW (stairs, vestibules)", 3000, 2, 20, "hvac", note="220.51")
+ch = H["CH"]["va"]
+for k in range(2):
+    va = ch / 2
+    fla = va / (208 * math.sqrt(3))
+    ckt("RP-H", f"Common-area VRF heat pump HP-C{k + 1}, 6 ton", va, 3, nec.std_ocpd_at_least(fla * 1.25 * 1.4), "hvac",
+        note=f"MCA {fla * 1.25:.1f} A (assumed)")
+ckt("RP-H", "Roof service receptacles (GFCI, 210.63)", 360, 1, 20, "rec", prot="GFCI")
+ckt("MP-H", "Spare", 0, 3, 20, "spare")
+
+# ------------------------------------------------------------------------------------------------
+# summary and write
+# ------------------------------------------------------------------------------------------------
+for p in PANELS.values():
+    p["connected_va"] = round(sum(c["va"] for c in p["circuits"]))
+    p["n_circuits"] = len(p["circuits"])
+OUT = dict(panels=list(PANELS.values()), pf_led=PF_LED)
+if __name__ == "__main__":
+    json.dump(OUT, open(os.path.join(ROOT, "data", "panels.json"), "w"), indent=1)
+    for p in PANELS.values():
+        print(f"{p['name']:7s} {p['family']:12s} {p['n_circuits']:3d} ckts {p['connected_va'] / 1000:7.1f} kVA "
+              f"mains {p['mains_a']} A from {p['fed_from']}")

@@ -1,0 +1,78 @@
+# RVT-01 - Revit model, template and families
+
+Portfolio study - not for construction.
+
+## Model
+
+| Item | Value |
+|---|---|
+| Software | Revit 2027.4 (education license) in a Windows 11 VM on a Mac |
+| Electrical model | `SNW-E.rvt`, started from Autodesk's Electrical-Default template (not in this repository) |
+| Links | Snowdon Towers sample architecture, structure, HVAC and plumbing, origin to origin |
+| Levels | the 11 levels of the architectural model, copied into the electrical model |
+| Elements placed by script | 1,193: 407 luminaires (34 exit signs and the exterior lights included), 213 devices and connections, 48 lighting controls, 74 fire alarm devices, 38 panels and switchboards, plus 413 loads that appear only on panel schedules |
+| Circuits | 581 power circuits on 38 panels, created through the API; the panel schedules are Revit panel schedule views of those circuits. Each panel's mains type, main device rating, short-circuit rating, mounting, enclosure and schedule notes are written to its built-in parameters, and each breaker gets the smallest standard frame at or above its trip (fused switches on the MSB and HDP) |
+| Views | 16 floor plans, 6 drafting views (legend, one-line, feeder schedule, fire alarm riser, grounding riser, mounting heights), 3 schedules, 38 panel schedules |
+| Sheets | 24: E-001 to E-701 on a 30 x 42 title block, panel schedules on E-601 to E-610 |
+
+## Families (`revit/families`)
+
+All families were built from Autodesk's family templates by `revit/py/b2_families.py`; nothing was taken from a
+content library.
+
+| Family | Category | Types | Notes |
+|---|---|---|---|
+| SNW Luminaire | Lighting Fixtures | A to L and X (12) | Length, width and depth drive the box or round body through locked reference planes. One 120 V connector; apparent load = input watts / 0.9. Each lighting type (all but exit sign X) points to its own LM-63 file (`lighting/ies/SNW-<type>.ies`, 11 files) with a 0.85 light loss factor and its CCT. Efficacy is a family formula. |
+| SNW Wiring Device | Electrical Fixtures | Duplex, GFCI, Controlled, Floor box | Symbolic plan symbols; instance load. |
+| SNW Lighting Control | Lighting Devices | Switch, Dimmer, LV station, Occupancy sensor | Plan symbols only. |
+| SNW Fire Alarm Device | Fire Alarm Devices | SD, HD, DD, WF, TS, FACP, ANN, BELL, SCO, CO, STA | Shape per type by visibility parameters. CO is the carbon monoxide detector with sounder base on the FACP (BC 915.1.2); STA is the amber CO visual appliance marked CARBON MONOXIDE (1 RCNY 915-01). |
+| SNW Load Connection | Electrical Fixtures | Junction box, Equipment connection, Motor connection, EVSE, EV-capable box, Disconnect, Floor box, Allowance | Instance load, voltage, poles and load class drive the connector, so one family covers every equipment connection. |
+| SNW Panelboard 3PH / 1PH | Electrical Equipment | Standard | Panel name, mains, distribution system and slots set per instance. |
+| SNW Switchboard MSB, SNW Distribution Switchboard HDP, SNW Meter Center MC-R / MC-C | Electrical Equipment | Standard | Part type Switchboard. |
+| SNW Central Lighting Inverter | Electrical Equipment | Standard | Part type Panelboard so it has a panel name and feeds LP-EM. |
+
+## Shared parameters (`revit/SNW_SharedParameters.txt`, group "SNW Electrical")
+
+`SNW_Lumens`, `SNW_InputWatts`, `SNW_Efficacy`, `SNW_CCT`, `SNW_Mounting`, `SNW_PhotometricFile`, `SNW_Emergency`,
+`SNW_DeviceNote`. They make the lighting fixture schedule and the equipment connection schedule possible: plain
+family parameters cannot be scheduled.
+
+## View templates and filters
+
+- View templates: SNW Electrical Lighting Plan, SNW Electrical Power Plan, SNW Fire Alarm Plan, SNW Electrical
+  Room Plan. Scale, view range and link display are left per view.
+- Filters: emergency luminaires (Comments = EMERGENCY, solid gray), schedule-only loads (hidden), and one
+  "not on this level" filter per plan level, because the street level is split across three levels.
+- The linked architecture is shown through clean background views made in the link (`b5_underlay.py`): walls,
+  doors, stairs, casework, furniture and grids, with the sample's own tags, dimensions and entourage turned off.
+
+## Template
+
+`RVT-01 SNW Electrical Template.rte` is made by `b7_template.py` from the finished model: it keeps the families,
+shared parameters, view templates, filters, text types, distribution systems, panel schedule templates, the legend
+and the empty schedules, and drops the model content, circuits, sheets and links. It is kept with the Drive backup
+and not in this repository, because it is derived from Autodesk's Electrical-Default template.
+
+## Build sequence
+
+The scripts run inside Revit through a small runner started from Dynamo (`revit/py/bootstrap.py`): it watches a queue
+folder, runs each script with the open documents and its arguments, writes the result as JSON and rolls back any
+transaction a failed script left open. From the Mac, `revit/vm/rvt.sh run <script>` pushes the script into the VM,
+queues it and prints the result.
+
+| Step | Script | What it does |
+|---|---|---|
+| 1 | `b1_project.py` | new project from the electrical template, levels, links, working plans |
+| 2 | `b2_families.py` | builds and loads the families and the shared parameter file |
+| 3 | `b3_place.py` | places the elements from `data/place.json` (written by `calcs/place.py`) |
+| 4 | `b4_circuits.py`, `b4_typemarks.py` | circuits and panel schedule views; type marks and descriptions |
+| 5 | `b5_underlay.py`, `b5_views.py`, `b5_titleblock.py`, `b5_sheets.py` | background views in the link, plans, tags, drafting views, view templates, title block, sheets, schedules |
+| 6 | `b6_coord.py`, `b6_qa.py`, `b6_export.py` | clash and NEC 110.26 checks (COORD-01), with a search for the nearest clear position of each clashing element (`calcs/nudges.py` keeps the moves in `data/nudges.json` for the layout scripts); circuit and panel export for the model-against-CALC-01 check (`qa/panel-check.md`); PDF set, DWG and images |
+| 7 | `b7_template.py` | RVT-01 template |
+
+`reopen.py` closes and reopens the model if a session has to be recovered. `revit/vm/rebuild.sh` runs steps 3 to 5 and
+the PDF export in one go (about 10 minutes).
+
+The clash check runs in about 30 seconds: a bounding-box filter (a quick filter) goes ahead of the
+`ElementIntersectsSolidFilter` (a slow one), so Revit only tests solids against the few linked elements near each
+device. Without it the same check took 14 minutes.

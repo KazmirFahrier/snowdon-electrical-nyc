@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\b7_template.py",
+ "seconds": 41.8,
+ "result": {
+  "circuits": 581,
+  "instances": 1193,
+  "sheets": 24,
+  "panel_schedules": 0,
+  "drafting": 5,
+  "plans": 16,
+  "links": 4,
+  "template": "C:\\Users\\Public\\RVT\\export\\RVT-01 SNW Electrical Template.rte",
+  "view_templates": [
+   "SNW Electrical Lighting Plan",
+   "SNW Electrical Power Plan",
+   "SNW Electrical Room Plan",
+   "SNW Fire Alarm Plan"
+  ]
+ },
+ "log_tail": []
+}

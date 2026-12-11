@@ -1,0 +1,38 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\b5_underlay.py",
+ "seconds": 29.56,
+ "result": {
+  "path": "C:\\Users\\Public\\RVT\\links\\Snowdon Towers Sample Architectural.rvt",
+  "workshared": false,
+  "views": {
+   "Parking": [
+    2484278,
+    230,
+    13
+   ],
+   "L1 - Block 35": [
+    2484288,
+    230,
+    13
+   ],
+   "L1 - Block 37": [
+    2484298,
+    230,
+    13
+   ],
+   "L1 - Block 43": [
+    2484308,
+    230,
+    13
+   ],
+   "L4": [
+    2484318,
+    230,
+    13
+   ]
+  },
+  "reload": "LinkLoaded"
+ },
+ "log_tail": []
+}

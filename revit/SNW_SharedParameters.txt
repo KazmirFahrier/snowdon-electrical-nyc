@@ -1,0 +1,15 @@
+# This is a Revit shared parameter file.
+# Do not edit manually.
+*META	VERSION	MINVERSION
+META	2	1
+*GROUP	ID	NAME
+GROUP	1	SNW Electrical
+*PARAM	GUID	NAME	DATATYPE	DATACATEGORY	GROUP	VISIBLE	DESCRIPTION	USERMODIFIABLE	HIDEWHENNOVALUE
+PARAM	19360134-61cf-447b-8840-dff75c630080	SNW_Lumens	NUMBER		1	1	Initial luminaire lumens (absolute photometry)	1	0
+PARAM	21b60653-ce7b-473e-a54b-5a188be9cad1	SNW_InputWatts	NUMBER		1	1	Luminaire input watts	1	0
+PARAM	d9fd5867-3747-456b-a9c6-2ce3baafe097	SNW_Efficacy	NUMBER		1	1	Luminaire efficacy, lm/W (formula)	1	0
+PARAM	3fd74e4c-21e5-416e-b3e4-571f13a580f0	SNW_CCT	NUMBER		1	1	Correlated color temperature, K	1	0
+PARAM	e2bb5003-bed8-4a34-aea1-f481b56838b0	SNW_Mounting	TEXT		1	1	Mounting	1	0
+PARAM	73330c8b-9df5-46e7-af67-1a4c5e4244fa	SNW_PhotometricFile	TEXT		1	1	LM-63 file name	1	0
+PARAM	83aff25d-89f1-4652-8dff-b2c61340dc2c	SNW_Emergency	YESNO		1	1	On the central lighting inverter (UL 924)	1	0
+PARAM	48e4af1b-0b17-4fc7-9c2b-46cf9facd28a	SNW_DeviceNote	TEXT		1	1	Device note / code basis	1	0

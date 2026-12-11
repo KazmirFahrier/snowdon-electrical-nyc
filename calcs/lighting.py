@@ -31,7 +31,8 @@ LLF = 0.85          # LLD 0.90 (L80 at 60,000 h, 50,000 h service) x LDD 0.95 (c
 SPACES = {
     "P01": ("Parking area, interior", "D", 9.0, 0.0, 5.0, 1.0, "LP-H",
             "integral occupancy sensors reduce >= 30 % in zones <= 3,600 ft2 (C405.2.9); time switch", "garage"),
-    "P05": ("Electrical/mechanical room", "F", 9.0, 2.5, 30.0, 0, "LP-H", "manual switch (C405.2.1 exc.)", ""),
+    "P05": ("Electrical/mechanical room", "F", 9.0, 2.5, 30.0, 0, "LP-H",
+            "manual switch (C405.2 exception 1: automatic shutoff could endanger safety)", ""),
     "P02": ("Electrical/mechanical room", "F", 9.0, 2.5, 30.0, 0, "LP-H", "manual switch", ""),
     "P03": ("Electrical/mechanical room", "F", 9.0, 2.5, 30.0, 0, "LP-H", "manual switch", ""),
     "P04": ("Storage room", "F", 9.0, 2.5, 15.0, 0, "LP-H", "occupancy sensor", ""),
@@ -45,8 +46,10 @@ SPACES = {
             "occupancy sensor + time switch, daylight zone at storefront, accent on own control", "street"),
     "101": ("Dining area, family", "H", 11.0, 2.5, 15.0, 0, "KP-101", "time switch, dimming, daylight zone", "street"),
     "102": ("Food preparation area", "F", 9.5, 3.0, 50.0, 0, "KP-101", "manual-on occupancy sensor", "street"),
-    "200": ("Dining area, family", "H", 10.0, 2.5, 15.0, 0, "KP-101", "time switch, dimming", "street"),
-    "201": ("Corridor", "G", 9.0, 0.0, 10.0, 0, "LP-H", "occupancy sensor, 50 % reduction (C405.2.1.3)", ""),
+    # mezzanine pendants hang below the W16/W18 beams (bottom 8.75 ft above the mezzanine floor, COORD-01)
+    "200": ("Dining area, family", "H", 7.5, 2.5, 15.0, 0, "KP-101", "time switch, dimming", "street"),
+    # L2 corridor ceiling held at 8.5 ft: the 16K6 joists above it reach down to 8.92 ft (COORD-01)
+    "201": ("Corridor", "G", 8.5, 0.0, 10.0, 0, "LP-H", "occupancy sensor, 50 % reduction (C405.2.1.4, C405.2.1.5)", ""),
     "302": ("Corridor", "G", 9.0, 0.0, 10.0, 0, "LP-H", "occupancy sensor, 50 % reduction", ""),
     "402": ("Corridor", "G", 9.0, 0.0, 10.0, 0, "LP-H", "occupancy sensor, 50 % reduction", "typical"),
     "502": ("Corridor", "G", 9.0, 0.0, 10.0, 0, "LP-H", "occupancy sensor, 50 % reduction", ""),
@@ -55,12 +58,34 @@ SPACES = {
             "office"),
     "501": ("Office, open plan", "C", 9.0, 2.5, 35.0, 0, "OP-501", "occupancy zones <= 600 ft2, daylight zones, dimming", ""),
 }
+# means-of-egress illumination on the central inverter (BC 1008.3, 1008.3.5): space -> every n-th luminaire of the
+# layout is on LP-EM through a UL 924 relay (1 = all). P05 holds the service disconnect (BC 1008.3.3 item 1);
+# retail 108 has an occupant load of 77 (> 74 for one exit, so two exits and aisle lighting, BC 1008.3.1)
+EM_EVERY = {"201": 1, "302": 1, "402": 1, "502": 1, "106": 1, "P01": 1, "P05": 1, "108": 3}
 # stairs: lighting per landing, 3 stairs x 7 levels, area counted once per level served
 STAIRS = {"S1": 7, "S2": 7, "S3": 6}
 # glazed facade edges for the primary sidelit daylight zones (from the model elevations): room -> sides
 GLAZED = {"105": ["S"], "108": ["S"], "109": ["S", "E"], "101": ["S"], "301": ["W", "N"], "401": ["W", "N"],
           "501": ["W", "N"], "106": ["S"]}
 WINDOW_HEAD = 9.0   # ft: primary sidelit zone depth = window head height (C405.2.4.2)
+# fixed layouts: P05 luminaires over the working spaces, in two rows clear of the switchboards and meter centers
+# (110.26(D)): one over the 6 ft MSB/HDP working space, one over the aisle in front of the meter centers
+FIXED = {"P05": [(57.2, -24.4), (57.2, -16.8), (63.6, -16.8), (57.2, -9.2), (63.6, -9.2), (57.2, -1.6),
+                 (63.6, -1.6)]}
+# coordination moves found in the Revit model check (calcs/nudges.py -> data/nudges.json)
+_NP = os.path.join(ROOT, "data", "nudges.json")
+NUDGE = json.load(open(_NP)) if os.path.exists(_NP) else {}
+
+
+def nudged(prefix, pts):
+    """Apply the coordination moves to a layout: key f"{prefix}:{i}" moves point i if it is still where it was."""
+    out = []
+    for i, (x, y) in enumerate(pts):
+        n = NUDGE.get(f"{prefix}:{i}")
+        if n and abs(n["orig"][0] - x) < 0.3 and abs(n["orig"][1] - y) < 0.3:
+            x, y = round(x + n["d"][0], 2), round(y + n["d"][1], 2)
+        out.append((x, y))
+    return out
 
 
 def loops_xy(num):
@@ -127,7 +152,7 @@ def design_space(num):
     s = math.sqrt(area / n_est) * 2.5          # start sparse, tighten by 7 % steps: fewest luminaires that work
     inset = min(3.0, s / 2)
     best = None
-    for _ in range(80):
+    for _ in range(0 if num in FIXED else 80):
         # corridors: one row along the corridor (6 ft row pitch keeps a single line in the 6-8 ft corridors)
         pts = layout(loops, tag, s, 6.0, 1.5) if space == "Corridor" else layout(loops, tag, s, s, inset)
         if not pts:
@@ -136,11 +161,22 @@ def design_space(num):
         E, X, Y = evaluate(loops, pts, tag, mh, wp, area, perim, h)
         st = illum.stats(E)
         best = (pts, E, X, Y, st, s)
-        if st["avg"] >= target and (tmin == 0 or st["min"] >= tmin):
+        # egress spaces must also pass 1 fc avg / 0.1 fc min / 40:1 on the emergency luminaires alone (BC 1008.3.5)
+        if st["avg"] >= target and (tmin == 0 or st["min"] >= tmin) and (
+                num not in EM_EVERY or egress_stats(loops, pts[::EM_EVERY[num]], tag, mh)["ok"]):
             break
         s *= 0.93
         inset = min(3.0, s / 2)
+    if num in FIXED:
+        pts = FIXED[num]
+        E, X, Y = evaluate(loops, pts, tag, mh, wp, area, perim, h)
+        best = (pts, E, X, Y, illum.stats(E), s)
     pts, E, X, Y, st, s = best
+    moved = nudged(f"ltg:{num}", pts)
+    if moved != list(pts):
+        pts = moved
+        E, X, Y = evaluate(loops, pts, tag, mh, wp, area, perim, h)
+        st = illum.stats(E)
     watts = len(pts) * t["w"]
     allow = nycecc.SBS_LPD[space] * area
     return dict(number=num, name=r["name"], level=r["level"], space=space, type=tag, count=len(pts),
@@ -148,7 +184,8 @@ def design_space(num):
                 lpd=round(watts / area, 3), allowance_w=round(allow, 1), lpd_allow=nycecc.SBS_LPD[space],
                 target_fc=target, avg_fc=round(st["avg"], 1), min_fc=round(st["min"], 1), max_fc=round(st["max"], 1),
                 avg_min=round(st["avg_min"], 1), max_min=round(st["max_min"], 1), n_pts=st["n"], panel=panel,
-                controls=controls, area_tag=area_tag, points=[[float(x), float(y)] for x, y in pts],
+                controls=controls, area_tag=area_tag, em_every=EM_EVERY.get(num, 0),
+                points=[[float(x), float(y)] for x, y in pts],
                 grid=dict(x=X.round(1).tolist(), y=Y.round(1).tolist(), e=E.round(1).tolist()) if area_tag else None)
 
 
@@ -184,20 +221,26 @@ def accent(num):
 # --------------------------------------------------------------------------------------------
 # Egress lighting (Building Code 1008.3: 1 fc average, 0.1 fc minimum at the floor, 40:1 max:min)
 # --------------------------------------------------------------------------------------------
-def egress(num, every=2):
-    """Every `every`-th luminaire of the corridor on the inverter; check the floor-level grid."""
+def egress_stats(loops, pts, tag, mh):
+    """Emergency luminaires only, direct light (no interreflection credit), on a floor grid 1 ft in from the
+    walls: the whole floor is treated as the path of egress, which is stricter than BC 1008.3.5 asks."""
+    lums = [dict(x=x, y=y, z=mh, ies=ies_path(tag), rot=0.0, llf=LLF) for x, y in pts]
+    X, Y = grid_pts(loops, 1.0, 1.0)
+    E = illum.direct(X, Y, lums, 0.0)
+    st = illum.stats(E)
+    st["ok"] = st["avg"] >= 1.0 and st["min"] >= 0.1 and st["max_min"] <= 40.0
+    return dict(st, X=X, Y=Y, E=E)
+
+
+def egress(num, every=1):
+    """Every `every`-th luminaire of the space on the inverter; check the floor-level grid."""
     d = DESIGN[num]
     pts = d["points"][::every]
-    loops = loops_xy(num)
-    r = ROOMS[num]
-    lums = [dict(x=x, y=y, z=d["mount_ft"], ies=ies_path(d["type"]), rot=0.0, llf=LLF) for x, y in pts]
-    X, Y = grid_pts(loops, 1.0, 1.0)                  # path of egress: floor grid 1 ft in from the walls
-    E = illum.direct(X, Y, lums, 0.0)                 # no interreflection credit for emergency
-    st = illum.stats(E)
-    ok = st["avg"] >= 1.0 and st["min"] >= 0.1 and st["max_min"] <= 40.0
-    return dict(number=num, name=r["name"], em_count=len(pts), em_points=pts, avg_fc=round(st["avg"], 2),
-                min_fc=round(st["min"], 2), max_min=round(st["max_min"], 1), complies=ok,
-                grid=dict(x=X.round(1).tolist(), y=Y.round(1).tolist(), e=E.round(2).tolist()))
+    st = egress_stats(loops_xy(num), pts, d["type"], d["mount_ft"])
+    return dict(number=num, name=ROOMS[num]["name"], em_count=len(pts), em_every=every, count=d["count"],
+                em_points=pts, avg_fc=round(st["avg"], 2), min_fc=round(st["min"], 2), max_min=round(st["max_min"], 1),
+                complies=st["ok"], grid=dict(x=st["X"].round(1).tolist(), y=st["Y"].round(1).tolist(),
+                                             e=st["E"].round(2).tolist()))
 
 
 # --------------------------------------------------------------------------------------------
@@ -208,7 +251,7 @@ TYPICAL_UNITS = ["403", "404", "405", "406", "407", "408", "409", "410"]
 
 def unit_layout(num):
     loops = loops_xy(num)
-    pts = layout(loops, "L", 10.0, 10.0, 3.0)
+    pts = nudged(f"unit_ltg:{num}", layout(loops, "L", 10.0, 10.0, 3.0))
     return dict(number=num, type="L", count=len(pts), watts=len(pts) * TYPES["L"]["w"],
                 efficacy=round(TYPES["L"]["lm"] / TYPES["L"]["w"], 1), points=[[float(x), float(y)] for x, y in pts])
 
@@ -241,13 +284,40 @@ def perimeter_points(num, spacing, offset):
     return pts
 
 
+OUTSIDE_DOORS = {"S11B"}
+
+
+def exterior_exit_doors():
+    """Exterior exit doors at street level, including the stair discharge doors in the curtain wall (S22A, S31B):
+    each gets an emergency wall sconce at the landing (BC 1008.3.2 item 5). Width from the type name; single store
+    doors taken as 3 ft and double store doors as 6 ft."""
+    import re
+    out = []
+    for d in ARCH["doors"]:
+        mark = ((d["params"].get("Mark") or [None, ""])[1]) or ""
+        if not d["level"].startswith("L1"):
+            continue
+        # S11B: stair S1 vestibule door to the pocket park, a passage-door type that opens to the exterior
+        if not ("Exterior" in d["type"] or "Storefront" in d["type"] or "Store" in d["family"]
+                or "Revolving" in d["family"] or mark in OUTSIDE_DOORS):
+            continue
+        if not ((d.get("loc") or {}).get("pt") or d.get("bbox")):
+            continue
+        m = re.search(r'(\d+)" x', d["type"])
+        out.append(dict(mark=mark, width_ft=round(int(m.group(1)) / 12.0, 2) if m else
+                        (3.0 if "Single" in d["family"] else 6.0)))
+    return out
+
+
 def exterior():
     z = nycecc.EXT[2]
     park = perimeter_points("104", 18.0, 3.0)
     roof = perimeter_points("R100", 24.0, 3.0)
     canopy = layout(loops_xy("103"), "B", 9.0, 9.0, 2.0)
     band = layout(loops_xy("R101"), "B", 8.0, 8.0, 2.0)
-    sconces = 6         # building entrances: lobby, retail x3, cafe, garage entrance
+    doors = exterior_exit_doors()
+    sconces = len(doors)
+    door_ft = sum(d["width_ft"] for d in doors)
     items = [
         dict(area="Pocket park 104 (plaza)", type="J", count=len(park), watts=len(park) * TYPES["J"]["w"],
              allowance=round(z["plaza_ft2"] * ROOMS["104"]["area"], 1), basis="plaza 0.049 W/ft2"),
@@ -257,8 +327,9 @@ def exterior():
              allowance=round(z["dining_ft2"] * ROOMS["103"]["area"], 1), basis="outdoor dining 0.273 W/ft2"),
         dict(area="Bandstand R101 (canopy)", type="B", count=len(band), watts=len(band) * TYPES["B"]["w"],
              allowance=round(z["canopy_ft2"] * ROOMS["R101"]["area"], 1), basis="canopy 0.126 W/ft2"),
-        dict(area="Building entrances (6 doors, 6 ft each)", type="K", count=sconces, watts=sconces * TYPES["K"]["w"],
-             allowance=round(z["entrance_lf"] * 6 * 6, 1), basis="entrance 9.8 W/lf of door width"),
+        dict(area=f"Building entrances and exit landings ({sconces} doors, {door_ft:.0f} ft of door width)", type="K",
+             count=sconces, watts=sconces * TYPES["K"]["w"], allowance=round(z["entrance_lf"] * door_ft, 1),
+             basis="entrance 9.8 W/lf of door width", doors=[d["mark"] for d in doors]),
     ]
     total_w = sum(i["watts"] for i in items)
     allow = z["base"] + sum(i["allowance"] for i in items)
@@ -278,7 +349,7 @@ if __name__ == "__main__":
     acc_w = sum(a["watts"] for a in acc)
     tclp = sum(d["watts"] for d in DESIGN.values()) + sum(s["watts"] for s in st)
     allow = sum(d["allowance_w"] for d in DESIGN.values()) + sum(s["allowance_w"] for s in st)
-    egr = [egress("402", 1), egress("201", 1)]
+    egr = [egress(n, k) for n, k in EM_EVERY.items()]
     units = [unit_layout(n) for n in TYPICAL_UNITS]
     ext = exterior()
     out = dict(llf=LLF, spaces=list(DESIGN.values()), stairs=st, accent=acc, retail_extra_allowance=round(extra, 1),

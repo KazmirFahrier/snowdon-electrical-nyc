@@ -25,8 +25,12 @@ for d in app.Documents:
     if d.Title.startswith("SNW-E"):
         nd = d
 if nd is None:
-    nd = app.NewProjectDocument(TEMPLATE)
-    LOG("new project from template")
+    # the boot journal holds Electrical-Default.rte open, so build from a copy of it
+    import shutil
+    src = os.path.join(MODEL_DIR, "SNW-template-src.rte")
+    shutil.copyfile(TEMPLATE, src)
+    nd = app.NewProjectDocument(src)
+    LOG("new project from template copy")
 
 t = Transaction(nd, "Snowdon levels")
 t.Start()

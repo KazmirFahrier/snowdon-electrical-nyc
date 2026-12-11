@@ -1,0 +1,60 @@
+# COORD-01 - Coordination: clash report and issue log
+
+Portfolio study - not for construction. Electrical design for the Autodesk Snowdon Towers sample building on an assumed Brooklyn, NY site.
+
+## Method
+
+The check runs inside Revit 2027 on the electrical model with the architectural, structural, HVAC and plumbing models linked origin to origin (`revit/py/b6_coord.py`). Each modeled luminaire, panel, wiring device and fire alarm device is tested against the linked elements with an `ElementIntersectsSolidFilter` (after a quick bounding-box filter), so a clash means the solids overlap (zero tolerance). Loads that appear only on panel schedules are skipped. NEC 110.26 is checked with solids built by the script:
+
+- working space, 110.26(A), for the equipment in the main electrical room P05: 3 ft deep (6 ft at the MSB, 110.26(C)(2)(b)), the width of the equipment or 30 in, and 6.5 ft high or the equipment height if greater; tested against walls, doors, casework, columns, beams, ducts and pipes;
+- dedicated electrical space, 110.26(E)(1)(a), for every panelboard, switchboard and the inverter in the building: the equipment footprint from the floor to 6 ft above the equipment or the structural ceiling, whichever is lower; tested against ducts, pipes, sprinklers and mechanical equipment.
+
+For every element that still clashes, the script also looks for the nearest position where all of its solids are clear: up to 3 ft in plan for ceiling luminaires, and along the wall or lower for wall-mounted items. For a panel with something foreign in its dedicated space it slides the panel along its wall until the dedicated space is clear and the 3 ft working space in front meets no new wall, door or casework. `calcs/nudges.py` keeps the moves in `data/nudges.json`, the layout scripts apply them (so the lighting calculations in LTG-01 use the moved positions), and the model is rebuilt and checked again.
+
+Elements checked: 732. Hard clashes: 97 in the first run; 74 after the electrical layout was corrected (audit log, item 15); 21 after the first round of coordination moves (32 moves); 12 after the second round and the L2 corridor ceiling held at 8.5 ft under the joists (37 moves in all: 29 luminaires, 4 wall-mounted items and devices, 4 panels; audit log, item 28). Dedicated spaces checked: 38.
+
+## Hard clashes by element and linked category
+
+| Electrical element | Linked model | Linked category | Count | Types | Where |
+|---|---|---|---|---|---|
+| Luminaire | HVAC | Ducts | 5 | Type A | room 105 |
+| Luminaire | Structural | Structural Framing | 3 | Type A | room 105 |
+| Luminaire | HVAC | Duct Fittings | 2 | Type A | room 105 |
+| Luminaire | Plumbing | Pipes | 1 | Type A | room 105 |
+| Luminaire | Plumbing | Pipe Fittings | 1 | Type A | room 105 |
+
+## NEC 110.26 checks
+
+Main electrical room P05:
+
+| Equipment | Check | Intrusions | Linked elements |
+|---|---|---|---|
+| MSB | working space 110.26(A) | 0 | none |
+| MC-R | working space 110.26(A) | 0 | none |
+| MC-C | working space 110.26(A) | 0 | none |
+| HDP | working space 110.26(A) | 0 | none |
+| LP-H | working space 110.26(A) | 0 | none |
+| MP-H | working space 110.26(A) | 0 | none |
+| MSB | dedicated space 110.26(E)(1)(a) | 0 | none |
+| MC-R | dedicated space 110.26(E)(1)(a) | 0 | none |
+| MC-C | dedicated space 110.26(E)(1)(a) | 0 | none |
+| HDP | dedicated space 110.26(E)(1)(a) | 0 | none |
+| LP-H | dedicated space 110.26(E)(1)(a) | 0 | none |
+| MP-H | dedicated space 110.26(E)(1)(a) | 0 | none |
+
+Other panelboards and the inverter: 32 dedicated spaces checked, 0 with an intrusion.
+
+## Issue log
+
+| No. | Issue | Location | Reference | Action | By | Status |
+|---|---|---|---|---|---|---|
+| RFI-01 | Door to P05 swings into the room, and equipment rated 800 A or more (MSB 2500 A, HDP 1000 A, MC-R 800 A) is in the room. | P05 | NEC 110.26(C)(3) | Architect to reverse the swing to open out of the room and provide listed panic hardware. | Architect | Open |
+| RFI-02 | MSB is rated 2500 A and is over 6 ft wide; the room has one entrance. | P05 | NEC 110.26(C)(2) | Closed in the electrical layout: 6 ft working space in front of the MSB (110.26(C)(2)(b)). See E-401. | Electrical | Closed |
+| RFI-03 | Type A luminaire at 9.5 ft meets ducts Tees (underside 8.89 ft); structural framing W18x55 (underside 9.33 ft); duct fittings 1.5 D (underside 9.47 ft); pipes PVC - DWV (underside 9.52 ft); pipe fittings Standard (underside 9.56 ft); structural framing 16K6 (underside 9.71 ft). No clear position within 3 ft: the obstructions reach down to 8.89 ft, below the 9.5 ft ceiling line (the architectural model gives room 105 a height of 9.54 ft). | room 105 | Model clash (linked models) | Raise or reroute the obstruction above the ceiling, or drop the ceiling locally (soffit); the luminaire stays on the lighting layout. | Architect / HVAC / Plumbing / Structural | Open |
+| RFI-04 | Type A luminaire at 9.5 ft meets ducts Tees (underside 8.89 ft); structural framing W18x55 (underside 9.33 ft); duct fittings 1.5 D (underside 9.34 ft); ducts Tees (underside 9.67 ft). No clear position within 3 ft: the obstructions reach down to 8.89 ft, below the 9.5 ft ceiling line (the architectural model gives room 105 a height of 9.54 ft). | room 105 | Model clash (linked models) | Raise or reroute the obstruction above the ceiling, or drop the ceiling locally (soffit); the luminaire stays on the lighting layout. | Architect / HVAC / Structural | Open |
+
+## Limits of this check
+
+- The linked models are an Autodesk software sample used as the building for this study; their ducts, pipes and structure were not designed around this electrical layout, so clashes with them are logged here for the other trades rather than fixed in the linked models.
+- Conduit, cable tray and branch wiring are not modeled, so raceway routing is not checked.
+- Soft clearances (for example service space around luminaires) are not tested, and the panel dedicated spaces outside P05 use a typical 20 in x 6 in panelboard footprint.

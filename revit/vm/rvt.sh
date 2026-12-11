@@ -3,8 +3,8 @@
 #   rvt.sh push <local> <guest-path>       copy a file into the VM
 #   rvt.sh pull <guest-path> <local>       copy a file out of the VM (CR/NUL kept; strip for text)
 #   rvt.sh ps '<powershell>'               run PowerShell as SYSTEM, print stdout
-#   rvt.sh run <script.py> ['<json args>'] push revit/py/<script>.py, run it in Revit through the
-#                                          Snowdon Routes endpoint, print the JSON result
+#   rvt.sh run <script.py> ['<json args>'] push revit/py/<script>.py, queue it for the Dynamo-started runner
+#                                          (revit/py/bootstrap.py), wait and print the JSON result
 #   rvt.sh sync                            push all of revit/py and data/*.json to the VM
 set -e
 U=/Applications/UTM.app/Contents/MacOS/utmctl

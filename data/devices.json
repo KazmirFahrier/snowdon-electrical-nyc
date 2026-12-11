@@ -67,7 +67,7 @@
   {
    "kind": "SD",
    "level": "L2",
-   "x": 53.0,
+   "x": 53.75,
    "y": 6.0,
    "note": "smoke detector, electrical riser closet (907.2.9 item 1)",
    "z": null
@@ -75,7 +75,7 @@
   {
    "kind": "SD",
    "level": "L3",
-   "x": 53.0,
+   "x": 53.75,
    "y": 6.0,
    "note": "smoke detector, electrical riser closet (907.2.9 item 1)",
    "z": null
@@ -83,7 +83,7 @@
   {
    "kind": "SD",
    "level": "L4",
-   "x": 53.0,
+   "x": 53.75,
    "y": 6.0,
    "note": "smoke detector, electrical riser closet (907.2.9 item 1)",
    "z": null
@@ -91,7 +91,7 @@
   {
    "kind": "SD",
    "level": "L5",
-   "x": 53.0,
+   "x": 53.75,
    "y": 6.0,
    "note": "smoke detector, electrical riser closet (907.2.9 item 1)",
    "z": null
@@ -100,112 +100,112 @@
    "kind": "SD",
    "level": "Parking",
    "x": -95.46,
-   "y": 30.62,
-   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "y": 20.63,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)",
    "z": -16.9167
   },
   {
    "kind": "SD",
    "level": "L3",
    "x": -95.46,
-   "y": 30.62,
-   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "y": 20.63,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)",
    "z": 18.8333
   },
   {
    "kind": "SD",
    "level": "L4",
    "x": -95.46,
-   "y": 30.62,
-   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "y": 20.63,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)",
    "z": 32.1667
   },
   {
    "kind": "SD",
    "level": "L5",
    "x": -95.46,
-   "y": 30.62,
-   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "y": 20.63,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)",
    "z": 45.5
   },
   {
    "kind": "SD",
-   "level": "Parking",
+   "level": "L1 - Block 35",
    "x": -95.46,
-   "y": 30.62,
-   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "y": 20.63,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)",
    "z": -5.9167
   },
   {
    "kind": "SD",
-   "level": "L5",
+   "level": "R2",
    "x": -95.46,
-   "y": 30.62,
-   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "y": 20.63,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2); if the roof landing is open to the outdoors, a heat detector per NFPA 72 21.3",
    "z": 59.6667
   },
   {
    "kind": "SD",
    "level": "Parking",
    "x": -1.08,
-   "y": 23.96,
-   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "y": 13.96,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)",
    "z": -16.9167
   },
   {
    "kind": "SD",
    "level": "L3",
    "x": -1.08,
-   "y": 24.29,
-   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "y": 14.29,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)",
    "z": 18.8333
   },
   {
    "kind": "SD",
    "level": "L4",
    "x": -1.08,
-   "y": 24.29,
-   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "y": 14.29,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)",
    "z": 32.1667
   },
   {
    "kind": "SD",
    "level": "L5",
    "x": -1.08,
-   "y": 24.29,
-   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "y": 14.29,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)",
    "z": 45.5
   },
   {
    "kind": "SD",
    "level": "L2",
    "x": -1.08,
-   "y": 24.29,
-   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "y": 14.29,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)",
    "z": 8.0833
   },
   {
    "kind": "SD",
-   "level": "L5",
+   "level": "R2",
    "x": -1.08,
-   "y": 24.29,
-   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "y": 14.29,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2); if the roof landing is open to the outdoors, a heat detector per NFPA 72 21.3",
    "z": 59.6667
   },
   {
    "kind": "SD",
    "level": "L1 - Block 37",
    "x": -0.92,
-   "y": 24.29,
-   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "y": 14.29,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)",
    "z": -3.4583
   },
   {
    "kind": "SD",
-   "level": "L1 - Block 37",
+   "level": "M1",
    "x": -95.46,
-   "y": 30.62,
-   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "y": 20.63,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)",
    "z": 5.5
   },
   {
@@ -321,11 +321,91 @@
    "z": null
   },
   {
+   "kind": "CO",
+   "level": "L1 - Block 35",
+   "x": -81.05,
+   "y": 16.42,
+   "note": "CO detector with sounder base on the FACP, room 101 over garage P01 (915-01(c)(3), (f))",
+   "z": null
+  },
+  {
+   "kind": "STA",
+   "level": "L1 - Block 35",
+   "x": -78.05,
+   "y": 16.42,
+   "note": "amber CO visual appliance within 10 ft, marked CARBON MONOXIDE (915-01(g))",
+   "z": null
+  },
+  {
+   "kind": "CO",
+   "level": "L1 - Block 35",
+   "x": -79.3,
+   "y": 29.24,
+   "note": "CO detector with sounder base on the FACP, room 102 over garage P01 (915-01(c)(3), (f))",
+   "z": null
+  },
+  {
+   "kind": "STA",
+   "level": "L1 - Block 35",
+   "x": -76.3,
+   "y": 29.24,
+   "note": "amber CO visual appliance within 10 ft, marked CARBON MONOXIDE (915-01(g))",
+   "z": null
+  },
+  {
+   "kind": "CO",
+   "level": "L1 - Block 37",
+   "x": -35.52,
+   "y": 0.1,
+   "note": "CO detector with sounder base on the FACP, room 105 over garage P01 (915-01(c)(3), (f))",
+   "z": null
+  },
+  {
+   "kind": "STA",
+   "level": "L1 - Block 37",
+   "x": -32.52,
+   "y": 0.1,
+   "note": "amber CO visual appliance within 10 ft, marked CARBON MONOXIDE (915-01(g))",
+   "z": null
+  },
+  {
+   "kind": "CO",
+   "level": "L1 - Block 43",
+   "x": 23.78,
+   "y": 0.0,
+   "note": "CO detector with sounder base on the FACP, room 108 over garage P01 (915-01(c)(3), (f))",
+   "z": null
+  },
+  {
+   "kind": "STA",
+   "level": "L1 - Block 43",
+   "x": 26.78,
+   "y": 0.0,
+   "note": "amber CO visual appliance within 10 ft, marked CARBON MONOXIDE (915-01(g))",
+   "z": null
+  },
+  {
+   "kind": "CO",
+   "level": "L1 - Block 43",
+   "x": 55.46,
+   "y": -3.59,
+   "note": "CO detector with sounder base on the FACP, room 109 over garage P01 (915-01(c)(3), (f))",
+   "z": null
+  },
+  {
+   "kind": "STA",
+   "level": "L1 - Block 43",
+   "x": 58.46,
+   "y": -3.59,
+   "note": "amber CO visual appliance within 10 ft, marked CARBON MONOXIDE (915-01(g))",
+   "z": null
+  },
+  {
    "kind": "SCO",
    "level": "L2",
    "x": -38.06,
    "y": -18.75,
-   "note": "smoke/CO alarm, unit 202 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 202 (907.2.11, 915)",
    "z": null
   },
   {
@@ -333,7 +413,7 @@
    "level": "L2",
    "x": -31.32,
    "y": 33.57,
-   "note": "smoke/CO alarm, unit 203 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 203 (907.2.11, 915)",
    "z": null
   },
   {
@@ -341,15 +421,15 @@
    "level": "L2",
    "x": -8.15,
    "y": 33.96,
-   "note": "smoke/CO alarm, unit 204 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 204 (907.2.11, 915)",
    "z": null
   },
   {
    "kind": "SCO",
-   "level": "L2",
-   "x": -4.15,
-   "y": 37.96,
-   "note": "smoke/CO alarm at the loft, unit 204 (907.2.11.1 item 3)",
+   "level": "L3",
+   "x": -12.26,
+   "y": 27.26,
+   "note": "smoke/CO alarm on the loft story, unit 204 (907.2.11.1 item 3)",
    "z": null
   },
   {
@@ -357,7 +437,7 @@
    "level": "L2",
    "x": 22.95,
    "y": 33.96,
-   "note": "smoke/CO alarm, unit 205 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 205 (907.2.11, 915)",
    "z": null
   },
   {
@@ -365,7 +445,7 @@
    "level": "L3",
    "x": -34.57,
    "y": -19.19,
-   "note": "smoke/CO alarm, unit 303 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 303 (907.2.11, 915)",
    "z": null
   },
   {
@@ -373,7 +453,7 @@
    "level": "L3",
    "x": -34.52,
    "y": 34.1,
-   "note": "smoke/CO alarm, unit 304 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 304 (907.2.11, 915)",
    "z": null
   },
   {
@@ -381,7 +461,7 @@
    "level": "L3",
    "x": 21.22,
    "y": -19.91,
-   "note": "smoke/CO alarm, unit 306 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 306 (907.2.11, 915)",
    "z": null
   },
   {
@@ -389,15 +469,15 @@
    "level": "L3",
    "x": 21.29,
    "y": 34.1,
-   "note": "smoke/CO alarm, unit 307 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 307 (907.2.11, 915)",
    "z": null
   },
   {
    "kind": "SCO",
    "level": "L3",
-   "x": 59.95,
-   "y": -13.67,
-   "note": "smoke/CO alarm, unit 308 (907.2.11, 908.7)",
+   "x": 61.75,
+   "y": -15.9,
+   "note": "smoke/CO alarm, unit 308 (907.2.11, 915)",
    "z": null
   },
   {
@@ -405,7 +485,7 @@
    "level": "L3",
    "x": 53.65,
    "y": 34.1,
-   "note": "smoke/CO alarm, unit 309 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 309 (907.2.11, 915)",
    "z": null
   },
   {
@@ -413,7 +493,7 @@
    "level": "L4",
    "x": -34.57,
    "y": -19.19,
-   "note": "smoke/CO alarm, unit 403 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 403 (907.2.11, 915)",
    "z": null
   },
   {
@@ -421,7 +501,7 @@
    "level": "L4",
    "x": -34.52,
    "y": 34.1,
-   "note": "smoke/CO alarm, unit 404 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 404 (907.2.11, 915)",
    "z": null
   },
   {
@@ -429,15 +509,15 @@
    "level": "L4",
    "x": -8.1,
    "y": -19.75,
-   "note": "smoke/CO alarm, unit 405 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 405 (907.2.11, 915)",
    "z": null
   },
   {
    "kind": "SCO",
-   "level": "L4",
-   "x": -4.1,
-   "y": -15.75,
-   "note": "smoke/CO alarm at the loft, unit 405 (907.2.11.1 item 3)",
+   "level": "L5",
+   "x": -9.26,
+   "y": -11.06,
+   "note": "smoke/CO alarm on the loft story, unit 405 (907.2.11.1 item 3)",
    "z": null
   },
   {
@@ -445,15 +525,15 @@
    "level": "L4",
    "x": -8.02,
    "y": 33.66,
-   "note": "smoke/CO alarm, unit 406 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 406 (907.2.11, 915)",
    "z": null
   },
   {
    "kind": "SCO",
-   "level": "L4",
-   "x": -4.02,
-   "y": 37.66,
-   "note": "smoke/CO alarm at the loft, unit 406 (907.2.11.1 item 3)",
+   "level": "L5",
+   "x": -12.26,
+   "y": 27.26,
+   "note": "smoke/CO alarm on the loft story, unit 406 (907.2.11.1 item 3)",
    "z": null
   },
   {
@@ -461,7 +541,7 @@
    "level": "L4",
    "x": 21.41,
    "y": -20.17,
-   "note": "smoke/CO alarm, unit 407 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 407 (907.2.11, 915)",
    "z": null
   },
   {
@@ -469,7 +549,7 @@
    "level": "L4",
    "x": 21.29,
    "y": 34.1,
-   "note": "smoke/CO alarm, unit 408 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 408 (907.2.11, 915)",
    "z": null
   },
   {
@@ -477,7 +557,7 @@
    "level": "L4",
    "x": 59.96,
    "y": -19.42,
-   "note": "smoke/CO alarm, unit 409 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 409 (907.2.11, 915)",
    "z": null
   },
   {
@@ -485,7 +565,7 @@
    "level": "L4",
    "x": 53.65,
    "y": 34.1,
-   "note": "smoke/CO alarm, unit 410 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 410 (907.2.11, 915)",
    "z": null
   },
   {
@@ -493,7 +573,7 @@
    "level": "L5",
    "x": -31.43,
    "y": 33.66,
-   "note": "smoke/CO alarm, unit 504 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 504 (907.2.11, 915)",
    "z": null
   },
   {
@@ -501,7 +581,7 @@
    "level": "L5",
    "x": 21.82,
    "y": 33.66,
-   "note": "smoke/CO alarm, unit 506 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 506 (907.2.11, 915)",
    "z": null
   },
   {
@@ -509,7 +589,7 @@
    "level": "L5",
    "x": 51.78,
    "y": 33.66,
-   "note": "smoke/CO alarm, unit 507 (907.2.11, 908.7)",
+   "note": "smoke/CO alarm, unit 507 (907.2.11, 915)",
    "z": null
   }
  ],

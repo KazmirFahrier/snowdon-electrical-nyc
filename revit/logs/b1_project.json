@@ -1,0 +1,106 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\b1_project.py",
+ "seconds": 54.31,
+ "result": {
+  "path": "C:\\Users\\Public\\RVT\\model\\SNW-E.rvt",
+  "levels": [
+   [
+    "Green Roof Hardscape",
+    59.9167
+   ],
+   [
+    "L1 - Block 35",
+    -5.9167
+   ],
+   [
+    "L1 - Block 37",
+    -3.4583
+   ],
+   [
+    "L1 - Block 43",
+    0.0
+   ],
+   [
+    "L2",
+    8.0833
+   ],
+   [
+    "L3",
+    18.8333
+   ],
+   [
+    "L4",
+    32.1667
+   ],
+   [
+    "L5",
+    45.5
+   ],
+   [
+    "M1",
+    5.5
+   ],
+   [
+    "Parking",
+    -16.9167
+   ],
+   [
+    "R2",
+    58.8333
+   ]
+  ],
+  "links": [
+   "Snowdon Towers Sample Architectural.rvt",
+   "Snowdon Towers Sample Structural.rvt",
+   "Snowdon Towers Sample HVAC.rvt",
+   "Snowdon Towers Sample Plumbing.rvt"
+  ],
+  "views": [
+   "1 - Lighting",
+   "2 - Lighting",
+   "1 - Ceiling Elec",
+   "2 - Ceiling Elec",
+   "1 - Power",
+   "2 - Power",
+   "WORK - Parking",
+   "WORK - L1 - Block 35",
+   "WORK - L1 - Block 37",
+   "WORK - L1 - Block 43",
+   "WORK - M1",
+   "WORK - L2",
+   "WORK - L3",
+   "WORK - L4",
+   "WORK - L5",
+   "WORK - R2",
+   "WORK - Green Roof Hardscape"
+  ],
+  "templates": [
+   "Architectural Plan",
+   "Architectural Reflected Ceiling Plan",
+   "Architectural Section",
+   "Architectural Elevation",
+   "Mechanical Elevation",
+   "Mechanical Section",
+   "Electrical Ceiling",
+   "Electrical Elevation",
+   "Electrical Plan",
+   "Electrical Section",
+   "Mechanical Ceiling",
+   "Mechanical Plan",
+   "Plumbing Plan",
+   "Plumbing Ceiling",
+   "Plumbing Elevation",
+   "Plumbing Section"
+  ]
+ },
+ "log_tail": [
+  "new project from template copy",
+  "levels [('Green Roof Hardscape', 59.917), ('L1 - Block 35', -5.917), ('L1 - Block 37', -3.458), ('L1 - Block 43', 0.0), ('L2', 8.083), ('L3', 18.833), ('L4', 32.167), ('L5', 45.5), ('M1', 5.5), ('Parking', -16.917), ('R2', 58.833)]",
+  "linked Snowdon Towers Sample Architectural.rvt",
+  "linked Snowdon Towers Sample Structural.rvt",
+  "linked Snowdon Towers Sample HVAC.rvt",
+  "linked Snowdon Towers Sample Plumbing.rvt",
+  "plans ['WORK - Parking', 'WORK - L1 - Block 35', 'WORK - L1 - Block 37', 'WORK - L1 - Block 43', 'WORK - M1', 'WORK - L2', 'WORK - L3', 'WORK - L4', 'WORK - L5', 'WORK - R2', 'WORK - Green Roof Hardscape']"
+ ]
+}

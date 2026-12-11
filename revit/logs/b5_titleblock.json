@@ -1,0 +1,10 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\b5_titleblock.py",
+ "seconds": 2.11,
+ "result": {
+  "deleted": 6,
+  "label_types_resized": []
+ },
+ "log_tail": []
+}

@@ -1,0 +1,157 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\b5_views.py",
+ "seconds": 352.86,
+ "result": {
+  "line_styles": [
+   "<Area Based Load Boundary>",
+   "<Area Boundary>",
+   "<Axis of Rotation>",
+   "<Beyond>",
+   "<Centerline>",
+   "<Demolished>",
+   "<Fabric Envelope>",
+   "<Fabric Sheets>",
+   "<Hidden Lines>",
+   "<Hidden>",
+   "<Insulation Batting Lines>",
+   "<Lines>",
+   "<Medium Lines>",
+   "<Overhead>",
+   "<Path of Travel Lines>",
+   "<Room Separation>",
+   "<Sketch>",
+   "<Space Separation>",
+   "<Thin Lines>",
+   "<Wide Lines>",
+   "MEP Hidden"
+  ],
+  "emergency_luminaires": 133,
+  "level_filter_param": "-1002062",
+  "tag_types": {
+   "ltg": 869695,
+   "pnl": 869689,
+   "dev": 869691,
+   "fa": 411958
+  },
+  "views": {
+   "E-101.1": {
+    "id": 903842,
+    "tags": 52,
+    "rooms": 6,
+    "link_view": "SNW-E Underlay - Parking"
+   },
+   "E-201.1": {
+    "id": 903910,
+    "tags": 40,
+    "rooms": 6,
+    "link_view": "SNW-E Underlay - Parking"
+   },
+   "E-102.1": {
+    "id": 903966,
+    "tags": 50,
+    "rooms": 5,
+    "link_view": "SNW-E Underlay - L1 - Block 35"
+   },
+   "E-102.2": {
+    "id": 904031,
+    "tags": 43,
+    "rooms": 5,
+    "link_view": "SNW-E Underlay - L1 - Block 37"
+   },
+   "E-102.3": {
+    "id": 904089,
+    "tags": 53,
+    "rooms": 2,
+    "link_view": "SNW-E Underlay - L1 - Block 43"
+   },
+   "E-202.1": {
+    "id": 904154,
+    "tags": 35,
+    "rooms": 5,
+    "link_view": "SNW-E Underlay - L1 - Block 35"
+   },
+   "E-202.2": {
+    "id": 904204,
+    "tags": 15,
+    "rooms": 5,
+    "link_view": "SNW-E Underlay - L1 - Block 37"
+   },
+   "E-202.3": {
+    "id": 904234,
+    "tags": 30,
+    "rooms": 2,
+    "link_view": "SNW-E Underlay - L1 - Block 43"
+   },
+   "E-103.1": {
+    "id": 904276,
+    "tags": 27,
+    "rooms": 1,
+    "link_view": "SNW-E Underlay - L4"
+   },
+   "E-203.1": {
+    "id": 904314,
+    "tags": 28,
+    "rooms": 1,
+    "link_view": "SNW-E Underlay - L4"
+   },
+   "E-104.1": {
+    "id": 904353,
+    "tags": 74,
+    "rooms": 9,
+    "link_view": "SNW-E Underlay - L4"
+   },
+   "E-104.2": {
+    "id": 904446,
+    "tags": 9,
+    "rooms": 1,
+    "link_view": "SNW-E Underlay - L4"
+   },
+   "E-204.1": {
+    "id": 904466,
+    "tags": 93,
+    "rooms": 9,
+    "link_view": "SNW-E Underlay - L4"
+   },
+   "E-204.2": {
+    "id": 904578,
+    "tags": 16,
+    "rooms": 1,
+    "link_view": "SNW-E Underlay - L4"
+   },
+   "E-301.1": {
+    "id": 904605,
+    "tags": 22,
+    "rooms": 10,
+    "link_view": "SNW-E Underlay - L4"
+   },
+   "E-401.1": {
+    "id": 904647,
+    "tags": 13,
+    "rooms": 1,
+    "link_view": "SNW-E Underlay - Parking"
+   },
+   "E-001.2": {
+    "id": 904701
+   },
+   "E-501.1": {
+    "id": 904870
+   },
+   "E-502.1": {
+    "id": 905143
+   },
+   "E-301.2": {
+    "id": 905768
+   },
+   "E-701.1": {
+    "id": 905951
+   },
+   "E-701.2": {
+    "id": 905978
+   }
+  },
+  "errors": [],
+  "n_errors": 0
+ },
+ "log_tail": []
+}

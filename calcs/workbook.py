@@ -107,6 +107,10 @@ for i, s in enumerate(nec.SIZES):
     put(tb, 5 + i, [s, nec.AMP75[s], nec.CMIL[s], nec.R_STEEL[s], nec.X_STEEL[s], nec.C_STEEL[s], nec.AREA_THHN[s]])
 TB_LAST = 4 + len(nec.SIZES)
 TRNG = f"Tables!$A$5:$G${TB_LAST}"
+tb.cell(row=4, column=9, value="Standard OCPD A (240.6(A))").font = BOLD
+for i, a in enumerate(nec.STD_OCPD):
+    tb.cell(row=5 + i, column=9, value=a)
+STD = f"Tables!$I$5:$I${4 + len(nec.STD_OCPD)}"
 r0 = TB_LAST + 3
 tb.cell(row=r0, column=1, value="Table 220.84(B) demand factor (excerpt)").font = BOLD
 for i, (n, f) in enumerate(nec.T220_84[:12]):
@@ -145,7 +149,7 @@ for j, a in enumerate(extra, len(D.ASSUMPTIONS) + 1):
 # ------------------------------------------------------------------------------------------------
 un = sheet("Units", "Dwelling units: NEC 220.82 optional calculation (each unit), 120/208 V 1-phase 3-wire",
            ["Unit", "Level", "Area ft2 (incl. loft)", "General ltg 3 VA/ft2 (220.14(J))", "Small appl. + laundry VA",
-            "Appliances VA (range, dryer, WH, DW, disp., MW, ERV)", "Heat pump tons", "Heat pump + AHU VA (220.82(C)(2))",
+            "Appliances VA (range, dryer, WH, DW, disp., MW, refrigerator, ERV)", "Heat pump tons", "Heat pump + AHU VA (220.82(C)(2))",
             "General load VA", "220.82(B) demand VA", "Unit demand VA", "Amps at 208 V", "Feeder OCPD A (selected)",
             "Check OCPD >= amps"],
            [7, 8, 11, 12, 11, 16, 9, 14, 12, 13, 12, 10, 11, 10])
@@ -173,7 +177,8 @@ for i, a in enumerate(D.DU_APPL):
 tn = sheet("Tenants", "Commercial tenants: NEC Part III (separately metered, Admin Code 28-311.2)",
            ["Panel", "Use", "Area ft2", "Ltg VA/ft2 (T220.12)", "Lighting VA", "Receptacles (180 VA)",
             "Receptacle VA (office: max with 1 VA/ft2, 220.14(K))", "Receptacle demand (T220.44)", "HVAC tons",
-            "HVAC VA (1.75 kVA/ton)", "Kitchen demand VA (220.56)", "Other motors etc. VA", "Sign/misc VA",
+            "HVAC VA (1.75 kVA/ton)", "Kitchen demand VA (220.56)",
+            "Other motors + 25 % of largest motor-compressor VA (430.24, 440.33)", "Sign/misc VA",
             "Demand VA", "Amps 3-ph 208 V", "OCPD A (selected)", "Check"],
            [8, 10, 9, 9, 10, 10, 14, 12, 8, 11, 12, 11, 9, 11, 9, 9, 8])
 r = 5
@@ -241,8 +246,9 @@ for i, (a, b, c) in enumerate(rows):
 fd = sheet("Feeders", "Feeders: conductors, EGC, conduit, voltage drop (Chapter 9 Table 9, pf 0.9)",
            ["Feeder", "From", "Phases", "Load VA", "Amps", "OCPD A", "Sets", "Phase cond.", "EGC", "Conduit (EMT)",
             "Length ft", "R ohm/kft", "X ohm/kft", "Ze = R pf + X sin", "VD %", "Upstream VD %", "Service+feeder VD %",
-            "Branch budget %", "Total VD %", "Check <= 5 %", "Ampacity A", "Check ampacity (240.4(B))", "Note"],
-           [9, 9, 6, 10, 8, 7, 5, 8, 6, 8, 8, 8, 8, 9, 7, 8, 9, 8, 8, 8, 9, 10, 60])
+            "Branch budget %", "Total VD %", "Check <= 5 %", "Ampacity A", "Check ampacity (215.2(A)(1), 240.4(B))",
+            "Load A for ampacity", "Note"],
+           [9, 9, 6, 10, 8, 7, 5, 8, 6, 8, 8, 8, 8, 9, 7, 8, 9, 8, 8, 8, 9, 12, 10, 60])
 r = 5
 fidx = {}
 for f in D.FEEDERS:
@@ -256,15 +262,21 @@ for f in D.FEEDERS:
     else:
         upstream = 0
     amps = f"=D{r}/(SQRT(3)*208)" if f["phase"] == "3" else f"=D{r}/208"
+    load = amps
     if f["name"].startswith("EL-"):
-        amps = 88.0
+        amps, load = 88.0, f"=1.25*E{r}"
+    elif f["name"] == "EVP":
+        amps, load = round(D.EVP_LINE_A, 1), f"=1.25*E{r}"          # heaviest line of the 6/5/5 two-pole layout
     amp_formula = f"=G{r}*VLOOKUP(H{r},{TRNG},2,FALSE)"
-    chk = (f'=IF(OR(U{r}>=F{r},AND(F{r}<=800,U{r}>=F{r}*0.8)),"OK","CHECK")' if not f["name"].startswith("EL-")
-           else f'=IF(U{r}>=1.25*E{r},"OK (430.22)","CHECK")')
+    # ampacity >= load, and the OCPD no larger than the ampacity or, up to 800 A, the next standard rating above it
+    chk = (f'=IF(AND(U{r}>=W{r}-0.05,OR(F{r}<=U{r},AND(F{r}<=800,F{r}<=SMALL({STD},COUNTIF({STD},"<"&U{r})+1)))),'
+           f'"OK","CHECK")'
+           if not f["name"].startswith("EL-") else f'=IF(U{r}>=W{r},"OK (430.22)","CHECK")')
     put(fd, r, [f["name"], f["from_"], int(f["phase"]), f["load_va"], amps, f["ocpd"], f["sets"], f["size"], f["egc"],
                 f["conduit"], f["length"], f"=VLOOKUP(H{r},{TRNG},4,FALSE)", f"=VLOOKUP(H{r},{TRNG},5,FALSE)",
                 f"=L{r}*0.9+M{r}*SQRT(1-0.9^2)", f"={k}*E{r}*K{r}*N{r}/1000/G{r}/208*100", upstream,
-                f"=O{r}+P{r}", D.BRANCH_VD, f"=Q{r}+R{r}", f'=IF(S{r}<=5,"OK","CHECK")', amp_formula, chk, f["note"]],
+                f"=O{r}+P{r}", D.BRANCH_VD, f"=Q{r}+R{r}", f'=IF(S{r}<=5,"OK","CHECK")', amp_formula, chk, load,
+                f["note"]],
         inputs=(4, 6, 7, 8, 9, 10, 11))
     r += 1
 
@@ -279,8 +291,10 @@ put(ft, 5, ["Utility (Con Ed)", "", D.UTIL_FAULT, 3, "", "", "", "", "", "", "=C
 put(ft, 6, ["MSB", "Utility", "=K5", 3, D.SERVICE_LEN, D.SVC_SIZE, D.SVC_SETS, f"=VLOOKUP(F6,{TRNG},6,FALSE)",
             "=SQRT(3)*E6*C6/(H6*G6*208)", "=1/(1+I6)", "=C6*J6", 200, '=IF(L6*1000>=K6,"OK","CHECK")'],
     inputs=(5,))
+put(ft, 7, ["FA disconnect (tap ahead of the main)", "MSB", "=K6", 3, "", "", "", "", "", "", "=C7", 200,
+            '=IF(L7*1000>=K7,"OK","CHECK")'])
 frow = {"MSB": 6}
-r = 7
+r = 8
 for f in D.FEEDERS:
     if not f.get("isc_a"):
         continue
@@ -296,9 +310,10 @@ for f in D.FEEDERS:
     r += 1
 ft.cell(row=r + 1, column=1, value=("Single-phase unit feeders: line-to-line fault taken as 0.866 x the 3-phase "
                                     "value at the meter center, then the 1-phase point-to-point factor (2 L I / C n V)."))
-ft.cell(row=r + 2, column=1, value=("Ratings: MSB, meter centers and HDP 200 kA (Class L / J fuses, fully rated); "
-                                    "unit panels and tenant panels fully rated at the next standard rating above the "
-                                    "fault current (minimum 10 kA)."))
+ft.cell(row=r + 2, column=1, value=("Ratings: MSB 200 kA; every other bus fully rated at the next standard rating "
+                                    "above its fault current (minimum 10 kA): " + ", ".join(
+                                        f"{n} {D.EQUIP_AIC[n] // 1000} kA" for n in ("MC-R", "MC-C", "HDP", "EVP"))
+                                    + ". Breakers in MC-R and MC-C carry the meter-center rating (110.9)."))
 
 # ------------------------------------------------------------------------------------------------
 # EV and PV
@@ -307,29 +322,52 @@ ep = sheet("EV_PV", "EV charging (BC 406.4.10, LL55/2024) and on-site PV (NYCECC
            ["Item", "Value", "Basis"], [60, 16, 70])
 pv = D.summary()["pv"]
 rows = [
-    ("Garage parking spaces", 20, "architectural model, 20 spaces"),
-    ("Level 2 stations required (>= 20 %)", "=ROUNDUP(B5*0.2,0)", "BC 406.4.10"),
-    ("EV-capable spaces required (>= 60 % total, less stations)", "=ROUNDUP(B5*0.6,0)-B6", "BC 406.4.10"),
-    ("EVSE load per space VA", D.EVSE_VA, "220.57: max(7,200 VA, 32 A x 208 V)"),
-    ("EV load VA (stations + capable, no load management)", "=(B6+B7)*B8", "625.42 EVEMS could reduce this"),
+    ("Garage parking spaces", len(D.ARCH["parking"]), "architectural model"),                                   # 5
+    ("Level 2 stations required (>= 20 %)", "=ROUNDUP(B5*0.2,0)", "BC 406.4.10 (LL55/2024)"),                     # 6
+    ("Spaces able to support EVSE required (>= 60 %, stations included)", "=ROUNDUP(B5*0.6,0)", "BC 406.4.10"),  # 7
+    ("Level 2 stations provided", D.N_EVSE, "EVSE 32 A on 40 A 2-pole circuits"),                                  # 8
+    ("EV-capable spaces provided (40 A circuit capacity, raceway, box)", D.N_EV_CAPABLE, "owner's brief"),         # 9
+    ("Check stations", '=IF(B8>=B6,"OK","CHECK")', ""),                                                             # 10
+    ("Check stations + EV-capable (share of spaces)", '=IF(B8+B9>=B7,"OK "&TEXT((B8+B9)/B5,"0%"),"CHECK")', ""),  # 11
+    ("EVSE load per space VA", D.EVSE_VA, "220.57: max(7,200 VA, 32 A x 208 V)"),                                  # 12
+    ("EV load VA (stations + capable, no load management)", "=(B8+B9)*B12", "625.42 EVEMS could reduce this"),     # 13
+    ("EV demand at 125 % VA (continuous, 625.42)", "=B13*1.25", "House sheet"),                                    # 14
+    (f"EVP heaviest line A x 1.25 ({'/'.join(map(str, D.EV_PAIRS))} two-pole circuits on A-B/B-C/C-A)",
+     f"=B12/208*SQRT({D.EV_PAIRS[0]}^2+{D.EV_PAIRS[2]}^2+{D.EV_PAIRS[0]}*{D.EV_PAIRS[2]})*1.25",
+     "line current of line-to-line loads 120 degrees apart"),                                                     # 15
+    ("EVP feeder OCPD A", D.FEEDER_BY_NAME["EVP"]["ocpd"], "Feeders sheet"),                                       # 16
+    ("Check EVP OCPD >= heaviest line load", '=IF(B16>=B15,"OK","CHECK")', "215.3, 408.30"),                       # 17
     ("Gross conditioned floor area, all floors ft2", f"={'+'.join(str(round(v, 1)) for v in pv['conditioned'].values())}",
-     "Levels 1-5 gross areas (area scheme 'Gross Building')"),
-    ("Three largest floors ft2", pv["three_largest_ft2"], "C405.15.1 cap"),
-    ("PV required kW DC = 0.75 W/ft2 x min(all, three largest)", "=0.75*MIN(B10,B11)/1000", "C405.15.1"),
-    ("Module W (assumed)", D.PV_MODULE_W, ""),
-    ("Modules", "=ROUNDUP(B12*1000/B13,0)", ""),
-    ("Array kW DC", "=B14*B13/1000", ""),
-    ("Inverter kW AC (208 V 3-ph)", D.PV_INV_KW, "one string inverter"),
-    ("Inverter output A", "=B16*1000/(SQRT(3)*208)", ""),
-    ("PV breaker A = 125 % (705.12)", D.PV_OCPD, ""),
-    ("MSB bus A", D.MSB_BUS, ""),
-    ("Main OCPD A", D.SVC_OCPD, ""),
-    ("120 % rule: main + PV breaker <= 1.2 x bus", '=IF(B20+B18<=1.2*B19,"OK","CHECK")', "705.12(B)(3)(2)"),
-    ("Roof exception check (C405.15.1 exc. 2): share of roof obstructed", "", "green roof R100 5,177 ft2 of "
-     "7,292 ft2 R2 gross = 71 % (< 80 %): exception not taken, PV provided"),
+     "Levels 1-5 gross areas (area scheme 'Gross Building')"),                                                     # 18
+    ("Three largest floors ft2", pv["three_largest_ft2"], "C405.15.1 cap"),                                        # 19
+    ("FLRA ft2 = min(all floors, three largest)", "=MIN(B18,B19)", "C405.15.1, Eq. 4-11"),                          # 20
+    ("On-site PV required without an exception, kW DC = 0.75 W/ft2 x FLRA", "=0.75*B20/1000", "C405.15.1"),        # 21
+    ("Roof: green roof at R2 ft2", D.ROOF_GREEN, "area 'Green Roof Gross'"),                                        # 22
+    ("Roof: occupied terraces at L5 ft2", D.ROOF_TERRACE, "areas 'Outdoor Area' (green roof, private patio)"),      # 23
+    ("Roof: upper (bulkhead) roofs ft2", D.ROOF_UPPER, "areas 'Roof 1-4 Gross'"),                                   # 24
+    ("Share of the roof that is vegetated or occupied terrace", "=(B22+B23)/(B22+B23+B24)",
+     "C405.15.1 exception 2: more than 80 %"),                                                                     # 25
+    ("Exception 2 applies, so the building complies with C405.15.2", '=IF(B25>0.8,"YES","NO")', ""),               # 26
+    ("Voluntary on-site array: modules on the upper roofs", D.PV_MODULES,
+     f"about {D.PV_MODULES * D.PV_MODULE_FT2:,.0f} ft2 of panels on {D.ROOF_UPPER:,.0f} ft2 of upper roofs"),       # 27
+    ("Module W (assumed)", D.PV_MODULE_W, ""),                                                                     # 28
+    ("Array kW DC", "=B27*B28/1000", ""),                                                                          # 29
+    ("Annual yield kWh per kW DC (assumed)", D.PV_YIELD, "fixed tilt, New York City"),                             # 30
+    ("IREon: annual on-site generation kWh", "=B29*B30", "Eq. 4-11"),                                              # 31
+    ("TREoff = (1.35 kWh/W x 0.75 W/ft2 x FLRA - IREon) x 15, kWh procured off-site",
+     '=IF(B26="YES",MAX(0,(1.35*0.75*B20-B31)*15),0)', "C405.15.2, Eq. 4-11; owner's attestation"),                # 32
+    ("Inverter kW AC (208 V 3-ph)", D.PV_INV_KW, "one string inverter"),                                           # 33
+    ("Inverter output A", "=B33*1000/(SQRT(3)*208)", ""),                                                          # 34
+    ("PV breaker A = 125 % (705.12)", D.PV_OCPD, "backfed breaker at the far end of the HDP bus"),               # 35
+    ("HDP bus A", D.HDP_BUS, "load side of the house CT meter"),                                                   # 36
+    ("HDP supply OCPD A (Class L fuses in the MSB)", D.HDP_OCPD, ""),                                              # 37
+    ("120 % rule: 125 % of inverter current + supply OCPD <= 1.2 x bus", '=IF(1.25*B34+B37<=1.2*B36,"OK","CHECK")',
+     "705.12(B)(3)(2)"),                                                                                          # 38
 ]
 for i, (a, b, c) in enumerate(rows):
     put(ep, 5 + i, [a, b, c], inputs=(2,) if b != "" and not str(b).startswith("=") else ())
+ep.cell(row=25, column=2).number_format = "0.0%"
+ep.cell(row=32, column=2).number_format = "#,##0"
 
 # ------------------------------------------------------------------------------------------------
 # Coordination
@@ -337,20 +375,35 @@ for i, (a, b, c) in enumerate(rows):
 co = sheet("Coordination", "Overcurrent coordination: devices checked (shown on E-501)",
            ["Upstream device", "Downstream device", "Method", "Ratio / result", "Required", "Check"],
            [30, 30, 40, 14, 14, 10])
+_FB = D.FEEDER_BY_NAME
+
+
+def _fuse(n, cls=None):
+    cls = cls or ("L" if _FB[n]["ocpd"] > 600 else "J")          # Class J fuses stop at 600 A
+    return f"{n} feeder {_FB[n]['ocpd']} A Class {cls} fuse"
+
+
+_MAIN = f"MSB main {D.SVC_OCPD} A Class L fuse"
 pairs = [
-    ("MSB main 2500 A Class L fuse", "HDP feeder 1000 A Class L fuse", "fuse selectivity ratio table", "=2500/1000", 2.0),
-    ("MSB main 2500 A Class L fuse", "MC-R feeder 800 A Class L fuse", "fuse selectivity ratio table", "=2500/800", 2.0),
-    ("MSB main 2500 A Class L fuse", "MC-C feeder 600 A Class J fuse", "fuse selectivity ratio table (L to J)",
-     "=2500/600", 2.0),
-    ("HDP feeder 1000 A Class L fuse", "EVP feeder 350 A Class J fuse", "fuse selectivity ratio table (L to J)",
-     "=1000/350", 2.0),
+    (_MAIN, _fuse("HDP", "L"), "fuse selectivity ratio table", f"={D.SVC_OCPD}/{_FB['HDP']['ocpd']}", 2.0),
+    (_MAIN, _fuse("MC-R", "L"), "fuse selectivity ratio table", f"={D.SVC_OCPD}/{_FB['MC-R']['ocpd']}", 2.0),
+    (_MAIN, _fuse("MC-C"), "fuse selectivity ratio table", f"={D.SVC_OCPD}/{_FB['MC-C']['ocpd']}", 2.0),
+    (_fuse("HDP", "L"), _fuse("EVP"), "fuse selectivity ratio table (L to J)",
+     f"={_FB['HDP']['ocpd']}/{_FB['EVP']['ocpd']}", 2.0),
+    (_fuse("HDP", "L"), f"EL-1 / EL-2 {D.ELEV_FUSE} A Class J time-delay fuses",
+     "620.62: two driving-machine disconnects on one source; ratio table (L to J)",
+     f"={_FB['HDP']['ocpd']}/{D.ELEV_FUSE}", 2.0),
+    ("ELI-1 output 30 A Class J fuse", "LP-EM branch 15 A Class J fuses",
+     "700.32 emergency system; ratio table (J to J)", "=30/15", 2.0),
+    (_fuse("HDP", "L"), f"ELI-1 input {_FB['ELI-1']['ocpd']} A Class J fuse", "700.32 (inverter input side)",
+     f"={_FB['HDP']['ocpd']}/{_FB['ELI-1']['ocpd']}", 2.0),
 ]
 for i, (a, b, m, rr, req) in enumerate(pairs):
     put(co, 5 + i, [a, b, m, rr, req, f'=IF(D{5 + i}>=E{5 + i},"OK","CHECK")'])
-co.cell(row=11, column=1, value=("Ratio requirement taken as 2:1 for Class L and Class J time-delay fuses (typical "
+co.cell(row=6 + len(pairs), column=1, value=("Ratio requirement taken as 2:1 for Class L and Class J time-delay fuses (typical "
                                  "of manufacturers' published selectivity-ratio tables); confirm against the chosen "
                                  "manufacturer's table at submittal."))
-co.cell(row=12, column=1, value=("Time-current overlay (calcs/tcc.png): main 2500 A fuse and the HDP 1000 A feeder "
+co.cell(row=7 + len(pairs), column=1, value=("Time-current overlay (calcs/tcc.png): main 2500 A fuse and the HDP 1000 A feeder "
                                  "fuse, drawn from generic Class L curve shapes; replace with the manufacturer's "
                                  "published curves at submittal. Breakers downstream of the meter centers are not "
                                  "claimed selective."))

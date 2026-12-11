@@ -30,10 +30,11 @@
 2.2 LED: L80 at 60,000 h minimum (TM-21), CRI 80 minimum (90 for retail accent type E), 5-year warranty.
 2.3 Drivers: 0-10 V dimming to 10 %, THD under 20 %, power factor 0.9 minimum.
 2.4 Dwelling-unit luminaires: high efficacy (45 lm/W luminaire minimum, C405.3.3).
-2.5 Emergency: corridor, stair, lobby and garage-egress luminaires on the central inverter through UL 924 relays; exit signs edge-lit LED, 2 W.
+2.5 Emergency: corridor, stair, lobby, garage and electrical room P05 luminaires, every third luminaire in retail 108 and the exterior exit-landing sconces on the central inverter through UL 924 relays; exit signs edge-lit LED, 2 W.
+2.6 Demand response (NYCECC C405.2.8): networked lighting controls in the offices and retail accept a demand-response signal from the building management system and dim general lighting to 80 % or less within 15 minutes (C405.2.8.1).
 
 ## Part 3 Execution
 
 3.1 Support luminaires independently of the ceiling grid (410.36(B)); pendants on aircraft cable.
 3.2 Aim and lock retail accent heads after the merchandise is in place.
-3.3 Functional testing per C408.2.3 using the LTG-01 checklist; report to the owner within 90 days of the certificate of occupancy.
+3.3 Functional testing per C408.3.1 using the LTG-01 checklist; report to the owner within 90 days of the certificate of occupancy.

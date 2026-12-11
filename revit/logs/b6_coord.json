@@ -1,0 +1,239 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\b6_coord.py",
+ "seconds": 22.35,
+ "result": {
+  "p05_clear_height_ft": 15.92,
+  "fixes": 0,
+  "no_fix": [
+   "ltg:105:4",
+   "ltg:105:5"
+  ],
+  "panel_fixes": {},
+  "checked": 732,
+  "clashes": 12,
+  "zones": [
+   [
+    "MSB",
+    "working space 110.26(A)",
+    0
+   ],
+   [
+    "MC-R",
+    "working space 110.26(A)",
+    0
+   ],
+   [
+    "MC-C",
+    "working space 110.26(A)",
+    0
+   ],
+   [
+    "HDP",
+    "working space 110.26(A)",
+    0
+   ],
+   [
+    "LP-H",
+    "working space 110.26(A)",
+    0
+   ],
+   [
+    "MP-H",
+    "working space 110.26(A)",
+    0
+   ],
+   [
+    "MSB",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "MC-R",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "MC-C",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "HDP",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "LP-H",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "MP-H",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "EVP",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "RP-H",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "ELI-1",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "LP-EM",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-202",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-203",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-204",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-205",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-303",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-304",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-306",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-307",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-308",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-309",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-403",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-404",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-405",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-406",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-407",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-408",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-409",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-410",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-504",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-506",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "U-507",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "RP-105",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "RP-108",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "RP-109",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "OP-301",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "OP-401",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "OP-501",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ],
+   [
+    "KP-101",
+    "dedicated space 110.26(E)(1)(a)",
+    0
+   ]
+  ]
+ },
+ "log_tail": []
+}

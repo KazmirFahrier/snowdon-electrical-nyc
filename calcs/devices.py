@@ -10,7 +10,10 @@ Fire alarm basis (2022 NYC Building Code, read December 2026):
     so no B-triggered system. 907.2.7 Group M (retail): fire areas under 12,000 ft2, not above the third
     story: none. 907.2.1 Group A-2 (restaurant): occupant load under 300: none.
   * 907.2.11 smoke alarms in every dwelling unit (sleeping areas, each story), hardwired with battery
-    backup, interconnected; 908.7 carbon monoxide alarms (combination smoke/CO units used).
+    backup, interconnected; 915 carbon monoxide alarms (combination smoke/CO units used, 915.5.3).
+  * 915.1.2 and 1 RCNY 915-01: the building has a fire alarm system and contains A-2, B and M occupancies, so
+    CO detectors with sounder bases, monitored at the FACP, go in the A-2 and M spaces over the enclosed garage
+    (915-01(c)(3)), each with an amber visual appliance within 10 ft (915-01(g)).
   * Sprinkler waterflow and valve supervisory switches report to the FACP (903.4); one exterior
     waterflow alarm device at the Fire Department connection (903.4.2).
   * Elevator recall (ASME A17.1 2.27.3.2) from the lobby and machine-room detectors; heat detectors in
@@ -30,16 +33,8 @@ ARCH = D.ARCH
 ROOMS = D.ROOMS
 HVAC = json.load(open(os.path.join(ROOT, "data", "export_HVAC.json")))
 
-LEVEL_OF_Z = sorted(((l["elev"], l["name"]) for l in ARCH["levels"]
-                     if l["name"] in ("Parking", "L1 - Block 37", "L2", "L3", "L4", "L5")))
-
-
-def level_for_z(z):
-    best = LEVEL_OF_Z[0][1]
-    for e, n in LEVEL_OF_Z:
-        if z >= e - 0.5:
-            best = n
-    return best
+LEVEL_ABOVE = {"L2": "L3", "L4": "L5"}          # loft story of the two-story units
+COOKTOPS = [s for s in ARCH["specialty"] if s["family"].startswith("Cook Top")]
 
 
 def centroid(num):
@@ -67,15 +62,22 @@ for num, note in (("P05", "electrical/meter room"), ("P02", "elevator 1 machine 
     if num in ("P02", "P03"):
         fa("HD", "Parking", x + 2.5, y, "heat detector, machine room (sprinklered), ASME A17.1 2.8.3")
 for lvl in ("L2", "L3", "L4", "L5"):
-    fa("SD", lvl, D.RISER_XY[0], D.RISER_XY[1] + 2, "smoke detector, electrical riser closet (907.2.9 item 1)")
-# elevator lobbies: in front of every elevator door, 5 ft out
+    # COORD-01: 0.75 ft east of the riser line, clear of the 16K6 joist over the closet
+    fa("SD", lvl, D.RISER_XY[0] + 0.75, D.RISER_XY[1] + 2, "smoke detector, electrical riser closet (907.2.9 item 1)")
+# elevator lobbies: in front of every elevator door (14 landings), 5 ft out, on the landing's own level
 for s in ARCH["specialty"]:
     if s["family"].startswith("Elevator Door"):
         x, y, z = s["loc"]["pt"]
         rot = s["loc"].get("rot", 0.0)
         dx, dy = -math.sin(rot), math.cos(rot)
-        lvl = level_for_z(z)
-        fa("SD", lvl, x + 5 * dx, y + 5 * dy, "smoke detector, elevator lobby, recall (907.2.9 item 3)", z=z)
+        # landing side: the side away from the hoistway (rooms E1/E2), not into the car
+        hx, hy = min((ROOMS[e]["pt"] for e in ("E1", "E2")), key=lambda p: math.hypot(p[0] - x, p[1] - y))[:2]
+        if (hx - x) * dx + (hy - y) * dy > 0:
+            dx, dy = -dx, -dy
+        note = "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)"
+        if s["level"] == "R2":
+            note += "; if the roof landing is open to the outdoors, a heat detector per NFPA 72 21.3"
+        fa("SD", s["level"], x + 5 * dx, y + 5 * dy, note, z=z)
 # sprinkler floor control valves in stair S3 at each level: waterflow + tamper
 for lvl in ("Parking", "L1 - Block 37", "L2", "L3", "L4", "L5"):
     x, y = ROOMS["S3"]["pt"][0], ROOMS["S3"]["pt"][1]
@@ -84,12 +86,61 @@ for lvl in ("Parking", "L1 - Block 37", "L2", "L3", "L4", "L5"):
 fa("BELL", "L1 - Block 43", 66.0, -30.0, "exterior waterflow alarm at the FDC (903.4.2)")
 # duct detectors: HRUs are under 2,000 cfm (500 cfm each); corridor make-up ERV 2,400 cfm on the roof
 fa("DD", "R2", 50.0, 14.0, "duct smoke detector, corridor make-up air unit > 2,000 cfm (MC 606.2.1)")
+# CO detection (BC 915.1.2, 1 RCNY 915-01): A-2 and M spaces on the floor above the enclosed garage P01
+for num in ("101", "102", "105", "108", "109"):
+    x, y = centroid(num)
+    lvl = ROOMS[num]["level"]
+    fa("CO", lvl, x, y, f"CO detector with sounder base on the FACP, room {num} over garage P01 (915-01(c)(3), (f))")
+    fa("STA", lvl, x + 3.0, y, f"amber CO visual appliance within 10 ft, marked CARBON MONOXIDE (915-01(g))")
+
+
+def clear_of_cooktop(num, level, x, y, need=7.0):
+    """Photoelectric smoke alarms at least 6 ft (7 ft used) from a cooking appliance (907.2.11.3 item 3):
+    keep the point if it is clear, else take the nearest point in the room that is."""
+    import numpy as np
+    import lighting as L
+    loops = L.loops_xy(num)
+    tops = [c for c in COOKTOPS if c["level"] == level and c.get("bbox")
+            and L.inside(np.array([c["loc"]["pt"][0]]), np.array([c["loc"]["pt"][1]]), loops)[0]]
+
+    def gap(px, py):
+        g = 99.0
+        for c in tops:
+            (x0, y0, _), (x1, y1, _) = c["bbox"]
+            g = min(g, math.hypot(max(x0 - px, 0, px - x1), max(y0 - py, 0, py - y1)))
+        return g
+    if gap(x, y) >= need:
+        return x, y
+    xs, ys = [p[0] for p in loops[0]], [p[1] for p in loops[0]]
+    X, Y = np.meshgrid(np.arange(min(xs), max(xs), 0.5), np.arange(min(ys), max(ys), 0.5))
+    X, Y = X.ravel(), Y.ravel()
+    ok = L.inside(X, Y, loops) & (L.dist_all(X, Y, loops) >= 1.5)
+    best = min(((math.hypot(px - x, py - y), px, py) for px, py in zip(X[ok], Y[ok]) if gap(px, py) >= need),
+               default=None)
+    return (round(best[1], 2), round(best[2], 2)) if best else (x, y)
+
+
+def entry_door(num, level):
+    for d in ARCH["doors"]:
+        mark = ((d["params"].get("Mark") or [None, ""])[1]) or ""
+        if d["level"] == level and mark.startswith(num) and (d.get("loc") or {}).get("pt"):
+            return d["loc"]["pt"][0], d["loc"]["pt"][1]
+    return None
+
+
 # dwelling units: combination smoke/CO alarms, 120 V with battery, interconnected (not on the FACP)
 for u in D.UNITS:
-    x, y = ROOMS[u["number"]]["pt"][0], ROOMS[u["number"]]["pt"][1]
-    fa("SCO", u["level"], x, y, f"smoke/CO alarm, unit {u['number']} (907.2.11, 908.7)")
-    if u["number"] in D.LOFTS:
-        fa("SCO", u["level"], x + 4, y + 4, f"smoke/CO alarm at the loft, unit {u['number']} (907.2.11.1 item 3)")
+    num, lvl = u["number"], u["level"]
+    x, y = clear_of_cooktop(num, lvl, ROOMS[num]["pt"][0], ROOMS[num]["pt"][1])
+    fa("SCO", lvl, x, y, f"smoke/CO alarm, unit {num} (907.2.11, 915)")
+    if num in D.LOFTS:
+        # the loft is the unit's upper story: one alarm on that story (907.2.11.1 item 3), over the
+        # corridor-side half of the unit (halfway from the entry door to the unit center)
+        cx, cy = ROOMS[num]["pt"][0], ROOMS[num]["pt"][1]
+        door = entry_door(num, lvl)
+        lx, ly = ((cx + door[0]) / 2, (cy + door[1]) / 2) if door else (cx, cy)
+        lx, ly = clear_of_cooktop(num, lvl, lx, ly)
+        fa("SCO", LEVEL_ABOVE[lvl], lx, ly, f"smoke/CO alarm on the loft story, unit {num} (907.2.11.1 item 3)")
 
 # -----------------------------------------------------------------------------------------------
 # Power devices in the detailed areas

@@ -57,11 +57,12 @@ def main():
                  f"{num} {s['name']}: {s['count']} x type {s['type']}, work plane {s['workplane_ft']} ft, "
                  f"avg {s['avg_fc']} fc, min {s['min_fc']} fc (target {s['target_fc']} fc)", fname)
         figs.append(fname)
-    e = LT["egress"][0]
-    grid_fig(e["number"], e["grid"], e["em_points"],
-             f"Egress path, corridor {e['number']} on emergency power only: avg {e['avg_fc']} fc, min {e['min_fc']} fc, "
-             f"max/min {e['max_min']} (BC 1008.3: 1 / 0.1 / 40)", "LTG-egress-402.png", em=True)
-    figs.append("LTG-egress-402.png")
+    for num in ("402", "P01"):
+        e = next(x for x in LT["egress"] if x["number"] == num)
+        grid_fig(e["number"], e["grid"], e["em_points"],
+                 f"Egress, {e['name'].lower()} {e['number']} on emergency power only: avg {e['avg_fc']} fc, min "
+                 f"{e['min_fc']} fc, max/min {e['max_min']} (BC 1008.3.5: 1 / 0.1 / 40)", f"LTG-egress-{num}.png", em=True)
+        figs.append(f"LTG-egress-{num}.png")
 
     md = []
     w = md.append
@@ -75,6 +76,13 @@ def main():
       "model. DIALux evo was in the proposal; the hand method replaces its radiosity solution and gives slightly "
       "conservative averages in rooms with dark finishes. The photometric files are generic distributions written for "
       "this study (lighting/ies), to be replaced by the manufacturer's files at submittal.\n")
+    _np = os.path.join(ROOT, "data", "nudges.json")
+    _nl = sum(1 for k in (json.load(open(_np)) if os.path.exists(_np) else {}) if k.startswith(("ltg:", "unit_ltg:")))
+    w(f"Layouts are coordinated with the linked structure, ducts and pipes in the Revit model (COORD-01): {_nl} "
+      "luminaires were moved up to 3 ft to the nearest clear position found by the clash check; the electrical room "
+      "P05 is laid out in two rows over the working spaces and clear of the switchboards (NEC 110.26(D)); the "
+      "mezzanine pendants in 200 hang at 7.5 ft, below the beams; and the L2 corridor 201 ceiling is held at 8.5 ft, "
+      "below the joists. The calculations use the moved positions and heights.\n")
     w("Energy code: 2025 NYCECC, space-by-space method (C405.3.2.2), one method for the whole building. Dwelling "
       "units are outside the allowance (C405.3.2.2 item 2) and meet C405.3.3 instead (100 % high-efficacy luminaires, "
       f"type L at {TYPES['L']['lm'] / TYPES['L']['w']:.0f} lm/W against 45 lm/W). COMcheck-Web was checked for a 2025 "
@@ -104,13 +112,24 @@ def main():
     for f in figs:
         w(f"![{f}](figures/{f})\n")
     w("## Egress lighting (Building Code 1008.3, NEC 700)\n")
-    w("| Path | Luminaires on inverter | Avg fc | Min fc | Max/min | Result |\n|---|---:|---:|---:|---:|---|")
+    w("| Space | Luminaires on the inverter | Avg fc | Min fc | Max/min | Result |\n|---|---:|---:|---:|---:|---|")
     for e in LT["egress"]:
-        w(f"| Corridor {e['number']} | {e['em_count']} | {e['avg_fc']} | {e['min_fc']} | {e['max_min']} | "
-          f"{'complies' if e['complies'] else 'FAILS'} |")
-    w("\nAll corridor and stair luminaires are on the central lighting inverter ELI-1 (UL 924) through emergency "
-      "panel LP-EM, with bi-level sensors that hold 50 % when unoccupied and go to full output on loss of normal power "
-      "(UL 924 control relay). No interreflection is credited for the emergency check.\n")
+        share = "all" if e["em_every"] == 1 else f"every {'second' if e['em_every'] == 2 else 'third'}"
+        w(f"| {e['number']} {e['name']} | {e['em_count']} of {e['count']} ({share}) | {e['avg_fc']} | {e['min_fc']} | "
+          f"{e['max_min']} | {'complies' if e['complies'] else 'FAILS'} |")
+    ent = LT["exterior"]["items"][-1]
+    w("\nThe whole floor of each space is checked as the path of egress, on a grid 1 ft in from the walls, with the "
+      "emergency luminaires alone and no interreflection credit; that is stricter than BC 1008.3.5, which applies "
+      "along the egress path. Emergency luminaires: corridors, the residential lobby, all stairs and the garage, "
+      "electrical room P05 (it holds the service disconnect, BC 1008.3.3 item 1), and every third luminaire in "
+      "retail 108, whose occupant load of 77 (2,303 ft2 at 30 ft2 per person, Table 1004.1.3) is over the 74 allowed "
+      "with one exit (Table 1006.2.1), so two exits and lit aisles are required (BC 1008.3.1). The garage layout was "
+      "tightened from 13 to 30 luminaires so that the emergency check passes everywhere, including the path from "
+      "P05 to stair S3. Wall sconces (type K) on LP-EM light the exterior landings of all "
+      f"{ent['count']} exit doors at street level ({', '.join(ent['doors'])}), including the stair discharge doors "
+      "(BC 1008.3.2 item 5). All of these are fed from the central lighting inverter ELI-1 (UL 924, 90 min) through "
+      "emergency panel LP-EM, with bi-level sensors that hold 50 % when unoccupied and go to full output on loss of "
+      "normal power (UL 924 control relay, C405.2.1.5).\n")
     w("## Exterior lighting, Lighting Zone 2 (Table C405.5.2(2))\n")
     ex = LT["exterior"]
     w("| Area | Basis | Type | Qty | W | Allowance W |\n|---|---|---|---:|---:|---:|")
@@ -124,8 +143,16 @@ def main():
     for s in LT["spaces"]:
         w(f"- {s['number']} {s['name']}: {s['controls']}.")
     w("- Dwelling units: manual dimmers in living areas (C405.2.3), 100 % high efficacy.")
-    w("- Garage entrance: daylight transition zone reduced 50 % sunset to sunrise (C405.2.9).\n")
-    w("## Functional testing checklist (C408.2.3), to be completed by the approved agency\n")
+    w("- Garage entrance: daylight transition zone reduced 50 % sunset to sunrise (C405.2.9).")
+    bm = [s for s in LT["spaces"] if s["number"] in ("301", "401", "501", "105", "108", "109")]
+    bm_ft2 = sum(s["area"] for s in bm)
+    w(f"- Demand-responsive control (C405.2.8): the Group B offices and Group M retail total {bm_ft2:,.0f} ft2, over "
+      "the 10,000 ft2 of exception 1, and the garage is exempt (exception 3). General lighting in "
+      f"{', '.join(s['number'] for s in bm)} (100 % of that area, at least 75 % required) is on the networked "
+      "lighting controls, which take a Con Edison demand-response signal through the building management system and "
+      "dim to 80 % or less of full or trimmed output within 15 minutes, then return to normal at the end of the event "
+      "(C405.2.8.1).\n")
+    w("## Functional testing checklist (C408.3.1), to be completed by the approved agency\n")
     checks = [
         "Occupant sensors: placement and sensitivity cover the whole space; lights go off (or to the setback level) "
         "within 15 minutes of vacancy; manual-on or 50 % auto-on where required.",
@@ -140,6 +167,10 @@ def main():
         "Display lighting on its own control, separate from general lighting.",
         "Exterior: photocell off in daylight; 50 % setback midnight to 6 am; facade/landscape off after closing.",
         "Controlled receptacles (C405.13): marked, and switch off with the occupancy schedule.",
+        "Demand response (C405.2.8.1): a test signal dims the controlled office and retail lighting to 80 % or less "
+        "within 15 minutes, and the lighting returns to its normal settings when the signal ends.",
+        "Emergency lighting: with normal power off at the inverter input, every LP-EM luminaire comes on at full "
+        "output; spot-check 1 fc average and 0.1 fc minimum on the egress paths, including the garage and P05.",
         "Documentation: as-built control zones, sequences and the test report to the owner within 90 days of the "
         "certificate of occupancy.",
     ]

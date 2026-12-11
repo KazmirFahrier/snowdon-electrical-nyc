@@ -1,0 +1,332 @@
+"""Placement list for the Revit build -> data/place.json.
+
+Every element the Revit model needs (luminaires, exit signs, receptacles and connections, fire alarm devices,
+lighting controls, panels and equipment, and one load connection for each circuit that has no modeled device) gets a
+stable key, a family/type, a level, a position, a mounting height and a rotation. Circuits refer to element keys, so
+revit/py/b3_place.py places the elements and revit/py/b4_circuits.py builds the circuits and panel schedules from
+this one file.   Run after panels.py:  python3 calcs/place.py
+"""
+import json
+import math
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+import design as D  # noqa: E402
+import lighting as L  # noqa: E402
+import panels as P  # noqa: E402
+
+ROOT = D.ROOT
+ARCH = D.ARCH
+ROOMS = D.ROOMS
+LT, DEV = P.LT, P.DEV
+FA = DEV["fire_alarm"]
+ELEMS = []
+KEYS = set()
+LINEAR = ("A", "C", "D", "G")
+
+
+_NP = os.path.join(ROOT, "data", "nudges.json")
+NUDGE = json.load(open(_NP)) if os.path.exists(_NP) else {}
+
+
+def el(key, cat, family, typ, level, x, y, off, rot=0.0, **params):
+    assert key not in KEYS, key
+    # coordination moves (calcs/nudges.py); room luminaires are moved in lighting.py and panels in the panel loop
+    n = NUDGE.get(key)
+    if n and not key.startswith(("ltg:", "unit_ltg:", "panel:")) and abs(n["orig"][0] - x) < 0.3 and \
+            abs(n["orig"][1] - y) < 0.3 and abs(n["orig"][2] - off) < 0.3:
+        x, y, off = x + n["d"][0], y + n["d"][1], off + n["d"][2]
+    KEYS.add(key)
+    ELEMS.append(dict(key=key, cat=cat, family=family, type=typ, level=level, x=round(x, 3), y=round(y, 3),
+                      off=round(off, 3), rot=round(rot, 4), params=params))
+
+
+def door_xy(d):
+    loc = d.get("loc") or {}
+    if loc.get("pt"):
+        return loc["pt"][0], loc["pt"][1], loc.get("rot") or 0.0
+    if not d.get("bbox"):
+        return None
+    (x0, y0, _), (x1, y1, _) = d["bbox"]
+    return (x0 + x1) / 2, (y0 + y1) / 2, 0.0
+
+
+def room_dims(num):
+    loops = L.loops_xy(num)
+    xs = [p[0] for p in loops[0]]
+    ys = [p[1] for p in loops[0]]
+    return max(xs) - min(xs), max(ys) - min(ys)
+
+
+def wall_snap(num, x, y):
+    """Nearest point on the room boundary and the rotation that turns the family's +Y toward the room."""
+    best = None
+    for loop in L.loops_xy(num):
+        n = len(loop)
+        for i in range(n):
+            (x0, y0), (x1, y1) = loop[i], loop[(i + 1) % n]
+            dx, dy = x1 - x0, y1 - y0
+            ln = math.hypot(dx, dy)
+            if ln < 0.5:
+                continue
+            t = max(0.0, min(1.0, ((x - x0) * dx + (y - y0) * dy) / (ln * ln)))
+            px, py = x0 + t * dx, y0 + t * dy
+            dist = math.hypot(x - px, y - py)
+            if best is None or dist < best[0]:
+                best = (dist, px, py, dx / ln, dy / ln)
+    _, px, py, ux, uy = best
+    # inward normal: test both sides
+    import numpy as np
+    loops = L.loops_xy(num)
+    nx, ny = -uy, ux
+    if not L.inside(np.array([px + nx * 0.5]), np.array([py + ny * 0.5]), loops)[0]:
+        nx, ny = -nx, -ny
+    return px, py, math.atan2(-nx, ny), (nx, ny), (ux, uy)
+
+
+# ------------------------------------------------------------------------------------------------ luminaires
+EM = P.EM_EVERY
+for s in LT["spaces"]:
+    num, t = s["number"], s["type"]
+    rot = 0.0
+    if t in LINEAR:
+        w, h = room_dims(num)
+        rot = math.pi / 2 if h > w else 0.0
+    for i, (x, y) in enumerate(s["points"]):
+        el(f"ltg:{num}:{i}", "luminaire", "SNW Luminaire", f"Type {t}", s["level"], x, y, s["mount_ft"], rot,
+           SNW_Emergency=1 if num in EM and i % EM[num] == 0 else 0)
+for u in LT["units"]:
+    for i, (x, y) in enumerate(u["points"]):
+        el(f"unit_ltg:{u['number']}:{i}", "luminaire", "SNW Luminaire", f"Type {u['type']}", "L4", x, y, 8.5)
+
+# exit signs over stair doors (all levels) and the exterior exit doors at street level and the garage
+EXITS = []
+for d in ARCH["doors"]:
+    mark = ((d["params"].get("Mark") or [None, ""])[1]) or ""
+    typ = d["type"]
+    stair = re.match(r"^S\d", mark) is not None
+    exterior = d["level"].startswith("L1") and ("Exterior" in typ or "Storefront" in typ or "Store" in d["family"]
+                                                or "Revolving" in d["family"])
+    if not (stair or exterior):
+        continue
+    if door_xy(d) is None:
+        continue
+    x, y, rot = door_xy(d)
+    EXITS.append(dict(level=d["level"], x=x, y=y, rot=rot, mark=mark))
+for k, e in enumerate(EXITS):
+    el(f"exit:{k}", "luminaire", "SNW Luminaire", "Type X", e["level"], e["x"], e["y"], 7.5, e["rot"],
+       SNW_Emergency=1)
+
+# exterior luminaires (LTG-01 exterior allowance): bollards, canopy downlights, entrance sconces
+EXT_GROUPS = {"Pocket park": ("park", "L1 - Block 35", "J", 0.0), "Green roof": ("roof", "Green Roof Hardscape", "J", 0.0),
+              "covered dining": ("canopy", "L1 - Block 35", "B", 9.0), "Bandstand": ("band", "Green Roof Hardscape", "B", 9.0)}
+EXT_KEYS = {}
+for label, (grp, lvl, typ, off) in EXT_GROUPS.items():
+    EXT_KEYS[label] = []
+    for i, (x, y) in enumerate(LT["exterior"]["points"][grp]):
+        k = f"ext:{grp}:{i}"
+        el(k, "luminaire", "SNW Luminaire", f"Type {typ}", lvl, x, y, off)
+        EXT_KEYS[label].append(k)
+EXT_KEYS["entrances"] = []
+ENT_DOORS = set(LT["exterior"]["items"][-1]["doors"])
+for e in [e for e in EXITS if e["mark"] in ENT_DOORS]:
+    k = f"ext:ent:{len(EXT_KEYS['entrances'])}"
+    el(k, "luminaire", "SNW Luminaire", "Type K", e["level"], e["x"], e["y"], 8.0, e["rot"], SNW_Emergency=1)
+    EXT_KEYS["entrances"].append(k)
+
+# ------------------------------------------------------------------------------------------------ devices
+DEV_MAP = {"DUP": ("SNW Wiring Device", "Duplex", 1.5), "GFCI": ("SNW Wiring Device", "GFCI", 1.5),
+           "CDUP": ("SNW Wiring Device", "Controlled", 1.5), "FBOX": ("SNW Wiring Device", "Floor box", 0.0),
+           "EVSE": ("SNW Load Connection", "EVSE", 4.0), "EVCAP": ("SNW Load Connection", "EV-capable box", 5.0),
+           "MOTOR": ("SNW Load Connection", "Motor connection", 2.0), "DISC": ("SNW Load Connection", "Disconnect", 5.0)}
+for i, d in enumerate(DEV["power"]):
+    if d["kind"] == "PANEL":
+        continue
+    if d["kind"] == "JBOX":
+        kitchen = d["circuit"] == "KP-101"
+        fam, typ, off = "SNW Load Connection", "Equipment connection" if kitchen else "Junction box", 2.0 if kitchen else 9.0
+    else:
+        fam, typ, off = DEV_MAP[d["kind"]]
+    rot, x, y = 0.0, d["x"], d["y"]
+    room = d.get("room")
+    if room in ROOMS and d["kind"] in ("DUP", "GFCI", "CDUP", "EVSE", "EVCAP", "DISC"):
+        try:
+            x, y, rot, (nx, ny), _ = wall_snap(room, d["x"], d["y"])
+            if fam == "SNW Load Connection":
+                # surface-mounted boxes: the family body is centered on its origin, so pull it off the wall or
+                # column face by half its depth (COORD-01: EVSE were half inside the garage columns)
+                x, y = x + nx * 0.27, y + ny * 0.27
+        except Exception:
+            rot = 0.0
+    el(f"dev:{i}", "device", fam, typ, d["level"], x, y, off, rot, SNW_DeviceNote=d["note"][:120])
+
+# ------------------------------------------------------------------------------------------------ fire alarm
+FA_OFF = {"SD": 9.0, "HD": 9.0, "SCO": 8.5, "DD": 1.0, "WF": 7.0, "TS": 6.5, "FACP": 2.0, "ANN": 5.0, "BELL": 10.0,
+          "CO": 9.0, "STA": 7.5}
+for i, f in enumerate(FA):
+    el(f"fa:{i}", "fa", "SNW Fire Alarm Device", f["kind"], f["level"], f["x"], f["y"], FA_OFF[f["kind"]], 0.0,
+       SNW_DeviceNote=f["note"][:120])
+
+# ------------------------------------------------------------------------------------------------ lighting controls
+CTRL_DONE = set()
+for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["number"], controls="dimmer") for u in LT["units"]]:
+    num = s["number"]
+    for d in ARCH["doors"]:
+        mark = ((d["params"].get("Mark") or [None, ""])[1]) or ""
+        if not mark.startswith(num) or num in CTRL_DONE or num not in ROOMS:
+            continue
+        if door_xy(d) is None:
+            continue
+        x, y, _ = door_xy(d)
+        try:
+            px, py, rot, (nx, ny), (ux, uy) = wall_snap(num, x, y)
+        except Exception:
+            continue
+        cx, cy = px + ux * 2.5, py + uy * 2.5
+        ctl = s.get("controls", "")
+        if num in [u["number"] for u in LT["units"]] or ctl == "dimmer":
+            typ = "Dimmer"
+        elif ctl.startswith("manual switch"):
+            typ = "Switch"
+        else:
+            typ = "LV station"
+        el(f"ctrl:{num}", "control", "SNW Lighting Control", typ, ROOMS[num]["level"], cx, cy, 4.0, rot,
+           SNW_DeviceNote=ctl[:120])
+        CTRL_DONE.add(num)
+        break
+    ctl = s.get("controls", "")
+    if "occupancy" in ctl and "integral" not in ctl and s.get("points"):
+        n = max(1, math.ceil(ROOMS[num]["area"] / 600.0)) if "zones" in ctl else 1
+        pts = s["points"]
+        for j in range(n):
+            x, y = pts[int((j + 0.5) * len(pts) / n)]
+            el(f"os:{num}:{j}", "control", "SNW Lighting Control", "Occupancy sensor", ROOMS[num]["level"],
+               x + 2.0, y, s.get("mount_ft", 9.0), SNW_DeviceNote=ctl[:120])
+
+# ------------------------------------------------------------------------------------------------ panels
+FAMILY = {"switchboard": "SNW Switchboard MSB", "distribution": "SNW Distribution Switchboard HDP",
+          "panelboard": "SNW Panelboard 3PH", "unit_panel": "SNW Panelboard 1PH",
+          "inverter": "SNW Central Lighting Inverter"}
+PANEL_ROOM = {"MSB": "P05", "MC-R": "P05", "MC-C": "P05", "HDP": "P05", "LP-H": "P05", "MP-H": "P05",
+              "EVP": "P01", "ELI-1": "107", "LP-EM": "107"}
+# E-401: service room layout (y positions along the walls of P05; see E-401 for the 110.26 working spaces)
+P05_LAYOUT = {"MSB": (51.2, -18.0), "HDP": (51.2, -6.0), "MC-R": (68.6, -16.0), "MC-C": (67.4, -7.0),
+              "LP-H": (66.2, -0.8), "MP-H": (66.6, -3.4)}
+PANEL_POS = {}
+PANEL_NUDGE = {"RP-108": (0.0, 2.0)}
+for p in P.PANELS.values():
+    name = p["name"]
+    fam = FAMILY.get(p["family"])
+    if p["family"] == "meter_center":
+        fam = "SNW Meter Center " + name
+    room = PANEL_ROOM.get(name)
+    if room is None:
+        if name.startswith("U-"):
+            room = name[2:]
+        elif p["family"] == "panelboard" and name not in ("RP-H",):
+            room = next(t for t in D.TENANT if t["panel"] == name)["rooms"][0]
+    x, y = P05_LAYOUT.get(name, (p["x"], p["y"]))
+    rot = 0.0
+    if room is not None:
+        x, y, rot, _, _ = wall_snap(room, x, y)
+    # COORD-01: RP-108 moved 2 ft along its wall, clear of the W18x55 spandrel beam (bottom 5.9 ft above the floor)
+    dx, dy = PANEL_NUDGE.get(name, (0.0, 0.0))
+    x, y = x + dx, y + dy
+    n = NUDGE.get(f"panel:{name}")
+    if n and abs(n["orig"][0] - x) < 0.3 and abs(n["orig"][1] - y) < 0.3:
+        x, y = x + n["d"][0], y + n["d"][1]
+    PANEL_POS[name] = (x, y, rot)
+    dist = "120/208 1PH 3W" if p["phases"] == 1 else "120/208 Wye"
+    el(f"panel:{name}", "panel", fam, "Standard", p["level"], x, y, 0.0, rot, panel_name=name, mains=p["bus_a"],
+       mcb=p["mains_a"] if p["mcb"] else 0, aic_ka=p["aic_ka"] or 10, distribution=dist, note=p["note"])
+
+# ------------------------------------------------------------------------------------------------ circuits
+CLASS = {"ltg": "Lighting", "rec": "Power", "hvac": "HVAC", "motor": "HVAC", "kitchen": "Power", "appl": "Power",
+         "ev": "Power", "other": "Other", "feeder": "Power", "pv": "Other", "spare": "Other"}
+LOAD_TYPE = {"ltg": "Allowance", "rec": "Allowance", "hvac": "Equipment connection", "motor": "Motor connection",
+             "kitchen": "Equipment connection", "appl": "Equipment connection", "ev": "EVSE", "other": "Junction box",
+             "feeder": "Equipment connection", "pv": "Equipment connection", "spare": "Allowance"}
+
+
+def load_spot(panel, k, c):
+    """Location for a load connection that stands for a circuit with no modeled device."""
+    desc = c["desc"]
+    m = re.match(r"Stair (S\d)", desc)
+    if m and m.group(1) in ROOMS:
+        r = ROOMS[m.group(1)]
+        return r["level"], r["pt"][0], r["pt"][1], 9.0
+    m = re.match(r"Display track lighting (\d+)", desc)
+    if m:
+        r = ROOMS[m.group(1)]
+        return r["level"], r["pt"][0], r["pt"][1], 10.0
+    if desc.startswith("Exterior:"):
+        return "L1 - Block 43", 60.0 - 3 * k, -32.0, 9.0
+    if "(roof)" in desc or "VRF" in desc:
+        x, y, _ = PANEL_POS[panel]
+        return "R2", x, y, 0.0
+    x, y, rot = PANEL_POS[panel]
+    lvl = P.PANELS[panel]["level"]
+    # a row 3 ft in front of the panel, 1.5 ft apart along the wall
+    nx, ny = -math.sin(rot), math.cos(rot)
+    ux, uy = math.cos(rot), math.sin(rot)
+    row, col = divmod(k, 8)
+    off = (col - 3.5) * 1.5
+    return lvl, x + nx * (3.0 + 1.5 * row) + ux * off, y + ny * (3.0 + 1.5 * row) + uy * off, 1.0
+
+
+CIRCUITS = []
+for p in P.PANELS.values():
+    nload = 0
+    for ci, c in enumerate(p["circuits"]):
+        keys = []
+        for e in c["elems"]:
+            if e["src"] == "ltg":
+                keys.append(f"ltg:{e['space']}:{e['i']}")
+            elif e["src"] == "unit_ltg":
+                keys.append(f"unit_ltg:{e['unit']}:{e['i']}")
+            elif e["src"] == "dev":
+                keys.append(f"dev:{e['i']}")
+            elif e["src"] == "panel":
+                keys.append(f"panel:{e['name']}")
+        if c["desc"].startswith("Exterior:"):
+            keys = next(v for lab, v in EXT_KEYS.items() if lab in c["desc"])
+        if c["kind"] == "spare":
+            CIRCUITS.append(dict(panel=p["name"], n=ci, desc=c["desc"], va=0, poles=c["poles"], a=c["a"],
+                                 volts=c["volts"], kind="spare", prot=c["prot"], note=c["note"], keys=[]))
+            continue
+        if not keys:
+            lvl, x, y, off = load_spot(p["name"], nload, c)
+            k = f"load:{p['name']}:{ci}"
+            el(k, "load", "SNW Load Connection", LOAD_TYPE[c["kind"]], lvl, x, y, off, 0.0,
+               SNW_DeviceNote=c["desc"][:120], Comments="SCHEDULE LOAD")
+            keys = [k]
+            nload += 1
+        for k in keys:
+            e = next(x for x in ELEMS if x["key"] == k)
+            if e["family"] == "SNW Wiring Device":
+                e["params"].update(load_va=round(c["va"] / len(keys), 1))
+            if e["family"] == "SNW Load Connection":
+                e["params"].update(load_va=round(c["va"] / len(keys), 1), volts=c["volts"], poles=c["poles"],
+                                   load_class=CLASS[c["kind"]])
+        CIRCUITS.append(dict(panel=p["name"], n=ci, desc=c["desc"], va=c["va"], poles=c["poles"], a=c["a"],
+                             volts=c["volts"], kind=c["kind"], prot=c["prot"], note=c["note"], keys=keys))
+# exit signs: one LP-EM circuit per level from the modeled signs (replaces the allowance rows in panels.py)
+CIRCUITS = [c for c in CIRCUITS if not c["desc"].startswith("Exit signs")]
+ELEMS[:] = [e for e in ELEMS if not (e["cat"] == "load" and e["params"].get("SNW_DeviceNote", "").startswith("Exit signs"))]
+by_lvl = {}
+for k, e in enumerate(EXITS):
+    by_lvl.setdefault(e["level"], []).append(f"exit:{k}")
+for lvl, keys in sorted(by_lvl.items()):
+    CIRCUITS.append(dict(panel="LP-EM", n=900 + len(CIRCUITS), desc=f"Exit signs {lvl}", va=round(len(keys) * 2 / 0.9),
+                         poles=1, a=20, volts=120, kind="ltg", prot="", note=f"{len(keys)} signs", keys=keys))
+
+OUT = dict(elements=ELEMS, circuits=CIRCUITS,
+           panels=[dict(name=p["name"], fed_from=p["fed_from"], phases=p["phases"], mains=p["bus_a"],
+                        mcb=p["mains_a"], aic_ka=p["aic_ka"], family=p["family"]) for p in P.PANELS.values()])
+if __name__ == "__main__":
+    json.dump(OUT, open(os.path.join(ROOT, "data", "place.json"), "w"), indent=0)
+    from collections import Counter
+    print(Counter(e["cat"] for e in ELEMS), len(CIRCUITS), "circuits,", len(EXITS), "exit signs")
+    print(Counter((e["family"], e["type"]) for e in ELEMS if e["cat"] in ("device", "load", "control")))

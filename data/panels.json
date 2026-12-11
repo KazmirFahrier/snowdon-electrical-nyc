@@ -1,0 +1,9755 @@
+{
+ "panels": [
+  {
+   "name": "MSB",
+   "family": "switchboard",
+   "phases": 3,
+   "mains_a": 2500,
+   "bus_a": 2500,
+   "fed_from": "Con Edison",
+   "level": "Parking",
+   "x": 52.6,
+   "y": -18.0,
+   "rot": 1.5707963267948966,
+   "aic_ka": 200,
+   "note": "main switchboard: Con Ed CT section, 2500 A main fused switch, distribution",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Feeder MC-R",
+     "va": 279988,
+     "poles": 3,
+     "a": 800,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "MC-R"
+      }
+     ],
+     "prot": "",
+     "note": "3 x 4 x 300 Cu, 1/0 EGC",
+     "volts": 208
+    },
+    {
+     "desc": "Feeder MC-C",
+     "va": 232025,
+     "poles": 3,
+     "a": 700,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "MC-C"
+      }
+     ],
+     "prot": "",
+     "note": "2 x 4 x 400 Cu, 1/0 EGC",
+     "volts": 208
+    },
+    {
+     "desc": "Feeder HDP",
+     "va": 324592,
+     "poles": 3,
+     "a": 1000,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "HDP"
+      }
+     ],
+     "prot": "",
+     "note": "3 x 4 x 400 Cu, 2/0 EGC",
+     "volts": 208
+    }
+   ],
+   "connected_va": 836605,
+   "n_circuits": 3
+  },
+  {
+   "name": "MC-R",
+   "family": "meter_center",
+   "phases": 3,
+   "mains_a": 800,
+   "bus_a": 1200,
+   "fed_from": "MSB",
+   "level": "Parking",
+   "x": 64.2,
+   "y": -16.0,
+   "rot": -1.5707963267948966,
+   "aic_ka": 200,
+   "note": "residential meter center, 21 meter positions with unit mains",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Unit 202 panel U-202",
+     "va": 23013,
+     "poles": 2,
+     "a": 125,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-202"
+      }
+     ],
+     "prot": "",
+     "note": "2/0 Cu, 169 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 203 panel U-203",
+     "va": 21718,
+     "poles": 2,
+     "a": 110,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-203"
+      }
+     ],
+     "prot": "",
+     "note": "1/0 Cu, 172 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 204 panel U-204",
+     "va": 23037,
+     "poles": 2,
+     "a": 125,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-204"
+      }
+     ],
+     "prot": "",
+     "note": "1/0 Cu, 157 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 205 panel U-205",
+     "va": 24333,
+     "poles": 2,
+     "a": 125,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-205"
+      }
+     ],
+     "prot": "",
+     "note": "1/0 Cu, 140 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 303 panel U-303",
+     "va": 23014,
+     "poles": 2,
+     "a": 125,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-303"
+      }
+     ],
+     "prot": "",
+     "note": "2/0 Cu, 180 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 304 panel U-304",
+     "va": 21718,
+     "poles": 2,
+     "a": 110,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-304"
+      }
+     ],
+     "prot": "",
+     "note": "2/0 Cu, 183 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 306 panel U-306",
+     "va": 25381,
+     "poles": 2,
+     "a": 125,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-306"
+      }
+     ],
+     "prot": "",
+     "note": "2/0 Cu, 155 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 307 panel U-307",
+     "va": 24333,
+     "poles": 2,
+     "a": 125,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-307"
+      }
+     ],
+     "prot": "",
+     "note": "1/0 Cu, 151 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 308 panel U-308",
+     "va": 21706,
+     "poles": 2,
+     "a": 110,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-308"
+      }
+     ],
+     "prot": "",
+     "note": "1 Cu, 138 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 309 panel U-309",
+     "va": 22926,
+     "poles": 2,
+     "a": 125,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-309"
+      }
+     ],
+     "prot": "",
+     "note": "1 Cu, 119 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 403 panel U-403",
+     "va": 23014,
+     "poles": 2,
+     "a": 125,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-403"
+      }
+     ],
+     "prot": "",
+     "note": "2/0 Cu, 193 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 404 panel U-404",
+     "va": 21718,
+     "poles": 2,
+     "a": 110,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-404"
+      }
+     ],
+     "prot": "",
+     "note": "2/0 Cu, 197 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 405 panel U-405",
+     "va": 26783,
+     "poles": 2,
+     "a": 150,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-405"
+      }
+     ],
+     "prot": "",
+     "note": "3/0 Cu, 177 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 406 panel U-406",
+     "va": 23057,
+     "poles": 2,
+     "a": 125,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-406"
+      }
+     ],
+     "prot": "",
+     "note": "2/0 Cu, 181 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 407 panel U-407",
+     "va": 25381,
+     "poles": 2,
+     "a": 125,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-407"
+      }
+     ],
+     "prot": "",
+     "note": "2/0 Cu, 168 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 408 panel U-408",
+     "va": 24333,
+     "poles": 2,
+     "a": 125,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-408"
+      }
+     ],
+     "prot": "",
+     "note": "2/0 Cu, 164 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 409 panel U-409",
+     "va": 21706,
+     "poles": 2,
+     "a": 110,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-409"
+      }
+     ],
+     "prot": "",
+     "note": "1/0 Cu, 152 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 410 panel U-410",
+     "va": 22928,
+     "poles": 2,
+     "a": 125,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-410"
+      }
+     ],
+     "prot": "",
+     "note": "1 Cu, 132 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 504 panel U-504",
+     "va": 21718,
+     "poles": 2,
+     "a": 110,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-504"
+      }
+     ],
+     "prot": "",
+     "note": "3/0 Cu, 210 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 506 panel U-506",
+     "va": 24333,
+     "poles": 2,
+     "a": 125,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-506"
+      }
+     ],
+     "prot": "",
+     "note": "2/0 Cu, 177 ft",
+     "volts": 208
+    },
+    {
+     "desc": "Unit 507 panel U-507",
+     "va": 24104,
+     "poles": 2,
+     "a": 125,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "U-507"
+      }
+     ],
+     "prot": "",
+     "note": "1/0 Cu, 145 ft",
+     "volts": 208
+    }
+   ],
+   "connected_va": 490254,
+   "n_circuits": 21
+  },
+  {
+   "name": "MC-C",
+   "family": "meter_center",
+   "phases": 3,
+   "mains_a": 700,
+   "bus_a": 800,
+   "fed_from": "MSB",
+   "level": "Parking",
+   "x": 64.6,
+   "y": -6.0,
+   "rot": -1.5707963267948966,
+   "aic_ka": 100,
+   "note": "commercial meter center, 7 tenant meter positions",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Retail tenant panel RP-105",
+     "va": 17419,
+     "poles": 3,
+     "a": 50,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "RP-105"
+      }
+     ],
+     "prot": "",
+     "note": "4 Cu",
+     "volts": 208
+    },
+    {
+     "desc": "Retail tenant panel RP-108",
+     "va": 26257,
+     "poles": 3,
+     "a": 80,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "RP-108"
+      }
+     ],
+     "prot": "",
+     "note": "4 Cu",
+     "volts": 208
+    },
+    {
+     "desc": "Retail tenant panel RP-109",
+     "va": 14742,
+     "poles": 3,
+     "a": 45,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "RP-109"
+      }
+     ],
+     "prot": "",
+     "note": "4 Cu",
+     "volts": 208
+    },
+    {
+     "desc": "Office tenant panel OP-301",
+     "va": 25365,
+     "poles": 3,
+     "a": 80,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "OP-301"
+      }
+     ],
+     "prot": "",
+     "note": "1 Cu",
+     "volts": 208
+    },
+    {
+     "desc": "Office tenant panel OP-401",
+     "va": 24875,
+     "poles": 3,
+     "a": 70,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "OP-401"
+      }
+     ],
+     "prot": "",
+     "note": "1 Cu",
+     "volts": 208
+    },
+    {
+     "desc": "Office tenant panel OP-501",
+     "va": 23482,
+     "poles": 3,
+     "a": 70,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "OP-501"
+      }
+     ],
+     "prot": "",
+     "note": "1 Cu",
+     "volts": 208
+    },
+    {
+     "desc": "Restaurant tenant panel KP-101",
+     "va": 99885,
+     "poles": 3,
+     "a": 300,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "KP-101"
+      }
+     ],
+     "prot": "",
+     "note": "600 Cu",
+     "volts": 208
+    }
+   ],
+   "connected_va": 232025,
+   "n_circuits": 7
+  },
+  {
+   "name": "HDP",
+   "family": "distribution",
+   "phases": 3,
+   "mains_a": 1000,
+   "bus_a": 1200,
+   "fed_from": "MSB",
+   "level": "Parking",
+   "x": 52.6,
+   "y": -5.0,
+   "rot": 1.5707963267948966,
+   "aic_ka": 200,
+   "note": "house distribution panel (fusible), CT-metered house service",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Panel EVP",
+     "va": 144000,
+     "poles": 3,
+     "a": 450,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "EVP"
+      }
+     ],
+     "prot": "",
+     "note": "600 Cu",
+     "volts": 208
+    },
+    {
+     "desc": "Panel LP-H",
+     "va": 37978,
+     "poles": 3,
+     "a": 110,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "LP-H"
+      }
+     ],
+     "prot": "",
+     "note": "2 Cu",
+     "volts": 208
+    },
+    {
+     "desc": "Panel MP-H",
+     "va": 46632,
+     "poles": 3,
+     "a": 150,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "MP-H"
+      }
+     ],
+     "prot": "",
+     "note": "1 Cu",
+     "volts": 208
+    },
+    {
+     "desc": "Panel RP-H",
+     "va": 23625,
+     "poles": 3,
+     "a": 70,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "RP-H"
+      }
+     ],
+     "prot": "",
+     "note": "3 Cu",
+     "volts": 208
+    },
+    {
+     "desc": "Panel ELI-1",
+     "va": 7500,
+     "poles": 3,
+     "a": 30,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "ELI-1"
+      }
+     ],
+     "prot": "",
+     "note": "6 Cu",
+     "volts": 208
+    },
+    {
+     "desc": "PV inverter INV-1, 10 kW (source, 705.12(B)(3)(2))",
+     "va": 0,
+     "poles": 3,
+     "a": 35,
+     "kind": "pv",
+     "elems": [],
+     "prot": "",
+     "note": "backfed breaker at the far end of the HDP bus, load side of the house meter; 120 % rule",
+     "volts": 208
+    },
+    {
+     "desc": "Elevator 1 hydraulic pump, 30 hp, via fused disconnect",
+     "va": 31703,
+     "poles": 3,
+     "a": 175,
+     "kind": "motor",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 31
+      }
+     ],
+     "prot": "",
+     "note": "1/0 Cu, 430.22; 175 A Class J time-delay (430.52); 620.51; 620.62 selective",
+     "volts": 208
+    },
+    {
+     "desc": "Elevator 2 hydraulic pump, 30 hp, via fused disconnect",
+     "va": 31703,
+     "poles": 3,
+     "a": 175,
+     "kind": "motor",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 32
+      }
+     ],
+     "prot": "",
+     "note": "2 Cu, 430.22; 175 A Class J time-delay (430.52); 620.51; 620.62 selective",
+     "volts": 208
+    }
+   ],
+   "connected_va": 323141,
+   "n_circuits": 8
+  },
+  {
+   "name": "LP-H",
+   "family": "panelboard",
+   "phases": 3,
+   "mains_a": 110,
+   "bus_a": 110,
+   "fed_from": "HDP",
+   "level": "Parking",
+   "x": 65.6,
+   "y": -0.4,
+   "rot": -1.5707963267948966,
+   "aic_ka": 14,
+   "note": "",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting P02 Machine RM",
+     "va": 58,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "P02",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "P02",
+       "i": 1
+      }
+     ],
+     "prot": "",
+     "note": "manual switch",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting P03 Machine RM",
+     "va": 58,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "P03",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "P03",
+       "i": 1
+      }
+     ],
+     "prot": "",
+     "note": "manual switch",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting P04 Storage",
+     "va": 29,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "P04",
+       "i": 0
+      }
+     ],
+     "prot": "",
+     "note": "occupancy sensor",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 107 Utility",
+     "va": 116,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "107",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "107",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "107",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "107",
+       "i": 3
+      }
+     ],
+     "prot": "",
+     "note": "manual switch",
+     "volts": 120
+    },
+    {
+     "desc": "Exterior: Pocket park 104 (plaza)",
+     "va": 147,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "",
+     "note": "astronomical time switch + photocell",
+     "volts": 120
+    },
+    {
+     "desc": "Exterior: Green roof hardscape R100 (plaza)",
+     "va": 306,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "",
+     "note": "astronomical time switch + photocell",
+     "volts": 120
+    },
+    {
+     "desc": "Exterior: Outdoor covered dining 103",
+     "va": 156,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "",
+     "note": "astronomical time switch + photocell",
+     "volts": 120
+    },
+    {
+     "desc": "Exterior: Bandstand R101 (canopy)",
+     "va": 156,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "",
+     "note": "astronomical time switch + photocell",
+     "volts": 120
+    },
+    {
+     "desc": "GFCI receptacles P01 (1)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 16
+      },
+      {
+       "src": "dev",
+       "i": 17
+      },
+      {
+       "src": "dev",
+       "i": 18
+      },
+      {
+       "src": "dev",
+       "i": 19
+      },
+      {
+       "src": "dev",
+       "i": 20
+      },
+      {
+       "src": "dev",
+       "i": 21
+      }
+     ],
+     "prot": "GFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "GFCI receptacles P01 (2)",
+     "va": 900,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 22
+      },
+      {
+       "src": "dev",
+       "i": 23
+      },
+      {
+       "src": "dev",
+       "i": 24
+      },
+      {
+       "src": "dev",
+       "i": 25
+      },
+      {
+       "src": "dev",
+       "i": 26
+      }
+     ],
+     "prot": "GFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Telecom room: equipment racks, BDA head end",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "continuous",
+     "volts": 120
+    },
+    {
+     "desc": "Access control and intercom power supplies",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "continuous",
+     "volts": 120
+    },
+    {
+     "desc": "Elevator 1 car lights, fan and car-top receptacle",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "620.22(A); lockable disconnect in machine room P02 (620.53); GFCI receptacle device, lighting not on its load side (620.6)",
+     "volts": 120
+    },
+    {
+     "desc": "Elevator 1 machine room P02 lighting and receptacle",
+     "va": 900,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "620.23(A); GFCI receptacle (620.6)",
+     "volts": 120
+    },
+    {
+     "desc": "Elevator 1 pit lighting and receptacle",
+     "va": 900,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "620.24(A); GFCI receptacle, light switch at the pit ladder (620.24(B))",
+     "volts": 120
+    },
+    {
+     "desc": "Elevator 2 car lights, fan and car-top receptacle",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "620.22(A); lockable disconnect in machine room P03 (620.53); GFCI receptacle device, lighting not on its load side (620.6)",
+     "volts": 120
+    },
+    {
+     "desc": "Elevator 2 machine room P03 lighting and receptacle",
+     "va": 900,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "620.23(A); GFCI receptacle (620.6)",
+     "volts": 120
+    },
+    {
+     "desc": "Elevator 2 pit lighting and receptacle",
+     "va": 900,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "620.24(A); GFCI receptacle, light switch at the pit ladder (620.24(B))",
+     "volts": 120
+    },
+    {
+     "desc": "Elevator machine room ductless cooling MR-1",
+     "va": 2400,
+     "poles": 2,
+     "a": 20,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Elevator machine room ductless cooling MR-2",
+     "va": 2400,
+     "poles": 2,
+     "a": 20,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "House receptacles: corridors and roof service (1)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "House receptacles: corridors and roof service (2)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "House receptacles: corridors and roof service (3)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "House receptacles: corridors and roof service (4)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "House receptacles: corridors and roof service (5)",
+     "va": 900,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Roof bandstand receptacles (1)",
+     "va": 540,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.8(B)(3); weather-resistant, in-use covers (406.9(B))",
+     "volts": 120
+    },
+    {
+     "desc": "Roof bandstand receptacles (2)",
+     "va": 540,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.8(B)(3); weather-resistant, in-use covers (406.9(B))",
+     "volts": 120
+    },
+    {
+     "desc": "Roof bandstand event power",
+     "va": 3600,
+     "poles": 2,
+     "a": 30,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "2-pole GFCI breaker, 210.8(B)(3); in-use cover (406.9(B))",
+     "volts": 208
+    }
+   ],
+   "connected_va": 26706,
+   "n_circuits": 28
+  },
+  {
+   "name": "MP-H",
+   "family": "panelboard",
+   "phases": 3,
+   "mains_a": 150,
+   "bus_a": 150,
+   "fed_from": "HDP",
+   "level": "Parking",
+   "x": 62.0,
+   "y": 1.7,
+   "rot": 3.141592653589793,
+   "aic_ka": 22,
+   "note": "",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Garage exhaust fan EF-1",
+     "va": 6016,
+     "poles": 3,
+     "a": 30,
+     "kind": "motor",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 27
+      }
+     ],
+     "prot": "",
+     "note": "5 hp, 16.7 A (T430.250)",
+     "volts": 208
+    },
+    {
+     "desc": "Garage exhaust fan EF-2",
+     "va": 6016,
+     "poles": 3,
+     "a": 30,
+     "kind": "motor",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 28
+      }
+     ],
+     "prot": "",
+     "note": "5 hp, 16.7 A (T430.250)",
+     "volts": 208
+    },
+    {
+     "desc": "Domestic water booster pump set (duplex, 7.5 hp each)",
+     "va": 8718,
+     "poles": 3,
+     "a": 60,
+     "kind": "motor",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 29
+      }
+     ],
+     "prot": "",
+     "note": "one pump running; control panel",
+     "volts": 208
+    },
+    {
+     "desc": "Sump / ejector pump control panel (duplex, 2 hp each)",
+     "va": 2702,
+     "poles": 3,
+     "a": 20,
+     "kind": "motor",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 30
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Corridor make-up air ERV",
+     "va": 3000,
+     "poles": 3,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Unit heater UH-1, 3 kW (stairs, vestibules)",
+     "va": 3000,
+     "poles": 2,
+     "a": 20,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "220.51",
+     "volts": 208
+    },
+    {
+     "desc": "Unit heater UH-2, 3 kW (stairs, vestibules)",
+     "va": 3000,
+     "poles": 2,
+     "a": 20,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "220.51",
+     "volts": 208
+    },
+    {
+     "desc": "Unit heater UH-3, 3 kW (stairs, vestibules)",
+     "va": 3000,
+     "poles": 2,
+     "a": 20,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "220.51",
+     "volts": 208
+    },
+    {
+     "desc": "Unit heater UH-4, 3 kW (stairs, vestibules)",
+     "va": 3000,
+     "poles": 2,
+     "a": 20,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "220.51",
+     "volts": 208
+    },
+    {
+     "desc": "Unit heater UH-5, 3 kW (stairs, vestibules)",
+     "va": 3000,
+     "poles": 2,
+     "a": 20,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "220.51",
+     "volts": 208
+    },
+    {
+     "desc": "Unit heater UH-6, 3 kW (stairs, vestibules)",
+     "va": 3000,
+     "poles": 2,
+     "a": 20,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "220.51",
+     "volts": 208
+    },
+    {
+     "desc": "Spare",
+     "va": 0,
+     "poles": 3,
+     "a": 20,
+     "kind": "spare",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    }
+   ],
+   "connected_va": 44452,
+   "n_circuits": 12
+  },
+  {
+   "name": "EVP",
+   "family": "panelboard",
+   "phases": 3,
+   "mains_a": 450,
+   "bus_a": 600,
+   "fed_from": "HDP",
+   "level": "Parking",
+   "x": 40.0,
+   "y": -22.0,
+   "rot": 0.0,
+   "aic_ka": 42,
+   "note": "EV charging panel, garage",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "EV-capable space P06",
+     "va": 7200,
+     "poles": 2,
+     "a": 40,
+     "kind": "ev",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 4
+      }
+     ],
+     "prot": "",
+     "note": "capacity, raceway and box only (LL55/2024)",
+     "volts": 208
+    },
+    {
+     "desc": "EV-capable space P11",
+     "va": 7200,
+     "poles": 2,
+     "a": 40,
+     "kind": "ev",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 5
+      }
+     ],
+     "prot": "",
+     "note": "capacity, raceway and box only (LL55/2024)",
+     "volts": 208
+    },
+    {
+     "desc": "EV-capable space P05",
+     "va": 7200,
+     "poles": 2,
+     "a": 40,
+     "kind": "ev",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 6
+      }
+     ],
+     "prot": "",
+     "note": "capacity, raceway and box only (LL55/2024)",
+     "volts": 208
+    },
+    {
+     "desc": "EV-capable space P12",
+     "va": 7200,
+     "poles": 2,
+     "a": 40,
+     "kind": "ev",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 7
+      }
+     ],
+     "prot": "",
+     "note": "capacity, raceway and box only (LL55/2024)",
+     "volts": 208
+    },
+    {
+     "desc": "EV-capable space P13",
+     "va": 7200,
+     "poles": 2,
+     "a": 40,
+     "kind": "ev",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 8
+      }
+     ],
+     "prot": "",
+     "note": "capacity, raceway and box only (LL55/2024)",
+     "volts": 208
+    },
+    {
+     "desc": "EV-capable space P04",
+     "va": 7200,
+     "poles": 2,
+     "a": 40,
+     "kind": "ev",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 9
+      }
+     ],
+     "prot": "",
+     "note": "capacity, raceway and box only (LL55/2024)",
+     "volts": 208
+    },
+    {
+     "desc": "EV-capable space P03",
+     "va": 7200,
+     "poles": 2,
+     "a": 40,
+     "kind": "ev",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 10
+      }
+     ],
+     "prot": "",
+     "note": "capacity, raceway and box only (LL55/2024)",
+     "volts": 208
+    },
+    {
+     "desc": "EV-capable space P14",
+     "va": 7200,
+     "poles": 2,
+     "a": 40,
+     "kind": "ev",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 11
+      }
+     ],
+     "prot": "",
+     "note": "capacity, raceway and box only (LL55/2024)",
+     "volts": 208
+    },
+    {
+     "desc": "EV-capable space P15",
+     "va": 7200,
+     "poles": 2,
+     "a": 40,
+     "kind": "ev",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 12
+      }
+     ],
+     "prot": "",
+     "note": "capacity, raceway and box only (LL55/2024)",
+     "volts": 208
+    },
+    {
+     "desc": "EV-capable space P16",
+     "va": 7200,
+     "poles": 2,
+     "a": 40,
+     "kind": "ev",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 13
+      }
+     ],
+     "prot": "",
+     "note": "capacity, raceway and box only (LL55/2024)",
+     "volts": 208
+    },
+    {
+     "desc": "EV-capable space P02",
+     "va": 7200,
+     "poles": 2,
+     "a": 40,
+     "kind": "ev",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 14
+      }
+     ],
+     "prot": "",
+     "note": "capacity, raceway and box only (LL55/2024)",
+     "volts": 208
+    },
+    {
+     "desc": "EV-capable space P17",
+     "va": 7200,
+     "poles": 2,
+     "a": 40,
+     "kind": "ev",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 15
+      }
+     ],
+     "prot": "",
+     "note": "capacity, raceway and box only (LL55/2024)",
+     "volts": 208
+    },
+    {
+     "desc": "EVSE P10",
+     "va": 7200,
+     "poles": 2,
+     "a": 40,
+     "kind": "ev",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 0
+      }
+     ],
+     "prot": "",
+     "note": "Level 2, 625.40 individual branch circuit",
+     "volts": 208
+    },
+    {
+     "desc": "EVSE P09",
+     "va": 7200,
+     "poles": 2,
+     "a": 40,
+     "kind": "ev",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 1
+      }
+     ],
+     "prot": "",
+     "note": "Level 2, 625.40 individual branch circuit",
+     "volts": 208
+    },
+    {
+     "desc": "EVSE P08",
+     "va": 7200,
+     "poles": 2,
+     "a": 40,
+     "kind": "ev",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 2
+      }
+     ],
+     "prot": "",
+     "note": "Level 2, 625.40 individual branch circuit",
+     "volts": 208
+    },
+    {
+     "desc": "EVSE P07",
+     "va": 7200,
+     "poles": 2,
+     "a": 40,
+     "kind": "ev",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 3
+      }
+     ],
+     "prot": "",
+     "note": "Level 2, 625.40 individual branch circuit",
+     "volts": 208
+    }
+   ],
+   "connected_va": 115200,
+   "n_circuits": 16
+  },
+  {
+   "name": "RP-H",
+   "family": "panelboard",
+   "phases": 3,
+   "mains_a": 70,
+   "bus_a": 100,
+   "fed_from": "HDP",
+   "level": "R2",
+   "x": 50.0,
+   "y": 10.0,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "roof panel, common-area heat pumps",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Common-area VRF heat pump HP-C1, 6 ton",
+     "va": 10500,
+     "poles": 3,
+     "a": 60,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "MCA 36.4 A (assumed)",
+     "volts": 208
+    },
+    {
+     "desc": "Common-area VRF heat pump HP-C2, 6 ton",
+     "va": 10500,
+     "poles": 3,
+     "a": 60,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "MCA 36.4 A (assumed)",
+     "volts": 208
+    },
+    {
+     "desc": "Roof service receptacles (GFCI, 210.63)",
+     "va": 360,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "",
+     "volts": 120
+    }
+   ],
+   "connected_va": 21360,
+   "n_circuits": 3
+  },
+  {
+   "name": "ELI-1",
+   "family": "inverter",
+   "phases": 3,
+   "mains_a": 30,
+   "bus_a": 30,
+   "fed_from": "HDP",
+   "level": "L1 - Block 37",
+   "x": 8.0,
+   "y": 32.0,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "central lighting inverter, UL 924, 6 kVA, 90 min (BC 2702, NEC 700.12(C))",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Emergency lighting panel LP-EM (inverter output)",
+     "va": 6000,
+     "poles": 3,
+     "a": 30,
+     "kind": "feeder",
+     "elems": [
+      {
+       "src": "panel",
+       "name": "LP-EM"
+      }
+     ],
+     "prot": "",
+     "note": "30 A Class J output fuse; 2:1 over the LP-EM 15 A Class J (700.32)",
+     "volts": 208
+    }
+   ],
+   "connected_va": 6000,
+   "n_circuits": 1
+  },
+  {
+   "name": "LP-EM",
+   "family": "panelboard",
+   "phases": 3,
+   "mains_a": 30,
+   "bus_a": 100,
+   "fed_from": "ELI-1",
+   "level": "L1 - Block 37",
+   "x": 8.0,
+   "y": 26.8,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "emergency lighting panel on the inverter output (700.10 separation); fusible, 15 A Class J branch fuses, selectively coordinated with the 30 A Class J inverter output fuse (700.32)",
+   "mcb": false,
+   "circuits": [
+    {
+     "desc": "Lighting P01 Parking Garage (1)",
+     "va": 1182,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 7
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 8
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 9
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 10
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 11
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 12
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 13
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 14
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 15
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 16
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 17
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 18
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 19
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 20
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 21
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 22
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 23
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 24
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 25
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 26
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 27
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting P01 Parking Garage (2)",
+     "va": 84,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 28
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 29
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting P05 Utility",
+     "va": 202,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "P05",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "P05",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "P05",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "P05",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "P05",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "P05",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "P05",
+       "i": 6
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 106 Residential Lobby",
+     "va": 169,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "106",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "106",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "106",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "106",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "106",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "106",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "106",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "106",
+       "i": 7
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 108 Commercial/Retail (egress)",
+     "va": 340,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 9
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 12
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 15
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 18
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 21
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 24
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 201 Corridor",
+     "va": 178,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "201",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "201",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "201",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "201",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "201",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "201",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "201",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "201",
+       "i": 7
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 302 Corridor",
+     "va": 133,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "302",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "302",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "302",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "302",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "302",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "302",
+       "i": 5
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 402 Corridor",
+     "va": 178,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "402",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "402",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "402",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "402",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "402",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "402",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "402",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "402",
+       "i": 7
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 502 Corridor",
+     "va": 178,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "502",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "502",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "502",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "502",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "502",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "502",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "502",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "502",
+       "i": 7
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120
+    },
+    {
+     "desc": "Stair S1 lighting, all landings (typical-floor reference)",
+     "va": 311,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "",
+     "note": "egress lighting, bi-level sensors",
+     "volts": 120
+    },
+    {
+     "desc": "Stair S2 lighting, all landings (typical-floor reference)",
+     "va": 311,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "",
+     "note": "egress lighting, bi-level sensors",
+     "volts": 120
+    },
+    {
+     "desc": "Stair S3 lighting, all landings (typical-floor reference)",
+     "va": 267,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "",
+     "note": "egress lighting, bi-level sensors",
+     "volts": 120
+    },
+    {
+     "desc": "Exterior: Building entrances and exit landings (15 doors, 61 ft of door width)",
+     "va": 267,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "",
+     "note": "astronomical time switch + photocell; exit landings, BC 1008.3.2 item 5",
+     "volts": 120
+    },
+    {
+     "desc": "Exit signs Parking",
+     "va": 13,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "",
+     "note": "6 edge-lit LED signs",
+     "volts": 120
+    },
+    {
+     "desc": "Exit signs L1",
+     "va": 18,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "",
+     "note": "8 edge-lit LED signs",
+     "volts": 120
+    },
+    {
+     "desc": "Exit signs L2",
+     "va": 9,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "",
+     "note": "4 edge-lit LED signs",
+     "volts": 120
+    },
+    {
+     "desc": "Exit signs L3",
+     "va": 9,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "",
+     "note": "4 edge-lit LED signs",
+     "volts": 120
+    },
+    {
+     "desc": "Exit signs L4",
+     "va": 9,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "",
+     "note": "4 edge-lit LED signs",
+     "volts": 120
+    },
+    {
+     "desc": "Exit signs L5",
+     "va": 9,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "",
+     "note": "4 edge-lit LED signs",
+     "volts": 120
+    }
+   ],
+   "connected_va": 3867,
+   "n_circuits": 19
+  },
+  {
+   "name": "U-202",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 125,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L2",
+   "x": -20.77,
+   "y": 0.5,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 202",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 378,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 378,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 1",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 2",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 3",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 2.0 ton (roof)",
+     "va": 4000,
+     "poles": 2,
+     "a": 35,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 166 ft, VD 1.4 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 38672,
+   "n_circuits": 19
+  },
+  {
+   "name": "U-203",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 110,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L2",
+   "x": -21.74,
+   "y": 9.71,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 203",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 267,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 267,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 1",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 2",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 1.5 ton (roof)",
+     "va": 3000,
+     "poles": 2,
+     "a": 30,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 169 ft, VD 1.7 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 36370,
+   "n_circuits": 18
+  },
+  {
+   "name": "U-204",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 125,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L2",
+   "x": -6.06,
+   "y": 10.26,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 204",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 386,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 386,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 1",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 2",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 3",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 2.0 ton (roof)",
+     "va": 4000,
+     "poles": 2,
+     "a": 35,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 154 ft, VD 1.3 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 38688,
+   "n_circuits": 19
+  },
+  {
+   "name": "U-205",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 125,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L2",
+   "x": 10.43,
+   "y": 9.46,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 205",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 497,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 497,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 1",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 2",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 3",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 2.5 ton (roof)",
+     "va": 5000,
+     "poles": 2,
+     "a": 45,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 137 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 39910,
+   "n_circuits": 19
+  },
+  {
+   "name": "U-303",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 125,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L3",
+   "x": -20.77,
+   "y": 0.5,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 303",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 378,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 378,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 1",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 2",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 3",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 2.0 ton (roof)",
+     "va": 4000,
+     "poles": 2,
+     "a": 35,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 155 ft, VD 1.3 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 38672,
+   "n_circuits": 19
+  },
+  {
+   "name": "U-304",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 110,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L3",
+   "x": -21.74,
+   "y": 9.71,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 304",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 267,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 267,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 1",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 2",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 1.5 ton (roof)",
+     "va": 3000,
+     "poles": 2,
+     "a": 30,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 158 ft, VD 1.6 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 36370,
+   "n_circuits": 18
+  },
+  {
+   "name": "U-306",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 125,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L3",
+   "x": 4.1,
+   "y": 0.5,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 306",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 515,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 515,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 1",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 2",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 3",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 3.0 ton (roof)",
+     "va": 6000,
+     "poles": 2,
+     "a": 60,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 36.1 A, MOCP 60 A (assumed nameplate); 130 ft, VD 1.7 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 40946,
+   "n_circuits": 19
+  },
+  {
+   "name": "U-307",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 125,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L3",
+   "x": 10.43,
+   "y": 9.46,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 307",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 497,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 497,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 1",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 2",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 3",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 2.5 ton (roof)",
+     "va": 5000,
+     "poles": 2,
+     "a": 45,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 126 ft, VD 1.4 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 39910,
+   "n_circuits": 19
+  },
+  {
+   "name": "U-308",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 110,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L3",
+   "x": 42.75,
+   "y": -21.17,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 308",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 262,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 262,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 1",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 2",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 1.5 ton (roof)",
+     "va": 3000,
+     "poles": 2,
+     "a": 30,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 113 ft, VD 1.7 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 36360,
+   "n_circuits": 18
+  },
+  {
+   "name": "U-309",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 125,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L3",
+   "x": 42.74,
+   "y": 9.71,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 309",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 345,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 345,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 1",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 2",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 2.0 ton (roof)",
+     "va": 4000,
+     "poles": 2,
+     "a": 35,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 94 ft, VD 1.9 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 37526,
+   "n_circuits": 18
+  },
+  {
+   "name": "U-403",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 125,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L4",
+   "x": -20.77,
+   "y": 0.5,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 403",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 80,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "unit_ltg",
+       "unit": "403",
+       "i": 0
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "403",
+       "i": 1
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "403",
+       "i": 2
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "403",
+       "i": 3
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 100,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "unit_ltg",
+       "unit": "403",
+       "i": 4
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "403",
+       "i": 5
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "403",
+       "i": 6
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "403",
+       "i": 7
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "403",
+       "i": 8
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 403 (1)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 131
+      },
+      {
+       "src": "dev",
+       "i": 132
+      },
+      {
+       "src": "dev",
+       "i": 133
+      },
+      {
+       "src": "dev",
+       "i": 134
+      },
+      {
+       "src": "dev",
+       "i": 135
+      },
+      {
+       "src": "dev",
+       "i": 136
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 403 (2)",
+     "va": 540,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 137
+      },
+      {
+       "src": "dev",
+       "i": 138
+      },
+      {
+       "src": "dev",
+       "i": 139
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 2.0 ton (roof)",
+     "va": 4000,
+     "poles": 2,
+     "a": 35,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 142 ft, VD 1.9 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 215
+      }
+     ],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 36476,
+   "n_circuits": 18
+  },
+  {
+   "name": "U-404",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 110,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L4",
+   "x": -21.74,
+   "y": 9.71,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 404",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 40,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "unit_ltg",
+       "unit": "404",
+       "i": 0
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "404",
+       "i": 1
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 60,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "unit_ltg",
+       "unit": "404",
+       "i": 2
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "404",
+       "i": 3
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "404",
+       "i": 4
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 404 (1)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 141
+      },
+      {
+       "src": "dev",
+       "i": 142
+      },
+      {
+       "src": "dev",
+       "i": 143
+      },
+      {
+       "src": "dev",
+       "i": 144
+      },
+      {
+       "src": "dev",
+       "i": 145
+      },
+      {
+       "src": "dev",
+       "i": 146
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 404 (2)",
+     "va": 360,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 147
+      },
+      {
+       "src": "dev",
+       "i": 148
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 1.5 ton (roof)",
+     "va": 3000,
+     "poles": 2,
+     "a": 30,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 145 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 218
+      }
+     ],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 35216,
+   "n_circuits": 18
+  },
+  {
+   "name": "U-405",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 150,
+   "bus_a": 225,
+   "fed_from": "MC-R",
+   "level": "L4",
+   "x": -5.46,
+   "y": 1.24,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 405",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 60,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "unit_ltg",
+       "unit": "405",
+       "i": 0
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "405",
+       "i": 1
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "405",
+       "i": 2
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 60,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "unit_ltg",
+       "unit": "405",
+       "i": 3
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "405",
+       "i": 4
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "405",
+       "i": 5
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 405 (1)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 150
+      },
+      {
+       "src": "dev",
+       "i": 151
+      },
+      {
+       "src": "dev",
+       "i": 152
+      },
+      {
+       "src": "dev",
+       "i": 153
+      },
+      {
+       "src": "dev",
+       "i": 154
+      },
+      {
+       "src": "dev",
+       "i": 155
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 405 (2)",
+     "va": 360,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 156
+      },
+      {
+       "src": "dev",
+       "i": 157
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 3.5 ton (roof)",
+     "va": 7000,
+     "poles": 2,
+     "a": 60,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 42.1 A, MOCP 60 A (assumed nameplate); 126 ft, VD 1.9 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 39236,
+   "n_circuits": 18
+  },
+  {
+   "name": "U-406",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 125,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L4",
+   "x": -5.98,
+   "y": 10.26,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 406",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 40,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "unit_ltg",
+       "unit": "406",
+       "i": 0
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "406",
+       "i": 1
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 40,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "unit_ltg",
+       "unit": "406",
+       "i": 2
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "406",
+       "i": 3
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 406 (1)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 159
+      },
+      {
+       "src": "dev",
+       "i": 160
+      },
+      {
+       "src": "dev",
+       "i": 161
+      },
+      {
+       "src": "dev",
+       "i": 162
+      },
+      {
+       "src": "dev",
+       "i": 163
+      },
+      {
+       "src": "dev",
+       "i": 164
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 406 (2)",
+     "va": 540,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 165
+      },
+      {
+       "src": "dev",
+       "i": 166
+      },
+      {
+       "src": "dev",
+       "i": 167
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 2.0 ton (roof)",
+     "va": 4000,
+     "poles": 2,
+     "a": 35,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 130 ft, VD 1.8 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 36376,
+   "n_circuits": 18
+  },
+  {
+   "name": "U-407",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 125,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L4",
+   "x": 4.1,
+   "y": 0.5,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 407",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 100,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "unit_ltg",
+       "unit": "407",
+       "i": 0
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "407",
+       "i": 1
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "407",
+       "i": 2
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "407",
+       "i": 3
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "407",
+       "i": 4
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 120,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "unit_ltg",
+       "unit": "407",
+       "i": 5
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "407",
+       "i": 6
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "407",
+       "i": 7
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "407",
+       "i": 8
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "407",
+       "i": 9
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "407",
+       "i": 10
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 407 (1)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 169
+      },
+      {
+       "src": "dev",
+       "i": 170
+      },
+      {
+       "src": "dev",
+       "i": 171
+      },
+      {
+       "src": "dev",
+       "i": 172
+      },
+      {
+       "src": "dev",
+       "i": 173
+      },
+      {
+       "src": "dev",
+       "i": 174
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 407 (2)",
+     "va": 720,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 175
+      },
+      {
+       "src": "dev",
+       "i": 176
+      },
+      {
+       "src": "dev",
+       "i": 177
+      },
+      {
+       "src": "dev",
+       "i": 178
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 3.0 ton (roof)",
+     "va": 6000,
+     "poles": 2,
+     "a": 60,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 36.1 A, MOCP 60 A (assumed nameplate); 117 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 214
+      }
+     ],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 38696,
+   "n_circuits": 18
+  },
+  {
+   "name": "U-408",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 125,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L4",
+   "x": 10.43,
+   "y": 9.46,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 408",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 100,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "unit_ltg",
+       "unit": "408",
+       "i": 0
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "408",
+       "i": 1
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "408",
+       "i": 2
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "408",
+       "i": 3
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "408",
+       "i": 4
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 100,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "unit_ltg",
+       "unit": "408",
+       "i": 5
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "408",
+       "i": 6
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "408",
+       "i": 7
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "408",
+       "i": 8
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "408",
+       "i": 9
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 408 (1)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 180
+      },
+      {
+       "src": "dev",
+       "i": 181
+      },
+      {
+       "src": "dev",
+       "i": 182
+      },
+      {
+       "src": "dev",
+       "i": 183
+      },
+      {
+       "src": "dev",
+       "i": 184
+      },
+      {
+       "src": "dev",
+       "i": 185
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 408 (2)",
+     "va": 900,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 186
+      },
+      {
+       "src": "dev",
+       "i": 187
+      },
+      {
+       "src": "dev",
+       "i": 188
+      },
+      {
+       "src": "dev",
+       "i": 189
+      },
+      {
+       "src": "dev",
+       "i": 190
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 2.5 ton (roof)",
+     "va": 5000,
+     "poles": 2,
+     "a": 45,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 113 ft, VD 1.9 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 219
+      }
+     ],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 37856,
+   "n_circuits": 18
+  },
+  {
+   "name": "U-409",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 110,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L4",
+   "x": 42.75,
+   "y": -21.17,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 409",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 40,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "unit_ltg",
+       "unit": "409",
+       "i": 0
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "409",
+       "i": 1
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 40,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "unit_ltg",
+       "unit": "409",
+       "i": 2
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "409",
+       "i": 3
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 409 (1)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 192
+      },
+      {
+       "src": "dev",
+       "i": 193
+      },
+      {
+       "src": "dev",
+       "i": 194
+      },
+      {
+       "src": "dev",
+       "i": 195
+      },
+      {
+       "src": "dev",
+       "i": 196
+      },
+      {
+       "src": "dev",
+       "i": 197
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 409 (2)",
+     "va": 540,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 198
+      },
+      {
+       "src": "dev",
+       "i": 199
+      },
+      {
+       "src": "dev",
+       "i": 200
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 1.5 ton (roof)",
+     "va": 3000,
+     "poles": 2,
+     "a": 30,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 100 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 213
+      }
+     ],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 35376,
+   "n_circuits": 18
+  },
+  {
+   "name": "U-410",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 125,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L4",
+   "x": 42.74,
+   "y": 9.71,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 410",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 60,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "unit_ltg",
+       "unit": "410",
+       "i": 0
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "410",
+       "i": 1
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "410",
+       "i": 2
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 60,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "unit_ltg",
+       "unit": "410",
+       "i": 3
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "410",
+       "i": 4
+      },
+      {
+       "src": "unit_ltg",
+       "unit": "410",
+       "i": 5
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 410 (1)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 202
+      },
+      {
+       "src": "dev",
+       "i": 203
+      },
+      {
+       "src": "dev",
+       "i": 204
+      },
+      {
+       "src": "dev",
+       "i": 205
+      },
+      {
+       "src": "dev",
+       "i": 206
+      },
+      {
+       "src": "dev",
+       "i": 207
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 410 (2)",
+     "va": 720,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 208
+      },
+      {
+       "src": "dev",
+       "i": 209
+      },
+      {
+       "src": "dev",
+       "i": 210
+      },
+      {
+       "src": "dev",
+       "i": 211
+      }
+     ],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 2.0 ton (roof)",
+     "va": 4000,
+     "poles": 2,
+     "a": 35,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 81 ft, VD 1.7 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 220
+      }
+     ],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 36596,
+   "n_circuits": 18
+  },
+  {
+   "name": "U-504",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 110,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L5",
+   "x": -21.74,
+   "y": 9.71,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 504",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 267,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 267,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 1",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 2",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 1.5 ton (roof)",
+     "va": 3000,
+     "poles": 2,
+     "a": 30,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 132 ft, VD 1.3 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 36370,
+   "n_circuits": 18
+  },
+  {
+   "name": "U-506",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 125,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L5",
+   "x": 10.43,
+   "y": 9.46,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 506",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 497,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 497,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 1",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 2",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 3",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 2.5 ton (roof)",
+     "va": 5000,
+     "poles": 2,
+     "a": 45,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 99 ft, VD 1.7 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 39910,
+   "n_circuits": 19
+  },
+  {
+   "name": "U-507",
+   "family": "unit_panel",
+   "phases": 1,
+   "mains_a": 125,
+   "bus_a": 125,
+   "fed_from": "MC-R",
+   "level": "L5",
+   "x": 42.74,
+   "y": 9.71,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "unit 507",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 1",
+     "va": 412,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 2",
+     "va": 412,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "dimmers, 65 lm/W lamps (C405.3.3)",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 1",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 2",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 3",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 1",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Kitchen countertop SA 2",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(1), 210.8(A)(6)",
+     "volts": 120
+    },
+    {
+     "desc": "Laundry (washer)",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI/AFCI",
+     "note": "210.11(C)(2), 210.8(A)(10)",
+     "volts": 120
+    },
+    {
+     "desc": "Bathroom receptacles",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "210.11(C)(3)",
+     "volts": 120
+    },
+    {
+     "desc": "Electric range (induction)",
+     "va": 9600,
+     "poles": 2,
+     "a": 50,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Clothes dryer",
+     "va": 5000,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
+     "volts": 208
+    },
+    {
+     "desc": "Heat-pump water heater",
+     "va": 4500,
+     "poles": 2,
+     "a": 30,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "422.13: 125 %",
+     "volts": 208
+    },
+    {
+     "desc": "Dishwasher",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "GFCI 210.8(D)",
+     "volts": 120
+    },
+    {
+     "desc": "Food waste disposer",
+     "va": 1176,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "GFCI",
+     "note": "Table 430.248: 9.8 A",
+     "volts": 120
+    },
+    {
+     "desc": "Microwave and hood combination",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Refrigerator",
+     "va": 800,
+     "poles": 1,
+     "a": 20,
+     "kind": "appl",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "220.82(B)(3)(a): on a specific circuit",
+     "volts": 120
+    },
+    {
+     "desc": "Heat pump outdoor unit, 2.5 ton (roof)",
+     "va": 5000,
+     "poles": 2,
+     "a": 45,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 67 ft, VD 1.7 %",
+     "volts": 208
+    },
+    {
+     "desc": "Heat pump air handler",
+     "va": 600,
+     "poles": 2,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "Smoke/CO alarms, ERV",
+     "va": 300,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "AFCI",
+     "note": "on a lighting circuit's area, not a GFCI circuit",
+     "volts": 120
+    }
+   ],
+   "connected_va": 39740,
+   "n_circuits": 19
+  },
+  {
+   "name": "RP-105",
+   "family": "panelboard",
+   "phases": 3,
+   "mains_a": 50,
+   "bus_a": 100,
+   "fed_from": "MC-C",
+   "level": "L1 - Block 37",
+   "x": -21.74,
+   "y": 4.0,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "retail tenant, rooms 105",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 105 Commercial/Retail",
+     "va": 482,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "105",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "105",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "105",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "105",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "105",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "105",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "105",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "105",
+       "i": 7
+      },
+      {
+       "src": "ltg",
+       "space": "105",
+       "i": 8
+      },
+      {
+       "src": "ltg",
+       "space": "105",
+       "i": 9
+      },
+      {
+       "src": "ltg",
+       "space": "105",
+       "i": 10
+      },
+      {
+       "src": "ltg",
+       "space": "105",
+       "i": 11
+      },
+      {
+       "src": "ltg",
+       "space": "105",
+       "i": 12
+      },
+      {
+       "src": "ltg",
+       "space": "105",
+       "i": 13
+      }
+     ],
+     "prot": "",
+     "note": "occupancy sensor + time switch, daylight zone at storefront,",
+     "volts": 120
+    },
+    {
+     "desc": "Display track lighting 105 (separate control, C405.2.5)",
+     "va": 333,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "",
+     "note": "25 heads x 12 W",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 105 (1)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 33
+      },
+      {
+       "src": "dev",
+       "i": 34
+      },
+      {
+       "src": "dev",
+       "i": 35
+      },
+      {
+       "src": "dev",
+       "i": 36
+      },
+      {
+       "src": "dev",
+       "i": 37
+      },
+      {
+       "src": "dev",
+       "i": 38
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 105 (2)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 39
+      },
+      {
+       "src": "dev",
+       "i": 40
+      },
+      {
+       "src": "dev",
+       "i": 41
+      },
+      {
+       "src": "dev",
+       "i": 42
+      },
+      {
+       "src": "dev",
+       "i": 43
+      },
+      {
+       "src": "dev",
+       "i": 44
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "VRF heat pump 5.0 ton (roof)",
+     "va": 8750,
+     "poles": 3,
+     "a": 45,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "MCA 30.4 A (assumed)",
+     "volts": 208
+    },
+    {
+     "desc": "Sign outlet (600.5(A))",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting controls, EMS, fire/smoke dampers",
+     "va": 300,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    }
+   ],
+   "connected_va": 13225,
+   "n_circuits": 7
+  },
+  {
+   "name": "RP-108",
+   "family": "panelboard",
+   "phases": 3,
+   "mains_a": 80,
+   "bus_a": 100,
+   "fed_from": "MC-C",
+   "level": "L1 - Block 43",
+   "x": 39.76,
+   "y": 4.0,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "retail tenant, rooms 108",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 108 Commercial/Retail",
+     "va": 680,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 7
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 8
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 10
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 11
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 13
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 14
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 16
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 17
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 19
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 20
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 22
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 23
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 25
+      },
+      {
+       "src": "ltg",
+       "space": "108",
+       "i": 26
+      }
+     ],
+     "prot": "",
+     "note": "occupancy sensor + time switch, daylight zone at storefront,",
+     "volts": 120
+    },
+    {
+     "desc": "Display track lighting 108 (separate control, C405.2.5)",
+     "va": 520,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "",
+     "note": "39 heads x 12 W",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 108 (1)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 45
+      },
+      {
+       "src": "dev",
+       "i": 46
+      },
+      {
+       "src": "dev",
+       "i": 47
+      },
+      {
+       "src": "dev",
+       "i": 48
+      },
+      {
+       "src": "dev",
+       "i": 49
+      },
+      {
+       "src": "dev",
+       "i": 50
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 108 (2)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 51
+      },
+      {
+       "src": "dev",
+       "i": 52
+      },
+      {
+       "src": "dev",
+       "i": 53
+      },
+      {
+       "src": "dev",
+       "i": 54
+      },
+      {
+       "src": "dev",
+       "i": 55
+      },
+      {
+       "src": "dev",
+       "i": 56
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 108 (3)",
+     "va": 540,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 57
+      },
+      {
+       "src": "dev",
+       "i": 58
+      },
+      {
+       "src": "dev",
+       "i": 59
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "VRF heat pump 8.0 ton (roof)",
+     "va": 14000,
+     "poles": 3,
+     "a": 70,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "MCA 48.6 A (assumed)",
+     "volts": 208
+    },
+    {
+     "desc": "Sign outlet (600.5(A))",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting controls, EMS, fire/smoke dampers",
+     "va": 300,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    }
+   ],
+   "connected_va": 19400,
+   "n_circuits": 8
+  },
+  {
+   "name": "RP-109",
+   "family": "panelboard",
+   "phases": 3,
+   "mains_a": 45,
+   "bus_a": 100,
+   "fed_from": "MC-C",
+   "level": "L1 - Block 43",
+   "x": 52.38,
+   "y": 4.0,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "retail tenant, rooms 109",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 109 Commercial/Retail",
+     "va": 491,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "109",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "109",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "109",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "109",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "109",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "109",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "109",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "109",
+       "i": 7
+      },
+      {
+       "src": "ltg",
+       "space": "109",
+       "i": 8
+      },
+      {
+       "src": "ltg",
+       "space": "109",
+       "i": 9
+      },
+      {
+       "src": "ltg",
+       "space": "109",
+       "i": 10
+      },
+      {
+       "src": "ltg",
+       "space": "109",
+       "i": 11
+      },
+      {
+       "src": "ltg",
+       "space": "109",
+       "i": 12
+      }
+     ],
+     "prot": "",
+     "note": "occupancy sensor + time switch, daylight zone at storefront,",
+     "volts": 120
+    },
+    {
+     "desc": "Display track lighting 109 (separate control, C405.2.5)",
+     "va": 253,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [],
+     "prot": "",
+     "note": "19 heads x 12 W",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 109 (1)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 60
+      },
+      {
+       "src": "dev",
+       "i": 61
+      },
+      {
+       "src": "dev",
+       "i": 62
+      },
+      {
+       "src": "dev",
+       "i": 63
+      },
+      {
+       "src": "dev",
+       "i": 64
+      },
+      {
+       "src": "dev",
+       "i": 65
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 109 (2)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 66
+      },
+      {
+       "src": "dev",
+       "i": 67
+      },
+      {
+       "src": "dev",
+       "i": 68
+      },
+      {
+       "src": "dev",
+       "i": 69
+      },
+      {
+       "src": "dev",
+       "i": 70
+      },
+      {
+       "src": "dev",
+       "i": 71
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 109 (3)",
+     "va": 180,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 72
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "VRF heat pump 4.0 ton (roof)",
+     "va": 7000,
+     "poles": 3,
+     "a": 35,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "MCA 24.3 A (assumed)",
+     "volts": 208
+    },
+    {
+     "desc": "Sign outlet (600.5(A))",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting controls, EMS, fire/smoke dampers",
+     "va": 300,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    }
+   ],
+   "connected_va": 11584,
+   "n_circuits": 8
+  },
+  {
+   "name": "OP-301",
+   "family": "panelboard",
+   "phases": 3,
+   "mains_a": 80,
+   "bus_a": 100,
+   "fed_from": "MC-C",
+   "level": "L3",
+   "x": -51.01,
+   "y": 4.0,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "office tenant, rooms 301",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 301 Office Unit",
+     "va": 907,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 7
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 8
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 9
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 10
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 11
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 12
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 13
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 14
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 15
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 16
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 17
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 18
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 19
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 20
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 21
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 22
+      },
+      {
+       "src": "ltg",
+       "space": "301",
+       "i": 23
+      }
+     ],
+     "prot": "",
+     "note": "occupancy zones <= 600 ft2, daylight zones, dimming",
+     "volts": 120
+    },
+    {
+     "desc": "VRF heat pump 7.0 ton (roof)",
+     "va": 12250,
+     "poles": 3,
+     "a": 60,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "MCA 42.5 A (assumed)",
+     "volts": 208
+    },
+    {
+     "desc": "Lighting controls, EMS, fire/smoke dampers",
+     "va": 300,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles (1) - typical-floor reference",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles (2) - typical-floor reference",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles (3) - typical-floor reference",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles (4) - typical-floor reference",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles (5) - typical-floor reference",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Copier / break room appliances",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    }
+   ],
+   "connected_va": 20357,
+   "n_circuits": 9
+  },
+  {
+   "name": "OP-401",
+   "family": "panelboard",
+   "phases": 3,
+   "mains_a": 70,
+   "bus_a": 100,
+   "fed_from": "MC-C",
+   "level": "L4",
+   "x": -51.01,
+   "y": 4.0,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "office tenant, rooms 401",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 401 Office Unit",
+     "va": 944,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 7
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 8
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 9
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 10
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 11
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 12
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 13
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 14
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 15
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 16
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 17
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 18
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 19
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 20
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 21
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 22
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 23
+      },
+      {
+       "src": "ltg",
+       "space": "401",
+       "i": 24
+      }
+     ],
+     "prot": "",
+     "note": "occupancy zones <= 600 ft2, daylight zones, dimming",
+     "volts": 120
+    },
+    {
+     "desc": "Controlled receptacles (C405.13) 401 (1)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 107
+      },
+      {
+       "src": "dev",
+       "i": 109
+      },
+      {
+       "src": "dev",
+       "i": 111
+      },
+      {
+       "src": "dev",
+       "i": 113
+      },
+      {
+       "src": "dev",
+       "i": 115
+      },
+      {
+       "src": "dev",
+       "i": 117
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Controlled receptacles (C405.13) 401 (2)",
+     "va": 720,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 119
+      },
+      {
+       "src": "dev",
+       "i": 121
+      },
+      {
+       "src": "dev",
+       "i": 123
+      },
+      {
+       "src": "dev",
+       "i": 125
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 401 (1)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 108
+      },
+      {
+       "src": "dev",
+       "i": 110
+      },
+      {
+       "src": "dev",
+       "i": 112
+      },
+      {
+       "src": "dev",
+       "i": 114
+      },
+      {
+       "src": "dev",
+       "i": 116
+      },
+      {
+       "src": "dev",
+       "i": 118
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 401 (2)",
+     "va": 720,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 120
+      },
+      {
+       "src": "dev",
+       "i": 122
+      },
+      {
+       "src": "dev",
+       "i": 124
+      },
+      {
+       "src": "dev",
+       "i": 126
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Floor boxes 401 (1)",
+     "va": 720,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 127
+      },
+      {
+       "src": "dev",
+       "i": 128
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Floor boxes 401 (2)",
+     "va": 720,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 129
+      },
+      {
+       "src": "dev",
+       "i": 130
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "HRU401A ERV",
+     "va": 240,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 216
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "HRU401B ERV",
+     "va": 240,
+     "poles": 1,
+     "a": 15,
+     "kind": "hvac",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 217
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "VRF heat pump 7.0 ton (roof)",
+     "va": 12250,
+     "poles": 3,
+     "a": 60,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "MCA 42.5 A (assumed)",
+     "volts": 208
+    },
+    {
+     "desc": "Lighting controls, EMS, fire/smoke dampers",
+     "va": 300,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    }
+   ],
+   "connected_va": 19014,
+   "n_circuits": 11
+  },
+  {
+   "name": "OP-501",
+   "family": "panelboard",
+   "phases": 3,
+   "mains_a": 70,
+   "bus_a": 100,
+   "fed_from": "MC-C",
+   "level": "L5",
+   "x": -47.27,
+   "y": 4.0,
+   "rot": 0.0,
+   "aic_ka": 10,
+   "note": "office tenant, rooms 501",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 501 Office Unit",
+     "va": 982,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 7
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 8
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 9
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 10
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 11
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 12
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 13
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 14
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 15
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 16
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 17
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 18
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 19
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 20
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 21
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 22
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 23
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 24
+      },
+      {
+       "src": "ltg",
+       "space": "501",
+       "i": 25
+      }
+     ],
+     "prot": "",
+     "note": "occupancy zones <= 600 ft2, daylight zones, dimming",
+     "volts": 120
+    },
+    {
+     "desc": "VRF heat pump 6.5 ton (roof)",
+     "va": 11375,
+     "poles": 3,
+     "a": 60,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "MCA 39.5 A (assumed)",
+     "volts": 208
+    },
+    {
+     "desc": "Lighting controls, EMS, fire/smoke dampers",
+     "va": 300,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles (1) - typical-floor reference",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles (2) - typical-floor reference",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles (3) - typical-floor reference",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles (4) - typical-floor reference",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles (5) - typical-floor reference",
+     "va": 540,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Copier / break room appliances",
+     "va": 1500,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    }
+   ],
+   "connected_va": 19017,
+   "n_circuits": 9
+  },
+  {
+   "name": "KP-101",
+   "family": "panelboard",
+   "phases": 3,
+   "mains_a": 300,
+   "bus_a": 400,
+   "fed_from": "MC-C",
+   "level": "L1 - Block 35",
+   "x": -58.56,
+   "y": 30.0,
+   "rot": 0.0,
+   "aic_ka": 14,
+   "note": "restaurant tenant, rooms 101, 102, 200",
+   "mcb": true,
+   "circuits": [
+    {
+     "desc": "Lighting 101 Caf\u00e9",
+     "va": 190,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 7
+      },
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 8
+      }
+     ],
+     "prot": "",
+     "note": "time switch, dimming, daylight zone",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 102 Caf\u00e9 Kitchen",
+     "va": 376,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "102",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "102",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "102",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "102",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "102",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "102",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "102",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "102",
+       "i": 7
+      },
+      {
+       "src": "ltg",
+       "space": "102",
+       "i": 8
+      },
+      {
+       "src": "ltg",
+       "space": "102",
+       "i": 9
+      },
+      {
+       "src": "ltg",
+       "space": "102",
+       "i": 10
+      },
+      {
+       "src": "ltg",
+       "space": "102",
+       "i": 11
+      },
+      {
+       "src": "ltg",
+       "space": "102",
+       "i": 12
+      }
+     ],
+     "prot": "",
+     "note": "manual-on occupancy sensor",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting 200 Mezzanine Dining",
+     "va": 232,
+     "poles": 1,
+     "a": 20,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 7
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 8
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 9
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 10
+      }
+     ],
+     "prot": "",
+     "note": "time switch, dimming",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 101 (1)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 73
+      },
+      {
+       "src": "dev",
+       "i": 74
+      },
+      {
+       "src": "dev",
+       "i": 75
+      },
+      {
+       "src": "dev",
+       "i": 76
+      },
+      {
+       "src": "dev",
+       "i": 77
+      },
+      {
+       "src": "dev",
+       "i": 78
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 101 (2)",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 79
+      },
+      {
+       "src": "dev",
+       "i": 80
+      },
+      {
+       "src": "dev",
+       "i": 81
+      },
+      {
+       "src": "dev",
+       "i": 82
+      },
+      {
+       "src": "dev",
+       "i": 83
+      },
+      {
+       "src": "dev",
+       "i": 84
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Receptacles 101 (3)",
+     "va": 540,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 85
+      },
+      {
+       "src": "dev",
+       "i": 86
+      },
+      {
+       "src": "dev",
+       "i": 87
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "GFCI receptacles 102",
+     "va": 1080,
+     "poles": 1,
+     "a": 20,
+     "kind": "rec",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 101
+      },
+      {
+       "src": "dev",
+       "i": 102
+      },
+      {
+       "src": "dev",
+       "i": 103
+      },
+      {
+       "src": "dev",
+       "i": 104
+      },
+      {
+       "src": "dev",
+       "i": 105
+      },
+      {
+       "src": "dev",
+       "i": 106
+      }
+     ],
+     "prot": "GFCI",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "K1 Combination oven, 10-pan",
+     "va": 11000,
+     "poles": 3,
+     "a": 50,
+     "kind": "kitchen",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 88
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "K2 Induction range, 4 hob with oven",
+     "va": 14000,
+     "poles": 3,
+     "a": 50,
+     "kind": "kitchen",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 89
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "K3 Fryer, 50 lb",
+     "va": 14000,
+     "poles": 3,
+     "a": 50,
+     "kind": "kitchen",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 90
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "K4 Griddle, 36 in",
+     "va": 10800,
+     "poles": 3,
+     "a": 40,
+     "kind": "kitchen",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 91
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "K5 Dishwasher, high-temp door type with booster",
+     "va": 18500,
+     "poles": 3,
+     "a": 70,
+     "kind": "kitchen",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 92
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "K6 Espresso machine",
+     "va": 5600,
+     "poles": 2,
+     "a": 35,
+     "kind": "kitchen",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 93
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "K7 Heat-pump water heater, commercial, 6 kW backup",
+     "va": 6000,
+     "poles": 3,
+     "a": 25,
+     "kind": "kitchen",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 94
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 208
+    },
+    {
+     "desc": "K8 Walk-in cooler condensing unit, 1.5 hp, 208 V 1-ph",
+     "va": 2496,
+     "poles": 2,
+     "a": 20,
+     "kind": "motor",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 95
+      }
+     ],
+     "prot": "",
+     "note": "Table 430.248: 12 A x 208; ",
+     "volts": 208
+    },
+    {
+     "desc": "K9 Walk-in cooler evaporator",
+     "va": 360,
+     "poles": 1,
+     "a": 15,
+     "kind": "other",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 96
+      }
+     ],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "K10 Kitchen hood exhaust fan, 2 hp, 208 V 3-ph",
+     "va": 2702,
+     "poles": 3,
+     "a": 15,
+     "kind": "motor",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 97
+      }
+     ],
+     "prot": "",
+     "note": "Table 430.250: 7.5 A; ",
+     "volts": 208
+    },
+    {
+     "desc": "K11 Make-up air unit, heat pump, 7.5 ton",
+     "va": 13125,
+     "poles": 3,
+     "a": 60,
+     "kind": "motor",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 98
+      }
+     ],
+     "prot": "",
+     "note": "assumed 1.75 kVA/ton; ",
+     "volts": 208
+    },
+    {
+     "desc": "K12 Ice machine",
+     "va": 1440,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 99
+      }
+     ],
+     "prot": "GFCI",
+     "note": "GFCI, 210.8(B)(2)",
+     "volts": 120
+    },
+    {
+     "desc": "K13 Reach-in refrigerators (3), cord and plug",
+     "va": 2160,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [
+      {
+       "src": "dev",
+       "i": 100
+      }
+     ],
+     "prot": "GFCI",
+     "note": "3 x 720 VA; GFCI, 210.8(B)(2)",
+     "volts": 120
+    },
+    {
+     "desc": "VRF heat pump 8.0 ton (roof)",
+     "va": 14000,
+     "poles": 3,
+     "a": 70,
+     "kind": "hvac",
+     "elems": [],
+     "prot": "",
+     "note": "MCA 48.6 A (assumed)",
+     "volts": 208
+    },
+    {
+     "desc": "Sign outlet (600.5(A))",
+     "va": 1200,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    },
+    {
+     "desc": "Lighting controls, EMS, fire/smoke dampers",
+     "va": 300,
+     "poles": 1,
+     "a": 20,
+     "kind": "other",
+     "elems": [],
+     "prot": "",
+     "note": "",
+     "volts": 120
+    }
+   ],
+   "connected_va": 122261,
+   "n_circuits": 23
+  }
+ ],
+ "pf_led": 0.9
+}

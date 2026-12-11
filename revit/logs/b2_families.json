@@ -1,0 +1,14 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\b2_families.py",
+ "seconds": 5.13,
+ "result": {
+  "families": [
+   "SNW Fire Alarm Device"
+  ],
+  "shared_param_file": "C:\\Users\\Public\\RVT\\revit\\SNW_SharedParameters.txt"
+ },
+ "log_tail": [
+  "loaded SNW Fire Alarm Device id 891320"
+ ]
+}

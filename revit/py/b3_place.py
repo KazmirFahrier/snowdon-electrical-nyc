@@ -1,0 +1,264 @@
+# Build step 3: distribution systems, annotation families from the Autodesk sample, and every element in
+# data/place.json (luminaires, devices, controls, fire alarm devices, panels and schedule loads).
+# Writes data/placed.json (key -> element id) for b4; a re-run deletes what the previous run placed.
+import clr
+clr.AddReference("RevitAPI")
+import os
+import json
+import math
+from System.Collections.Generic import List
+from Autodesk.Revit.DB import (Transaction, FilteredElementCollector, XYZ, Line, Level, FamilySymbol, ElementId,
+                               BuiltInParameter, StorageType, UnitUtils, UnitTypeId, ElementTransformUtils,
+                               CopyPasteOptions, Transform, OpenOptions, ModelPathUtils, SaveOptions,
+                               IFailuresPreprocessor, FailureProcessingResult, FailureSeverity, BuiltInCategory)
+from Autodesk.Revit.DB.Structure import StructuralType
+from Autodesk.Revit.DB.Electrical import (ElectricalSetting, ElectricalPhase, ElectricalPhaseConfiguration,
+                                          DistributionSysType, VoltageType, ElectricalLoadClassification)
+import sys
+import System
+
+PUB = r"C:\Users\Public\RVT"
+DATA = os.path.join(PUB, "data")
+SAMPLE = os.path.join(PUB, "links", "Snowdon Towers Sample Electrical.rvt")
+P = json.load(open(os.path.join(DATA, "place.json")))
+PLACED = os.path.join(DATA, "placed.json")
+
+d = None
+for _x in app.Documents:
+    if _x.Title.startswith("SNW-E"):
+        d = _x
+if d is None:
+    raise Exception("SNW-E.rvt is not open")
+
+
+def warn_swallower():
+    o = getattr(sys, "snw_fpre", None)
+    if o is not None:
+        return o
+
+    class SNWWarnSwallower(IFailuresPreprocessor):
+        __namespace__ = "SNWRunnerFailures"
+
+        def PreprocessFailures(self, fa):
+            for m in list(fa.GetFailureMessages()):
+                if m.GetSeverity() == FailureSeverity.Warning:
+                    fa.DeleteWarning(m)
+            return FailureProcessingResult.Continue
+
+    sys.snw_fpre = SNWWarnSwallower()
+    return sys.snw_fpre
+
+
+def tx(name):
+    t = Transaction(d, name)
+    o = t.GetFailureHandlingOptions()
+    o.SetFailuresPreprocessor(warn_swallower())
+    t.SetFailureHandlingOptions(o)
+    t.Start()
+    return t
+
+
+def conv(v, unit):
+    return UnitUtils.ConvertToInternalUnits(float(v), unit)
+
+
+# ------------------------------------------------------------------------------------------------ cleanup
+ONLY_KEYS = ARGS.get("only_keys")
+if ONLY_KEYS:
+    fams = {e["family"] for e in P["elements"] if e["key"] in ONLY_KEYS}
+    from Autodesk.Revit.DB import FamilyInstance  # noqa: E402
+    ids = List[ElementId]([x.Id for x in FilteredElementCollector(d).OfClass(FamilyInstance)
+                           if x.Symbol.Family.Name in fams])
+    t = Transaction(d, "delete for re-place")
+    t.Start()
+    if ids.Count:
+        d.Delete(ids)
+    t.Commit()
+    P["elements"] = [e for e in P["elements"] if e["key"] in ONLY_KEYS]
+elif os.path.exists(PLACED) and not ARGS.get("keep"):
+    old = json.load(open(PLACED))
+    ids = List[ElementId]()
+    for v in old.values():
+        e = d.GetElement(ElementId(System.Int64(v)))
+        if e is not None:
+            ids.Add(e.Id)
+    t = tx("delete previous placement")
+    if ids.Count:
+        d.Delete(ids)
+    t.Commit()
+    LOG("deleted", ids.Count, "previous elements")
+
+# ------------------------------------------------------------------------------------------------ distribution
+es = ElectricalSetting.GetElectricalSettings(d)
+vts = {v.Name: v for v in FilteredElementCollector(d).OfClass(VoltageType)}
+dst = {x.Name: x for x in FilteredElementCollector(d).OfClass(DistributionSysType)}
+t = tx("distribution systems")
+if "120/208 1PH 3W" not in dst:
+    es.AddDistributionSysType("120/208 1PH 3W", ElectricalPhase.SinglePhase, ElectricalPhaseConfiguration.Undefined,
+                              3, vts["208"], vts["120"])
+t.Commit()
+dst = {x.Name: x for x in FilteredElementCollector(d).OfClass(DistributionSysType)}
+RESULT["distribution"] = sorted(dst.keys())
+
+# ------------------------------------------------------------------------------------------------ tags from sample
+want_tags = [("Lighting Fixture Tag", None), ("Fire Alarm Device Tag", None),
+             ("Electrical Device Panel-Circuit Tag", None), ("Electrical Equipment Panel Tag", None)]
+have = {(s.Family.Name, s.Name) for s in FilteredElementCollector(d).OfClass(FamilySymbol)}
+missing = [f for f, _ in want_tags if not any(h[0] == f for h in have)]
+if missing and not ARGS.get("skip_sample"):
+    sd = None
+    for _x in app.Documents:
+        if _x.Title.startswith("Snowdon Towers Sample Electrical"):
+            sd = _x
+    opened = sd is None
+    if sd is None:
+        sd = app.OpenDocumentFile(ModelPathUtils.ConvertUserVisiblePathToModelPath(SAMPLE), OpenOptions())
+    ids = List[ElementId]()
+    for s in FilteredElementCollector(sd).OfClass(FamilySymbol):
+        if s.Family.Name in missing:
+            ids.Add(s.Id)
+    t = tx("copy tags")
+    copied = ElementTransformUtils.CopyElements(sd, ids, d, Transform.Identity, CopyPasteOptions())
+    t.Commit()
+    if opened:
+        sd.Close(False)
+    RESULT["copied_from_sample"] = missing
+    LOG("copied", copied.Count, "symbols from the sample:", missing)
+
+# ------------------------------------------------------------------------------------------------ placement
+from Autodesk.Revit.DB import Family  # noqa: E402
+RESULT["snw_families"] = sorted("%s (%d types)" % (f.Name, len(list(f.GetFamilySymbolIds())))
+                                for f in FilteredElementCollector(d).OfClass(Family) if f.Name.startswith("SNW"))
+LV = {l.Name: l for l in FilteredElementCollector(d).OfClass(Level)}
+SYM = {}
+for s in FilteredElementCollector(d).OfClass(FamilySymbol):
+    SYM[(s.Family.Name, s.Name)] = s
+LCL = {x.Name: x.Id for x in FilteredElementCollector(d).OfClass(ElectricalLoadClassification)}
+RESULT["load_classes"] = sorted(LCL.keys())
+
+t = tx("activate")
+for e in P["elements"]:
+    s = SYM.get((e["family"], e["type"]))
+    if s is not None and not s.IsActive:
+        s.Activate()
+t.Commit()
+
+PANEL_POLES = {}
+for c in P["circuits"]:
+    PANEL_POLES[c["panel"]] = PANEL_POLES.get(c["panel"], 0) + c["poles"]
+
+
+def setp(el, name, value):
+    p = el.LookupParameter(name)
+    if p is None or p.IsReadOnly:
+        return False
+    st = p.StorageType
+    if st == StorageType.String:
+        p.Set(str(value))
+    elif st == StorageType.Integer:
+        p.Set(int(value))
+    elif st == StorageType.Double:
+        p.Set(float(value))
+    elif st == StorageType.ElementId:
+        p.Set(value)
+    return True
+
+
+placed = {}
+missing_sym = {}
+errors = []
+t = tx("place elements")
+for e in P["elements"]:
+    s = SYM.get((e["family"], e["type"]))
+    if s is None:
+        missing_sym[e["family"] + " : " + e["type"]] = missing_sym.get(e["family"] + " : " + e["type"], 0) + 1
+        continue
+    lv = LV[e["level"]]
+    try:
+        inst = d.Create.NewFamilyInstance(XYZ(e["x"], e["y"], lv.Elevation), s, lv, StructuralType.NonStructural)
+        pe = inst.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM)
+        if pe is not None and not pe.IsReadOnly:
+            pe.Set(float(e["off"]))
+        if abs(e["rot"]) > 1e-6:
+            ElementTransformUtils.RotateElement(d, inst.Id, Line.CreateBound(XYZ(e["x"], e["y"], 0),
+                                                                            XYZ(e["x"], e["y"], 1)), e["rot"])
+        pr = e["params"]
+        for k in ("SNW_Emergency", "SNW_DeviceNote", "Comments"):
+            if k in pr:
+                setp(inst, k, pr[k])
+        if "load_va" in pr:
+            setp(inst, "SNW Load", conv(pr["load_va"], UnitTypeId.VoltAmperes))
+        if "volts" in pr:
+            setp(inst, "SNW Voltage", conv(pr["volts"], UnitTypeId.Volts))
+        if "poles" in pr:
+            setp(inst, "SNW Poles", int(pr["poles"]))
+        if "load_class" in pr and pr["load_class"] in LCL:
+            setp(inst, "SNW Load Class", LCL[pr["load_class"]])
+        if e["cat"] == "panel":
+            inst.get_Parameter(BuiltInParameter.RBS_ELEC_PANEL_NAME).Set(pr["panel_name"])
+            ds = dst.get(pr["distribution"])
+            if ds is not None:
+                inst.get_Parameter(BuiltInParameter.RBS_FAMILY_CONTENT_DISTRIBUTION_SYSTEM).Set(ds.Id)
+            pm = inst.get_Parameter(BuiltInParameter.RBS_ELEC_MAINS)
+            if pm is not None and not pm.IsReadOnly:
+                pm.Set(conv(pr["mains"], UnitTypeId.Amperes))
+            poles = PANEL_POLES.get(pr["panel_name"], 0)
+            step = 2 if pr["distribution"].startswith("120/208 1PH") else 6
+            slots = max(12, int(math.ceil((poles + step) / float(step)) * step))
+            pp = inst.get_Parameter(BuiltInParameter.RBS_ELEC_MAX_POLE_BREAKERS)
+            if pp is not None and not pp.IsReadOnly:
+                pp.Set(slots)
+            setp(inst, "Mark", pr["panel_name"])
+            setp(inst, "Comments", (pr.get("note") or "")[:250])
+            sc = inst.get_Parameter(BuiltInParameter.RBS_ELEC_SHORT_CIRCUIT_RATING)
+            if sc is not None and not sc.IsReadOnly:
+                if sc.StorageType == StorageType.String:
+                    sc.Set("%d kA" % pr["aic_ka"])
+                elif sc.StorageType == StorageType.Double:
+                    sc.Set(conv(pr["aic_ka"] * 1000.0, UnitTypeId.Amperes))
+            # panel schedule header: main device, mounting, enclosure and notes (the template reads these)
+            note = (pr.get("note") or "").lower()
+            fam_name = e["family"]
+            if "fused" in note or "fusible" in note:
+                mtype = "FUSED SWITCH"
+            elif fam_name == "SNW Central Lighting Inverter":
+                mtype = "INPUT BREAKER"
+            else:
+                mtype = "MCB" if pr["mcb"] else "MLO"
+            mp = inst.get_Parameter(BuiltInParameter.RBS_ELEC_PANEL_MCB_RATING_PARAM)
+            if mp is not None and not mp.IsReadOnly:
+                mp.Set(conv(pr["mcb"] or 0, UnitTypeId.Amperes))
+            for tgt in (inst, inst.Symbol):
+                q = tgt.get_Parameter(BuiltInParameter.RBS_ELEC_PANEL_MAINSTYPE_PARAM)
+                if q is not None and not q.IsReadOnly:
+                    q.Set(mtype)
+                    break
+            if "Switchboard" in fam_name or "Meter Center" in fam_name or "Inverter" in fam_name:
+                mounting = "FLOOR"
+            elif "1PH" in fam_name:
+                mounting = "FLUSH"
+            else:
+                mounting = "SURFACE"
+            for bip, val in ((BuiltInParameter.RBS_ELEC_MOUNTING, mounting),
+                             (BuiltInParameter.RBS_ELEC_ENCLOSURE, "NEMA 3R" if pr["panel_name"] == "RP-H" else "NEMA 1"),
+                             (BuiltInParameter.RBS_ELEC_PANEL_SCHEDULE_HEADER_NOTES_PARAM,
+                              ("%s. MAIN: %s%s." % ((pr.get("note") or pr["panel_name"]).upper(), mtype,
+                                                   (" %d A" % pr["mcb"]) if pr["mcb"] and mtype != "MLO" else ""))[:250])):
+                q = inst.get_Parameter(bip)
+                if q is not None and not q.IsReadOnly:
+                    q.Set(val)
+        placed[e["key"]] = inst.Id.Value
+    except Exception as ex:
+        errors.append((e["key"], str(ex)[:160]))
+t.Commit()
+if ONLY_KEYS and os.path.exists(PLACED):
+    _all = json.load(open(PLACED))
+    _all.update(placed)
+    placed = _all
+json.dump(placed, open(PLACED, "w"))
+RESULT["placed"] = len(placed)  # all keys on record
+RESULT["missing_symbols"] = missing_sym
+RESULT["errors"] = errors[:30]
+RESULT["n_errors"] = len(errors)
+d.Save()
+LOG("saved")

@@ -1,0 +1,474 @@
+{
+ "checked": 732,
+ "clashes": [
+  {
+   "key": "ltg:105:4",
+   "cat": "luminaire",
+   "type": "Type A",
+   "level": "L1 - Block 37",
+   "x": -34.89,
+   "y": -11.77,
+   "z_off": 9.5,
+   "link": "Snowdon Towers Sample Structural",
+   "link_id": 769858,
+   "link_cat": "Structural Framing",
+   "link_name": "W18x55",
+   "link_z": [
+    9.33,
+    11.04
+   ]
+  },
+  {
+   "key": "ltg:105:4",
+   "cat": "luminaire",
+   "type": "Type A",
+   "level": "L1 - Block 37",
+   "x": -34.89,
+   "y": -11.77,
+   "z_off": 9.5,
+   "link": "Snowdon Towers Sample Structural",
+   "link_id": 769869,
+   "link_cat": "Structural Framing",
+   "link_name": "16K6",
+   "link_z": [
+    9.71,
+    11.04
+   ]
+  },
+  {
+   "key": "ltg:105:4",
+   "cat": "luminaire",
+   "type": "Type A",
+   "level": "L1 - Block 37",
+   "x": -34.89,
+   "y": -11.77,
+   "z_off": 9.5,
+   "link": "Snowdon Towers Sample HVAC",
+   "link_id": 1470591,
+   "link_cat": "Ducts",
+   "link_name": "Tees",
+   "link_z": [
+    8.89,
+    10.11
+   ]
+  },
+  {
+   "key": "ltg:105:4",
+   "cat": "luminaire",
+   "type": "Type A",
+   "level": "L1 - Block 37",
+   "x": -34.89,
+   "y": -11.77,
+   "z_off": 9.5,
+   "link": "Snowdon Towers Sample HVAC",
+   "link_id": 1470640,
+   "link_cat": "Ducts",
+   "link_name": "Tees",
+   "link_z": [
+    8.89,
+    9.94
+   ]
+  },
+  {
+   "key": "ltg:105:4",
+   "cat": "luminaire",
+   "type": "Type A",
+   "level": "L1 - Block 37",
+   "x": -34.89,
+   "y": -11.77,
+   "z_off": 9.5,
+   "link": "Snowdon Towers Sample HVAC",
+   "link_id": 1470660,
+   "link_cat": "Duct Fittings",
+   "link_name": "1.5 D",
+   "link_z": [
+    9.47,
+    10.33
+   ]
+  },
+  {
+   "key": "ltg:105:4",
+   "cat": "luminaire",
+   "type": "Type A",
+   "level": "L1 - Block 37",
+   "x": -34.89,
+   "y": -11.77,
+   "z_off": 9.5,
+   "link": "Snowdon Towers Sample Plumbing",
+   "link_id": 1509156,
+   "link_cat": "Pipes",
+   "link_name": "PVC - DWV",
+   "link_z": [
+    9.52,
+    9.77
+   ]
+  },
+  {
+   "key": "ltg:105:4",
+   "cat": "luminaire",
+   "type": "Type A",
+   "level": "L1 - Block 37",
+   "x": -34.89,
+   "y": -11.77,
+   "z_off": 9.5,
+   "link": "Snowdon Towers Sample Plumbing",
+   "link_id": 1509186,
+   "link_cat": "Pipe Fittings",
+   "link_name": "Standard",
+   "link_z": [
+    9.56,
+    9.94
+   ]
+  },
+  {
+   "key": "ltg:105:5",
+   "cat": "luminaire",
+   "type": "Type A",
+   "level": "L1 - Block 37",
+   "x": -25.46,
+   "y": -11.77,
+   "z_off": 9.5,
+   "link": "Snowdon Towers Sample Structural",
+   "link_id": 769858,
+   "link_cat": "Structural Framing",
+   "link_name": "W18x55",
+   "link_z": [
+    9.33,
+    11.04
+   ]
+  },
+  {
+   "key": "ltg:105:5",
+   "cat": "luminaire",
+   "type": "Type A",
+   "level": "L1 - Block 37",
+   "x": -25.46,
+   "y": -11.77,
+   "z_off": 9.5,
+   "link": "Snowdon Towers Sample HVAC",
+   "link_id": 1469105,
+   "link_cat": "Ducts",
+   "link_name": "Tees",
+   "link_z": [
+    9.67,
+    10.34
+   ]
+  },
+  {
+   "key": "ltg:105:5",
+   "cat": "luminaire",
+   "type": "Type A",
+   "level": "L1 - Block 37",
+   "x": -25.46,
+   "y": -11.77,
+   "z_off": 9.5,
+   "link": "Snowdon Towers Sample HVAC",
+   "link_id": 1470819,
+   "link_cat": "Ducts",
+   "link_name": "Tees",
+   "link_z": [
+    8.89,
+    10.11
+   ]
+  },
+  {
+   "key": "ltg:105:5",
+   "cat": "luminaire",
+   "type": "Type A",
+   "level": "L1 - Block 37",
+   "x": -25.46,
+   "y": -11.77,
+   "z_off": 9.5,
+   "link": "Snowdon Towers Sample HVAC",
+   "link_id": 1470825,
+   "link_cat": "Ducts",
+   "link_name": "Tees",
+   "link_z": [
+    8.89,
+    9.94
+   ]
+  },
+  {
+   "key": "ltg:105:5",
+   "cat": "luminaire",
+   "type": "Type A",
+   "level": "L1 - Block 37",
+   "x": -25.46,
+   "y": -11.77,
+   "z_off": 9.5,
+   "link": "Snowdon Towers Sample HVAC",
+   "link_id": 1470995,
+   "link_cat": "Duct Fittings",
+   "link_name": "1.5 D",
+   "link_z": [
+    9.34,
+    10.61
+   ]
+  }
+ ],
+ "zones": [
+  {
+   "equipment": "MSB",
+   "kind": "working space 110.26(A)",
+   "hits": []
+  },
+  {
+   "equipment": "MC-R",
+   "kind": "working space 110.26(A)",
+   "hits": []
+  },
+  {
+   "equipment": "MC-C",
+   "kind": "working space 110.26(A)",
+   "hits": []
+  },
+  {
+   "equipment": "HDP",
+   "kind": "working space 110.26(A)",
+   "hits": []
+  },
+  {
+   "equipment": "LP-H",
+   "kind": "working space 110.26(A)",
+   "hits": []
+  },
+  {
+   "equipment": "MP-H",
+   "kind": "working space 110.26(A)",
+   "hits": []
+  },
+  {
+   "equipment": "MSB",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "Parking"
+  },
+  {
+   "equipment": "MC-R",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "Parking"
+  },
+  {
+   "equipment": "MC-C",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "Parking"
+  },
+  {
+   "equipment": "HDP",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "Parking"
+  },
+  {
+   "equipment": "LP-H",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "Parking"
+  },
+  {
+   "equipment": "MP-H",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "Parking"
+  },
+  {
+   "equipment": "EVP",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "Parking"
+  },
+  {
+   "equipment": "RP-H",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "R2"
+  },
+  {
+   "equipment": "ELI-1",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L1 - Block 37"
+  },
+  {
+   "equipment": "LP-EM",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L1 - Block 37"
+  },
+  {
+   "equipment": "U-202",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L2"
+  },
+  {
+   "equipment": "U-203",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L2"
+  },
+  {
+   "equipment": "U-204",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L2"
+  },
+  {
+   "equipment": "U-205",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L2"
+  },
+  {
+   "equipment": "U-303",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L3"
+  },
+  {
+   "equipment": "U-304",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L3"
+  },
+  {
+   "equipment": "U-306",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L3"
+  },
+  {
+   "equipment": "U-307",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L3"
+  },
+  {
+   "equipment": "U-308",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L3"
+  },
+  {
+   "equipment": "U-309",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L3"
+  },
+  {
+   "equipment": "U-403",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L4"
+  },
+  {
+   "equipment": "U-404",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L4"
+  },
+  {
+   "equipment": "U-405",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L4"
+  },
+  {
+   "equipment": "U-406",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L4"
+  },
+  {
+   "equipment": "U-407",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L4"
+  },
+  {
+   "equipment": "U-408",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L4"
+  },
+  {
+   "equipment": "U-409",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L4"
+  },
+  {
+   "equipment": "U-410",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L4"
+  },
+  {
+   "equipment": "U-504",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L5"
+  },
+  {
+   "equipment": "U-506",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L5"
+  },
+  {
+   "equipment": "U-507",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L5"
+  },
+  {
+   "equipment": "RP-105",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L1 - Block 37"
+  },
+  {
+   "equipment": "RP-108",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L1 - Block 43"
+  },
+  {
+   "equipment": "RP-109",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L1 - Block 43"
+  },
+  {
+   "equipment": "OP-301",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L3"
+  },
+  {
+   "equipment": "OP-401",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L4"
+  },
+  {
+   "equipment": "OP-501",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L5"
+  },
+  {
+   "equipment": "KP-101",
+   "kind": "dedicated space 110.26(E)(1)(a)",
+   "hits": [],
+   "level": "L1 - Block 35"
+  }
+ ],
+ "fixes": {
+  "ltg:105:4": [],
+  "ltg:105:5": []
+ },
+ "panel_fixes": {}
+}

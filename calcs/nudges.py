@@ -1,0 +1,95 @@
+"""Coordination moves: merge the clear positions found in the Revit model check (revit/py/b6_coord.py ->
+data/coord.json) into data/nudges.json, which calcs/lighting.py and calcs/place.py apply to the layout.
+
+    python3 calcs/nudges.py        (after pulling data/coord.json from the VM)
+
+Each entry is  key -> {"orig": [x, y, z] before any move, "d": [dx, dy, dz] total move in ft}.  A ceiling luminaire
+takes the first offset that keeps it inside its room, at least 1 ft from the walls and 3 ft from the other
+luminaires; wall-mounted elements and panels take the first offset found (the search in b6_coord already keeps them
+on their wall and clear of walls, doors and casework).  Entries accumulate, so a later clean check keeps them.
+"""
+import json
+import math
+import os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+C = json.load(open(os.path.join(ROOT, "data", "coord.json")))
+P = json.load(open(os.path.join(ROOT, "data", "place.json")))
+ARCH = json.load(open(os.path.join(ROOT, "data", "export_Architectural.json")))
+ROOMS = {r["number"]: r for r in ARCH["rooms"]}
+NPATH = os.path.join(ROOT, "data", "nudges.json")
+N = json.load(open(NPATH)) if os.path.exists(NPATH) else {}
+EL = {e["key"]: e for e in P["elements"]}
+
+
+def loops(num):
+    return [[(p[0], p[1]) for p in lp] for lp in ROOMS[num]["loops"]]
+
+
+def in_poly(x, y, lp):
+    c = False
+    for (x0, y0), (x1, y1) in zip(lp, lp[1:] + lp[:1]):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            c = not c
+    return c
+
+
+def d_seg(x, y, a, b):
+    (x0, y0), (x1, y1) = a, b
+    L2 = (x1 - x0) ** 2 + (y1 - y0) ** 2
+    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / L2))
+    return math.hypot(x - (x0 + t * (x1 - x0)), y - (y0 + t * (y1 - y0)))
+
+
+def room_ok(num, x, y, others):
+    lps = loops(num)
+    inside = False
+    for lp in lps:
+        inside ^= in_poly(x, y, lp)
+    if not inside:
+        return False
+    if min(d_seg(x, y, a, b) for lp in lps for a, b in zip(lp, lp[1:] + lp[:1])) < 1.0:
+        return False
+    return all(math.hypot(x - ox, y - oy) >= 3.0 for ox, oy in others)
+
+
+def add(key, e, off):
+    old = N.get(key)
+    if old:
+        d = [old["d"][i] + off[i] for i in range(3)]
+        orig = old["orig"]
+    else:
+        d = list(off)
+        orig = [e["x"], e["y"], e["off"]]
+    N[key] = dict(orig=[round(v, 3) for v in orig], d=[round(v, 3) for v in d])
+
+
+moved, stuck = [], []
+for key, cands in sorted(C.get("fixes", {}).items()):
+    e = EL.get(key)
+    if e is None:
+        continue
+    head, num = key.split(":")[0], key.split(":")[1]
+    pick = None
+    for off in cands:
+        if head in ("ltg", "unit_ltg") and num in ROOMS:
+            others = [(o["x"], o["y"]) for k, o in EL.items() if k.startswith(f"{head}:{num}:") and k != key]
+            if not room_ok(num, e["x"] + off[0], e["y"] + off[1], others):
+                continue
+        pick = off
+        break
+    if pick is None:
+        stuck.append(key)
+        continue
+    add(key, e, pick)
+    EL[key] = dict(e, x=e["x"] + pick[0], y=e["y"] + pick[1], off=e["off"] + pick[2])
+    moved.append((key, pick))
+for name, off in sorted(C.get("panel_fixes", {}).items()):
+    key = f"panel:{name}"
+    if key in EL:
+        add(key, EL[key], [off[0], off[1], 0.0])
+        moved.append((key, off))
+json.dump(N, open(NPATH, "w"), indent=1, sort_keys=True)
+print(f"moved {len(moved)}, no clear position {len(stuck)}: {stuck}; nudges.json holds {len(N)}")
+for k, o in moved:
+    print("  ", k, [round(v, 2) for v in o])

@@ -1,0 +1,67 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\b3_place.py",
+ "seconds": 11.75,
+ "result": {
+  "distribution": [
+   "120/208 1PH 3W",
+   "120/208 Wye",
+   "120/240 Single",
+   "480/277 Wye"
+  ],
+  "snw_families": [
+   "SNW Central Lighting Inverter (1 types)",
+   "SNW Distribution Switchboard HDP (1 types)",
+   "SNW Fire Alarm Device (11 types)",
+   "SNW Lighting Control (4 types)",
+   "SNW Load Connection (8 types)",
+   "SNW Luminaire (12 types)",
+   "SNW Meter Center MC-C (1 types)",
+   "SNW Meter Center MC-R (1 types)",
+   "SNW Panelboard 1PH (1 types)",
+   "SNW Panelboard 3PH (1 types)",
+   "SNW Switchboard MSB (1 types)",
+   "SNW Wiring Device (4 types)"
+  ],
+  "load_classes": [
+   "Appliance - Dwelling Unit",
+   "Cooling",
+   "Default",
+   "Electric Clothes Dryer",
+   "Electric Range - 3.5 kW to 8.75 kW",
+   "Electric Range - Less than 3.5 kW",
+   "Elevator",
+   "Equipment",
+   "Existing Load",
+   "Existing Load - 30 Day Metered",
+   "Existing Load - Lighting",
+   "Farm Load",
+   "HVAC",
+   "Heating",
+   "Kitchen Equipment - Non-Dwelling Unit",
+   "Lighting",
+   "Lighting - Dwelling Unit",
+   "Lighting - Exterior",
+   "Lighting - General",
+   "Lighting - Hospital",
+   "Lighting - Hotel",
+   "Lighting - Warehouse",
+   "Motor",
+   "Other",
+   "Power",
+   "Power - General",
+   "Receptacle",
+   "Spare",
+   "Transformer",
+   "X-Ray"
+  ],
+  "placed": 1193,
+  "missing_symbols": {},
+  "errors": [],
+  "n_errors": 0
+ },
+ "log_tail": [
+  "deleted 1193 previous elements",
+  "saved"
+ ]
+}

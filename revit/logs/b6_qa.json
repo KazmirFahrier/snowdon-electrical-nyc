@@ -1,0 +1,10 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\b6_qa.py",
+ "seconds": 0.39,
+ "result": {
+  "circuits": 581,
+  "panels": 38
+ },
+ "log_tail": []
+}

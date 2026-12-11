@@ -71,6 +71,7 @@ DU_APPL = [
     ("DW", "Dishwasher", 1200, 120, 1, 20, "GFCI 210.8(D)"),
     ("DISP", "Food waste disposer, 1/2 hp", 1176, 120, 1, 20, "Table 430.248: 9.8 A"),
     ("MW", "Microwave and hood combination", 1500, 120, 1, 20, ""),
+    ("REF", "Refrigerator, individual circuit", 800, 120, 1, 20, "220.82(B)(3)(a): on a specific circuit"),
     ("ERV", "Energy-recovery ventilator (HRU in the HVAC model)", 240, 120, 1, 15, "fed from a lighting circuit"),
 ]
 HP_KVA_PER_TON = 2.0     # cold-climate inverter heat pump, outdoor unit input at rating (assumed)
@@ -110,6 +111,13 @@ def unit_record(num):
 UNITS = [unit_record(n) for n in DU_NUMBERS]
 
 
+def hp_branch_len(u):
+    """Unit panel to the roof heat pump: to the riser, up to the roof (R2), 20 ft on the roof, drops at both ends."""
+    px, py = u["panel_xy"]
+    return (abs(px - RISER_XY[0]) + abs(py - RISER_XY[1]) + (LEVEL_ELEV["R2"] - level_z(u["level"]))
+            + 20.0 + 2 * 9.0)
+
+
 def unit_branch_circuits(u):
     """Branch-circuit list for a unit panel (used for the panel schedule and for checking the panel)."""
     area = u["area"]
@@ -124,7 +132,6 @@ def unit_branch_circuits(u):
     for i in range(2):
         ckts.append(dict(desc=f"Kitchen countertop SA {i + 1}", va=1500, poles=1, a=20, wire="12",
                          prot="GFCI/AFCI", note="210.11(C)(1), 210.8(A)(6)"))
-    ckts.append(dict(desc="Refrigerator", va=800, poles=1, a=20, wire="12", prot="AFCI"))
     ckts.append(dict(desc="Laundry (washer)", va=1500, poles=1, a=20, wire="12", prot="GFCI/AFCI",
                      note="210.11(C)(2), 210.8(A)(10)"))
     ckts.append(dict(desc="Bathroom receptacles", va=1500, poles=1, a=20, wire="12", prot="GFCI",
@@ -132,15 +139,26 @@ def unit_branch_circuits(u):
     for key, desc, va, volts, poles, a, note in DU_APPL:
         if key == "ERV":
             continue
-        prot = "GFCI" if key in ("DW", "DISP") else ""
+        # 210.8(D) dishwasher; 210.8(A)(10) laundry area, which in the 2020 NEC covers the 208 V dryer receptacle too
+        prot = {"DW": "GFCI", "DISP": "GFCI", "DRYER": "GFCI", "REF": "AFCI"}.get(key, "")
+        if key == "DRYER":
+            note = (note + "; " if note else "") + "2-pole GFCI breaker, 210.8(A)(10)"
         wire = nec.wire_for_ocpd(a, "12")
         ckts.append(dict(desc=desc.split(",")[0], va=va, poles=poles, a=a, wire=wire, prot=prot, note=note))
     hp_amps = u["tons"] * HP_KVA_PER_TON * 1000 / V
     mca = 1.25 * hp_amps
     mocp = nec.std_ocpd_at_least(mca * 1.4)
+    # roof run from the unit panel: to the riser, up to the roof, 20 ft across the roof, ceiling drops at both ends
+    run = hp_branch_len(u)
+    wire = nec.wire_for_ampacity(mca, "12")
+    while nec.vdrop_pct(hp_amps, run, wire, V, False) > BRANCH_VD:
+        wire = nec.next_size(wire)
+    vd = nec.vdrop_pct(hp_amps, run, wire, V, False)
     ckts.append(dict(desc=f"Heat pump outdoor unit, {u['tons']:.1f} ton (roof)", va=round(u["tons"] * HP_KVA_PER_TON * 1000),
-                     poles=2, a=mocp, wire=nec.wire_for_ampacity(mca, "12"), prot="",
-                     note=f"440.33: MCA {mca:.1f} A, MOCP {mocp} A (assumed nameplate)"))
+                     poles=2, a=mocp, wire=wire, prot="", run_ft=round(run), vd_pct=round(vd, 2),
+                     note=f"440.33: MCA {mca:.1f} A, MOCP {mocp} A (assumed nameplate); {round(run)} ft, VD {vd:.1f} %"
+                          + ("; upsized for voltage drop, EGC increased (250.122(B))"
+                             if wire != nec.wire_for_ampacity(mca, "12") else "")))
     ckts.append(dict(desc="Heat pump air handler", va=AHU_VA, poles=2, a=15, wire="14", prot=""))
     ckts.append(dict(desc="Smoke/CO alarms, ERV", va=300, poles=1, a=15, wire="14", prot="AFCI",
                      note="on a lighting circuit's area, not a GFCI circuit"))
@@ -244,18 +262,35 @@ KITCHEN_OTHER = [
 ]
 
 
+def laid_out_yokes():
+    """Receptacle yokes per tenant panel in the device layout (data/devices.json, written by devices.py from the
+    room geometry only). A floor box holds two duplex receptacles."""
+    p = os.path.join(ROOT, "data", "devices.json")
+    out = {}
+    if os.path.exists(p):
+        for d in json.load(open(p))["power"]:
+            n = {"DUP": 1, "CDUP": 1, "GFCI": 1, "FBOX": 2}.get(d["kind"], 0)
+            if n:
+                out[d["circuit"]] = out.get(d["circuit"], 0) + n
+    return out
+
+
+LAID_OUT = laid_out_yokes()
+
+
 def tenant_record(panel, rooms, use, ft2_ton):
     area = sum(ROOMS[n]["area"] for n in rooms)
     ltg = nec.UNIT_LOAD[use] * area                      # 125 % included in the 2020 table values
+    rec_count = math.ceil(area / (100.0 if use == "office" else 150.0))
+    # 220.14(I): 180 VA for every yoke actually installed. Offices 301 and 501 are drawn by reference to 401, so
+    # they take 401's yokes per square foot.
+    if panel in LAID_OUT:
+        rec_count = max(rec_count, LAID_OUT[panel])
+    elif use == "office" and "OP-401" in LAID_OUT:
+        rec_count = max(rec_count, math.ceil(LAID_OUT["OP-401"] * area / ROOMS["401"]["area"]))
+    rec = rec_count * 180.0
     if use == "office":
-        rec_count = math.ceil(area / 100.0)
-        rec = max(rec_count * 180.0, nec.OFFICE_RECEPT_VA_FT2 * area)
-    elif use == "retail":
-        rec_count = math.ceil(area / 150.0)
-        rec = rec_count * 180.0
-    else:
-        rec_count = math.ceil(area / 150.0)
-        rec = rec_count * 180.0
+        rec = max(rec, nec.OFFICE_RECEPT_VA_FT2 * area)          # 220.14(K)
     rec_demand = min(rec, 10000) + 0.5 * max(0.0, rec - 10000)       # Table 220.44
     tons = math.ceil(area / ft2_ton * 2) / 2.0
     hvac = tons * VRF_KVA_PER_TON * 1000
@@ -266,8 +301,10 @@ def tenant_record(panel, rooms, use, ft2_ton):
         two_largest = sum(sorted((k[2] for k in KITCHEN), reverse=True)[:2])
         kitchen_dem = max(kitchen * f, two_largest)
         other = sum(k[2] for k in KITCHEN_OTHER)
-        # largest motor 25 % extra (430.24): make-up air compressor counted at 1.25 in its MCA, add 25 %
-        other += 0.25 * max(k[2] for k in KITCHEN_OTHER)
+    # 440.33 / 430.24: 25 % of the largest motor or motor-compressor on the feeder, counted once
+    motors = [hvac] + ([k[2] for k in KITCHEN_OTHER if "hp" in k[1] or "unit" in k[1]] if use == "restaurant" else [])
+    motor25 = 0.25 * max(motors)
+    other += motor25
     misc = 1500.0    # signage, exterior sign circuit 600.5(A) 1200 VA min, plus controls
     if use == "retail":
         misc = 1200.0 + 300.0
@@ -280,7 +317,7 @@ def tenant_record(panel, rooms, use, ft2_ton):
                 receptacles=rec_count, receptacle_va=round(rec), receptacle_demand_va=round(rec_demand),
                 tons=tons, hvac_va=round(hvac), kitchen_connected_va=round(kitchen),
                 kitchen_demand_va=round(kitchen_dem), kitchen_factor=nec.t220_56(len(KITCHEN)) if kitchen else None,
-                other_va=round(other), misc_va=round(misc), demand_va=round(total), amps=round(amps, 1),
+                other_va=round(other), motor25_va=round(motor25), misc_va=round(misc), demand_va=round(total), amps=round(amps, 1),
                 feeder_ocpd=ocpd, panel_bus=bus, level=ROOMS[rooms[0]]["level"],
                 panel_xy=room_anchor(rooms[0], RISER_XY if use != "restaurant" else (-60.0, 30.0)))
 
@@ -309,8 +346,8 @@ HOUSE = [
     ("FA", "Fire alarm control panel and power supplies", 1200, "cont", 1, "tapped ahead of the main (230.82(5))"),
     ("EL1", "Elevator 1, hydraulic, 30 hp (soft start)", round(88 * V * SQ3), "elev", 3, "Table 430.250: 88 A"),
     ("EL2", "Elevator 2, hydraulic, 30 hp (soft start)", round(88 * V * SQ3), "elev", 3, "Table 430.250: 88 A"),
-    ("ELA", "Elevator car lights, fans, pit and machine-room circuits", 4 * 1800, "noncont", 1,
-     "620.22, 620.23, 620.24"),
+    ("ELA", "Elevator car lights and fans, machine-room and pit lighting and receptacles (6 circuits)", 2 * (1200 + 900 + 900),
+     "cont", 1, "620.22(A), 620.23(A), 620.24(A): separate circuits for each car, machine room and pit"),
     ("BP", "Domestic water booster pump, duplex 2 x 7.5 hp (one standby)", round(24.2 * V * SQ3), "motor", 3,
      "Table 430.250: 24.2 A; lead pump only"),
     ("GEF", "Garage exhaust fans, 2 x 5 hp (CO/NO2 control)", round(2 * 16.7 * V * SQ3), "motor", 3,
@@ -323,7 +360,7 @@ HOUSE = [
     ("UH", "Stair and vestibule electric unit heaters, 6 x 3 kW", 18000, "heat", 3, "220.51, 100 %"),
     ("MR", "Elevator machine room ductless cooling, 2 x 1 ton", 2 * 2400, "motor", 1, "3003.1.4 venting"),
     ("HR", "House receptacles: garage, corridors, roof service (210.63)", 40 * 180, "rec", 3, "Table 220.44"),
-    ("TEL", "Telecom / BDA / access control", 3000, "cont", 1, "x 1.25"),
+    ("TEL", "Telecom / BDA / access control (2 circuits)", 3000, "cont", 1, "x 1.25; 2 x 1,500 VA (210.19(A)(1))"),
     ("BS", "Roof bandstand receptacles and event power", 6 * 180 + 3600, "rec", 3, "Table 220.44"),
 ]
 N_EVSE, N_EV_CAPABLE = 4, 12
@@ -356,9 +393,9 @@ def house_demand():
                      demand_va=round(0.25 * largest[2]), note="430.24, 220.50"))
     ev = (N_EVSE + N_EV_CAPABLE) * EVSE_VA
     rows.append(dict(tag="EV", desc=f"EV charging: {N_EVSE} Level 2 stations + {N_EV_CAPABLE} EV-capable spaces "
-                                    f"at {EVSE_VA:.0f} VA", va=round(ev), demand_va=round(ev),
-                     note="220.57, 625.42 (no load management assumed); BC 406.4.10 (LL55/2024)"))
-    total += ev
+                                    f"at {EVSE_VA:.0f} VA", va=round(ev), demand_va=round(ev * 1.25),
+                     note="220.57 at 125 % (continuous, 625.42; no load management assumed); BC 406.4.10 (LL55/2024)"))
+    total += ev * 1.25
     return rows, total, elev_dem
 
 
@@ -379,12 +416,30 @@ SERVICE_A = SERVICE_VA / (SQ3 * V)
 CONDITIONED_FLOORS = {k: v for k, v in {a["name"]: a["area"] for a in ARCH["areas"] if a["scheme"] == "Gross Building"}.items()
                       if k.startswith("Level")}
 THREE_LARGEST = sum(sorted(CONDITIONED_FLOORS.values(), reverse=True)[:3])
-PV_REQ_KW = 0.75 * min(sum(CONDITIONED_FLOORS.values()), THREE_LARGEST) / 1000
+FLRA = round(min(sum(CONDITIONED_FLOORS.values()), THREE_LARGEST))   # whole ft2, as printed in CALC-01 and SPEC-01
+PV_REQ_KW = 0.75 * FLRA / 1000
+# C405.15.1 exception 2: more than 80 % of the roof covered by vegetated space, access pathways or occupied roof
+# terrace -> the building complies with C405.15.2 (off-site procurement, Eq. 4-11) instead
+_GB = [a for a in ARCH["areas"] if a["scheme"] == "Gross Building"]
+ROOF_GREEN = sum(a["area"] for a in _GB if a["name"] == "Green Roof Gross")                   # R2 green roof
+ROOF_TERRACE = sum(a["area"] for a in _GB if a["name"] == "Outdoor Area" and a["level"] == "L5")  # L5 terraces
+ROOF_UPPER = sum(a["area"] for a in _GB if a["name"].startswith("Roof ") and a["name"].endswith(" Gross"))
+ROOF_TOTAL = ROOF_GREEN + ROOF_TERRACE + ROOF_UPPER
+ROOF_OBSTRUCTED_PCT = 100.0 * (ROOF_GREEN + ROOF_TERRACE) / ROOF_TOTAL
+PV_EXC2 = ROOF_OBSTRUCTED_PCT > 80.0
 PV_MODULE_W = 430
-PV_MODULES = math.ceil(PV_REQ_KW * 1000 / PV_MODULE_W)
+PV_MODULE_FT2 = 21.5  # about 2.0 m x 1.0 m
+if PV_EXC2:
+    # voluntary array on the upper (bulkhead) roofs: about a third of their area, which leaves the access
+    # pathways and room for roof equipment; its output is credited as IREon in Eq. 4-11
+    PV_MODULES, PV_INV_KW = 24, 10.0
+else:
+    PV_MODULES, PV_INV_KW = math.ceil(PV_REQ_KW * 1000 / PV_MODULE_W), 25.0
 PV_KWDC = PV_MODULES * PV_MODULE_W / 1000
-PV_INV_KW = 25.0      # one 25 kW 208 V 3-phase string inverter, DC/AC 1.06 (assumed)
-PV_INV_A = PV_INV_KW * 1000 / (SQ3 * V)
+PV_INV_A = PV_INV_KW * 1000 / (SQ3 * V)          # one 208 V 3-phase string inverter
+PV_YIELD = 1200.0     # kWh per kW DC per year, fixed tilt in New York City (assumed)
+IRE_ON = PV_KWDC * PV_YIELD
+TRE_OFF = max(0.0, (1.35 * 0.75 * FLRA - IRE_ON) * 15) if PV_EXC2 else 0.0      # C405.15.2, Eq. 4-11, kWh
 
 # ----------------------------------------------------------------------------------------------
 # Service equipment, feeders, voltage drop and fault current
@@ -408,13 +463,20 @@ def size_service():
 
 def feeder(name, load_va, ocpd, length, three_phase=True, i_up=None, up_name="", minimum="8",
            neutral=True, branch_vd=BRANCH_VD, upstream_vd=0.0, egc_ocpd=None, sets=1, note="", vd_amps=None,
-           min_size=None):
+           min_size=None, load_a=None):
     amps = load_va / (SQ3 * V) if three_phase else load_va / V
     if vd_amps:
         amps = vd_amps
+    load_a = load_a or (load_va / (SQ3 * V) if three_phase else load_va / V)
+    assert ocpd >= load_a - 1e-6, (name, ocpd, load_a)
     while True:
-        size = min_size or nec.wire_for_ocpd(ocpd, minimum if sets == 1 else max_size(minimum, "1/0"), sets)
-        base = size
+        # 250.122(B) base: the smallest conductor with enough ampacity for this installation, i.e. protected by the
+        # OCPD (240.4, 240.4(B) next size up) and not less than the load (215.2(A)(1)); design floors and voltage
+        # drop upsizing come after it, so the EGC grows with them
+        base = min_size or nec.wire_for_ocpd(ocpd, "14" if sets == 1 else "1/0", sets)
+        while nec.AMP75[base] * sets < load_a - 1e-6:
+            base = nec.next_size(base)
+        size = base if min_size else max_size(base, minimum if sets == 1 else max_size(minimum, "1/0"))
         vd = nec.vdrop_pct(amps, length, size, V, three_phase, n_sets=sets)
         # keep feeder drop so that upstream + feeder + branch <= 5 % (C405.11); target feeder <= 2 %
         while upstream_vd + vd + branch_vd > nec_limit() and size != "600":
@@ -434,7 +496,8 @@ def feeder(name, load_va, ocpd, length, three_phase=True, i_up=None, up_name="",
         if not three_phase:
             # line-to-line fault on a 1-phase 3-wire feeder from a 3-phase source: start at 0.87 x 3-ph
             f_isc, f = nec.ptp_fault(i_up * 0.866, length, size, V, False, sets)
-    return dict(name=name, from_=up_name, load_va=round(load_va), amps=round(amps, 1), ocpd=ocpd, sets=sets,
+    return dict(name=name, from_=up_name, load_va=round(load_va), amps=round(amps, 1), load_a=round(load_a, 1),
+                ocpd=ocpd, sets=sets,
                 size=size, base_size=base, egc=egc, neutral=neutral, conduit=conduit, fill_in2=round(area, 3),
                 length=round(length), vd_pct=round(vd, 2), vd_total_feeder=round(upstream_vd + vd, 2),
                 isc_a=round(f_isc) if f_isc else None, phase="3" if three_phase else "1", note=note)
@@ -445,7 +508,9 @@ def max_size(a, b):
 
 
 def nec_limit():
-    return 5.0
+    # C405.11 limit of 5 %, less 0.01 % so that CALC-01's spreadsheet recomputation (table R and X, unrounded
+    # upstream drops) never lands a hair over the limit
+    return 4.99
 
 
 SVC_OCPD, SVC_SETS, SVC_SIZE = size_service()
@@ -497,32 +562,60 @@ hdp_vd = FEEDERS[-1]["vd_total_feeder"]
 
 # house sub-feeders
 ev_va = (N_EVSE + N_EV_CAPABLE) * EVSE_VA
+EV_CKTS = N_EVSE + N_EV_CAPABLE
+EV_PAIRS = [EV_CKTS // 3 + (1 if k < EV_CKTS % 3 else 0) for k in range(3)]       # A-B, B-C, C-A: 6, 5, 5
+
+
+def ll_line_currents(n_ab, n_bc, n_ca, i_each):
+    """Line currents for 208 V line-to-line loads at unity power factor (phasor sums)."""
+    import cmath
+    iab = n_ab * i_each * cmath.exp(1j * math.radians(30))
+    ibc = n_bc * i_each * cmath.exp(1j * math.radians(-90))
+    ica = n_ca * i_each * cmath.exp(1j * math.radians(150))
+    return abs(iab - ica), abs(ibc - iab), abs(ica - ibc)
+
+
+EVP_LINE_A = max(ll_line_currents(*EV_PAIRS, EVSE_VA / V))
+EVP_LOAD_A = 1.25 * EVP_LINE_A           # 625.42 continuous, on the heaviest line (215.3, 408.30)
 EVP_XY = (40.0, -22.0)
 house_lp = sum(r["demand_va"] for r in HOUSE_ROWS if r["tag"] in ("HL", "SL", "GL", "XL", "ELA", "HR", "TEL", "BS", "MR"))
 SUBS = [
-    ("EVP", ev_va, EVP_XY, GARAGE_Z, "EV charging panel in the garage: 4 EVSE circuits + 12 EV-capable spaces"),
+    # 625.41 / 625.42 / 215.2(A)(1)(a): EV charging is continuous, so the feeder and its breaker carry 125 %
+    ("EVP", ev_va * 1.25, EVP_XY, GARAGE_Z, "EV charging panel in the garage: 4 EVSE circuits + 12 EV-capable spaces"),
     ("LP-H", house_lp, (66.0, -1.0), GARAGE_Z, "house lighting and receptacle panel"),
-    ("MP-H", sum(r["demand_va"] for r in HOUSE_ROWS if r["tag"] in ("BP", "GEF", "SP", "CV", "UH")),
+    # 430.24: 25 % of the largest motor on the panel (booster pump, 24.2 A) added to the sub-feeder
+    ("MP-H", sum(r["demand_va"] for r in HOUSE_ROWS if r["tag"] in ("BP", "GEF", "SP", "CV", "UH"))
+     + 0.25 * next(r["va"] for r in HOUSE_ROWS if r["tag"] == "BP"),
      (68.0, -10.0), GARAGE_Z, "house mechanical panel (pumps, fans, unit heaters)"),
-    ("RP-H", sum(r["demand_va"] for r in HOUSE_ROWS if r["tag"] in ("CH",)), (50.0, 10.0), LEVEL_ELEV["R2"],
+    # two 6-ton VRF modules: 440.33 / 430.24, 25 % of the larger compressor added
+    ("RP-H", sum(r["demand_va"] for r in HOUSE_ROWS if r["tag"] in ("CH",))
+     + 0.25 * next(r["va"] for r in HOUSE_ROWS if r["tag"] == "CH") / 2, (50.0, 10.0), LEVEL_ELEV["R2"],
      "roof panel for common-area heat pumps"),
     ("EL-1", round(88 * V * SQ3 * 1.25), (-95.0, 37.0), GARAGE_Z, "elevator 1 disconnect, 125 % FLA (620.13)"),
     ("EL-2", round(88 * V * SQ3 * 1.25), (-1.0, 31.0), GARAGE_Z, "elevator 2 disconnect, 125 % FLA (620.13)"),
     ("ELI-1", 6000 * 1.25, ROOMS[EM_ROOM]["pt"][:2], LEVEL_ELEV["L1 - Block 37"],
      "central lighting inverter input (in L1 utility room 107, BC 2702.1.7.1)"),
 ]
+ELEV_FUSE = nec.std_ocpd_at_least(1.75 * 88)
 for name, va, xy, z, note in SUBS:
     L = route_len((60.0, -20.0), GARAGE_Z, xy, z, via_riser=(z > GARAGE_Z + 1))
     if name.startswith("EL-"):
-        # 430.22 conductors at 125 % FLA (110 A); 430.52 inverse-time breaker <= 250 % FLA (220 A -> 200 A)
-        f = feeder(name, 88 * V * SQ3, 200, L, i_up=HDP_ISC, up_name="HDP", upstream_vd=hdp_vd, note=note,
+        # 430.22 conductors at 125 % FLA (110 A). HDP is fusible: Table 430.52 time-delay fuse 175 % x 88 A = 154 A,
+        # next standard size 175 A (430.52(C)(1) Exception 1), Class J
+        f = feeder(name, 88 * V * SQ3, ELEV_FUSE, L, i_up=HDP_ISC, up_name="HDP", upstream_vd=hdp_vd, note=note,
                    min_size=nec.wire_for_ampacity(88 * 1.25, "3"), neutral=False, vd_amps=88.0)
-        f["note"] = note + "; conductors 430.22 (125 % x 88 A = 110 A), breaker 430.52 (<= 250 % FLA)"
+        f["note"] = (note + f"; conductors 430.22 (125 % x 88 A = 110 A), {ELEV_FUSE} A Class J time-delay fuses "
+                     "(Table 430.52, 175 % FLA, next size up)")
         FEEDERS.append(f)
         continue
-    ocpd = nec.std_ocpd_at_least(va / (SQ3 * V))
     if name == "EVP":
-        ocpd = nec.std_ocpd_at_least(va / (SQ3 * V))
+        ocpd = nec.std_ocpd_at_least(EVP_LOAD_A)
+        FEEDERS.append(feeder(name, va, ocpd, L, i_up=HDP_ISC, up_name="HDP", minimum="6", upstream_vd=hdp_vd,
+                              note=note + f"; heaviest line {EVP_LINE_A:.0f} A x 1.25 = {EVP_LOAD_A:.0f} A "
+                              f"({EV_PAIRS[0]}/{EV_PAIRS[1]}/{EV_PAIRS[2]} two-pole circuits on A-B/B-C/C-A)",
+                              load_a=EVP_LOAD_A, vd_amps=EVP_LINE_A))
+        continue
+    ocpd = nec.std_ocpd_at_least(va / (SQ3 * V))
     FEEDERS.append(feeder(name, va, max(ocpd, 30), L, i_up=HDP_ISC, up_name="HDP", minimum="6",
                           upstream_vd=hdp_vd, note=note))
 
@@ -532,8 +625,11 @@ FEEDERS.append(feeder("FACP", 1200 * 1.25, 30, 160, three_phase=False, i_up=MSB_
                       note="Con Ed fire-alarm meter and fused disconnect ahead of the main switch (230.82(5)); "
                            "FACP in the residential lobby 106"))
 
-# PV interconnection: load-side breaker in the MSB distribution section (705.12(B))
+# PV interconnection: backfed breaker at the far end of the HDP bus, on the load side of the house CT meter, so the
+# output nets against the owner's account (Con Edison distributed generation); 705.12(B)(3)(2) on the HDP bus
 PV_OCPD = nec.std_ocpd_at_least(PV_INV_A * 1.25)
+HDP_OCPD = FEEDER_BY_NAME_HDP = next(f for f in FEEDERS if f["name"] == "HDP")["ocpd"]
+HDP_BUS = next(b for b in (400, 600, 800, 1000, 1200, 1600, 2000) if b >= HDP_OCPD and b > HDP_OCPD)
 
 FEEDER_BY_NAME = {f["name"]: f for f in FEEDERS}
 
@@ -544,7 +640,7 @@ def msb_bus():
 
 
 MSB_BUS = msb_bus()
-PV_120 = (PV_OCPD + SVC_OCPD) <= 1.2 * MSB_BUS
+PV_120 = (1.25 * PV_INV_A + HDP_OCPD) <= 1.2 * HDP_BUS
 
 
 def aic_for(isc):
@@ -564,9 +660,16 @@ def summary():
         service_sets=SVC_SETS, service_size=SVC_SIZE, service_vd=round(SVC_VD, 2), msb_isc=round(MSB_ISC),
         msb_bus=MSB_BUS, gec=GEC, util_fault=UTIL_FAULT, service_len=SERVICE_LEN,
         dob_plan_review=SERVICE_VA >= 1_000_000,
-        pv=dict(required_kw=round(PV_REQ_KW, 2), three_largest_ft2=round(THREE_LARGEST),
+        pv=dict(required_kw=round(PV_REQ_KW, 2), three_largest_ft2=round(THREE_LARGEST), flra_ft2=round(FLRA),
+                roof_green_ft2=round(ROOF_GREEN, 1), roof_terrace_ft2=round(ROOF_TERRACE, 1),
+                roof_upper_ft2=round(ROOF_UPPER, 1), roof_obstructed_pct=round(ROOF_OBSTRUCTED_PCT, 1),
+                exception_2=PV_EXC2, module_ft2=PV_MODULE_FT2, yield_kwh_per_kw=PV_YIELD, ire_on_kwh=round(IRE_ON),
+                tre_off_kwh=round(TRE_OFF),
                 conditioned=CONDITIONED_FLOORS, modules=PV_MODULES, module_w=PV_MODULE_W, kwdc=PV_KWDC,
-                inverter_kw=PV_INV_KW, inverter_a=round(PV_INV_A, 1), ocpd=PV_OCPD, rule_120=PV_120),
+                inverter_kw=PV_INV_KW, inverter_a=round(PV_INV_A, 1), ocpd=PV_OCPD, rule_120=PV_120,
+                panel="HDP", panel_bus=HDP_BUS, panel_main=HDP_OCPD),
+        hdp_bus=HDP_BUS, elev_fuse=ELEV_FUSE,
+        evp=dict(pairs=EV_PAIRS, line_a=round(EVP_LINE_A, 1), load_a=round(EVP_LOAD_A, 1)),
         ev=dict(evse=N_EVSE, capable=N_EV_CAPABLE, va_each=EVSE_VA),
         aic=EQUIP_AIC,
         unit_circuits={u["panel"]: unit_branch_circuits(u) for u in UNITS},

@@ -1,0 +1,31 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\b6_export.py",
+ "seconds": 14.93,
+ "result": {
+  "png": 9,
+  "files": [
+   "Architectural.json",
+   "E-401.dwg",
+   "E-401.pcp",
+   "E-501.dwg",
+   "E-501.pcp",
+   "Electrical.json",
+   "HVAC.json",
+   "Plumbing.json",
+   "SNW-E Electrical Drawing Set.pdf",
+   "Site.json",
+   "Structural.json",
+   "img - 3D View - SNW 3D - Electrical.png",
+   "img - Sheet - E-001 - TITLE SHEET, SHEET INDEX, LEGEND AND DESIGN CRITERIA.png",
+   "img - Sheet - E-101 - LIGHTING PLAN - PARKING GARAGE.png",
+   "img - Sheet - E-104 - LIGHTING PLAN - LEVEL 4 RESIDENTIAL AND LOFT UNIT 405.png",
+   "img - Sheet - E-204 - POWER PLAN - LEVEL 4 RESIDENTIAL AND LOFT UNIT 405.png",
+   "img - Sheet - E-301 - FIRE ALARM PLAN, RISER AND NOTES.png",
+   "img - Sheet - E-401 - ENLARGED MAIN ELECTRICAL ROOM P05.png",
+   "img - Sheet - E-501 - ONE-LINE DIAGRAM.png",
+   "img - Sheet - E-601 - SCHEDULES - LIGHTING FIXTURES, EQUIPMENT CONNECTIONS, PANELS.png"
+  ]
+ },
+ "log_tail": []
+}
