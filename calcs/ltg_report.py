@@ -3,8 +3,10 @@
 Run after calcs/lighting.py:  python3 calcs/ltg_report.py
 """
 import json
+import math
 import os
 import sys
+from collections import Counter
 
 import matplotlib
 matplotlib.use("Agg")
@@ -12,6 +14,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
+import design as D  # noqa: E402
 import lighting as L  # noqa: E402
 import nycecc  # noqa: E402
 from photometry import TYPES  # noqa: E402
@@ -22,6 +25,23 @@ FIG = os.path.join(ROOT, "lighting", "figures")
 os.makedirs(FIG, exist_ok=True)
 SP = {s["number"]: s for s in LT["spaces"]}
 NOTE = "Portfolio study - not for construction"
+_PJ = os.path.join(ROOT, "data", "panels.json")
+PN = {p["name"]: p for p in (json.load(open(_PJ)).get("panels", []) if os.path.exists(_PJ) else [])}
+
+
+def type_qty():
+    """Luminaires by type as laid out here and placed in the model (place.py places every one of them)."""
+    n = Counter()
+    for group in (LT["spaces"], LT["stairs"], LT["accent"], LT["units"], LT["exterior"]["items"]):
+        for s in group:
+            n[s["type"]] += s["count"]
+    n["X"] += len(LT["exit_signs"])
+    return n
+
+
+def occupants(num):
+    """Design occupant load (Table 1004.1.3 factor from lighting.OCC_FT2)."""
+    return math.ceil(SP[num]["area"] / L.OCC_FT2[num])
 
 
 def grid_fig(num, grid, pts, title, fname, unit="fc", em=False):
@@ -88,10 +108,14 @@ def main():
       f"type L at {TYPES['L']['lm'] / TYPES['L']['w']:.0f} lm/W against 45 lm/W). COMcheck-Web was checked for a 2025 "
       "NYCECC option; the manual calculation below is the DOB-accepted alternative.\n")
     w("## Luminaire schedule\n")
-    w("| Type | Description | Lumens | Watts | lm/W | Mounting |\n|---|---|---:|---:|---:|---|")
+    qty = type_qty()
+    w("| Type | Description | Lumens | Watts | lm/W | Mounting | Qty |\n|---|---|---:|---:|---:|---|---:|")
     for k, t in TYPES.items():
         eff = f"{t['lm'] / t['w']:.0f}" if t["lm"] else "-"
-        w(f"| {k} | {t['desc']} | {t['lm']} | {t['w']} | {eff} | {t['mount']} |")
+        w(f"| {k} | {t['desc']} | {t['lm']} | {t['w']} | {eff} | {t['mount']} | {qty[k]} |")
+    w(f"\nQuantities are the luminaires laid out in this report, {sum(qty.values())} in all. calcs/place.py places "
+      "every one of them in the Revit model, so the E-601 schedule, a count of the placed instances, shows the same "
+      "quantities. Type L is counted for the eight units laid out on the typical floor L4.")
     w("\n## Interior lighting power, space by space (Table C405.3.2(2))\n")
     w("| Room | Space type | Type | Qty | W | Area ft2 | W/ft2 | Allowed W/ft2 | Allowed W | Avg fc | Min fc | Target fc |")
     w("|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
@@ -99,13 +123,30 @@ def main():
         w(f"| {s['number']} | {s['space']} | {s['type']} | {s['count']} | {s['watts']} | {s['area']:.0f} | {s['lpd']:.2f} "
           f"| {s['lpd_allow']:.2f} | {s['allowance_w']:.0f} | {s['avg_fc']} | {s['min_fc']} | {s['target_fc']:.0f} |")
     for s in LT["stairs"]:
-        w(f"| {s['number']} | Stairwell ({s['area']:.0f} ft2 over all levels) | G | {s['count']} | {s['watts']} | "
+        w(f"| {s['number']} | Stairwell ({s['basis']}) | G | {s['count']} | {s['watts']} | "
           f"{s['area']:.0f} | {s['lpd']:.2f} | {s['lpd_allow']:.2f} | {s['allowance_w']:.0f} | | | |")
-    w(f"\n**Total connected {LT['tclp_w']} W against an allowance of {LT['allowance_w']:.0f} W: "
-      f"{LT['pct_of_allowance']} % of the allowance. Complies.**\n")
-    w(f"Retail accent lighting (type E track, separately controlled per C405.2.5): {LT['accent_w']} W against the "
-      f"additional allowance of {LT['retail_extra_allowance']:.0f} W (C405.3.2.2.1, Equation 4-10 with all sales floor "
-      "as Retail Area 1). Complies; the extra allowance is used only for the accent lighting.\n")
+    for a in LT["accent"]:
+        w(f"| {a['number']} | Display track, TRK at the current limiters | E | {a['count']} | {a['trk_w']} "
+          "| | | | | | | |")
+    w(f"\nGeneral lighting {LT['general_w']:,} W against the space-by-space allowance of {LT['allowance_w']:,.0f} W "
+      f"({LT['pct_general']} %).\n")
+    w(f"**Total connected lighting power (Equation 4-9, general lighting plus TRK) {LT['tclp_w']:,} W against "
+      f"{LT['allowance_total_w']:,.0f} W, the space-by-space allowance plus the merchandise allowance of "
+      f"{LT['retail_extra_used_w']:,.0f} W: {LT['pct_of_allowance']} % of the allowance. Complies.**\n")
+    runs = "; ".join(f"{a['number']}, {a['count']} heads on {len(a['runs'])} run{'s' if len(a['runs']) > 1 else ''} "
+                     f"({a['track_ft']:.0f} ft), limiters {' + '.join(str(r['limiter_w']) for r in a['runs'])} W"
+                     for a in LT["accent"])
+    item1 = sum(max(a["watts"], nycecc.TRK_MIN_W_PER_FT * a["track_ft"]) for a in LT["accent"])
+    sales = sum(SP[n]["area"] for n in ("105", "108", "109"))
+    w(f"Retail display track (type E heads, {TYPES['E']['w']} W, on their own control per C405.2.5): {runs}. Each run "
+      "has a permanent current limiter rated at its heads' load at 0.9 power factor, rounded up to 50 W, so TRK is "
+      f"the limiters' {LT['trk_w']:,} W (Equation 4-9, TRK item 2). Item 1, the heads' {LT['accent_w']} W but not less "
+      f"than 8 W per foot of track, would give {item1:,.0f} W. The additional allowance for merchandise highlighting "
+      f"is the lesser of TRK and Equation 4-10 ({nycecc.RETAIL_EXTRA_BASE_W:.0f} W + "
+      f"{nycecc.RETAIL_EXTRA_W_FT2[1]:.2f} W/ft2 x {sales:,.0f} ft2 of sales floor, all as Retail Area 1, = "
+      f"{LT['retail_extra_allowance']:,.0f} W): {LT['retail_extra_used_w']:,.0f} W (C405.3.2.2.1 item 1). It covers "
+      "only the track. In the feeder calculation the track counts at the limiter ratings, not at 150 VA per 2 ft "
+      "(NEC 220.43(B) exception).\n")
     w("## Illuminance results (IES recommended targets)\n")
     w("Targets: open office 30-40 fc at 2.5 ft (IES RP-1), retail sales 30 fc ambient plus accent (RP-2), parking "
       "garage 5 fc average with 1 fc minimum at the floor (RP-20 basic), corridors 10 fc, kitchen 50 fc.\n")
@@ -118,18 +159,57 @@ def main():
         w(f"| {e['number']} {e['name']} | {e['em_count']} of {e['count']} ({share}) | {e['avg_fc']} | {e['min_fc']} | "
           f"{e['max_min']} | {'complies' if e['complies'] else 'FAILS'} |")
     ent = LT["exterior"]["items"][-1]
+    o101, o200, o108 = occupants("101"), occupants("200"), occupants("108")
+    cst = next(s for s in LT["stairs"] if s["number"] == L.CAFE_STAIR["number"])
+    cse = next(e for e in LT["egress"] if e["number"] == L.CAFE_STAIR["number"])
+    flights = [s for s in LT["stairs"] if s["number"] != cst["number"]]
+    signs = LT["exit_signs"]
     w("\nThe whole floor of each space is checked as the path of egress, on a grid 1 ft in from the walls, with the "
       "emergency luminaires alone and no interreflection credit; that is stricter than BC 1008.3.5, which applies "
       "along the egress path. Emergency luminaires: corridors, the residential lobby, all stairs and the garage, "
       "electrical room P05 (it holds the service disconnect, BC 1008.3.3 item 1), and every third luminaire in "
-      "retail 108, whose occupant load of 77 (2,303 ft2 at 30 ft2 per person, Table 1004.1.3) is over the 74 allowed "
-      "with one exit (Table 1006.2.1), so two exits and lit aisles are required (BC 1008.3.1). The garage layout was "
-      "tightened from 13 to 30 luminaires so that the emergency check passes everywhere, including the path from "
-      "P05 to stair S3. Wall sconces (type K) on LP-EM light the exterior landings of all "
-      f"{ent['count']} exit doors at street level ({', '.join(ent['doors'])}), including the stair discharge doors "
-      "(BC 1008.3.2 item 5). All of these are fed from the central lighting inverter ELI-1 (UL 924, 90 min) through "
-      "emergency panel LP-EM, with bi-level sensors that hold 50 % when unoccupied and go to full output on loss of "
-      "normal power (UL 924 control relay, C405.2.1.5).\n")
+      f"retail 108, whose occupant load of {o108} ({SP['108']['area']:,.0f} ft2 at {L.OCC_FT2['108']:.0f} ft2 per "
+      "person, Table 1004.1.3) is over the 74 allowed with one exit (Table 1006.2.1), so two exits and lit aisles are "
+      "required (BC 1008.3.1). The garage layout was tightened from 13 to 30 luminaires so that the emergency check "
+      "passes everywhere, including the path from P05 to stair S3.\n")
+    w(f"Cafe 101 carries its own {o101} occupants and the {o200} of mezzanine dining 200, which egresses through it "
+      f"(BC 1004.1.1.1.2; {L.OCC_FT2['101']:.0f} ft2 net per person for tables and chairs, Table 1004.1.3): "
+      f"{o101 + o200} in all, over the 74 allowed with one exit. Every second luminaire in 101 and 200 is therefore on "
+      "the inverter, for the cafe aisles and the mezzanine path (BC 1008.3.1 items 1 and 3). The open stair from the "
+      f"cafe up to the mezzanine ({cst['number']}) is the mezzanine's only way out. The cafe and mezzanine layouts "
+      f"leave it dark, so it has its own {cst['count']} type G luminaires on LP-EM, at the foot, over the middle of "
+      f"the flight and over the M1 landing. With no other light they give {cse['avg_fc']} fc average and "
+      f"{cse['min_fc']} fc minimum on the treads and the landing (max/min {cse['max_min']}): BC 1008.3.5 on emergency "
+      "power, and at least 1 fc at the walking surface under normal power (BC 1008.2.1).\n")
+    lv, cnt = {len(s["levels"]) for s in flights}, {s["count"] for s in flights}
+    each = (f"{min(cnt)} per stair, {min(lv)} levels each" if len(lv) == 1 and len(cnt) == 1 else
+            ", ".join(f"{s['count']} in {s['number']} ({len(s['levels'])} levels)" for s in flights))
+    w(f"Stairs {', '.join(s['number'] for s in flights)}: one type G at every floor landing and every intermediate "
+      f"landing, {each}, all on LP-EM (BC 1008.3.2 item 2). Wall sconces (type K) on LP-EM light the exterior "
+      f"landings of all {ent['count']} exit doors at street level ({', '.join(ent['doors'])}), including the stair "
+      "discharge doors and the cafe door 101D to the pocket park (BC 1008.3.2 item 5).\n")
+    w(f"Exit signs (BC 1013.1): {len(signs)} edge-lit LED signs on LP-EM, one circuit per level: "
+      f"{sum(1 for s in signs if s['kind'] == 'exit')} over the stair doors on every level and the exterior exit doors "
+      "at street level, including 101D, and a directional sign at the head of the cafe stair on M1, where the exit "
+      "is out of sight from the mezzanine.\n")
+    em = PN.get("LP-EM", {})
+    em_ckts = [c for c in em.get("circuits", []) if c.get("vd_pct") is not None]
+    inv = next((c["va"] for c in PN.get("ELI-1", {}).get("circuits", []) if c.get("kind") == "feeder"), 6000)
+    vd = ""
+    if em_ckts:
+        worst = max(em_ckts, key=lambda c: c["vd_pct"])
+        vd = ("Each LP-EM branch circuit is checked for voltage drop on a route estimate (home run to the nearest "
+              "load, then a rectilinear tree through the rest; 120 V, copper in steel conduit): the worst is "
+              f"{worst['vd_pct']} % on #{worst['wire']}, {worst['desc']}, within the {getattr(D, 'BRANCH_VD', 2.0):g} % "
+              "branch share of the C405.11 limit (5 % for feeders and branch circuits together). ")
+    w("All of these are fed from the central lighting inverter ELI-1 (UL 924, 90 min) through emergency panel LP-EM: "
+      f"{em.get('connected_va', 0):,} VA on {len(em.get('circuits', []))} circuits against the inverter's {inv:,} VA "
+      f"({inv - em.get('connected_va', 0):,} VA spare). {vd}Bi-level sensors hold 50 % when unoccupied and go to full "
+      "output on loss of normal power (UL 924 control relay, C405.2.1.5).\n")
+    w(f"Open item, RFI to the architect: the cafe's design occupant load of {o101 + o200} needs two exits (Table "
+      "1006.2.1), but the model shows one, door 101D. The kitchen door 102A cannot be the second (egress does not "
+      "pass through kitchens, BC 1016.2 item 5), and the storefront to the covered dining 103 has no door. The "
+      "emergency path and the exit signs will follow the second exit the architect provides.\n")
     w("## Exterior lighting, Lighting Zone 2 (Table C405.5.2(2))\n")
     ex = LT["exterior"]
     w("| Area | Basis | Type | Qty | W | Allowance W |\n|---|---|---|---:|---:|---:|")
@@ -153,24 +233,30 @@ def main():
       "dim to 80 % or less of full or trimmed output within 15 minutes, then return to normal at the end of the event "
       "(C405.2.8.1).\n")
     w("## Functional testing checklist (C408.3.1), to be completed by the approved agency\n")
+    eli = PN.get("ELI-1", {})
+    inv_in = (f"the inverter's non-automatic input switch (the input is protected by the {eli.get('mains_a', 30)} A "
+              f"Class J fuses in {eli.get('fed_from', 'HDP')})")
     checks = [
         "Occupant sensors: placement and sensitivity cover the whole space; lights go off (or to the setback level) "
-        "within 15 minutes of vacancy; manual-on or 50 % auto-on where required.",
+        "within 15 minutes of vacancy; manual-on or 50 % auto-on where required. Include the manual-on sensors in "
+        "elevator machine rooms P02 and P03, whose switches are at the point of entry (NEC 620.23(B)), and in 107.",
         "Open office: each control zone is 600 ft2 or less and reduces to 20 % or off when unoccupied.",
         "Corridors and stairs: bi-level sensors reduce output at least 50 % after 15 minutes; full output on loss of "
-        "normal power (UL 924 relay) - test by opening the inverter input breaker.",
+        f"normal power (UL 924 relay) - test by opening {inv_in}.",
         "Time switches: correct date, time and holiday schedule; override limited to 2 hours per 5,000 ft2 zone.",
         "Daylight-responsive controls: primary sidelit zones dim the correct luminaires; calibration at the "
         "design light level; no luminaires outside the zone respond.",
         "Garage: zones of 3,600 ft2 or less reduce at least 30 % when unoccupied; perimeter zones within 20 ft of "
         "openings reduce 50 % in daylight.",
-        "Display lighting on its own control, separate from general lighting.",
+        "Display lighting on its own control, separate from general lighting; each track run has its permanent "
+        "current limiter installed, rated as scheduled (Equation 4-9 TRK item 2).",
         "Exterior: photocell off in daylight; 50 % setback midnight to 6 am; facade/landscape off after closing.",
         "Controlled receptacles (C405.13): marked, and switch off with the occupancy schedule.",
         "Demand response (C405.2.8.1): a test signal dims the controlled office and retail lighting to 80 % or less "
         "within 15 minutes, and the lighting returns to its normal settings when the signal ends.",
-        "Emergency lighting: with normal power off at the inverter input, every LP-EM luminaire comes on at full "
-        "output; spot-check 1 fc average and 0.1 fc minimum on the egress paths, including the garage and P05.",
+        f"Emergency lighting: open {inv_in}; every LP-EM luminaire and exit sign comes on at full output. Spot-check "
+        "1 fc average and 0.1 fc minimum on the egress paths, including the garage, P05, the cafe aisles, the cafe "
+        "stair and the mezzanine.",
         "Documentation: as-built control zones, sequences and the test report to the owner within 90 days of the "
         "certificate of occupancy.",
     ]
