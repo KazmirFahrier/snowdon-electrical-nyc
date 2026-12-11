@@ -1,4 +1,4 @@
-# Build step 5c: clean the 30x42 title block for this study. Removes the template's logo image, web address and
+# Build step 5d: clean the 30x42 title block for this study. Removes the template's logo image, web address and
 # consultant placeholders, sets the project/client/sheet name labels to 3/16 in so long names fit their boxes, and puts
 # the study stamp and the model credit where the logo was. Reloads the family into SNW-E.
 import clr

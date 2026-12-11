@@ -371,7 +371,7 @@ FA_TYPES = [("SD", "Smoke detector, photoelectric, addressable", "round"),
             ("FACP", "Fire alarm control panel, addressable, central-station communicator", "box_l"),
             ("ANN", "Remote annunciator, LCD", "box_m"),
             ("BELL", "Exterior waterflow alarm bell/strobe, weatherproof", "round"),
-            ("SCO", "Combination smoke/CO alarm, 120 V with battery, interconnected", "round"),
+            ("SCO", "Photoelectric combination smoke/CO alarm, UL 217 8th ed. and UL 2034, 120 V with battery, interconnected", "round"),
             ("CO", "Carbon monoxide detector with sounder base, addressable, on the FACP (BC 915.1.2)", "round"),
             ("STA", "CO visual notification appliance, amber lens, marked CARBON MONOXIDE (1 RCNY 915-01(g))", "box_s")]
 if want("SNW Fire Alarm Device"):

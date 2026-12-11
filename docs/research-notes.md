@@ -60,10 +60,14 @@ Source: https://www.nyc.gov/assets/buildings/pdf/le_power25.pdf
   efficacy (lamp >= 65 lm/W or luminaire >= 45 lm/W); schedules must show efficacy; dimming required for
   permanently installed lighting. (R404.1 / C405.3.3, C405.2.3)
 - Each dwelling unit in a Group R-2 building: separate electric meter (R404.5 / C405.6); each covered
-  tenant space in a new building: separate meter or submeter (Admin Code 28-311.2); meter locations on plans.
+  tenant space in a new building: separate meter or submeter (C405.6.2, with Admin Code 28-311.2 cited for
+  definitions); meter locations on plans.
 - Interior LPD: building area method or space-by-space method, not combined (C405.3.2); COMcheck report
   or a manual calculation showing fixture schedule, TCLP, allowance and compliance. Emergency lighting,
   signage and display lighting are outside TCLP.
+  → in the code text (C405.3.1) only display windows enclosed by ceiling-height partitions are exempt, so the
+  retail display track is counted in the TCLP (Equation 4-9, TRK) and earns the additional allowance of
+  C405.3.2.2.1.
 - Occupant sensors (C405.2.1): enclosed offices, open offices, restrooms, storage, corridors, stairs,
   break rooms, spaces <= 300 ft2; auto-off within 15 min; manual-on or <= 50 % auto-on (full auto-on only in
   open offices, public corridors, stairways, restrooms, lobbies). Open offices >= 300 ft2: zones <= 600 ft2,
@@ -82,9 +86,12 @@ Source: https://www.nyc.gov/assets/buildings/pdf/le_power25.pdf
   lighting zone. Zone 2: R districts, R with C overlays, MX; Zone 3: M and C districts (not C5/C6);
   Zone 4: C5, C6. Controls (C405.2.7): daylight shutoff, facade/landscape off 1 h after closing, 50 % setback
   midnight-6 am, 7-day time switch.
-- Functional testing (C408.2.3): approved agency certifies occupant, time-switch and daylight controls;
-  documents to owner within 90 days of the certificate of occupancy.
-- Voltage drop (C405.11): feeders and branch circuits combined <= 5 % (emergency circuits excepted).
+- Functional testing (C408.3.1, with the occupant-sensor, time-switch and daylight tests in C408.3.1.1 to
+  C408.3.1.3): an approved agency certifies the lighting controls; documents to the owner within 90 days of the
+  certificate of occupancy (C408.3.2). The guide cites C408.2.3, which in the code text is functional testing of
+  mechanical, renewable energy and service water-heating systems.
+- Voltage drop (C405.11): feeders and branch circuits combined <= 5 %. The guide's summary excepts emergency
+  circuits, but the code text has no exception, so the LP-EM branch circuits are checked too (CALC-01, Branch VD).
 - Automatic receptacle control (ASHRAE 8.4.2 path): >= 50 % of receptacles in private offices, conference
   rooms, classrooms; >= 25 % of modular furniture branch circuits.
 - Energy monitoring (C405.14): new buildings >= 10,000 ft2 gross conditioned: meters/submeters for HVAC,
@@ -93,4 +100,6 @@ Source: https://www.nyc.gov/assets/buildings/pdf/le_power25.pdf
 - Elevator cabs (C405.10.1): >= 35 lm/W, fans <= 0.33 W/cfm, de-energize after 15 min idle.
 - Renewable energy (C405.15): new buildings >= 5,000 ft2 gross conditioned: on-site renewable capacity
   >= 0.75 W/ft2 of gross conditioned floor area, or qualified off-site procurement.
-  → the design adds a rooftop PV system sized to C405.15.1 with its interconnection on the one-line.
+  → C405.15.1 exception 2 applies (green roof and occupied terraces cover 86.8 % of the roof), so the building
+  complies by off-site procurement under C405.15.2 (Equation 4-11: 322,505 kWh), net of a voluntary 10.32 kW DC
+  array on the upper roofs with its interconnection on the one-line (E-501).

@@ -17,6 +17,8 @@ PUB = r"C:\Users\Public\RVT"
 DATA = os.path.join(PUB, "data")
 P = json.load(open(os.path.join(DATA, "place.json")))
 PL = json.load(open(os.path.join(DATA, "placed.json")))
+_DP = os.path.join(DATA, "design.json")
+DES = json.load(open(_DP)) if os.path.exists(_DP) else {}
 
 d = None
 for _x in app.Documents:
@@ -124,6 +126,100 @@ for name, p in PANEL.items():
     except Exception as ex:
         fails.append((name, "panel schedule", str(ex)[:200]))
 t.Commit()
+
+# Phase pairs of two-pole circuits. Revit fills slots in order, so the 16 two-pole EVSE circuits on EVP land 6/4/6 over
+# A-B, B-C, C-A; the feeder is sized on the design split (design.json evp pairs, 6/5/5: heaviest line 330 A x 1.25,
+# 625.42), so circuits are moved in the schedule until the pair counts match it.  Moved before the spares are added.
+def pair_of(slot):
+    row = (slot + 1) // 2
+    return "ABC"[(row - 1) % 3] + "ABC"[row % 3]
+
+
+def slot_cells(v, nmax):
+    # slot number -> (row, column) of its first cell in the schedule body
+    body = v.GetTableData().GetSectionData(SectionType.Body)
+    cell = {}
+    for r in range(body.NumberOfRows):
+        for col in range(body.NumberOfColumns):
+            try:
+                n = v.GetSlotNumberByCell(r, col)
+            except Exception:
+                continue
+            if n > 0 and n not in cell:
+                cell[n] = (r, col)
+    if cell:
+        return cell
+    for n in range(1, nmax + 1):
+        for args in ((n,), (n, None, None)):  # out parameters: PythonNet takes them omitted or as placeholders
+            try:
+                res = v.GetCellsBySlotNumber(*args)
+            except Exception:
+                continue
+            if isinstance(res, tuple) and len(res) >= 2:
+                rows, cols = list(res[-2] or []), list(res[-1] or [])
+                if rows and cols:
+                    cell[n] = (rows[0], cols[0])
+                    break
+    return cell
+
+
+def balance_pairs(v, target):
+    pnl = d.GetElement(v.GetPanel())
+    mx = pnl.get_Parameter(BuiltInParameter.RBS_ELEC_MAX_POLE_BREAKERS)
+    cell = slot_cells(v, mx.AsInteger() if mx is not None else 84)
+    top = max(cell) if cell else 0
+    pid = v.GetPanel()
+    cs = [c for c in FilteredElementCollector(d).OfClass(ElectricalSystem)
+          if c.BaseEquipment is not None and c.BaseEquipment.Id == pid]
+    used = set()
+    for c in cs:
+        used.update(c.StartSlot + 2 * k for k in range(c.PolesNumber))
+    two = [c for c in cs if c.PolesNumber == 2]
+    moves = []
+    for _ in range(len(two)):
+        cnt = {k: 0 for k in target}
+        for c in two:
+            cnt[pair_of(c.StartSlot)] = cnt.get(pair_of(c.StartSlot), 0) + 1
+        over = [k for k in target if cnt.get(k, 0) > target[k]]
+        under = [k for k in target if cnt.get(k, 0) < target[k]]
+        if not over or not under:
+            break
+        c = max([c for c in two if pair_of(c.StartSlot) == over[0]], key=lambda c: c.StartSlot)
+        to = [n for n in sorted(cell) if pair_of(n) == under[0] and n not in used and n + 2 not in used
+              and n + 2 <= top and n + 2 in cell]
+        if not to:
+            break
+        src, dst = cell[c.StartSlot], cell[to[0]]
+        if not v.CanMoveSlotTo(src[0], src[1], dst[0], dst[1]):
+            moves.append("cannot move %s" % c.StartSlot)
+            break
+        old = c.StartSlot
+        v.MoveSlotTo(src[0], src[1], dst[0], dst[1])
+        d.Regenerate()
+        used.difference_update(old + 2 * k for k in range(c.PolesNumber))
+        used.update(c.StartSlot + 2 * k for k in range(c.PolesNumber))
+        moves.append("%s %d->%d" % (c.Name, old, c.StartSlot))
+    cnt = {}
+    for c in two:
+        cnt[pair_of(c.StartSlot)] = cnt.get(pair_of(c.StartSlot), 0) + 1
+    return moves, cnt
+
+
+evp = DES.get("evp", {}).get("pairs")
+if evp:
+    target = dict(zip(("AB", "BC", "CA"), evp))
+    t = tx("phase pairs")
+    for v in FilteredElementCollector(d).OfClass(PanelScheduleView):
+        if not v.IsTemplate and v.Name == "PS - EVP":
+            try:
+                mv, cnt = balance_pairs(v, target)
+                RESULT["evp_moves"] = mv
+                RESULT["evp_pairs"] = cnt
+                if cnt != target:
+                    fails.append(("EVP", "phase pairs", "%s, design %s" % (cnt, target)))
+            except Exception as ex:
+                fails.append(("EVP", "phase pairs", str(ex)[:200]))
+    t.Commit()
 
 # spares from the circuit list, in the first empty slots
 spares = {}

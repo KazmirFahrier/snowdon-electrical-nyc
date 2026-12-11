@@ -1,4 +1,4 @@
-# Build step 5b: project information, schedules (sheet index, lighting fixture schedule, equipment connection
+# Build step 5c: project information, schedules (sheet index, lighting fixture schedule, equipment connection
 # schedule), sheets E-001 to E-701 on the template's 30 x 42 title block, viewports, panel schedules packed onto
 # E-60x sheets, sheet notes and the portfolio stamp on every sheet.
 import clr

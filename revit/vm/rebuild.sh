@@ -1,12 +1,13 @@
 #!/bin/zsh
 # Rebuild the Revit model from data/*.json in the VM and export the PDF set (about 10 minutes).
-#   revit/vm/rebuild.sh                 placement, circuits, type marks, views, sheets, PDF
+#   revit/vm/rebuild.sh                 placement, circuits, type marks, views, sheets, PDF (b3_place to b5_sheets;
+#                                       b1, b2, b5_underlay and b5_titleblock are one-time steps, see RVT-01)
 #   STEPS="b5_sheets" revit/vm/rebuild.sh   only the listed steps, then the PDF
 # Run the calcs/ pipeline first (README, Rebuilding). b2_families.py runs on its own when a family changes.
 cd "${0:A:h}/../.."
 OUT=${OUT:-build/tmp}
 mkdir -p $OUT
-for f in place sheetset; do revit/vm/rvt.sh push data/$f.json "C:\\Users\\Public\\RVT\\data\\$f.json" >/dev/null || echo "push $f failed"; done
+for f in place sheetset design; do revit/vm/rvt.sh push data/$f.json "C:\\Users\\Public\\RVT\\data\\$f.json" >/dev/null || echo "push $f failed"; done
 summ() { python3 - "$1" <<'PY'
 import json, sys
 j = json.load(open("revit/logs/%s.json" % sys.argv[1]))

@@ -23,7 +23,7 @@ schedules and schedules come out of a Revit 2027 model that was built entirely b
 |---|---|
 | Service | Con Edison 120/208 V 3-phase 4-wire network, 2,500 A fused main, 837 kVA (2,322 A) calculated demand, under the 1,000 kVA DOB plan-review trigger |
 | Available fault current | 200 kA at the service (Con Edison EO-2080 network design value), 153.6 kA at the main switchboard by point-to-point |
-| Distribution | 38 panels and switchboards: residential and commercial meter centers, house distribution switchboard, 21 dwelling-unit panels, 7 tenant panels, EV panel, emergency lighting inverter |
+| Distribution | 38 panels and switchboards: main switchboard MSB, residential and commercial meter centers, house distribution switchboard HDP, house panels LP-H, MP-H and RP-H, 21 dwelling-unit panels, 7 tenant panels, EV panel, emergency lighting inverter ELI-1 and its panel LP-EM |
 | Dwelling units | 21 units, all electric (LL154), NEC 220.84 optional method |
 | EV charging | 4 Level 2 stations and 12 EV-capable spaces, 80 % of the 20 garage spaces (Local Law 55), on panel EVP sized on its heaviest line at 125 % (625.42): 413 A on a 450 A main |
 | Emergency | central lighting inverter (UL 924) on its own fused panel, selectively coordinated (700.32): corridors, stairs, lobby, the garage route to the exits, the electrical room, retail aisles and all 15 exterior exit doors; the egress spaces checked point by point on emergency power alone for 1 fc average, 0.1 fc minimum and 40:1 (BC 1008.3.5) |
@@ -38,9 +38,9 @@ schedules and schedules come out of a Revit 2027 model that was built entirely b
 |---|---|
 | Elements placed by script | 1,193 (407 luminaires, 213 devices and equipment connections, 48 lighting controls, 74 fire alarm devices, 38 panels, 413 schedule-only loads) |
 | Power circuits | 581, on 38 Revit panel schedules |
-| Luminaire types | 12, one parametric family, each with its own LM-63 photometric file |
+| Luminaire types | 12 in one parametric family: 11 lighting types, each with its own LM-63 photometric file, plus exit sign X |
 | Sheets | 24 (E-001 to E-701), exported to one PDF; E-401 and E-501 also to DWG |
-| Scripts | 19 Revit API scripts (Python 3 in Dynamo) and 18 calculation modules |
+| Scripts | 18 Revit API scripts (Python 3 in Dynamo) and 18 calculation modules |
 
 ## Contents
 
@@ -82,16 +82,21 @@ schedules and schedules come out of a Revit 2027 model that was built entirely b
 ## Rebuilding
 
 ```bash
-cd calcs && python3 lighting.py && python3 design.py && python3 devices.py && python3 panels.py && python3 place.py && python3 sheetset.py
+cd calcs && python3 photometry.py && python3 lighting.py && python3 design.py && python3 devices.py && python3 panels.py && python3 place.py && python3 sheetset.py
 ```
 
 ```bash
-cd calcs && python3 workbook.py && python3 tcc.py && python3 ltg_report.py && python3 reports.py
+cd calcs && python3 workbook.py && soffice --headless --convert-to pdf CALC-01.xlsx && python3 tcc.py && python3 ltg_report.py && python3 reports.py
 ```
+
+`photometry.py` writes the LM-63 files in `lighting/ies`. `data/luminaires.json` (luminaire sizes and descriptions
+for the Revit family types and the fixture schedule) is kept by hand and must match `TYPES` in `photometry.py`.
+LibreOffice (`soffice`) calculates the workbook's formulas when it prints CALC-01.pdf.
 
 The Revit steps are listed in `revit/RVT-01.md` (b1 to b7); `revit/vm/rebuild.sh` runs the model rebuild and the
 PDF export. After `b6_coord.py` and `b6_qa.py`, pull `data/coord.json` and `data/qa_panels.json` from the VM and run
-`calcs/coord_report.py` and `calcs/qa_panels.py`; `calcs/nudges.py` turns new clear positions into layout moves.
+`calcs/coord_report.py` and `calcs/qa_panels.py`, then `calcs/reports.py` again so QA-01 picks up the panel check;
+`calcs/nudges.py` turns new clear positions into layout moves.
 The `.rvt` files are not in this repository.
 
 ## Lessons learned
@@ -148,4 +153,5 @@ The `.rvt` files are not in this repository.
 
 The building model is Autodesk's Snowdon Towers sample project, used under Autodesk's terms for sample content.
 The Autodesk sample files are not redistributed here; download them from Autodesk. All electrical design content in
-this repository (calculations, families, model content, drawings and reports) is original to the study.
+this repository (calculations, the 12 SNW families, model content, drawings and reports) is original to the study.
+The annotation tag families in the model are Autodesk's, copied from the same sample.

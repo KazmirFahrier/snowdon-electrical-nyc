@@ -1,4 +1,4 @@
-# QA-01 support: every circuit in the model (panel, number, name, poles, apparent load) and each panel's connected
+# QA-01 support: every circuit in the model (panel, number, name, poles, rating, apparent load) and each panel's connected
 # load, written to data\qa_panels.json so calcs/qa_panels.py can compare them with the circuit lists in CALC-01.
 import clr
 clr.AddReference("RevitAPI")
@@ -13,11 +13,16 @@ def va(x):
     return round(UnitUtils.ConvertFromInternalUnits(x, UnitTypeId.VoltAmperes), 1)
 
 
+def amps(s):
+    p = s.get_Parameter(BuiltInParameter.RBS_ELEC_CIRCUIT_RATING_PARAM)
+    return round(UnitUtils.ConvertFromInternalUnits(p.AsDouble(), UnitTypeId.Amperes), 1) if p else None
+
+
 rows = []
 for s in FilteredElementCollector(d).OfClass(ElectricalSystem):
     nm = s.get_Parameter(BuiltInParameter.RBS_ELEC_CIRCUIT_NAME)
     rows.append(dict(panel=s.PanelName, ckt=s.CircuitNumber, name=nm.AsString() if nm else "", poles=s.PolesNumber,
-                     va=va(s.ApparentLoad), elements=s.Elements.Size))
+                     rating=amps(s), va=va(s.ApparentLoad), elements=s.Elements.Size))
 panels = {}
 for p in FilteredElementCollector(d).OfCategory(BuiltInCategory.OST_ElectricalEquipment).WhereElementIsNotElementType():
     n = p.get_Parameter(BuiltInParameter.RBS_ELEC_PANEL_NAME)

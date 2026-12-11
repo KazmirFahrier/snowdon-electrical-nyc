@@ -9,7 +9,7 @@ Portfolio study - not for construction.
 | Software | Revit 2027.4 (education license) in a Windows 11 VM on a Mac |
 | Electrical model | `SNW-E.rvt`, started from Autodesk's Electrical-Default template (not in this repository) |
 | Links | Snowdon Towers sample architecture, structure, HVAC and plumbing, origin to origin |
-| Levels | the 11 levels of the architectural model, copied into the electrical model |
+| Levels | 11 of the architectural model's 18 levels, copied into the electrical model (the five parapet levels and roofs R1 and R3 are left out) |
 | Elements placed by script | 1,193: 407 luminaires (34 exit signs and the exterior lights included), 213 devices and connections, 48 lighting controls, 74 fire alarm devices, 38 panels and switchboards, plus 413 loads that appear only on panel schedules |
 | Circuits | 581 power circuits on 38 panels, created through the API; the panel schedules are Revit panel schedule views of those circuits. Each panel's mains type, main device rating, short-circuit rating, mounting, enclosure and schedule notes are written to its built-in parameters, and each breaker gets the smallest standard frame at or above its trip (fused switches on the MSB and HDP) |
 | Views | 16 floor plans, 6 drafting views (legend, one-line, feeder schedule, fire alarm riser, grounding riser, mounting heights), 3 schedules, 38 panel schedules |
@@ -17,8 +17,11 @@ Portfolio study - not for construction.
 
 ## Families (`revit/families`)
 
-All families were built from Autodesk's family templates by `revit/py/b2_families.py`; nothing was taken from a
-content library.
+The 12 SNW families were built from Autodesk's family templates by `revit/py/b2_families.py`; nothing was taken from
+a content library. The annotation tags (lighting fixture, fire alarm device, device panel-circuit and equipment panel
+tags) are Autodesk's: `b3_place.py` copies any the template lacks from the Snowdon Towers sample electrical model.
+Luminaire dimensions and descriptions come from `data/luminaires.json`, which is kept by hand; its lumens, watts and
+CCT must match `TYPES` in `calcs/photometry.py`, which writes the LM-63 files.
 
 | Family | Category | Types | Notes |
 |---|---|---|---|
@@ -27,9 +30,9 @@ content library.
 | SNW Lighting Control | Lighting Devices | Switch, Dimmer, LV station, Occupancy sensor | Plan symbols only. |
 | SNW Fire Alarm Device | Fire Alarm Devices | SD, HD, DD, WF, TS, FACP, ANN, BELL, SCO, CO, STA | Shape per type by visibility parameters. CO is the carbon monoxide detector with sounder base on the FACP (BC 915.1.2); STA is the amber CO visual appliance marked CARBON MONOXIDE (1 RCNY 915-01). |
 | SNW Load Connection | Electrical Fixtures | Junction box, Equipment connection, Motor connection, EVSE, EV-capable box, Disconnect, Floor box, Allowance | Instance load, voltage, poles and load class drive the connector, so one family covers every equipment connection. |
-| SNW Panelboard 3PH / 1PH | Electrical Equipment | Standard | Panel name, mains, distribution system and slots set per instance. |
+| SNW Panelboard 3PH / 1PH | Electrical Equipment | Standard, MLO | Panel name, mains, distribution system and slots set per instance. Mains type is a type parameter, so the main-lugs panel (LP-EM) gets its own MLO type. |
 | SNW Switchboard MSB, SNW Distribution Switchboard HDP, SNW Meter Center MC-R / MC-C | Electrical Equipment | Standard | Part type Switchboard. |
-| SNW Central Lighting Inverter | Electrical Equipment | Standard | Part type Panelboard so it has a panel name and feeds LP-EM. |
+| SNW Central Lighting Inverter | Electrical Equipment | Standard | Part type Panelboard so it has a panel name and feeds LP-EM. Main device: a non-automatic input switch; the input OCPD is the 30 A Class J fuse in HDP. |
 
 ## Shared parameters (`revit/SNW_SharedParameters.txt`, group "SNW Electrical")
 
@@ -65,13 +68,14 @@ queues it and prints the result.
 | 1 | `b1_project.py` | new project from the electrical template, levels, links, working plans |
 | 2 | `b2_families.py` | builds and loads the families and the shared parameter file |
 | 3 | `b3_place.py` | places the elements from `data/place.json` (written by `calcs/place.py`) |
-| 4 | `b4_circuits.py`, `b4_typemarks.py` | circuits and panel schedule views; type marks and descriptions |
-| 5 | `b5_underlay.py`, `b5_views.py`, `b5_titleblock.py`, `b5_sheets.py` | background views in the link, plans, tags, drafting views, view templates, title block, sheets, schedules |
-| 6 | `b6_coord.py`, `b6_qa.py`, `b6_export.py` | clash and NEC 110.26 checks (COORD-01), with a search for the nearest clear position of each clashing element (`calcs/nudges.py` keeps the moves in `data/nudges.json` for the layout scripts); circuit and panel export for the model-against-CALC-01 check (`qa/panel-check.md`); PDF set, DWG and images |
+| 4 | `b4_circuits.py`, `b4_typemarks.py` | circuits and panel schedule views (two-pole EV circuits are moved in the EVP schedule until their phase pairs match the feeder basis in `data/design.json`); type marks and descriptions |
+| 5 | `b5_underlay.py`, `b5_views.py`, `b5_sheets.py`, `b5_titleblock.py` | (5a) background views in the link; (5b) plans, tags, drafting views, view templates; (5c) sheets and schedules; (5d) title block, which needs the sheets of 5c |
+| 6 | `b6_coord.py`, `b6_qa.py`, `b6_export.py` | clash and NEC 110.26 checks (COORD-01), with a search for the nearest clear position of each clashing element (`calcs/nudges.py` keeps the moves in `data/nudges.json` for the layout scripts); circuit (load and rating) and panel export for the model-against-CALC-01 check (`qa/panel-check.md`); PDF set, DWG and images |
 | 7 | `b7_template.py` | RVT-01 template |
 
-`reopen.py` closes and reopens the model if a session has to be recovered. `revit/vm/rebuild.sh` runs steps 3 to 5 and
-the PDF export in one go (about 10 minutes).
+`reopen.py` closes and reopens the model if a session has to be recovered. `revit/vm/rebuild.sh` reruns `b3_place.py`
+through `b5_sheets.py` and the PDF export in one go (about 10 minutes); steps 1, 2, 5a and 5d are one-time steps
+(step 2 again when a family changes).
 
 The clash check runs in about 30 seconds: a bounding-box filter (a quick filter) goes ahead of the
 `ElementIntersectsSolidFilter` (a slow one), so Revit only tests solids against the few linked elements near each

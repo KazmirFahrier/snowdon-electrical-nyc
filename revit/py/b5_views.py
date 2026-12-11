@@ -1,4 +1,4 @@
-# Build step 5a: text types, view filters, plan views (crop, range, linked architecture by linked view, category
+# Build step 5b: text types, view filters, plan views (crop, range, linked architecture by linked view, category
 # visibility, tags, linked room tags), working-space zones on E-401, drafting views (legend, one-line, feeder
 # schedule, risers, details) and the SNW view templates.  Reads data/sheetset.json and data/placed.json.
 import clr

@@ -217,17 +217,28 @@ for e in P["elements"]:
                 elif sc.StorageType == StorageType.Double:
                     sc.Set(conv(pr["aic_ka"] * 1000.0, UnitTypeId.Amperes))
             # panel schedule header: main device, mounting, enclosure and notes (the template reads these)
-            note = (pr.get("note") or "").lower()
             fam_name = e["family"]
-            if "fused" in note or "fusible" in note:
+            # main device: the switchboards have fused mains; the inverter takes its 30 A Class J feeder fuse at HDP
+            # through a non-automatic input switch; a panel with no main device is MLO (fusible branch devices are
+            # not a main fused switch)
+            if fam_name in ("SNW Switchboard MSB", "SNW Distribution Switchboard HDP"):
                 mtype = "FUSED SWITCH"
             elif fam_name == "SNW Central Lighting Inverter":
-                mtype = "INPUT BREAKER"
+                mtype = "INPUT SWITCH, NON-AUTOMATIC"
             else:
                 mtype = "MCB" if pr["mcb"] else "MLO"
             mp = inst.get_Parameter(BuiltInParameter.RBS_ELEC_PANEL_MCB_RATING_PARAM)
-            if mp is not None and not mp.IsReadOnly:
-                mp.Set(conv(pr["mcb"] or 0, UnitTypeId.Amperes))
+            if pr["mcb"] and mp is not None and not mp.IsReadOnly:
+                mp.Set(conv(pr["mcb"], UnitTypeId.Amperes))
+            qi = inst.get_Parameter(BuiltInParameter.RBS_ELEC_PANEL_MAINSTYPE_PARAM)
+            if (qi is None or qi.IsReadOnly) and mtype == "MLO":
+                # Mains Type is a type parameter in these families: MLO panels get their own type so the MCB panels
+                # placed later do not overwrite it
+                nt = SYM.get((fam_name, "MLO"))
+                if nt is None:
+                    nt = s.Duplicate("MLO")
+                    SYM[(fam_name, "MLO")] = nt
+                inst.ChangeTypeId(nt.Id)
             for tgt in (inst, inst.Symbol):
                 q = tgt.get_Parameter(BuiltInParameter.RBS_ELEC_PANEL_MAINSTYPE_PARAM)
                 if q is not None and not q.IsReadOnly:
@@ -243,7 +254,8 @@ for e in P["elements"]:
                              (BuiltInParameter.RBS_ELEC_ENCLOSURE, "NEMA 3R" if pr["panel_name"] == "RP-H" else "NEMA 1"),
                              (BuiltInParameter.RBS_ELEC_PANEL_SCHEDULE_HEADER_NOTES_PARAM,
                               ("%s. MAIN: %s%s." % ((pr.get("note") or pr["panel_name"]).upper(), mtype,
-                                                   (" %d A" % pr["mcb"]) if pr["mcb"] and mtype != "MLO" else ""))[:250])):
+                                                   (" %d A" % pr["mcb"]) if pr["mcb"] and mtype not in
+                                                   ("MLO", "INPUT SWITCH, NON-AUTOMATIC") else ""))[:250])):
                 q = inst.get_Parameter(bip)
                 if q is not None and not q.IsReadOnly:
                     q.Set(val)

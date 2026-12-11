@@ -1,4 +1,4 @@
-# Build step 5b: clean background views in the linked architectural model (one per level used on the sheets).
+# Build step 5a: clean background views in the linked architectural model (one per level used on the sheets).
 # The sample's own floor plans carry its tags, dimensions, reference planes and entourage; shown "by linked view"
 # they cluttered the electrical plans and stretched the viewports. These views keep walls, doors, stairs,
 # casework, furniture and grids only. The link is unloaded while its file is open, then reloaded.

@@ -28,7 +28,7 @@ FA = {"SD": "Smoke detector, photoelectric, addressable", "HD": "Heat detector, 
       "TS": "Sprinkler valve tamper switch (monitor module)",
       "FACP": "Fire alarm control panel, addressable, central-station communicator", "ANN": "Remote annunciator, LCD",
       "BELL": "Exterior waterflow alarm bell/strobe, weatherproof",
-      "SCO": "Combination smoke/CO alarm, 120 V with battery, interconnected"}
+      "SCO": "Photoelectric combination smoke/CO alarm, UL 217 8th ed. and UL 2034, 120 V with battery, interconnected"}
 MARKS = {
     "SNW Wiring Device": {"Duplex": ("DUP", "Duplex receptacle 20 A 125 V"), "GFCI": ("GFCI", "GFCI duplex receptacle"),
                           "Controlled": ("CR", "Controlled receptacle, automatic control, marked"),
