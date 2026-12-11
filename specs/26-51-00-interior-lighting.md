@@ -30,11 +30,12 @@
 2.2 LED: L80 at 60,000 h minimum (TM-21), CRI 80 minimum (90 for retail accent type E), 5-year warranty.
 2.3 Drivers: 0-10 V dimming to 10 %, THD under 20 %, power factor 0.9 minimum.
 2.4 Dwelling-unit luminaires: high efficacy (45 lm/W luminaire minimum, C405.3.3).
-2.5 Emergency: corridor, stair, lobby, garage and electrical room P05 luminaires, every third luminaire in retail 108 and the exterior exit-landing sconces on the central inverter through UL 924 relays; exit signs edge-lit LED, 2 W.
+2.5 Emergency: luminaires on the central inverter through UL 924 relays for corridors 201, 302, 402 and 502, residential lobby 106 and parking garage P01; every second luminaire in café 101, every second luminaire in mezzanine dining 200 and every third luminaire in retail 108 (BC 1008.3.1); stairs S1, S2 and S3 at all landings and the café stair to mezzanine 200 (BC 1008.3.1 item 3, 1008.3.2); electrical room P05 (BC 1008.3.3); the landings at the 16 exterior exit doors (BC 1008.3.2 item 5). Exit signs at the stair doors and the exterior exit doors, including café exit 101D, edge-lit LED, 2 W, on the central inverter (BC 1013.1, 1013.5).
 2.6 Demand response (NYCECC C405.2.8): networked lighting controls in the offices and retail accept a demand-response signal from the building management system and dim general lighting to 80 % or less within 15 minutes (C405.2.8.1).
+2.7 Retail display track for the type E heads: 105: 79 ft of track in 2 runs, 25 heads (300 W), current limiter 400 W; 108: 120 ft of track in 2 runs, 39 heads (468 W), current limiter 550 W; 109: 56 ft of track in 1 runs, 19 heads (228 W), current limiter 300 W. A permanent current limiter on the track of each store sets TRK at its rating (Equation 4-9 item 2), 1,250 W in total; heads added later stay within the limiter rating.
 
 ## Part 3 Execution
 
-3.1 Support luminaires independently of the ceiling grid (410.36(B)); pendants on aircraft cable.
+3.1 Lay-in luminaires (types A and F): fasten to the ceiling grid with bolts, screws, rivets or listed clips, the grid supported from the structure (410.36(B)); in addition, as a project requirement and for seismic restraint where the building code requires it, two slack wires from each luminaire to the structure at opposite corners. Pendants (types C and H) on aircraft cable from the structure.
 3.2 Aim and lock retail accent heads after the merchandise is in place.
 3.3 Functional testing per C408.3.1 using the LTG-01 checklist; report to the owner within 90 days of the certificate of occupancy.

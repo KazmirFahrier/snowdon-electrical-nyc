@@ -1523,7 +1523,7 @@
 "off": 11.0,
 "rot": 0.0,
 "params": {
-"SNW_Emergency": 0
+"SNW_Emergency": 1
 }
 },
 {
@@ -1551,7 +1551,7 @@
 "off": 11.0,
 "rot": 0.0,
 "params": {
-"SNW_Emergency": 0
+"SNW_Emergency": 1
 }
 },
 {
@@ -1579,7 +1579,7 @@
 "off": 11.0,
 "rot": 0.0,
 "params": {
-"SNW_Emergency": 0
+"SNW_Emergency": 1
 }
 },
 {
@@ -1607,7 +1607,7 @@
 "off": 11.0,
 "rot": 0.0,
 "params": {
-"SNW_Emergency": 0
+"SNW_Emergency": 1
 }
 },
 {
@@ -1635,7 +1635,7 @@
 "off": 11.0,
 "rot": 0.0,
 "params": {
-"SNW_Emergency": 0
+"SNW_Emergency": 1
 }
 },
 {
@@ -1831,7 +1831,7 @@
 "off": 7.5,
 "rot": 0.0,
 "params": {
-"SNW_Emergency": 0
+"SNW_Emergency": 1
 }
 },
 {
@@ -1859,7 +1859,7 @@
 "off": 7.5,
 "rot": 0.0,
 "params": {
-"SNW_Emergency": 0
+"SNW_Emergency": 1
 }
 },
 {
@@ -1887,7 +1887,7 @@
 "off": 7.5,
 "rot": 0.0,
 "params": {
-"SNW_Emergency": 0
+"SNW_Emergency": 1
 }
 },
 {
@@ -1915,7 +1915,7 @@
 "off": 7.5,
 "rot": 0.0,
 "params": {
-"SNW_Emergency": 0
+"SNW_Emergency": 1
 }
 },
 {
@@ -1943,7 +1943,7 @@
 "off": 7.5,
 "rot": 0.0,
 "params": {
-"SNW_Emergency": 0
+"SNW_Emergency": 1
 }
 },
 {
@@ -1971,7 +1971,7 @@
 "off": 7.5,
 "rot": 0.0,
 "params": {
-"SNW_Emergency": 0
+"SNW_Emergency": 1
 }
 },
 {
@@ -4105,6 +4105,1756 @@
 "params": {}
 },
 {
+"key": "stair:S1:Parking:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "Parking",
+"x": -104.81,
+"y": 21.21,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S1:Parking:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "Parking",
+"x": -104.81,
+"y": 40.25,
+"off": 13.5,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S1:L1 - Block 35:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L1 - Block 35",
+"x": -104.81,
+"y": 21.21,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S1:L1 - Block 35:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L1 - Block 35",
+"x": -104.81,
+"y": 40.25,
+"off": 15.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S1:L2:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L2",
+"x": -104.81,
+"y": 21.21,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S1:L2:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L2",
+"x": -104.81,
+"y": 40.25,
+"off": 13.38,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S1:L3:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L3",
+"x": -104.81,
+"y": 21.21,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S1:L3:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L3",
+"x": -104.81,
+"y": 40.25,
+"off": 14.67,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S1:L4:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L4",
+"x": -104.81,
+"y": 21.21,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S1:L4:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L4",
+"x": -104.81,
+"y": 40.25,
+"off": 14.67,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S1:L5:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L5",
+"x": -104.81,
+"y": 21.21,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S1:L5:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L5",
+"x": -104.81,
+"y": 40.25,
+"off": 14.67,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S1:R2:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "R2",
+"x": -104.81,
+"y": 21.21,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S2:Parking:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "Parking",
+"x": -44.56,
+"y": 21.21,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S2:Parking:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "Parking",
+"x": -44.56,
+"y": 41.25,
+"off": 16.46,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S2:L1 - Block 43:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L1 - Block 43",
+"x": -44.56,
+"y": 41.25,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S2:L1 - Block 43:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L1 - Block 43",
+"x": -44.56,
+"y": 21.21,
+"off": 12.04,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S2:L2:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L2",
+"x": -44.56,
+"y": 21.21,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S2:L2:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L2",
+"x": -44.56,
+"y": 41.25,
+"off": 13.38,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S2:L3:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L3",
+"x": -44.56,
+"y": 21.21,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S2:L3:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L3",
+"x": -44.56,
+"y": 41.25,
+"off": 14.67,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S2:L4:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L4",
+"x": -44.56,
+"y": 21.21,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S2:L4:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L4",
+"x": -44.56,
+"y": 41.25,
+"off": 14.67,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S2:L5:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L5",
+"x": -44.56,
+"y": 21.21,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S2:L5:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L5",
+"x": -44.56,
+"y": 41.25,
+"off": 14.67,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S2:R2:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "R2",
+"x": -44.56,
+"y": 21.21,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S3:Parking:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "Parking",
+"x": 45.94,
+"y": 0.38,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S3:Parking:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "Parking",
+"x": 45.94,
+"y": -18.12,
+"off": 16.46,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S3:L1 - Block 43:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L1 - Block 43",
+"x": 45.94,
+"y": -18.12,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S3:L1 - Block 43:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L1 - Block 43",
+"x": 45.94,
+"y": 0.38,
+"off": 12.04,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S3:L2:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L2",
+"x": 45.94,
+"y": 0.38,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S3:L2:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L2",
+"x": 45.94,
+"y": -18.12,
+"off": 13.38,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S3:L3:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L3",
+"x": 45.94,
+"y": 0.38,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S3:L3:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L3",
+"x": 45.94,
+"y": -18.12,
+"off": 14.67,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S3:L4:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L4",
+"x": 45.94,
+"y": 0.38,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S3:L4:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L4",
+"x": 45.94,
+"y": -18.12,
+"off": 14.67,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S3:L5:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L5",
+"x": 45.94,
+"y": 0.38,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S3:L5:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L5",
+"x": 45.94,
+"y": -18.12,
+"off": 14.67,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:S3:R2:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "R2",
+"x": 45.94,
+"y": 0.38,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:101-ST:L1 - Block 35:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L1 - Block 35",
+"x": -51.1,
+"y": 21.6,
+"off": 8.76,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:101-ST:L1 - Block 35:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "L1 - Block 35",
+"x": -51.1,
+"y": 28.15,
+"off": 13.71,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "stair:101-ST:M1:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type G",
+"level": "M1",
+"x": -54.14,
+"y": 38.7,
+"off": 8.0,
+"rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "trk:105:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -39.6,
+"y": -21.52,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -39.6,
+"y": -18.31,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:2",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -39.6,
+"y": -15.1,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:3",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -39.6,
+"y": -11.89,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:4",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -39.6,
+"y": -8.69,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:5",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -39.6,
+"y": -5.48,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:6",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -39.6,
+"y": -2.27,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:7",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -39.6,
+"y": 0.94,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:8",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -39.6,
+"y": 4.15,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:9",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -39.6,
+"y": 7.36,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:10",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -39.6,
+"y": 10.56,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:11",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -39.6,
+"y": 13.77,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:12",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -30.2,
+"y": -21.56,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:13",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -30.2,
+"y": -18.42,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:14",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -30.2,
+"y": -15.29,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:15",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -30.2,
+"y": -12.15,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:16",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -30.2,
+"y": -9.02,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:17",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -30.2,
+"y": -5.88,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:18",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -30.2,
+"y": -2.75,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:19",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -30.2,
+"y": 0.39,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:20",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -30.2,
+"y": 3.52,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:21",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -30.2,
+"y": 6.66,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:22",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -30.2,
+"y": 9.79,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:23",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -30.2,
+"y": 12.93,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:105:24",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 37",
+"x": -30.2,
+"y": 16.06,
+"off": 9.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": -23.41,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": -20.39,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:2",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": -17.36,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:3",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": -14.34,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:4",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": -11.31,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:5",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": -8.29,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:6",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": -5.27,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:7",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": -2.24,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:8",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": 0.78,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:9",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": 3.8,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:10",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": 6.83,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:11",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": 9.85,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:12",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": 12.88,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:13",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": 15.9,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:14",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": 18.92,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:15",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": 21.95,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:16",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": 24.97,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:17",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": 27.99,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:18",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": 31.02,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:19",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": 34.04,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:20",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 18.6,
+"y": 37.07,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:21",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": -23.37,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:22",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": -20.26,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:23",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": -17.14,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:24",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": -14.03,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:25",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": -10.92,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:26",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": -7.81,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:27",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": -4.7,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:28",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": -1.59,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:29",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": 1.52,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:30",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": 4.63,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:31",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": 7.74,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:32",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": 10.86,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:33",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": 13.97,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:34",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": 17.08,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:35",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": 20.19,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:36",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": 23.3,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:37",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": 26.41,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:108:38",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 33.4,
+"y": 29.52,
+"off": 14.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:0",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": -21.4,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:1",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": -18.47,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:2",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": -15.55,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:3",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": -12.63,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:4",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": -9.71,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:5",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": -6.79,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:6",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": -3.87,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:7",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": -0.95,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:8",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": 1.97,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:9",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": 4.89,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:10",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": 7.82,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:11",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": 10.74,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:12",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": 13.66,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:13",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": 16.58,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:14",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": 19.5,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:15",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": 22.42,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:16",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": 25.34,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:17",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": 28.26,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
+"key": "trk:109:18",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type E",
+"level": "L1 - Block 43",
+"x": 56.2,
+"y": 31.18,
+"off": 13.0,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 0
+}
+},
+{
 "key": "exit:0",
 "cat": "luminaire",
 "family": "SNW Luminaire",
@@ -4578,6 +6328,35 @@
 "rot": 3.1416,
 "params": {
 "SNW_Emergency": 1
+}
+},
+{
+"key": "exit:34",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type X",
+"level": "L1 - Block 35",
+"x": -90.479,
+"y": 13.854,
+"off": 7.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "exit:35",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type X",
+"level": "M1",
+"x": -57.17,
+"y": 38.7,
+"off": 7.5,
+"rot": 1.5708,
+"params": {
+"SNW_Emergency": 1,
+"SNW_DeviceNote": "DIRECTIONAL EXIT SIGN, CHEVRON TOWARD THE CAFE STAIR"
 }
 },
 {
@@ -5470,6 +7249,20 @@
 "y": -27.385,
 "off": 8.0,
 "rot": 0.0,
+"params": {
+"SNW_Emergency": 1
+}
+},
+{
+"key": "ext:ent:15",
+"cat": "luminaire",
+"family": "SNW Luminaire",
+"type": "Type K",
+"level": "L1 - Block 35",
+"x": -90.479,
+"y": 13.854,
+"off": 8.0,
+"rot": 1.5708,
 "params": {
 "SNW_Emergency": 1
 }
@@ -9509,7 +11302,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 202 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 202 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9523,7 +11316,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 203 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 203 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9537,7 +11330,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 204 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 204 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9551,7 +11344,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm on the loft story, unit 204 (907.2.11.1 item 3)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, loft story, unit 204 (907.2.11.1 item 3)"
 }
 },
 {
@@ -9565,7 +11358,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 205 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 205 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9579,7 +11372,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 303 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 303 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9593,7 +11386,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 304 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 304 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9607,7 +11400,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 306 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 306 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9621,7 +11414,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 307 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 307 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9635,7 +11428,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 308 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 308 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9649,7 +11442,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 309 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 309 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9663,7 +11456,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 403 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 403 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9677,7 +11470,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 404 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 404 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9691,7 +11484,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 405 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 405 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9705,7 +11498,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm on the loft story, unit 405 (907.2.11.1 item 3)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, loft story, unit 405 (907.2.11.1 item 3)"
 }
 },
 {
@@ -9719,7 +11512,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 406 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 406 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9733,7 +11526,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm on the loft story, unit 406 (907.2.11.1 item 3)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, loft story, unit 406 (907.2.11.1 item 3)"
 }
 },
 {
@@ -9747,7 +11540,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 407 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 407 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9761,7 +11554,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 408 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 408 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9775,7 +11568,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 409 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 409 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9789,7 +11582,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 410 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 410 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9803,7 +11596,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 504 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 504 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9817,7 +11610,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 506 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 506 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9831,7 +11624,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke/CO alarm, unit 507 (907.2.11, 915)"
+"SNW_DeviceNote": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 507 (907.2.11.6, 915.5.3)"
 }
 },
 {
@@ -9859,7 +11652,21 @@
 "off": 4.0,
 "rot": 1.5708,
 "params": {
-"SNW_DeviceNote": "manual switch"
+"SNW_DeviceNote": "vacancy sensor: manual on, off within 15 min (C405.2.1.1); switch at the point of entry (NEC 620.23(B))"
+}
+},
+{
+"key": "os:P02:0",
+"cat": "control",
+"family": "SNW Lighting Control",
+"type": "Occupancy sensor",
+"level": "Parking",
+"x": -91.88,
+"y": 37.52,
+"off": 9.0,
+"rot": 0.0,
+"params": {
+"SNW_DeviceNote": "vacancy sensor: manual on, off within 15 min (C405.2.1.1); switch at the point of entry (NEC 620.23(B))"
 }
 },
 {
@@ -9873,7 +11680,21 @@
 "off": 4.0,
 "rot": -1.5708,
 "params": {
-"SNW_DeviceNote": "manual switch"
+"SNW_DeviceNote": "vacancy sensor: manual on, off within 15 min (C405.2.1.1); switch at the point of entry (NEC 620.23(B))"
+}
+},
+{
+"key": "os:P03:0",
+"cat": "control",
+"family": "SNW Lighting Control",
+"type": "Occupancy sensor",
+"level": "Parking",
+"x": 2.42,
+"y": 30.99,
+"off": 9.0,
+"rot": 0.0,
+"params": {
+"SNW_DeviceNote": "vacancy sensor: manual on, off within 15 min (C405.2.1.1); switch at the point of entry (NEC 620.23(B))"
 }
 },
 {
@@ -9908,14 +11729,28 @@
 "key": "ctrl:107",
 "cat": "control",
 "family": "SNW Lighting Control",
-"type": "Switch",
+"type": "LV station",
 "level": "L1 - Block 37",
 "x": -5.812,
 "y": 19.219,
 "off": 4.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "manual switch"
+"SNW_DeviceNote": "occupancy sensor: manual on, off within 15 min (C405.2.1.1)"
+}
+},
+{
+"key": "os:107:0",
+"cat": "control",
+"family": "SNW Lighting Control",
+"type": "Occupancy sensor",
+"level": "L1 - Block 37",
+"x": -3.42,
+"y": 31.64,
+"off": 8.5,
+"rot": 0.0,
+"params": {
+"SNW_DeviceNote": "occupancy sensor: manual on, off within 15 min (C405.2.1.1)"
 }
 },
 {
@@ -10594,9 +12429,9 @@
 "rot": 1.7017,
 "params": {
 "panel_name": "LP-H",
-"mains": 110,
-"mcb": 110,
-"aic_ka": 14,
+"mains": 100,
+"mcb": 80,
+"aic_ka": 10,
 "distribution": "120/208 Wye",
 "note": ""
 }
@@ -10671,10 +12506,10 @@
 "params": {
 "panel_name": "ELI-1",
 "mains": 30,
-"mcb": 30,
+"mcb": 0,
 "aic_ka": 10,
 "distribution": "120/208 Wye",
-"note": "central lighting inverter, UL 924, 6 kVA, 90 min (BC 2702, NEC 700.12(C))"
+"note": "central lighting inverter, UL 924, 6 kVA, 90 min (BC 2702, NEC 700.12(C)); non-automatic input switch, input OCPD is the HDP 30 A Class J fuse"
 }
 },
 {
@@ -10693,7 +12528,7 @@
 "mcb": 0,
 "aic_ka": 10,
 "distribution": "120/208 Wye",
-"note": "emergency lighting panel on the inverter output (700.10 separation); fusible, 15 A Class J branch fuses, selectively coordinated with the 30 A Class J inverter output fuse (700.32)"
+"note": "emergency lighting panel on the inverter output (700.10 separation); fusible, 15 A Class J branch fuses, selectively coordinated with the 30 A Class J inverter output fuse and the HDP 30 A Class J inverter input fuse (700.32)"
 }
 },
 {
@@ -11315,9 +13150,9 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Elevator 1 machine room P02 lighting and receptacle",
+"SNW_DeviceNote": "Elevator 1 machine room P02 GFCI receptacle",
 "Comments": "SCHEDULE LOAD",
-"load_va": 900.0,
+"load_va": 180.0,
 "volts": 120,
 "poles": 1,
 "load_class": "Other"
@@ -11372,9 +13207,9 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Elevator 2 machine room P03 lighting and receptacle",
+"SNW_DeviceNote": "Elevator 2 machine room P03 GFCI receptacle",
 "Comments": "SCHEDULE LOAD",
-"load_va": 900.0,
+"load_va": 180.0,
 "volts": 120,
 "poles": 1,
 "load_class": "Other"
@@ -11777,63 +13612,6 @@
 "volts": 120,
 "poles": 1,
 "load_class": "Power"
-}
-},
-{
-"key": "load:LP-EM:9",
-"cat": "load",
-"family": "SNW Load Connection",
-"type": "Allowance",
-"level": "L1 - Block 35",
-"x": -104.853,
-"y": 21.94,
-"off": 9.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "Stair S1 lighting, all landings (typical-floor reference)",
-"Comments": "SCHEDULE LOAD",
-"load_va": 311.0,
-"volts": 120,
-"poles": 1,
-"load_class": "Lighting"
-}
-},
-{
-"key": "load:LP-EM:10",
-"cat": "load",
-"family": "SNW Load Connection",
-"type": "Allowance",
-"level": "L1 - Block 37",
-"x": -44.696,
-"y": 21.662,
-"off": 9.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "Stair S2 lighting, all landings (typical-floor reference)",
-"Comments": "SCHEDULE LOAD",
-"load_va": 311.0,
-"volts": 120,
-"poles": 1,
-"load_class": "Lighting"
-}
-},
-{
-"key": "load:LP-EM:11",
-"cat": "load",
-"family": "SNW Load Connection",
-"type": "Allowance",
-"level": "L2",
-"x": 46.331,
-"y": -0.37,
-"off": 9.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "Stair S3 lighting, all landings (typical-floor reference)",
-"Comments": "SCHEDULE LOAD",
-"load_va": 267.0,
-"volts": 120,
-"poles": 1,
-"load_class": "Lighting"
 }
 },
 {
@@ -18449,25 +20227,6 @@
 }
 },
 {
-"key": "load:RP-105:1",
-"cat": "load",
-"family": "SNW Load Connection",
-"type": "Allowance",
-"level": "L1 - Block 37",
-"x": -35.517,
-"y": 0.102,
-"off": 10.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "Display track lighting 105 (separate control, C405.2.5)",
-"Comments": "SCHEDULE LOAD",
-"load_va": 333.0,
-"volts": 120,
-"poles": 1,
-"load_class": "Lighting"
-}
-},
-{
 "key": "load:RP-105:4",
 "cat": "load",
 "family": "SNW Load Connection",
@@ -18493,7 +20252,7 @@
 "type": "Junction box",
 "level": "L1 - Block 37",
 "x": -24.25,
-"y": 1.25,
+"y": -0.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18512,7 +20271,7 @@
 "type": "Junction box",
 "level": "L1 - Block 37",
 "x": -24.25,
-"y": 2.75,
+"y": 1.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18522,25 +20281,6 @@
 "volts": 120,
 "poles": 1,
 "load_class": "Other"
-}
-},
-{
-"key": "load:RP-108:1",
-"cat": "load",
-"family": "SNW Load Connection",
-"type": "Allowance",
-"level": "L1 - Block 43",
-"x": 23.784,
-"y": 0.0,
-"off": 10.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "Display track lighting 108 (separate control, C405.2.5)",
-"Comments": "SCHEDULE LOAD",
-"load_va": 520.0,
-"volts": 120,
-"poles": 1,
-"load_class": "Lighting"
 }
 },
 {
@@ -18569,7 +20309,7 @@
 "type": "Junction box",
 "level": "L1 - Block 43",
 "x": 36.99,
-"y": 2.885,
+"y": 1.385,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18588,7 +20328,7 @@
 "type": "Junction box",
 "level": "L1 - Block 43",
 "x": 36.99,
-"y": 4.385,
+"y": 2.885,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18598,25 +20338,6 @@
 "volts": 120,
 "poles": 1,
 "load_class": "Other"
-}
-},
-{
-"key": "load:RP-109:1",
-"cat": "load",
-"family": "SNW Load Connection",
-"type": "Allowance",
-"level": "L1 - Block 43",
-"x": 55.465,
-"y": -3.586,
-"off": 10.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "Display track lighting 109 (separate control, C405.2.5)",
-"Comments": "SCHEDULE LOAD",
-"load_va": 253.0,
-"volts": 120,
-"poles": 1,
-"load_class": "Lighting"
 }
 },
 {
@@ -18645,7 +20366,7 @@
 "type": "Junction box",
 "level": "L1 - Block 43",
 "x": 54.385,
-"y": 6.25,
+"y": 7.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18664,7 +20385,7 @@
 "type": "Junction box",
 "level": "L1 - Block 43",
 "x": 54.385,
-"y": 4.75,
+"y": 6.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -19111,7 +20832,7 @@
 "panel": "MSB",
 "n": 2,
 "desc": "Feeder HDP",
-"va": 324592,
+"va": 311583,
 "poles": 3,
 "a": 1000,
 "volts": 208,
@@ -19561,13 +21282,13 @@
 "panel": "HDP",
 "n": 1,
 "desc": "Panel LP-H",
-"va": 37978,
+"va": 27069,
 "poles": 3,
-"a": 110,
+"a": 80,
 "volts": 208,
 "kind": "feeder",
 "prot": "",
-"note": "2 Cu",
+"note": "4 Cu",
 "keys": [
 "panel:LP-H"
 ]
@@ -19672,7 +21393,7 @@
 "volts": 120,
 "kind": "ltg",
 "prot": "",
-"note": "manual switch",
+"note": "620.23(A): lighting only, no other loads, not on the load side of a GFCI; switch at the point of entry (620.23(B))",
 "keys": [
 "ltg:P02:0",
 "ltg:P02:1"
@@ -19688,7 +21409,7 @@
 "volts": 120,
 "kind": "ltg",
 "prot": "",
-"note": "manual switch",
+"note": "620.23(A): lighting only, no other loads, not on the load side of a GFCI; switch at the point of entry (620.23(B))",
 "keys": [
 "ltg:P03:0",
 "ltg:P03:1"
@@ -19719,7 +21440,7 @@
 "volts": 120,
 "kind": "ltg",
 "prot": "",
-"note": "manual switch",
+"note": "occupancy sensor: manual on, off within 15 min (C405.2.1.1)",
 "keys": [
 "ltg:107:0",
 "ltg:107:1",
@@ -19927,14 +21648,14 @@
 {
 "panel": "LP-H",
 "n": 13,
-"desc": "Elevator 1 machine room P02 lighting and receptacle",
-"va": 900,
+"desc": "Elevator 1 machine room P02 GFCI receptacle",
+"va": 180,
 "poles": 1,
 "a": 20,
 "volts": 120,
 "kind": "other",
 "prot": "",
-"note": "620.23(A); GFCI receptacle (620.6)",
+"note": "620.23(A): separate from the machine-room lighting, no other loads; 620.23(C); GFCI 620.6",
 "keys": [
 "load:LP-H:13"
 ]
@@ -19972,14 +21693,14 @@
 {
 "panel": "LP-H",
 "n": 16,
-"desc": "Elevator 2 machine room P03 lighting and receptacle",
-"va": 900,
+"desc": "Elevator 2 machine room P03 GFCI receptacle",
+"va": 180,
 "poles": 1,
 "a": 20,
 "volts": 120,
 "kind": "other",
 "prot": "",
-"note": "620.23(A); GFCI receptacle (620.6)",
+"note": "620.23(A): separate from the machine-room lighting, no other loads; 620.23(C); GFCI 620.6",
 "keys": [
 "load:LP-H:16"
 ]
@@ -20622,7 +22343,7 @@
 "volts": 208,
 "kind": "feeder",
 "prot": "",
-"note": "30 A Class J output fuse; 2:1 over the LP-EM 15 A Class J (700.32)",
+"note": "#10 Cu; 30 A Class J output fuse; 2:1 over the LP-EM 15 A Class J (700.32)",
 "keys": [
 "panel:LP-EM"
 ]
@@ -20631,7 +22352,7 @@
 "panel": "LP-EM",
 "n": 0,
 "desc": "Lighting P01 Parking Garage (1)",
-"va": 1182,
+"va": 633,
 "poles": 1,
 "a": 15,
 "volts": 120,
@@ -20653,7 +22374,21 @@
 "ltg:P01:11",
 "ltg:P01:12",
 "ltg:P01:13",
-"ltg:P01:14",
+"ltg:P01:14"
+]
+},
+{
+"panel": "LP-EM",
+"n": 1,
+"desc": "Lighting P01 Parking Garage (2)",
+"va": 633,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "egress lighting, UL 924 relay",
+"keys": [
 "ltg:P01:15",
 "ltg:P01:16",
 "ltg:P01:17",
@@ -20666,21 +22401,7 @@
 "ltg:P01:24",
 "ltg:P01:25",
 "ltg:P01:26",
-"ltg:P01:27"
-]
-},
-{
-"panel": "LP-EM",
-"n": 1,
-"desc": "Lighting P01 Parking Garage (2)",
-"va": 84,
-"poles": 1,
-"a": 15,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "egress lighting, UL 924 relay",
-"keys": [
+"ltg:P01:27",
 "ltg:P01:28",
 "ltg:P01:29"
 ]
@@ -20754,6 +22475,45 @@
 {
 "panel": "LP-EM",
 "n": 5,
+"desc": "Lighting 101 Caf\u00e9 (egress)",
+"va": 106,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "egress lighting, UL 924 relay",
+"keys": [
+"ltg:101:0",
+"ltg:101:2",
+"ltg:101:4",
+"ltg:101:6",
+"ltg:101:8"
+]
+},
+{
+"panel": "LP-EM",
+"n": 6,
+"desc": "Lighting 200 Mezzanine Dining (egress)",
+"va": 127,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "egress lighting, UL 924 relay",
+"keys": [
+"ltg:200:0",
+"ltg:200:2",
+"ltg:200:4",
+"ltg:200:6",
+"ltg:200:8",
+"ltg:200:10"
+]
+},
+{
+"panel": "LP-EM",
+"n": 7,
 "desc": "Lighting 201 Corridor",
 "va": 178,
 "poles": 1,
@@ -20775,7 +22535,7 @@
 },
 {
 "panel": "LP-EM",
-"n": 6,
+"n": 8,
 "desc": "Lighting 302 Corridor",
 "va": 133,
 "poles": 1,
@@ -20795,7 +22555,7 @@
 },
 {
 "panel": "LP-EM",
-"n": 7,
+"n": 9,
 "desc": "Lighting 402 Corridor",
 "va": 178,
 "poles": 1,
@@ -20817,7 +22577,7 @@
 },
 {
 "panel": "LP-EM",
-"n": 8,
+"n": 10,
 "desc": "Lighting 502 Corridor",
 "va": 178,
 "poles": 1,
@@ -20839,39 +22599,9 @@
 },
 {
 "panel": "LP-EM",
-"n": 9,
-"desc": "Stair S1 lighting, all landings (typical-floor reference)",
-"va": 311,
-"poles": 1,
-"a": 15,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "egress lighting, bi-level sensors",
-"keys": [
-"load:LP-EM:9"
-]
-},
-{
-"panel": "LP-EM",
-"n": 10,
-"desc": "Stair S2 lighting, all landings (typical-floor reference)",
-"va": 311,
-"poles": 1,
-"a": 15,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "egress lighting, bi-level sensors",
-"keys": [
-"load:LP-EM:10"
-]
-},
-{
-"panel": "LP-EM",
 "n": 11,
-"desc": "Stair S3 lighting, all landings (typical-floor reference)",
-"va": 267,
+"desc": "Stair S1 lighting, all landings",
+"va": 289,
 "poles": 1,
 "a": 15,
 "volts": 120,
@@ -20879,14 +22609,97 @@
 "prot": "",
 "note": "egress lighting, bi-level sensors",
 "keys": [
-"load:LP-EM:11"
+"stair:S1:Parking:0",
+"stair:S1:Parking:1",
+"stair:S1:L1 - Block 35:0",
+"stair:S1:L1 - Block 35:1",
+"stair:S1:L2:0",
+"stair:S1:L2:1",
+"stair:S1:L3:0",
+"stair:S1:L3:1",
+"stair:S1:L4:0",
+"stair:S1:L4:1",
+"stair:S1:L5:0",
+"stair:S1:L5:1",
+"stair:S1:R2:0"
 ]
 },
 {
 "panel": "LP-EM",
 "n": 12,
-"desc": "Exterior: Building entrances and exit landings (15 doors, 61 ft of door width)",
-"va": 267,
+"desc": "Stair S2 lighting, all landings",
+"va": 289,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "egress lighting, bi-level sensors",
+"keys": [
+"stair:S2:Parking:0",
+"stair:S2:Parking:1",
+"stair:S2:L1 - Block 43:0",
+"stair:S2:L1 - Block 43:1",
+"stair:S2:L2:0",
+"stair:S2:L2:1",
+"stair:S2:L3:0",
+"stair:S2:L3:1",
+"stair:S2:L4:0",
+"stair:S2:L4:1",
+"stair:S2:L5:0",
+"stair:S2:L5:1",
+"stair:S2:R2:0"
+]
+},
+{
+"panel": "LP-EM",
+"n": 13,
+"desc": "Stair S3 lighting, all landings",
+"va": 289,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "egress lighting, bi-level sensors",
+"keys": [
+"stair:S3:Parking:0",
+"stair:S3:Parking:1",
+"stair:S3:L1 - Block 43:0",
+"stair:S3:L1 - Block 43:1",
+"stair:S3:L2:0",
+"stair:S3:L2:1",
+"stair:S3:L3:0",
+"stair:S3:L3:1",
+"stair:S3:L4:0",
+"stair:S3:L4:1",
+"stair:S3:L5:0",
+"stair:S3:L5:1",
+"stair:S3:R2:0"
+]
+},
+{
+"panel": "LP-EM",
+"n": 14,
+"desc": "Stair 101-ST lighting, all landings",
+"va": 67,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "egress lighting, bi-level sensors",
+"keys": [
+"stair:101-ST:L1 - Block 35:0",
+"stair:101-ST:L1 - Block 35:1",
+"stair:101-ST:M1:0"
+]
+},
+{
+"panel": "LP-EM",
+"n": 15,
+"desc": "Exterior: Building entrances and exit landings (16 doors, 64 ft of door width)",
+"va": 284,
 "poles": 1,
 "a": 15,
 "volts": 120,
@@ -20908,7 +22721,184 @@
 "ext:ent:11",
 "ext:ent:12",
 "ext:ent:13",
-"ext:ent:14"
+"ext:ent:14",
+"ext:ent:15"
+]
+},
+{
+"panel": "LP-EM",
+"n": 16,
+"desc": "Exit signs L1 - Block 35",
+"va": 9,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "4 edge-lit LED signs",
+"keys": [
+"exit:1",
+"exit:11",
+"exit:23",
+"exit:34"
+]
+},
+{
+"panel": "LP-EM",
+"n": 17,
+"desc": "Exit signs L1 - Block 37",
+"va": 16,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "7 edge-lit LED signs",
+"keys": [
+"exit:12",
+"exit:13",
+"exit:14",
+"exit:25",
+"exit:26",
+"exit:27",
+"exit:28"
+]
+},
+{
+"panel": "LP-EM",
+"n": 18,
+"desc": "Exit signs L1 - Block 43",
+"va": 16,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "7 edge-lit LED signs",
+"keys": [
+"exit:10",
+"exit:22",
+"exit:29",
+"exit:30",
+"exit:31",
+"exit:32",
+"exit:33"
+]
+},
+{
+"panel": "LP-EM",
+"n": 19,
+"desc": "Exit signs L2",
+"va": 4,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "2 edge-lit LED signs",
+"keys": [
+"exit:6",
+"exit:16"
+]
+},
+{
+"panel": "LP-EM",
+"n": 20,
+"desc": "Exit signs L3",
+"va": 7,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "3 edge-lit LED signs",
+"keys": [
+"exit:3",
+"exit:8",
+"exit:18"
+]
+},
+{
+"panel": "LP-EM",
+"n": 21,
+"desc": "Exit signs L4",
+"va": 7,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "3 edge-lit LED signs",
+"keys": [
+"exit:2",
+"exit:7",
+"exit:17"
+]
+},
+{
+"panel": "LP-EM",
+"n": 22,
+"desc": "Exit signs L5",
+"va": 7,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "3 edge-lit LED signs",
+"keys": [
+"exit:4",
+"exit:9",
+"exit:19"
+]
+},
+{
+"panel": "LP-EM",
+"n": 23,
+"desc": "Exit signs M1",
+"va": 2,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "1 edge-lit LED signs",
+"keys": [
+"exit:35"
+]
+},
+{
+"panel": "LP-EM",
+"n": 24,
+"desc": "Exit signs Parking",
+"va": 7,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "3 edge-lit LED signs",
+"keys": [
+"exit:0",
+"exit:5",
+"exit:21"
+]
+},
+{
+"panel": "LP-EM",
+"n": 25,
+"desc": "Exit signs R2",
+"va": 7,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "3 edge-lit LED signs",
+"keys": [
+"exit:15",
+"exit:20",
+"exit:24"
 ]
 },
 {
@@ -26836,9 +28826,33 @@
 "volts": 120,
 "kind": "ltg",
 "prot": "",
-"note": "25 heads x 12 W",
+"note": "25 heads x 12 W on 2 track runs, 79 ft; current limiters 200 + 200 W (C405.3.1 TRK; 220.43(B) exception)",
 "keys": [
-"load:RP-105:1"
+"trk:105:0",
+"trk:105:1",
+"trk:105:2",
+"trk:105:3",
+"trk:105:4",
+"trk:105:5",
+"trk:105:6",
+"trk:105:7",
+"trk:105:8",
+"trk:105:9",
+"trk:105:10",
+"trk:105:11",
+"trk:105:12",
+"trk:105:13",
+"trk:105:14",
+"trk:105:15",
+"trk:105:16",
+"trk:105:17",
+"trk:105:18",
+"trk:105:19",
+"trk:105:20",
+"trk:105:21",
+"trk:105:22",
+"trk:105:23",
+"trk:105:24"
 ]
 },
 {
@@ -26968,9 +28982,47 @@
 "volts": 120,
 "kind": "ltg",
 "prot": "",
-"note": "39 heads x 12 W",
+"note": "39 heads x 12 W on 2 track runs, 120 ft; current limiters 300 + 250 W (C405.3.1 TRK; 220.43(B) exception)",
 "keys": [
-"load:RP-108:1"
+"trk:108:0",
+"trk:108:1",
+"trk:108:2",
+"trk:108:3",
+"trk:108:4",
+"trk:108:5",
+"trk:108:6",
+"trk:108:7",
+"trk:108:8",
+"trk:108:9",
+"trk:108:10",
+"trk:108:11",
+"trk:108:12",
+"trk:108:13",
+"trk:108:14",
+"trk:108:15",
+"trk:108:16",
+"trk:108:17",
+"trk:108:18",
+"trk:108:19",
+"trk:108:20",
+"trk:108:21",
+"trk:108:22",
+"trk:108:23",
+"trk:108:24",
+"trk:108:25",
+"trk:108:26",
+"trk:108:27",
+"trk:108:28",
+"trk:108:29",
+"trk:108:30",
+"trk:108:31",
+"trk:108:32",
+"trk:108:33",
+"trk:108:34",
+"trk:108:35",
+"trk:108:36",
+"trk:108:37",
+"trk:108:38"
 ]
 },
 {
@@ -27112,9 +29164,27 @@
 "volts": 120,
 "kind": "ltg",
 "prot": "",
-"note": "19 heads x 12 W",
+"note": "19 heads x 12 W on 1 track run, 56 ft; current limiters 300 W (C405.3.1 TRK; 220.43(B) exception)",
 "keys": [
-"load:RP-109:1"
+"trk:109:0",
+"trk:109:1",
+"trk:109:2",
+"trk:109:3",
+"trk:109:4",
+"trk:109:5",
+"trk:109:6",
+"trk:109:7",
+"trk:109:8",
+"trk:109:9",
+"trk:109:10",
+"trk:109:11",
+"trk:109:12",
+"trk:109:13",
+"trk:109:14",
+"trk:109:15",
+"trk:109:16",
+"trk:109:17",
+"trk:109:18"
 ]
 },
 {
@@ -27746,7 +29816,7 @@
 "panel": "KP-101",
 "n": 0,
 "desc": "Lighting 101 Caf\u00e9",
-"va": 190,
+"va": 84,
 "poles": 1,
 "a": 20,
 "volts": 120,
@@ -27754,15 +29824,10 @@
 "prot": "",
 "note": "time switch, dimming, daylight zone",
 "keys": [
-"ltg:101:0",
 "ltg:101:1",
-"ltg:101:2",
 "ltg:101:3",
-"ltg:101:4",
 "ltg:101:5",
-"ltg:101:6",
-"ltg:101:7",
-"ltg:101:8"
+"ltg:101:7"
 ]
 },
 {
@@ -27796,7 +29861,7 @@
 "panel": "KP-101",
 "n": 2,
 "desc": "Lighting 200 Mezzanine Dining",
-"va": 232,
+"va": 106,
 "poles": 1,
 "a": 20,
 "volts": 120,
@@ -27804,17 +29869,11 @@
 "prot": "",
 "note": "time switch, dimming",
 "keys": [
-"ltg:200:0",
 "ltg:200:1",
-"ltg:200:2",
 "ltg:200:3",
-"ltg:200:4",
 "ltg:200:5",
-"ltg:200:6",
 "ltg:200:7",
-"ltg:200:8",
-"ltg:200:9",
-"ltg:200:10"
+"ltg:200:9"
 ]
 },
 {
@@ -28133,166 +30192,6 @@
 "keys": [
 "load:KP-101:22"
 ]
-},
-{
-"panel": "LP-EM",
-"n": 1473,
-"desc": "Exit signs L1 - Block 35",
-"va": 7,
-"poles": 1,
-"a": 20,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "3 signs",
-"keys": [
-"exit:1",
-"exit:11",
-"exit:23"
-]
-},
-{
-"panel": "LP-EM",
-"n": 1474,
-"desc": "Exit signs L1 - Block 37",
-"va": 16,
-"poles": 1,
-"a": 20,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "7 signs",
-"keys": [
-"exit:12",
-"exit:13",
-"exit:14",
-"exit:25",
-"exit:26",
-"exit:27",
-"exit:28"
-]
-},
-{
-"panel": "LP-EM",
-"n": 1475,
-"desc": "Exit signs L1 - Block 43",
-"va": 16,
-"poles": 1,
-"a": 20,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "7 signs",
-"keys": [
-"exit:10",
-"exit:22",
-"exit:29",
-"exit:30",
-"exit:31",
-"exit:32",
-"exit:33"
-]
-},
-{
-"panel": "LP-EM",
-"n": 1476,
-"desc": "Exit signs L2",
-"va": 4,
-"poles": 1,
-"a": 20,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "2 signs",
-"keys": [
-"exit:6",
-"exit:16"
-]
-},
-{
-"panel": "LP-EM",
-"n": 1477,
-"desc": "Exit signs L3",
-"va": 7,
-"poles": 1,
-"a": 20,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "3 signs",
-"keys": [
-"exit:3",
-"exit:8",
-"exit:18"
-]
-},
-{
-"panel": "LP-EM",
-"n": 1478,
-"desc": "Exit signs L4",
-"va": 7,
-"poles": 1,
-"a": 20,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "3 signs",
-"keys": [
-"exit:2",
-"exit:7",
-"exit:17"
-]
-},
-{
-"panel": "LP-EM",
-"n": 1479,
-"desc": "Exit signs L5",
-"va": 7,
-"poles": 1,
-"a": 20,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "3 signs",
-"keys": [
-"exit:4",
-"exit:9",
-"exit:19"
-]
-},
-{
-"panel": "LP-EM",
-"n": 1480,
-"desc": "Exit signs Parking",
-"va": 7,
-"poles": 1,
-"a": 20,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "3 signs",
-"keys": [
-"exit:0",
-"exit:5",
-"exit:21"
-]
-},
-{
-"panel": "LP-EM",
-"n": 1481,
-"desc": "Exit signs R2",
-"va": 7,
-"poles": 1,
-"a": 20,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "3 signs",
-"keys": [
-"exit:15",
-"exit:20",
-"exit:24"
-]
 }
 ],
 "panels": [
@@ -28336,9 +30235,9 @@
 "name": "LP-H",
 "fed_from": "HDP",
 "phases": 3,
-"mains": 110,
-"mcb": 110,
-"aic_ka": 14,
+"mains": 100,
+"mcb": 80,
+"aic_ka": 10,
 "family": "panelboard"
 },
 {

@@ -150,7 +150,7 @@ def unit_branch_circuits(u):
     mca = 1.25 * hp_amps
     mocp = nec.std_ocpd_at_least(mca * 1.4)
     # roof run from the unit panel: to the riser, up to the roof, 20 ft across the roof, ceiling drops at both ends
-    run = hp_branch_len(u)
+    run = round(hp_branch_len(u))
     wire = nec.wire_for_ampacity(mca, "12")
     while nec.vdrop_pct(hp_amps, run, wire, V, False) > BRANCH_VD:
         wire = nec.next_size(wire)
@@ -512,6 +512,7 @@ def feeder(name, load_va, ocpd, length, three_phase=True, i_up=None, up_name="",
     amps = load_va / (SQ3 * V) if three_phase else load_va / V
     if vd_amps:
         amps = vd_amps
+    length = round(length)     # the length shown on E-502 and used by CALC-01, so both give the same drop
     load_a = load_a or (load_va / (SQ3 * V) if three_phase else load_va / V)
     assert ocpd >= load_a - 1e-6, (name, ocpd, load_a)
     while True:

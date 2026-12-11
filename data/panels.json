@@ -49,7 +49,7 @@
     },
     {
      "desc": "Feeder HDP",
-     "va": 324592,
+     "va": 311583,
      "poles": 3,
      "a": 1000,
      "kind": "feeder",
@@ -64,7 +64,7 @@
      "volts": 208
     }
    ],
-   "connected_va": 836605,
+   "connected_va": 823596,
    "n_circuits": 3
   },
   {
@@ -586,9 +586,9 @@
     },
     {
      "desc": "Panel LP-H",
-     "va": 37978,
+     "va": 27069,
      "poles": 3,
-     "a": 110,
+     "a": 80,
      "kind": "feeder",
      "elems": [
       {
@@ -597,7 +597,7 @@
       }
      ],
      "prot": "",
-     "note": "2 Cu",
+     "note": "4 Cu",
      "volts": 208
     },
     {
@@ -692,21 +692,21 @@
      "volts": 208
     }
    ],
-   "connected_va": 323141,
+   "connected_va": 312232,
    "n_circuits": 8
   },
   {
    "name": "LP-H",
    "family": "panelboard",
    "phases": 3,
-   "mains_a": 110,
-   "bus_a": 110,
+   "mains_a": 80,
+   "bus_a": 100,
    "fed_from": "HDP",
    "level": "Parking",
    "x": 65.6,
    "y": -0.4,
    "rot": -1.5707963267948966,
-   "aic_ka": 14,
+   "aic_ka": 10,
    "note": "",
    "mcb": true,
    "circuits": [
@@ -729,7 +729,7 @@
       }
      ],
      "prot": "",
-     "note": "manual switch",
+     "note": "620.23(A): lighting only, no other loads, not on the load side of a GFCI; switch at the point of entry (620.23(B))",
      "volts": 120
     },
     {
@@ -751,7 +751,7 @@
       }
      ],
      "prot": "",
-     "note": "manual switch",
+     "note": "620.23(A): lighting only, no other loads, not on the load side of a GFCI; switch at the point of entry (620.23(B))",
      "volts": 120
     },
     {
@@ -800,7 +800,7 @@
       }
      ],
      "prot": "",
-     "note": "manual switch",
+     "note": "occupancy sensor: manual on, off within 15 min (C405.2.1.1)",
      "volts": 120
     },
     {
@@ -949,14 +949,14 @@
      "volts": 120
     },
     {
-     "desc": "Elevator 1 machine room P02 lighting and receptacle",
-     "va": 900,
+     "desc": "Elevator 1 machine room P02 GFCI receptacle",
+     "va": 180,
      "poles": 1,
      "a": 20,
      "kind": "other",
      "elems": [],
      "prot": "",
-     "note": "620.23(A); GFCI receptacle (620.6)",
+     "note": "620.23(A): separate from the machine-room lighting, no other loads; 620.23(C); GFCI 620.6",
      "volts": 120
     },
     {
@@ -982,14 +982,14 @@
      "volts": 120
     },
     {
-     "desc": "Elevator 2 machine room P03 lighting and receptacle",
-     "va": 900,
+     "desc": "Elevator 2 machine room P03 GFCI receptacle",
+     "va": 180,
      "poles": 1,
      "a": 20,
      "kind": "other",
      "elems": [],
      "prot": "",
-     "note": "620.23(A); GFCI receptacle (620.6)",
+     "note": "620.23(A): separate from the machine-room lighting, no other loads; 620.23(C); GFCI 620.6",
      "volts": 120
     },
     {
@@ -1114,7 +1114,7 @@
      "volts": 208
     }
    ],
-   "connected_va": 26706,
+   "connected_va": 25266,
    "n_circuits": 28
   },
   {
@@ -1627,8 +1627,8 @@
    "y": 32.0,
    "rot": 0.0,
    "aic_ka": 10,
-   "note": "central lighting inverter, UL 924, 6 kVA, 90 min (BC 2702, NEC 700.12(C))",
-   "mcb": true,
+   "note": "central lighting inverter, UL 924, 6 kVA, 90 min (BC 2702, NEC 700.12(C)); non-automatic input switch, input OCPD is the HDP 30 A Class J fuse",
+   "mcb": false,
    "circuits": [
     {
      "desc": "Emergency lighting panel LP-EM (inverter output)",
@@ -1643,8 +1643,10 @@
       }
      ],
      "prot": "",
-     "note": "30 A Class J output fuse; 2:1 over the LP-EM 15 A Class J (700.32)",
-     "volts": 208
+     "note": "#10 Cu; 30 A Class J output fuse; 2:1 over the LP-EM 15 A Class J (700.32)",
+     "volts": 208,
+     "wire": "10",
+     "run_ft": 38
     }
    ],
    "connected_va": 6000,
@@ -1662,12 +1664,12 @@
    "y": 26.8,
    "rot": 0.0,
    "aic_ka": 10,
-   "note": "emergency lighting panel on the inverter output (700.10 separation); fusible, 15 A Class J branch fuses, selectively coordinated with the 30 A Class J inverter output fuse (700.32)",
+   "note": "emergency lighting panel on the inverter output (700.10 separation); fusible, 15 A Class J branch fuses, selectively coordinated with the 30 A Class J inverter output fuse and the HDP 30 A Class J inverter input fuse (700.32)",
    "mcb": false,
    "circuits": [
     {
      "desc": "Lighting P01 Parking Garage (1)",
-     "va": 1182,
+     "va": 633,
      "poles": 1,
      "a": 15,
      "kind": "ltg",
@@ -1746,7 +1748,24 @@
        "src": "ltg",
        "space": "P01",
        "i": 14
-      },
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120,
+     "run_ft": 205,
+     "cable_ft": 312,
+     "amp_ft": 645.1,
+     "wire": "12",
+     "vd_pct": 1.97
+    },
+    {
+     "desc": "Lighting P01 Parking Garage (2)",
+     "va": 633,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
       {
        "src": "ltg",
        "space": "P01",
@@ -1811,19 +1830,7 @@
        "src": "ltg",
        "space": "P01",
        "i": 27
-      }
-     ],
-     "prot": "",
-     "note": "egress lighting, UL 924 relay",
-     "volts": 120
-    },
-    {
-     "desc": "Lighting P01 Parking Garage (2)",
-     "va": 84,
-     "poles": 1,
-     "a": 15,
-     "kind": "ltg",
-     "elems": [
+      },
       {
        "src": "ltg",
        "space": "P01",
@@ -1837,7 +1844,12 @@
      ],
      "prot": "",
      "note": "egress lighting, UL 924 relay",
-     "volts": 120
+     "volts": 120,
+     "run_ft": 162,
+     "cable_ft": 289,
+     "amp_ft": 453.2,
+     "wire": "12",
+     "vd_pct": 1.38
     },
     {
      "desc": "Lighting P05 Utility",
@@ -1884,7 +1896,12 @@
      ],
      "prot": "",
      "note": "egress lighting, UL 924 relay",
-     "volts": 120
+     "volts": 120,
+     "run_ft": 114,
+     "cable_ft": 133,
+     "amp_ft": 169.9,
+     "wire": "12",
+     "vd_pct": 0.52
     },
     {
      "desc": "Lighting 106 Residential Lobby",
@@ -1936,7 +1953,12 @@
      ],
      "prot": "",
      "note": "egress lighting, UL 924 relay",
-     "volts": 120
+     "volts": 120,
+     "run_ft": 91,
+     "cable_ft": 91,
+     "amp_ft": 80.4,
+     "wire": "12",
+     "vd_pct": 0.25
     },
     {
      "desc": "Lighting 108 Commercial/Retail (egress)",
@@ -1993,7 +2015,101 @@
      ],
      "prot": "",
      "note": "egress lighting, UL 924 relay",
-     "volts": 120
+     "volts": 120,
+     "run_ft": 93,
+     "cable_ft": 138,
+     "amp_ft": 125.2,
+     "wire": "12",
+     "vd_pct": 0.38
+    },
+    {
+     "desc": "Lighting 101 Caf\u00e9 (egress)",
+     "va": 106,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 8
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120,
+     "run_ft": 108,
+     "cable_ft": 118,
+     "amp_ft": 82.7,
+     "wire": "12",
+     "vd_pct": 0.25
+    },
+    {
+     "desc": "Lighting 200 Mezzanine Dining (egress)",
+     "va": 127,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 8
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 10
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120,
+     "run_ft": 130,
+     "cable_ft": 146,
+     "amp_ft": 105.7,
+     "wire": "12",
+     "vd_pct": 0.32
     },
     {
      "desc": "Lighting 201 Corridor",
@@ -2045,7 +2161,12 @@
      ],
      "prot": "",
      "note": "egress lighting, UL 924 relay",
-     "volts": 120
+     "volts": 120,
+     "run_ft": 88,
+     "cable_ft": 117,
+     "amp_ft": 78.7,
+     "wire": "12",
+     "vd_pct": 0.24
     },
     {
      "desc": "Lighting 302 Corridor",
@@ -2087,7 +2208,12 @@
      ],
      "prot": "",
      "note": "egress lighting, UL 924 relay",
-     "volts": 120
+     "volts": 120,
+     "run_ft": 103,
+     "cable_ft": 127,
+     "amp_ft": 72.0,
+     "wire": "12",
+     "vd_pct": 0.22
     },
     {
      "desc": "Lighting 402 Corridor",
@@ -2139,7 +2265,12 @@
      ],
      "prot": "",
      "note": "egress lighting, UL 924 relay",
-     "volts": 120
+     "volts": 120,
+     "run_ft": 112,
+     "cable_ft": 144,
+     "amp_ft": 110.6,
+     "wire": "12",
+     "vd_pct": 0.34
     },
     {
      "desc": "Lighting 502 Corridor",
@@ -2191,121 +2322,731 @@
      ],
      "prot": "",
      "note": "egress lighting, UL 924 relay",
-     "volts": 120
+     "volts": 120,
+     "run_ft": 130,
+     "cable_ft": 165,
+     "amp_ft": 140.1,
+     "wire": "12",
+     "vd_pct": 0.43
     },
     {
-     "desc": "Stair S1 lighting, all landings (typical-floor reference)",
-     "va": 311,
+     "desc": "Stair S1 lighting, all landings",
+     "va": 289,
      "poles": 1,
      "a": 15,
      "kind": "ltg",
-     "elems": [],
+     "elems": [
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "Parking",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "Parking",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L1 - Block 35",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L1 - Block 35",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L2",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L2",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L3",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L3",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L4",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L4",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L5",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L5",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "R2",
+       "i": 0
+      }
+     ],
      "prot": "",
      "note": "egress lighting, bi-level sensors",
-     "volts": 120
+     "volts": 120,
+     "run_ft": 209,
+     "cable_ft": 285,
+     "amp_ft": 380.6,
+     "wire": "12",
+     "vd_pct": 1.16
     },
     {
-     "desc": "Stair S2 lighting, all landings (typical-floor reference)",
-     "va": 311,
+     "desc": "Stair S2 lighting, all landings",
+     "va": 289,
      "poles": 1,
      "a": 15,
      "kind": "ltg",
-     "elems": [],
+     "elems": [
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "Parking",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "Parking",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L1 - Block 43",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L1 - Block 43",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L2",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L2",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L3",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L3",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L4",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L4",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L5",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L5",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "R2",
+       "i": 0
+      }
+     ],
      "prot": "",
      "note": "egress lighting, bi-level sensors",
-     "volts": 120
+     "volts": 120,
+     "run_ft": 138,
+     "cable_ft": 222,
+     "amp_ft": 199.1,
+     "wire": "12",
+     "vd_pct": 0.61
     },
     {
-     "desc": "Stair S3 lighting, all landings (typical-floor reference)",
-     "va": 267,
+     "desc": "Stair S3 lighting, all landings",
+     "va": 289,
      "poles": 1,
      "a": 15,
      "kind": "ltg",
-     "elems": [],
+     "elems": [
+      {
+       "src": "stair",
+       "stair": "S3",
+       "level": "Parking",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S3",
+       "level": "Parking",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S3",
+       "level": "L1 - Block 43",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S3",
+       "level": "L1 - Block 43",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S3",
+       "level": "L2",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S3",
+       "level": "L2",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S3",
+       "level": "L3",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S3",
+       "level": "L3",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S3",
+       "level": "L4",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S3",
+       "level": "L4",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S3",
+       "level": "L5",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S3",
+       "level": "L5",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S3",
+       "level": "R2",
+       "i": 0
+      }
+     ],
      "prot": "",
      "note": "egress lighting, bi-level sensors",
-     "volts": 120
+     "volts": 120,
+     "run_ft": 143,
+     "cable_ft": 227,
+     "amp_ft": 212.4,
+     "wire": "12",
+     "vd_pct": 0.65
     },
     {
-     "desc": "Exterior: Building entrances and exit landings (15 doors, 61 ft of door width)",
-     "va": 267,
+     "desc": "Stair 101-ST lighting, all landings",
+     "va": 67,
      "poles": 1,
      "a": 15,
      "kind": "ltg",
-     "elems": [],
+     "elems": [
+      {
+       "src": "stair",
+       "stair": "101-ST",
+       "level": "L1 - Block 35",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "101-ST",
+       "level": "L1 - Block 35",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "101-ST",
+       "level": "M1",
+       "i": 0
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, bi-level sensors",
+     "volts": 120,
+     "run_ft": 82,
+     "cable_ft": 94,
+     "amp_ft": 38.5,
+     "wire": "12",
+     "vd_pct": 0.12
+    },
+    {
+     "desc": "Exterior: Building entrances and exit landings (16 doors, 64 ft of door width)",
+     "va": 284,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ent",
+       "i": 0
+      },
+      {
+       "src": "ent",
+       "i": 1
+      },
+      {
+       "src": "ent",
+       "i": 2
+      },
+      {
+       "src": "ent",
+       "i": 3
+      },
+      {
+       "src": "ent",
+       "i": 4
+      },
+      {
+       "src": "ent",
+       "i": 5
+      },
+      {
+       "src": "ent",
+       "i": 6
+      },
+      {
+       "src": "ent",
+       "i": 7
+      },
+      {
+       "src": "ent",
+       "i": 8
+      },
+      {
+       "src": "ent",
+       "i": 9
+      },
+      {
+       "src": "ent",
+       "i": 10
+      },
+      {
+       "src": "ent",
+       "i": 11
+      },
+      {
+       "src": "ent",
+       "i": 12
+      },
+      {
+       "src": "ent",
+       "i": 13
+      },
+      {
+       "src": "ent",
+       "i": 14
+      },
+      {
+       "src": "ent",
+       "i": 15
+      }
+     ],
      "prot": "",
      "note": "astronomical time switch + photocell; exit landings, BC 1008.3.2 item 5",
-     "volts": 120
+     "volts": 120,
+     "run_ft": 191,
+     "cable_ft": 396,
+     "amp_ft": 206.6,
+     "wire": "12",
+     "vd_pct": 0.63
     },
     {
-     "desc": "Exit signs Parking",
-     "va": 13,
+     "desc": "Exit signs L1 - Block 35",
+     "va": 9,
      "poles": 1,
      "a": 15,
      "kind": "ltg",
-     "elems": [],
+     "elems": [
+      {
+       "src": "exit",
+       "i": 1
+      },
+      {
+       "src": "exit",
+       "i": 11
+      },
+      {
+       "src": "exit",
+       "i": 23
+      },
+      {
+       "src": "exit",
+       "i": 34
+      }
+     ],
      "prot": "",
-     "note": "6 edge-lit LED signs",
-     "volts": 120
+     "note": "4 edge-lit LED signs",
+     "volts": 120,
+     "run_ft": 156,
+     "cable_ft": 156,
+     "amp_ft": 9.8,
+     "wire": "12",
+     "vd_pct": 0.03
     },
     {
-     "desc": "Exit signs L1",
-     "va": 18,
+     "desc": "Exit signs L1 - Block 37",
+     "va": 16,
      "poles": 1,
      "a": 15,
      "kind": "ltg",
-     "elems": [],
+     "elems": [
+      {
+       "src": "exit",
+       "i": 12
+      },
+      {
+       "src": "exit",
+       "i": 13
+      },
+      {
+       "src": "exit",
+       "i": 14
+      },
+      {
+       "src": "exit",
+       "i": 25
+      },
+      {
+       "src": "exit",
+       "i": 26
+      },
+      {
+       "src": "exit",
+       "i": 27
+      },
+      {
+       "src": "exit",
+       "i": 28
+      }
+     ],
      "prot": "",
-     "note": "8 edge-lit LED signs",
-     "volts": 120
+     "note": "7 edge-lit LED signs",
+     "volts": 120,
+     "run_ft": 124,
+     "cable_ft": 148,
+     "amp_ft": 10.1,
+     "wire": "12",
+     "vd_pct": 0.03
+    },
+    {
+     "desc": "Exit signs L1 - Block 43",
+     "va": 16,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "exit",
+       "i": 10
+      },
+      {
+       "src": "exit",
+       "i": 22
+      },
+      {
+       "src": "exit",
+       "i": 29
+      },
+      {
+       "src": "exit",
+       "i": 30
+      },
+      {
+       "src": "exit",
+       "i": 31
+      },
+      {
+       "src": "exit",
+       "i": 32
+      },
+      {
+       "src": "exit",
+       "i": 33
+      }
+     ],
+     "prot": "",
+     "note": "7 edge-lit LED signs",
+     "volts": 120,
+     "run_ft": 174,
+     "cable_ft": 296,
+     "amp_ft": 16.0,
+     "wire": "12",
+     "vd_pct": 0.05
     },
     {
      "desc": "Exit signs L2",
-     "va": 9,
+     "va": 4,
      "poles": 1,
      "a": 15,
      "kind": "ltg",
-     "elems": [],
+     "elems": [
+      {
+       "src": "exit",
+       "i": 6
+      },
+      {
+       "src": "exit",
+       "i": 16
+      }
+     ],
      "prot": "",
-     "note": "4 edge-lit LED signs",
-     "volts": 120
+     "note": "2 edge-lit LED signs",
+     "volts": 120,
+     "run_ft": 173,
+     "cable_ft": 173,
+     "amp_ft": 4.5,
+     "wire": "12",
+     "vd_pct": 0.01
     },
     {
      "desc": "Exit signs L3",
-     "va": 9,
+     "va": 7,
      "poles": 1,
      "a": 15,
      "kind": "ltg",
-     "elems": [],
+     "elems": [
+      {
+       "src": "exit",
+       "i": 3
+      },
+      {
+       "src": "exit",
+       "i": 8
+      },
+      {
+       "src": "exit",
+       "i": 18
+      }
+     ],
      "prot": "",
-     "note": "4 edge-lit LED signs",
-     "volts": 120
+     "note": "3 edge-lit LED signs",
+     "volts": 120,
+     "run_ft": 184,
+     "cable_ft": 244,
+     "amp_ft": 6.4,
+     "wire": "12",
+     "vd_pct": 0.02
     },
     {
      "desc": "Exit signs L4",
-     "va": 9,
+     "va": 7,
      "poles": 1,
      "a": 15,
      "kind": "ltg",
-     "elems": [],
+     "elems": [
+      {
+       "src": "exit",
+       "i": 2
+      },
+      {
+       "src": "exit",
+       "i": 7
+      },
+      {
+       "src": "exit",
+       "i": 17
+      }
+     ],
      "prot": "",
-     "note": "4 edge-lit LED signs",
-     "volts": 120
+     "note": "3 edge-lit LED signs",
+     "volts": 120,
+     "run_ft": 197,
+     "cable_ft": 257,
+     "amp_ft": 7.1,
+     "wire": "12",
+     "vd_pct": 0.02
     },
     {
      "desc": "Exit signs L5",
-     "va": 9,
+     "va": 7,
      "poles": 1,
      "a": 15,
      "kind": "ltg",
-     "elems": [],
+     "elems": [
+      {
+       "src": "exit",
+       "i": 4
+      },
+      {
+       "src": "exit",
+       "i": 9
+      },
+      {
+       "src": "exit",
+       "i": 19
+      }
+     ],
      "prot": "",
-     "note": "4 edge-lit LED signs",
-     "volts": 120
+     "note": "3 edge-lit LED signs",
+     "volts": 120,
+     "run_ft": 210,
+     "cable_ft": 271,
+     "amp_ft": 7.9,
+     "wire": "12",
+     "vd_pct": 0.02
+    },
+    {
+     "desc": "Exit signs M1",
+     "va": 2,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "exit",
+       "i": 35
+      }
+     ],
+     "prot": "",
+     "note": "1 edge-lit LED signs",
+     "volts": 120,
+     "run_ft": 86,
+     "cable_ft": 86,
+     "amp_ft": 1.6,
+     "wire": "12",
+     "vd_pct": 0.0
+    },
+    {
+     "desc": "Exit signs Parking",
+     "va": 7,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "exit",
+       "i": 0
+      },
+      {
+       "src": "exit",
+       "i": 5
+      },
+      {
+       "src": "exit",
+       "i": 21
+      }
+     ],
+     "prot": "",
+     "note": "3 edge-lit LED signs",
+     "volts": 120,
+     "run_ft": 237,
+     "cable_ft": 237,
+     "amp_ft": 9.1,
+     "wire": "12",
+     "vd_pct": 0.03
+    },
+    {
+     "desc": "Exit signs R2",
+     "va": 7,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "exit",
+       "i": 15
+      },
+      {
+       "src": "exit",
+       "i": 20
+      },
+      {
+       "src": "exit",
+       "i": 24
+      }
+     ],
+     "prot": "",
+     "note": "3 edge-lit LED signs",
+     "volts": 120,
+     "run_ft": 224,
+     "cable_ft": 284,
+     "amp_ft": 8.6,
+     "wire": "12",
+     "vd_pct": 0.03
     }
    ],
-   "connected_va": 3867,
-   "n_circuits": 19
+   "connected_va": 4177,
+   "n_circuits": 26
   },
   {
    "name": "U-202",
@@ -7688,9 +8429,135 @@
      "poles": 1,
      "a": 20,
      "kind": "ltg",
-     "elems": [],
+     "elems": [
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 0
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 1
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 2
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 3
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 4
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 5
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 6
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 7
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 8
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 9
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 10
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 11
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 12
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 13
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 14
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 15
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 16
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 17
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 18
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 19
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 20
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 21
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 22
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 23
+      },
+      {
+       "src": "trk",
+       "room": "105",
+       "i": 24
+      }
+     ],
      "prot": "",
-     "note": "25 heads x 12 W",
+     "note": "25 heads x 12 W on 2 track runs, 79 ft; current limiters 200 + 200 W (C405.3.1 TRK; 220.43(B) exception)",
      "volts": 120
     },
     {
@@ -7925,9 +8792,205 @@
      "poles": 1,
      "a": 20,
      "kind": "ltg",
-     "elems": [],
+     "elems": [
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 0
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 1
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 2
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 3
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 4
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 5
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 6
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 7
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 8
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 9
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 10
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 11
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 12
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 13
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 14
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 15
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 16
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 17
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 18
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 19
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 20
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 21
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 22
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 23
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 24
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 25
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 26
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 27
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 28
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 29
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 30
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 31
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 32
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 33
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 34
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 35
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 36
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 37
+      },
+      {
+       "src": "trk",
+       "room": "108",
+       "i": 38
+      }
+     ],
      "prot": "",
-     "note": "39 heads x 12 W",
+     "note": "39 heads x 12 W on 2 track runs, 120 ft; current limiters 300 + 250 W (C405.3.1 TRK; 220.43(B) exception)",
      "volts": 120
     },
     {
@@ -8161,9 +9224,105 @@
      "poles": 1,
      "a": 20,
      "kind": "ltg",
-     "elems": [],
+     "elems": [
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 0
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 1
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 2
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 3
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 4
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 5
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 6
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 7
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 8
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 9
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 10
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 11
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 12
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 13
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 14
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 15
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 16
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 17
+      },
+      {
+       "src": "trk",
+       "room": "109",
+       "i": 18
+      }
+     ],
      "prot": "",
-     "note": "19 heads x 12 W",
+     "note": "19 heads x 12 W on 1 track run, 56 ft; current limiters 300 W (C405.3.1 TRK; 220.43(B) exception)",
      "volts": 120
     },
     {
@@ -9174,7 +10333,7 @@
    "circuits": [
     {
      "desc": "Lighting 101 Caf\u00e9",
-     "va": 190,
+     "va": 84,
      "poles": 1,
      "a": 20,
      "kind": "ltg",
@@ -9182,17 +10341,7 @@
       {
        "src": "ltg",
        "space": "101",
-       "i": 0
-      },
-      {
-       "src": "ltg",
-       "space": "101",
        "i": 1
-      },
-      {
-       "src": "ltg",
-       "space": "101",
-       "i": 2
       },
       {
        "src": "ltg",
@@ -9202,27 +10351,12 @@
       {
        "src": "ltg",
        "space": "101",
-       "i": 4
-      },
-      {
-       "src": "ltg",
-       "space": "101",
        "i": 5
       },
       {
        "src": "ltg",
        "space": "101",
-       "i": 6
-      },
-      {
-       "src": "ltg",
-       "space": "101",
        "i": 7
-      },
-      {
-       "src": "ltg",
-       "space": "101",
-       "i": 8
       }
      ],
      "prot": "",
@@ -9308,7 +10442,7 @@
     },
     {
      "desc": "Lighting 200 Mezzanine Dining",
-     "va": 232,
+     "va": 106,
      "poles": 1,
      "a": 20,
      "kind": "ltg",
@@ -9316,17 +10450,7 @@
       {
        "src": "ltg",
        "space": "200",
-       "i": 0
-      },
-      {
-       "src": "ltg",
-       "space": "200",
        "i": 1
-      },
-      {
-       "src": "ltg",
-       "space": "200",
-       "i": 2
       },
       {
        "src": "ltg",
@@ -9336,17 +10460,7 @@
       {
        "src": "ltg",
        "space": "200",
-       "i": 4
-      },
-      {
-       "src": "ltg",
-       "space": "200",
        "i": 5
-      },
-      {
-       "src": "ltg",
-       "space": "200",
-       "i": 6
       },
       {
        "src": "ltg",
@@ -9356,17 +10470,7 @@
       {
        "src": "ltg",
        "space": "200",
-       "i": 8
-      },
-      {
-       "src": "ltg",
-       "space": "200",
        "i": 9
-      },
-      {
-       "src": "ltg",
-       "space": "200",
-       "i": 10
       }
      ],
      "prot": "",
@@ -9747,7 +10851,7 @@
      "volts": 120
     }
    ],
-   "connected_va": 122261,
+   "connected_va": 122029,
    "n_circuits": 23
   }
  ],

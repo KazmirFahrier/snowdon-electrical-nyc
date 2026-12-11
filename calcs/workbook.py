@@ -333,11 +333,12 @@ for col in (1, 12, 14):
 # LP-EM: branch circuits on the inverter output. Route lengths and conductors come from data/panels.json.
 e0 = r + 3
 bv.cell(row=e0, column=1, value="LP-EM branch circuits (C405.11)").font = Font(bold=True, size=12)
-put(bv, e0 + 1, ["Circuit", "Panel", "VA", "Load A", "", "Fuse A", "Conductor Cu", "Run ft (one way)", "R ohm/kft",
+put(bv, e0 + 1, ["Circuit", "Panel", "VA", "Load A", "Amp-ft to the worst luminaire (sum of I x L on its path)",
+                 "Fuse A", "Conductor Cu", "Run ft to the worst luminaire (one way)", "R ohm/kft",
                  "X ohm/kft", "Ze = R pf + X sin", "VD %", "Upstream VD %", "Total VD %",
                  "Check branch <= 2 % (feeder row: service + feeders <= 3 %)", "Check total <= 5 %",
-                 "VD % in panels.json (LTG-01)"])
-for col in range(1, 18):
+                 "VD % in panels.json (LTG-01)", "Check VD % = panels.json"])
+for col in range(1, 19):
     bv.cell(row=e0 + 1, column=col).font = BOLD
     bv.cell(row=e0 + 1, column=col).alignment = Alignment(wrap_text=True, vertical="center")
 bv.row_dimensions[e0 + 1].height = 45
@@ -356,11 +357,13 @@ for c in PAN["LP-EM"]["circuits"]:
         put(bv, r, [c["desc"], "LP-EM", c["va"], f"=C{r}/120", "", c["a"], c.get("wire", ""), "no route length",
                     "", "", "", "", f"=N{fr}", "", "not checked", "not checked", ""])
     else:
-        put(bv, r, [c["desc"], "LP-EM", c["va"], f"=C{r}/120", "", c["a"], c.get("wire", "12"), c["run_ft"],
-                    f"=VLOOKUP(G{r},{TRNG},4,FALSE)", f"=VLOOKUP(G{r},{TRNG},5,FALSE)", ZE.format(r),
-                    f"=2*D{r}*H{r}*K{r}/1000/120*100", f"=N{fr}", f"=L{r}+M{r}",
-                    f'=IF(L{r}<={D.BRANCH_VD},"OK","CHECK")', f'=IF(N{r}<=5,"OK","CHECK")', c.get("vd_pct", "")],
-            inputs=(3, 7, 8))
+        aft = c.get("amp_ft")
+        put(bv, r, [c["desc"], "LP-EM", c["va"], f"=C{r}/120", aft if aft is not None else f"=D{r}*H{r}", c["a"],
+                    c.get("wire", "12"), c["run_ft"], f"=VLOOKUP(G{r},{TRNG},4,FALSE)",
+                    f"=VLOOKUP(G{r},{TRNG},5,FALSE)", ZE.format(r), f"=2*E{r}*K{r}/1000/120*100", f"=N{fr}",
+                    f"=L{r}+M{r}", f'=IF(L{r}<={D.BRANCH_VD},"OK","CHECK")', f'=IF(N{r}<=5,"OK","CHECK")',
+                    c.get("vd_pct", ""), f'=IF(ABS(L{r}-Q{r})<=0.02,"OK","CHECK")' if c.get("vd_pct") else ""],
+            inputs=(3, 5, 7, 8))
     r += 1
 put(bv, r, ["Worst", "", "", "", "", "", "", "", "", "", "", f"=MAX(L{fr + 1}:L{r - 1})", "",
             f"=MAX(N{fr + 1}:N{r - 1})"])
@@ -373,9 +376,10 @@ for i, t in enumerate([
         "Roof heat-pump circuits: 2-wire 208 V, VD % = 2 x I x L x Ze / (1000 x 208) x 100, I at the assumed "
         f"outdoor-unit input ({D.HP_KVA_PER_TON:g} kVA per ton); run from the unit panel to the riser, up to the "
         "roof, 20 ft across the roof and both drops (design.py hp_branch_len).",
-        "LP-EM circuits: 2-wire 120 V, VD % = 2 x I x L x Ze / (1000 x 120) x 100, with the whole circuit load at the "
-        "end of its one-way route to the farthest luminaire (run_ft in data/panels.json); this is not less than the "
-        "drop along the actual luminaire chain.",
+        "LP-EM circuits: 2-wire 120 V. Route (calcs/panels.py em_route): home run from LP-EM to the nearest "
+        "luminaire, rectilinear plus the rise between levels, then a rectilinear minimum spanning tree through the "
+        "luminaires; each segment carries the current of the luminaires beyond it. VD % = 2 x Ze x amp-ft / "
+        "(1000 x 120) x 100, amp-ft being the sum of I x L over the segments on the path to the worst luminaire.",
         "LP-EM upstream: the service, HDP and ELI-1 input feeder drops plus the ELI-1 output feeder at the inverter's "
         "full rated output. Counting the supply drop through the inverter (bypass or line-interactive operation) is "
         "the worst case; on battery the inverter regulates its own output."]):

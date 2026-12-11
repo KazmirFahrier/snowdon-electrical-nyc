@@ -94,10 +94,10 @@ def vd_text():
          "Feeders)" + (f", and {SS.join(br)} (CALC-01, Branch VD)" if br else ""))
     if roof:
         top = max(roof, key=lambda r: r["total"])
-        t += (f". Roof heat-pump totals {min(r['total'] for r in roof):.2f} to {top['total']:.2f} % (worst "
+        t += (f". Roof heat-pump totals {min(r['total'] for r in roof):.1f} to {top['total']:.1f} % (worst "
               f"{top['name']})")
     if em:
-        t += f"; LP-EM branch drops {min(r['branch'] for r in em):.2f} to {max(r['branch'] for r in em):.2f} %"
+        t += f"; LP-EM branch drops up to {max(r['branch'] for r in em):.2f} %"
     return t + "."
 
 
@@ -447,7 +447,7 @@ def qa():
         ("Feeder sizes, breakers and fault-current ratings agree between E-501, E-502, E-601 and CALC-01.", True),
         ("Voltage drop, service + feeder + branch 5 % or less (C405.11): feeders on E-502 and in CALC-01" + (
             f"; {SS.join(vd_br)} branch circuits in CALC-01 (Branch VD)" if vd_br else "")
-         + (f", worst roof heat-pump total {max(r['total'] for r in roof):.2f} %" if roof else "")
+         + (f", worst roof heat-pump total {max(r['total'] for r in roof):.1f} %" if roof else "")
          + ("" if em_vd else "; LP-EM branch circuits not yet checked") + ".",
          bool(roof) and bool(em_vd) and all(r["total"] <= 5 for r in roof)),
         ("Working spaces drawn on E-401 per 110.26(A); 6 ft working space at the 2500 A MSB in place of a second "

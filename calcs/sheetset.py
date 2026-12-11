@@ -142,7 +142,8 @@ def em_coverage():
     common = [r for r in rows if kind[r["number"]] in ("Lobby", "Parking area, interior")]
     rooms = [r for r in rows if r not in cor + elec + stair_rows + common]
     stairs = LT.get("stairs", [])
-    other_st = [f"{s.get('name', 'stair').lower()} {s['number']}" for s in stairs if s.get("name") != "Stair"]
+    other_st = [("the " + s["name"][0].lower() + s["name"][1:]).replace("cafe", "café") if s.get("name")
+                else f"stair {s['number']}" for s in stairs if s.get("name") != "Stair"]
     other_st += [em_label(r) for r in stair_rows if r["number"] not in {s["number"] for s in stairs}]
     doors = LT["exterior"]["items"][-1].get("doors", [])
     return dict(building=[f"corridors {join([r['number'] for r in cor])}"] * bool(cor) + [em_label(r) for r in common],
@@ -795,7 +796,7 @@ CRIT = (f"DESIGN CRITERIA\n"
         f"3. VOLTAGE DROP: SERVICE + FEEDER + BRANCH <= 5 % (NYCECC C405.11). FEEDERS ON E-502 AND IN CALC-01 "
         f"(FEEDERS)" + (f"; {sheet_case(join(['ROOF HEAT-PUMP'] * bool(ROOF_VD) + ['LP-EM'] * bool(EM_VD)))} BRANCH "
                         "CIRCUITS IN CALC-01 (BRANCH VD)" if ROOF_VD or EM_VD else "") + (
-            f"; WORST ROOF HEAT-PUMP TOTAL {max(r['total'] for r in ROOF_VD):.2f} % "
+            f"; WORST ROOF HEAT-PUMP TOTAL {max(r['total'] for r in ROOF_VD):.1f} % "
             f"({max(ROOF_VD, key=lambda r: r['total'])['name']})" if ROOF_VD else "") + ".\n"
         f"4. LIGHTING: 2025 NYCECC COMMERCIAL PROVISIONS (C401.2.1); 2025 NYC ASHRAE 90.1 PATH (C401.2.2) NOT USED. "
         f"GENERAL LIGHTING {LTP['general_w']:,.0f} W = {LTP['pct_general']:.1f} % OF THE {LTP['allowance_w']:,.0f} W "

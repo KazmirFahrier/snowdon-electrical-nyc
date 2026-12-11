@@ -3,6 +3,7 @@
 Pull data/coord.json from the VM first, then:  python3 calcs/coord_report.py  -> coordination/COORD-01.md
 """
 import json
+import math
 import os
 from collections import defaultdict
 
@@ -174,7 +175,18 @@ issues = [
      "Closed in the electrical layout: 6 ft working space in front of the MSB (110.26(C)(2)(b)). See E-401.",
      "Electrical", "Closed"),
 ]
-n = 3
+# found while laying out the egress lighting (LTG-01): the cafe and the mezzanine that egresses through it
+import lighting as LG  # noqa: E402
+_AREA = {s["number"]: s["area"] for s in json.load(open(os.path.join(ROOT, "data", "lighting.json")))["spaces"]}
+_OCC = {k: math.ceil(_AREA[k] / LG.OCC_FT2[k]) for k in ("101", "200")}
+issues.append(("RFI-03", f"Cafe 101 has a design occupant load of {_OCC['101'] + _OCC['200']} ({_OCC['101']} in 101 and "
+               f"{_OCC['200']} from mezzanine dining 200, which egresses through it), more than the 74 allowed with one "
+               "exit, but the model shows one exit, door 101D. The kitchen door 102A cannot serve as the second "
+               "(BC 1016.2 item 5) and the storefront to the covered dining 103 has no door.", "101 / 200",
+               "BC Table 1006.2.1, 1016.2",
+               "Architect to provide a second exit. The egress lighting, exit signs and their LP-EM circuits follow it "
+               "(LTG-01).", "Architect", "Open"))
+n = 4
 for z in zones:
     if not z["hits"]:
         continue

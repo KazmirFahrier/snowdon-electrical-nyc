@@ -158,7 +158,9 @@ def em_route(pts, wire):
     """Route estimate and voltage drop of one LP-EM branch circuit. pts: (level, x, y, z_off, va) for each load.
     Home run from LP-EM to the nearest load: rectilinear in plan plus the rise between the two levels. Then a
     rectilinear minimum spanning tree over the loads (plan plus the difference in height). Each segment carries the
-    current of the loads beyond it; 120 V, Chapter 9 Table 9 steel conduit, pf 0.9. Returns (route ft, worst VD %)."""
+    current of the loads beyond it; 120 V, Chapter 9 Table 9 steel conduit, pf 0.9. Returns the route length (ft of
+    cable), the worst VD % and, for the load where it occurs, the ampere-feet (sum of I x L of the segments on its
+    path, so VD % = 2 x Ze x amp-ft / 1000 / 120 x 100) and the one-way length of that path."""
     p = PANELS["LP-EM"]
     xyz = [(x, y, LEVEL_Z[lvl] + z) for lvl, x, y, z, _ in pts]
     home = [abs(x - p["x"]) + abs(y - p["y"]) + abs(LEVEL_Z[lvl] - LEVEL_Z[p["level"]]) for lvl, x, y, _, _ in pts]
@@ -179,11 +181,14 @@ def em_route(pts, wire):
     amps = {i: pts[i][4] / nec.V_LN for i in range(len(pts))}
     for i in reversed(order[1:]):
         amps[parent[i]] += amps[i]                # current in the segment that feeds i and the loads beyond it
-    vd = {}
+    vd, aft, plen = {}, {}, {}
     for i in order:
-        up = vd[parent[i]] if parent[i] is not None else 0.0
-        vd[i] = up + nec.vdrop_pct(amps[i], seg[i], wire, nec.V_LN, False)
-    return sum(seg.values()), max(vd.values())
+        pi = parent[i]
+        vd[i] = (vd[pi] if pi is not None else 0.0) + nec.vdrop_pct(amps[i], seg[i], wire, nec.V_LN, False)
+        aft[i] = (aft[pi] if pi is not None else 0.0) + amps[i] * seg[i]
+        plen[i] = (plen[pi] if pi is not None else 0.0) + seg[i]
+    w = max(vd, key=vd.get)
+    return sum(seg.values()), vd[w], aft[w], plen[w]
 
 
 def em_groups(pts):
@@ -200,12 +205,13 @@ def em_groups(pts):
 def em_ckt(desc, pts, elems, note):
     """One LP-EM lighting circuit (15 A Class J fuse) with its route length, wire size and branch voltage drop."""
     wire = "12"
-    run, vd = em_route(pts, wire)
+    cable, vd, aft, path = em_route(pts, wire)
     if vd > EM_VD_PCT:
         wire = "10"
-        run, vd = em_route(pts, wire)
+        cable, vd, aft, path = em_route(pts, wire)
     ckt("LP-EM", desc, sum(p[4] for p in pts), 1, EM_A, "ltg", elems, note=note)
-    PANELS["LP-EM"]["circuits"][-1].update(run_ft=round(run), wire=wire, vd_pct=round(vd, 2))
+    PANELS["LP-EM"]["circuits"][-1].update(run_ft=round(path), cable_ft=round(cable), amp_ft=round(aft, 1),
+                                           wire=wire, vd_pct=round(vd, 2))
 
 
 # NEC 620.23(A),(B): machine-room lighting on its own circuit, no other loads, no GFCI ahead, switch at the entry

@@ -724,45 +724,31 @@
  "house": [
   {
    "tag": "HL",
-   "desc": "Common-area lighting: corridors, lobby, utility rooms",
-   "va": 3305,
-   "demand_va": 3305,
-   "note": "design 0.55 W/ft2 x 1.25 (210.19, continuous)"
-  },
-  {
-   "tag": "SL",
-   "desc": "Stair lighting (6 levels x 3 stairs)",
-   "va": 2091,
-   "demand_va": 2091,
-   "note": "design 0.5 W/ft2 x 1.25"
-  },
-  {
-   "tag": "GL",
-   "desc": "Garage lighting",
-   "va": 3092,
-   "demand_va": 3092,
-   "note": "Table 220.12, 0.3 VA/ft2 (125 % included)"
+   "desc": "House lighting on LP-H: P02 Machine RM, P03 Machine RM, P04 Storage, 107 Utility",
+   "va": 260,
+   "demand_va": 325,
+   "note": "LTG-01 luminaires / 0.9 pf, x 1.25 (210.19, continuous); the egress lighting (garage, P05, lobby, corridors, stairs) is on LP-EM, in ELI"
   },
   {
    "tag": "XL",
-   "desc": "Exterior lighting: pocket park, green roof, facade, entrances",
-   "va": 2500,
-   "demand_va": 2500,
-   "note": "design load, LTG-01 (x 1.25)"
+   "desc": "Exterior lighting on LP-H: Pocket park 104, Green roof hardscape R100, Outdoor covered dining 103, Bandstand R101",
+   "va": 763,
+   "demand_va": 954,
+   "note": "LTG-01 luminaires / 0.9 pf, x 1.25 (continuous); the exit-landing sconces are on LP-EM, in ELI"
   },
   {
    "tag": "ELI",
-   "desc": "Central lighting inverter ELI-1 (egress lighting + exit signs), 6 kVA",
+   "desc": "Central lighting inverter ELI-1, 6 kVA: all LP-EM loads (egress lighting of the garage, P05, lobby, corridors and stairs, exit-landing sconces, exit signs)",
    "va": 7500,
    "demand_va": 7500,
-   "note": "input at full output plus recharge, continuous"
+   "note": "input at full output plus recharge, continuous; covers every LP-EM load, the garage general lighting taken at its Table 220.12 minimum: 3,092 VA + 1.25 x 2,828 VA (other LP-EM luminaires) = 6,627 VA, plus the exit signs at about 2 W each"
   },
   {
    "tag": "FA",
    "desc": "Fire alarm control panel and power supplies",
    "va": 1200,
    "demand_va": 1500,
-   "note": "tapped ahead of the main (230.82(5))"
+   "note": "tapped ahead of the main (230.82(5)): in the service total, not in the HDP feeder"
   },
   {
    "tag": "EL1",
@@ -780,10 +766,10 @@
   },
   {
    "tag": "ELA",
-   "desc": "Elevator car lights and fans, machine-room and pit lighting and receptacles (6 circuits)",
-   "va": 6000,
-   "demand_va": 7500,
-   "note": "620.22(A), 620.23(A), 620.24(A): separate circuits for each car, machine room and pit"
+   "desc": "Elevator car lights and fans, machine-room receptacles, pit lighting and receptacles (6 circuits)",
+   "va": 4560,
+   "demand_va": 5700,
+   "note": "620.22(A), 620.24(A): separate circuits for each car and pit; 620.23(A): machine-room receptacle circuit separate from the machine-room lighting (in HL), 180 VA per duplex yoke (220.14(I))"
   },
   {
    "tag": "BP",
@@ -867,7 +853,7 @@
    "desc": "EV charging: 4 Level 2 stations + 12 EV-capable spaces at 7200 VA",
    "va": 115200,
    "demand_va": 144000,
-   "note": "220.57 at 125 % (continuous, 625.42; no load management assumed); BC 406.4.10 (LL55/2024)"
+   "note": "220.14(A) at the equipment rating (32 A x 208 V = 6,656 VA), into the service by 220.40; 7,200 VA per space used as a conservative design allowance (the NEC 2023 220.57 value, not adopted in NYC); at 125 % as a continuous load (625.41, 625.42; 215.2(A)(1)(a), 230.42(A)(1)); no load management; BC 406.4.10 (LL55/2024)"
   }
  ],
  "feeders": [
@@ -909,7 +895,7 @@
    "length": 169,
    "vd_pct": 2.04,
    "vd_total_feeder": 2.66,
-   "isc_a": 6158,
+   "isc_a": 6168,
    "phase": "1",
    "note": "unit 202, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -930,7 +916,7 @@
    "length": 172,
    "vd_pct": 2.28,
    "vd_total_feeder": 2.9,
-   "isc_a": 5080,
+   "isc_a": 5093,
    "phase": "1",
    "note": "unit 203, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -951,7 +937,7 @@
    "length": 157,
    "vd_pct": 2.21,
    "vd_total_feeder": 2.83,
-   "isc_a": 5539,
+   "isc_a": 5550,
    "phase": "1",
    "note": "unit 204, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -972,7 +958,7 @@
    "length": 140,
    "vd_pct": 2.08,
    "vd_total_feeder": 2.7,
-   "isc_a": 6176,
+   "isc_a": 6178,
    "phase": "1",
    "note": "unit 205, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -993,7 +979,7 @@
    "length": 180,
    "vd_pct": 2.17,
    "vd_total_feeder": 2.79,
-   "isc_a": 5814,
+   "isc_a": 5815,
    "phase": "1",
    "note": "unit 303, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -1014,7 +1000,7 @@
    "length": 183,
    "vd_pct": 2.09,
    "vd_total_feeder": 2.71,
-   "isc_a": 5720,
+   "isc_a": 5726,
    "phase": "1",
    "note": "unit 304, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -1033,9 +1019,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.749,
    "length": 155,
-   "vd_pct": 2.07,
-   "vd_total_feeder": 2.69,
-   "isc_a": 6678,
+   "vd_pct": 2.06,
+   "vd_total_feeder": 2.68,
+   "isc_a": 6684,
    "phase": "1",
    "note": "unit 306, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -1056,7 +1042,7 @@
    "length": 151,
    "vd_pct": 2.24,
    "vd_total_feeder": 2.86,
-   "isc_a": 5764,
+   "isc_a": 5756,
    "phase": "1",
    "note": "unit 307, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -1077,7 +1063,7 @@
    "length": 138,
    "vd_pct": 2.34,
    "vd_total_feeder": 2.96,
-   "isc_a": 5176,
+   "isc_a": 5182,
    "phase": "1",
    "note": "unit 308, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -1096,9 +1082,9 @@
    "conduit": "1-1/4",
    "fill_in2": 0.551,
    "length": 119,
-   "vd_pct": 2.12,
-   "vd_total_feeder": 2.74,
-   "isc_a": 5968,
+   "vd_pct": 2.13,
+   "vd_total_feeder": 2.75,
+   "isc_a": 5955,
    "phase": "1",
    "note": "unit 309, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -1117,9 +1103,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.783,
    "length": 193,
-   "vd_pct": 2.34,
-   "vd_total_feeder": 2.96,
-   "isc_a": 5437,
+   "vd_pct": 2.33,
+   "vd_total_feeder": 2.95,
+   "isc_a": 5447,
    "phase": "1",
    "note": "unit 403, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -1138,9 +1124,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.783,
    "length": 197,
-   "vd_pct": 2.24,
-   "vd_total_feeder": 2.86,
-   "isc_a": 5355,
+   "vd_pct": 2.25,
+   "vd_total_feeder": 2.87,
+   "isc_a": 5343,
    "phase": "1",
    "note": "unit 404, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -1159,9 +1145,9 @@
    "conduit": "2",
    "fill_in2": 0.901,
    "length": 177,
-   "vd_pct": 2.06,
-   "vd_total_feeder": 2.68,
-   "isc_a": 6955,
+   "vd_pct": 2.05,
+   "vd_total_feeder": 2.67,
+   "isc_a": 6966,
    "phase": "1",
    "note": "unit 405, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -1182,7 +1168,7 @@
    "length": 181,
    "vd_pct": 2.19,
    "vd_total_feeder": 2.81,
-   "isc_a": 5775,
+   "isc_a": 5785,
    "phase": "1",
    "note": "unit 406, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -1203,7 +1189,7 @@
    "length": 168,
    "vd_pct": 2.24,
    "vd_total_feeder": 2.86,
-   "isc_a": 6185,
+   "isc_a": 6202,
    "phase": "1",
    "note": "unit 407, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -1222,9 +1208,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.749,
    "length": 164,
-   "vd_pct": 2.1,
-   "vd_total_feeder": 2.72,
-   "isc_a": 6338,
+   "vd_pct": 2.09,
+   "vd_total_feeder": 2.71,
+   "isc_a": 6342,
    "phase": "1",
    "note": "unit 408, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -1245,7 +1231,7 @@
    "length": 152,
    "vd_pct": 2.01,
    "vd_total_feeder": 2.63,
-   "isc_a": 5738,
+   "isc_a": 5721,
    "phase": "1",
    "note": "unit 409, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -1266,7 +1252,7 @@
    "length": 132,
    "vd_pct": 2.36,
    "vd_total_feeder": 2.98,
-   "isc_a": 5401,
+   "isc_a": 5403,
    "phase": "1",
    "note": "unit 410, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -1287,7 +1273,7 @@
    "length": 210,
    "vd_pct": 1.98,
    "vd_total_feeder": 2.6,
-   "isc_a": 5947,
+   "isc_a": 5943,
    "phase": "1",
    "note": "unit 504, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -1306,9 +1292,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.749,
    "length": 177,
-   "vd_pct": 2.27,
-   "vd_total_feeder": 2.89,
-   "isc_a": 5893,
+   "vd_pct": 2.26,
+   "vd_total_feeder": 2.88,
+   "isc_a": 5907,
    "phase": "1",
    "note": "unit 506, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -1327,9 +1313,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.639,
    "length": 145,
-   "vd_pct": 2.14,
-   "vd_total_feeder": 2.76,
-   "isc_a": 5964,
+   "vd_pct": 2.13,
+   "vd_total_feeder": 2.75,
+   "isc_a": 5979,
    "phase": "1",
    "note": "unit 507, 120/208 V 1-ph 3-wire from 2 phases"
   },
@@ -1371,7 +1357,7 @@
    "length": 157,
    "vd_pct": 1.93,
    "vd_total_feeder": 2.56,
-   "isc_a": 2821,
+   "isc_a": 2824,
    "phase": "3",
    "note": "retail tenant"
   },
@@ -1390,9 +1376,9 @@
    "conduit": "1-1/4",
    "fill_in2": 0.366,
    "length": 99,
-   "vd_pct": 1.84,
-   "vd_total_feeder": 2.47,
-   "isc_a": 4396,
+   "vd_pct": 1.83,
+   "vd_total_feeder": 2.46,
+   "isc_a": 4402,
    "phase": "3",
    "note": "retail tenant"
   },
@@ -1413,7 +1399,7 @@
    "length": 87,
    "vd_pct": 0.9,
    "vd_total_feeder": 1.53,
-   "isc_a": 5003,
+   "isc_a": 4977,
    "phase": "3",
    "note": "retail tenant"
   },
@@ -1434,7 +1420,7 @@
    "length": 209,
    "vd_pct": 2.07,
    "vd_total_feeder": 2.7,
-   "isc_a": 4017,
+   "isc_a": 4013,
    "phase": "3",
    "note": "office tenant"
   },
@@ -1455,7 +1441,7 @@
    "length": 222,
    "vd_pct": 2.16,
    "vd_total_feeder": 2.79,
-   "isc_a": 3786,
+   "isc_a": 3787,
    "phase": "3",
    "note": "office tenant"
   },
@@ -1474,9 +1460,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.707,
    "length": 232,
-   "vd_pct": 2.12,
-   "vd_total_feeder": 2.75,
-   "isc_a": 3635,
+   "vd_pct": 2.13,
+   "vd_total_feeder": 2.76,
+   "isc_a": 3630,
    "phase": "3",
    "note": "office tenant"
   },
@@ -1495,18 +1481,18 @@
    "conduit": "3-1/2",
    "fill_in2": 3.627,
    "length": 218,
-   "vd_pct": 2.18,
-   "vd_total_feeder": 2.81,
-   "isc_a": 11180,
+   "vd_pct": 2.19,
+   "vd_total_feeder": 2.82,
+   "isc_a": 11160,
    "phase": "3",
    "note": "restaurant tenant"
   },
   {
    "name": "HDP",
    "from_": "MSB",
-   "load_va": 324592,
-   "amps": 901.0,
-   "load_a": 901.0,
+   "load_va": 311583,
+   "amps": 864.9,
+   "load_a": 864.9,
    "ocpd": 1000,
    "sets": 3,
    "size": "400",
@@ -1516,11 +1502,11 @@
    "conduit": "3",
    "fill_in2": 2.568,
    "length": 15,
-   "vd_pct": 0.2,
-   "vd_total_feeder": 0.55,
+   "vd_pct": 0.19,
+   "vd_total_feeder": 0.54,
    "isc_a": 117160,
    "phase": "3",
-   "note": "house distribution panel, CT-metered house service"
+   "note": "house distribution panel, CT-metered house service (house demand less the FA tap)"
   },
   {
    "name": "EVP",
@@ -1538,7 +1524,7 @@
    "fill_in2": 3.586,
    "length": 55,
    "vd_pct": 0.66,
-   "vd_total_feeder": 1.21,
+   "vd_total_feeder": 1.2,
    "isc_a": 35114,
    "phase": "3",
    "note": "EV charging panel in the garage: 4 EVSE circuits + 12 EV-capable spaces; heaviest line 330 A x 1.25 = 413 A (6/5/5 two-pole circuits on A-B/B-C/C-A)"
@@ -1546,21 +1532,21 @@
   {
    "name": "LP-H",
    "from_": "HDP",
-   "load_va": 37978,
-   "amps": 105.4,
-   "load_a": 105.4,
-   "ocpd": 110,
+   "load_va": 27069,
+   "amps": 75.1,
+   "load_a": 75.1,
+   "ocpd": 80,
    "sets": 1,
-   "size": "2",
-   "base_size": "2",
-   "egc": "6",
+   "size": "4",
+   "base_size": "4",
+   "egc": "8",
    "neutral": true,
    "conduit": "1-1/4",
-   "fill_in2": 0.514,
+   "fill_in2": 0.366,
    "length": 58,
-   "vd_pct": 1.04,
-   "vd_total_feeder": 1.59,
-   "isc_a": 11074,
+   "vd_pct": 1.11,
+   "vd_total_feeder": 1.65,
+   "isc_a": 7384,
    "phase": "3",
    "note": "house lighting and receptacle panel"
   },
@@ -1580,7 +1566,7 @@
    "fill_in2": 0.675,
    "length": 51,
    "vd_pct": 0.93,
-   "vd_total_feeder": 1.48,
+   "vd_total_feeder": 1.47,
    "isc_a": 14977,
    "phase": "3",
    "note": "house mechanical panel (pumps, fans, unit heaters)"
@@ -1601,8 +1587,8 @@
    "fill_in2": 0.44,
    "length": 149,
    "vd_pct": 2.04,
-   "vd_total_feeder": 2.59,
-   "isc_a": 3731,
+   "vd_total_feeder": 2.58,
+   "isc_a": 3725,
    "phase": "3",
    "note": "roof panel for common-area heat pumps"
   },
@@ -1622,7 +1608,7 @@
    "fill_in2": 0.654,
    "length": 245,
    "vd_pct": 2.37,
-   "vd_total_feeder": 2.92,
+   "vd_total_feeder": 2.91,
    "isc_a": 4217,
    "phase": "3",
    "note": "elevator 1 disconnect, 125 % FLA (620.13); conductors 430.22 (125 % x 88 A = 110 A), 175 A Class J time-delay fuses (Table 430.52, 175 % FLA, next size up)"
@@ -1643,7 +1629,7 @@
    "fill_in2": 0.398,
    "length": 145,
    "vd_pct": 2.18,
-   "vd_total_feeder": 2.73,
+   "vd_total_feeder": 2.72,
    "isc_a": 4696,
    "phase": "3",
    "note": "elevator 2 disconnect, 125 % FLA (620.13); conductors 430.22 (125 % x 88 A = 110 A), 175 A Class J time-delay fuses (Table 430.52, 175 % FLA, next size up)"
@@ -1664,10 +1650,10 @@
    "fill_in2": 0.254,
    "length": 166,
    "vd_pct": 1.35,
-   "vd_total_feeder": 1.9,
-   "isc_a": 1729,
+   "vd_total_feeder": 1.89,
+   "isc_a": 1728,
    "phase": "3",
-   "note": "central lighting inverter input (in L1 utility room 107, BC 2702.1.7.1)"
+   "note": "central lighting inverter input (in L1 utility room 107, BC 2702.1.7.1); this fuse is the input OCPD, non-automatic switch at the inverter"
   },
   {
    "name": "FACP",
@@ -1696,9 +1682,10 @@
  "f_220_84": 0.37,
  "du_demand_va": 279988,
  "tenant_demand_va": 232025,
- "house_demand_va": 324592,
- "service_va": 836606,
- "service_a": 2322.2,
+ "house_demand_va": 313083,
+ "hdp_demand_va": 311583,
+ "service_va": 825096,
+ "service_a": 2290.2,
  "service_ocpd": 2500,
  "service_sets": 6,
  "service_size": "600",
@@ -1709,6 +1696,27 @@
  "util_fault": 200000.0,
  "service_len": 25.0,
  "dob_plan_review": false,
+ "svc_capacity": {
+  "main_a": 2500,
+  "main_kva": 900.67,
+  "fa_a": 30,
+  "fa_kva": 6.24,
+  "sources": [
+   {
+    "name": "PV inverter INV-1",
+    "kva": 10.0
+   },
+   {
+    "name": "Central lighting inverter ELI-1",
+    "kva": 6.0
+   }
+  ],
+  "total_kva": 922.91,
+  "limit_kva": 1000,
+  "margin_kva": 77.09,
+  "plan_review": false,
+  "basis": "NYC EC 110.2(B)(1), (C)(1), (C)(2)"
+ },
  "pv": {
   "required_kw": 25.1,
   "three_largest_ft2": 33466,
@@ -1789,7 +1797,7 @@
   "KP-101": 14000,
   "HDP": 200000,
   "EVP": 42000,
-  "LP-H": 14000,
+  "LP-H": 10000,
   "MP-H": 22000,
   "RP-H": 10000,
   "EL-1": 10000,
@@ -2624,7 +2632,7 @@
     "wire": "6",
     "prot": "",
     "run_ft": 155,
-    "vd_pct": 1.35,
+    "vd_pct": 1.34,
     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 155 ft, VD 1.3 %; upsized for voltage drop, EGC increased (250.122(B))"
    },
    {
@@ -2958,7 +2966,7 @@
     "wire": "6",
     "prot": "",
     "run_ft": 130,
-    "vd_pct": 1.7,
+    "vd_pct": 1.69,
     "note": "440.33: MCA 36.1 A, MOCP 60 A (assumed nameplate); 130 ft, VD 1.7 %; upsized for voltage drop, EGC increased (250.122(B))"
    },
    {
@@ -4148,7 +4156,7 @@
     "wire": "8",
     "prot": "",
     "run_ft": 130,
-    "vd_pct": 1.75,
+    "vd_pct": 1.76,
     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 130 ft, VD 1.8 %; upsized for voltage drop, EGC increased (250.122(B))"
    },
    {
@@ -4490,7 +4498,7 @@
     "wire": "8",
     "prot": "",
     "run_ft": 113,
-    "vd_pct": 1.9,
+    "vd_pct": 1.91,
     "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 113 ft, VD 1.9 %; upsized for voltage drop, EGC increased (250.122(B))"
    },
    {
@@ -4816,7 +4824,7 @@
     "wire": "10",
     "prot": "",
     "run_ft": 81,
-    "vd_pct": 1.65,
+    "vd_pct": 1.66,
     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 81 ft, VD 1.7 %; upsized for voltage drop, EGC increased (250.122(B))"
    },
    {
@@ -4979,7 +4987,7 @@
     "wire": "8",
     "prot": "",
     "run_ft": 132,
-    "vd_pct": 1.33,
+    "vd_pct": 1.34,
     "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 132 ft, VD 1.3 %; upsized for voltage drop, EGC increased (250.122(B))"
    },
    {
@@ -5150,7 +5158,7 @@
     "wire": "8",
     "prot": "",
     "run_ft": 99,
-    "vd_pct": 1.68,
+    "vd_pct": 1.67,
     "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 99 ft, VD 1.7 %; upsized for voltage drop, EGC increased (250.122(B))"
    },
    {

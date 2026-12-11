@@ -12,20 +12,22 @@ Energy code: 2025 NYCECC, space-by-space method (C405.3.2.2), one method for the
 
 ## Luminaire schedule
 
-| Type | Description | Lumens | Watts | lm/W | Mounting |
-|---|---|---:|---:|---:|---|
-| A | LED flat panel, recessed 2x4, 0-10 V dimming | 4000 | 31 | 129 | recessed |
-| B | LED downlight, 4 in aperture, recessed, 0-10 V dimming | 1500 | 14 | 107 | recessed |
-| C | LED linear pendant 4 ft, direct/indirect 70/30, 0-10 V dimming | 4400 | 34 | 129 | pendant |
-| D | LED vapor-tight linear 4 ft, garage, integral occupancy sensor (bi-level) | 5200 | 38 | 137 | surface |
-| E | LED track head, retail accent, 25 deg | 1200 | 12 | 100 | track |
-| F | LED troffer 2x2, gasketed (kitchen, back of house) | 3400 | 26 | 131 | recessed |
-| G | LED surface wrap 4 ft, corridors and stairs, integral sensor (bi-level) | 2400 | 20 | 120 | surface |
-| H | LED decorative pendant, cafe and mezzanine | 2000 | 19 | 105 | pendant |
-| J | LED bollard, 42 in, pocket park | 900 | 11 | 82 | ground |
-| K | LED wall sconce, exterior, full cutoff | 1800 | 16 | 112 | wall |
-| L | LED surface round, dwelling units, 0-10 V dimming | 1800 | 18 | 100 | surface |
-| X | LED exit sign, edge-lit, on central inverter | 0 | 2 | - | ceiling/wall |
+| Type | Description | Lumens | Watts | lm/W | Mounting | Qty |
+|---|---|---:|---:|---:|---|---:|
+| A | LED flat panel, recessed 2x4, 0-10 V dimming | 4000 | 31 | 129 | recessed | 14 |
+| B | LED downlight, 4 in aperture, recessed, 0-10 V dimming | 1500 | 14 | 107 | recessed | 20 |
+| C | LED linear pendant 4 ft, direct/indirect 70/30, 0-10 V dimming | 4400 | 34 | 129 | pendant | 115 |
+| D | LED vapor-tight linear 4 ft, garage, integral occupancy sensor (bi-level) | 5200 | 38 | 137 | surface | 30 |
+| E | LED track head, retail accent, 25 deg | 1200 | 12 | 100 | track | 83 |
+| F | LED troffer 2x2, gasketed (kitchen, back of house) | 3400 | 26 | 131 | recessed | 29 |
+| G | LED surface wrap 4 ft, corridors and stairs, integral sensor (bi-level) | 2400 | 20 | 120 | surface | 72 |
+| H | LED decorative pendant, cafe and mezzanine | 2000 | 19 | 105 | pendant | 28 |
+| J | LED bollard, 42 in, pocket park | 900 | 11 | 82 | ground | 37 |
+| K | LED wall sconce, exterior, full cutoff | 1800 | 16 | 112 | wall | 16 |
+| L | LED surface round, dwelling units, 0-10 V dimming | 1800 | 18 | 100 | surface | 55 |
+| X | LED exit sign, edge-lit, on central inverter | 0 | 2 | - | ceiling/wall | 36 |
+
+Quantities are the luminaires laid out in this report, 535 in all. calcs/place.py places every one of them in the Revit model, so the E-601 schedule, a count of the placed instances, shows the same quantities. Type L is counted for the eight units laid out on the typical floor L4.
 
 ## Interior lighting power, space by space (Table C405.3.2(2))
 
@@ -51,13 +53,19 @@ Energy code: 2025 NYCECC, space-by-space method (C405.3.2.2), one method for the
 | 301 | Office, open plan | C | 24 | 816 | 2425 | 0.34 | 0.56 | 1358 | 37.0 | 15.8 | 35 |
 | 401 | Office, open plan | C | 25 | 850 | 2325 | 0.37 | 0.56 | 1302 | 39.5 | 16.4 | 35 |
 | 501 | Office, open plan | C | 26 | 884 | 2234 | 0.40 | 0.56 | 1251 | 43.7 | 16.3 | 35 |
-| S1 | Stairwell (1292 ft2 over all levels) | G | 14 | 280 | 1292 | 0.22 | 0.47 | 607 | | | |
-| S2 | Stairwell (1351 ft2 over all levels) | G | 14 | 280 | 1351 | 0.21 | 0.47 | 635 | | | |
-| S3 | Stairwell (1080 ft2 over all levels) | G | 12 | 240 | 1080 | 0.22 | 0.47 | 508 | | | |
+| S1 | Stairwell (185 ft2 x 7 levels) | G | 13 | 260 | 1292 | 0.20 | 0.47 | 607 | | | |
+| S2 | Stairwell (193 ft2 x 7 levels) | G | 13 | 260 | 1351 | 0.19 | 0.47 | 635 | | | |
+| S3 | Stairwell (180 ft2 x 7 levels) | G | 13 | 260 | 1260 | 0.21 | 0.47 | 592 | | | |
+| 101-ST | Stairwell (M1 landing; the flight is in 101) | G | 3 | 60 | 42 | 1.41 | 0.47 | 20 | | | |
+| 105 | Display track, TRK at the current limiters | E | 25 | 400 | | | | | | | |
+| 108 | Display track, TRK at the current limiters | E | 39 | 550 | | | | | | | |
+| 109 | Display track, TRK at the current limiters | E | 19 | 300 | | | | | | | |
 
-**Total connected 8170 W against an allowance of 14505 W: 56.3 % of the allowance. Complies.**
+General lighting 8,210 W against the space-by-space allowance of 14,609 W (56.2 %).
 
-Retail accent lighting (type E track, separately controlled per C405.2.5): 996 W against the additional allowance of 2718 W (C405.3.2.2.1, Equation 4-10 with all sales floor as Retail Area 1). Complies; the extra allowance is used only for the accent lighting.
+**Total connected lighting power (Equation 4-9, general lighting plus TRK) 9,460 W against 15,859 W, the space-by-space allowance plus the merchandise allowance of 1,250 W: 59.6 % of the allowance. Complies.**
+
+Retail display track (type E heads, 12 W, on their own control per C405.2.5): 105, 25 heads on 2 runs (79 ft), limiters 200 + 200 W; 108, 39 heads on 2 runs (120 ft), limiters 300 + 250 W; 109, 19 heads on 1 run (56 ft), limiters 300 W. Each run has a permanent current limiter rated at its heads' load at 0.9 power factor, rounded up to 50 W, so TRK is the limiters' 1,250 W (Equation 4-9, TRK item 2). Item 1, the heads' 996 W but not less than 8 W per foot of track, would give 2,034 W. The additional allowance for merchandise highlighting is the lesser of TRK and Equation 4-10 (750 W + 0.40 W/ft2 x 4,921 ft2 of sales floor, all as Retail Area 1, = 2,718 W): 1,250 W (C405.3.2.2.1 item 1). It covers only the track. In the feeder calculation the track counts at the limiter ratings, not at 150 VA per 2 ft (NEC 220.43(B) exception).
 
 ## Illuminance results (IES recommended targets)
 
@@ -85,8 +93,21 @@ Targets: open office 30-40 fc at 2.5 ft (IES RP-1), retail sales 30 fc ambient p
 | P01 Parking Garage | 30 of 30 (all) | 10.85 | 1.46 | 14.9 | complies |
 | P05 Utility | 7 of 7 (all) | 24.29 | 7.55 | 4.5 | complies |
 | 108 Commercial/Retail | 9 of 27 (every third) | 6.79 | 0.62 | 17.8 | complies |
+| 101 Café | 5 of 9 (every second) | 6.24 | 0.55 | 18.3 | complies |
+| 200 Mezzanine Dining | 6 of 11 (every second) | 7.1 | 0.49 | 29.5 | complies |
+| 101-ST Cafe stair to mezzanine 200 | 3 of 3 (all) | 10.71 | 7.2 | 2.2 | complies |
 
-The whole floor of each space is checked as the path of egress, on a grid 1 ft in from the walls, with the emergency luminaires alone and no interreflection credit; that is stricter than BC 1008.3.5, which applies along the egress path. Emergency luminaires: corridors, the residential lobby, all stairs and the garage, electrical room P05 (it holds the service disconnect, BC 1008.3.3 item 1), and every third luminaire in retail 108, whose occupant load of 77 (2,303 ft2 at 30 ft2 per person, Table 1004.1.3) is over the 74 allowed with one exit (Table 1006.2.1), so two exits and lit aisles are required (BC 1008.3.1). The garage layout was tightened from 13 to 30 luminaires so that the emergency check passes everywhere, including the path from P05 to stair S3. Wall sconces (type K) on LP-EM light the exterior landings of all 15 exit doors at street level (109D, 102A, 105C, 107C, 108E, S22A, S11B, 105D, 106C, 106D, 106B, 109A, 108D, 108C, S31B), including the stair discharge doors (BC 1008.3.2 item 5). All of these are fed from the central lighting inverter ELI-1 (UL 924, 90 min) through emergency panel LP-EM, with bi-level sensors that hold 50 % when unoccupied and go to full output on loss of normal power (UL 924 control relay, C405.2.1.5).
+The whole floor of each space is checked as the path of egress, on a grid 1 ft in from the walls, with the emergency luminaires alone and no interreflection credit; that is stricter than BC 1008.3.5, which applies along the egress path. Emergency luminaires: corridors, the residential lobby, all stairs and the garage, electrical room P05 (it holds the service disconnect, BC 1008.3.3 item 1), and every third luminaire in retail 108, whose occupant load of 77 (2,303 ft2 at 30 ft2 per person, Table 1004.1.3) is over the 74 allowed with one exit (Table 1006.2.1), so two exits and lit aisles are required (BC 1008.3.1). The garage layout was tightened from 13 to 30 luminaires so that the emergency check passes everywhere, including the path from P05 to stair S3.
+
+Cafe 101 carries its own 43 occupants and the 57 of mezzanine dining 200, which egresses through it (BC 1004.1.1.1.2; 15 ft2 net per person for tables and chairs, Table 1004.1.3): 100 in all, over the 74 allowed with one exit. Every second luminaire in 101 and 200 is therefore on the inverter, for the cafe aisles and the mezzanine path (BC 1008.3.1 items 1 and 3). The open stair from the cafe up to the mezzanine (101-ST) is the mezzanine's only way out. The cafe and mezzanine layouts leave it dark, so it has its own 3 type G luminaires on LP-EM, at the foot, over the middle of the flight and over the M1 landing. With no other light they give 10.71 fc average and 7.2 fc minimum on the treads and the landing (max/min 2.2): BC 1008.3.5 on emergency power, and at least 1 fc at the walking surface under normal power (BC 1008.2.1).
+
+Stairs S1, S2, S3: one type G at every floor landing and every intermediate landing, 13 per stair, 7 levels each, all on LP-EM (BC 1008.3.2 item 2). Wall sconces (type K) on LP-EM light the exterior landings of all 16 exit doors at street level (109D, 102A, 101D, 105C, 107C, 108E, S22A, S11B, 105D, 106C, 106D, 106B, 109A, 108D, 108C, S31B), including the stair discharge doors and the cafe door 101D to the pocket park (BC 1008.3.2 item 5).
+
+Exit signs (BC 1013.1): 36 edge-lit LED signs on LP-EM, one circuit per level: 35 over the stair doors on every level and the exterior exit doors at street level, including 101D, and a directional sign at the head of the cafe stair on M1, where the exit is out of sight from the mezzanine.
+
+All of these are fed from the central lighting inverter ELI-1 (UL 924, 90 min) through emergency panel LP-EM: 4,177 VA on 26 circuits against the inverter's 6,000 VA (1,823 VA spare). Each LP-EM branch circuit is checked for voltage drop on a route estimate (home run to the nearest load, then a rectilinear tree through the rest; 120 V, copper in steel conduit): the worst is 1.97 % on #12, Lighting P01 Parking Garage (1), within the 2 % branch share of the C405.11 limit (5 % for feeders and branch circuits together). Bi-level sensors hold 50 % when unoccupied and go to full output on loss of normal power (UL 924 control relay, C405.2.1.5).
+
+Open item, RFI to the architect: the cafe's design occupant load of 100 needs two exits (Table 1006.2.1), but the model shows one, door 101D. The kitchen door 102A cannot be the second (egress does not pass through kitchens, BC 1016.2 item 5), and the storefront to the covered dining 103 has no door. The emergency path and the exit signs will follow the second exit the architect provides.
 
 ## Exterior lighting, Lighting Zone 2 (Table C405.5.2(2))
 
@@ -96,9 +117,9 @@ The whole floor of each space is checked as the path of egress, on a grid 1 ft i
 | Green roof hardscape R100 (plaza) | plaza 0.049 W/ft2 | J | 25 | 275 | 254 |
 | Outdoor covered dining 103 | outdoor dining 0.273 W/ft2 | B | 10 | 140 | 184 |
 | Bandstand R101 (canopy) | canopy 0.126 W/ft2 | B | 10 | 140 | 92 |
-| Building entrances and exit landings (15 doors, 61 ft of door width) | entrance 9.8 W/lf of door width | K | 15 | 240 | 598 |
+| Building entrances and exit landings (16 doors, 64 ft of door width) | entrance 9.8 W/lf of door width | K | 16 | 256 | 627 |
 | Base site allowance | | | | | 280 |
-| **Total** | | | | **927** | **1495** |
+| **Total** | | | | **943** | **1525** |
 
 Complies. Controls (C405.2.7): astronomical time switch and photocell, 50 % setback midnight to 6 am, facade and landscape off one hour after closing.
 
@@ -106,10 +127,10 @@ Complies. Controls (C405.2.7): astronomical time switch and photocell, 50 % setb
 
 - P01 Parking Garage: integral occupancy sensors reduce >= 30 % in zones <= 3,600 ft2 (C405.2.9); time switch.
 - P05 Utility: manual switch (C405.2 exception 1: automatic shutoff could endanger safety).
-- P02 Machine RM: manual switch.
-- P03 Machine RM: manual switch.
+- P02 Machine RM: vacancy sensor: manual on, off within 15 min (C405.2.1.1); switch at the point of entry (NEC 620.23(B)).
+- P03 Machine RM: vacancy sensor: manual on, off within 15 min (C405.2.1.1); switch at the point of entry (NEC 620.23(B)).
 - P04 Storage: occupancy sensor.
-- 107 Utility: manual switch.
+- 107 Utility: occupancy sensor: manual on, off within 15 min (C405.2.1.1).
 - 106 Residential Lobby: time switch, dimming (C405.2.2, C405.2.3).
 - 105 Commercial/Retail: occupancy sensor + time switch, daylight zone at storefront, accent on own control.
 - 108 Commercial/Retail: occupancy sensor + time switch, daylight zone at storefront, accent on own control.
@@ -130,15 +151,15 @@ Complies. Controls (C405.2.7): astronomical time switch and photocell, 50 % setb
 
 ## Functional testing checklist (C408.3.1), to be completed by the approved agency
 
-- [ ] Occupant sensors: placement and sensitivity cover the whole space; lights go off (or to the setback level) within 15 minutes of vacancy; manual-on or 50 % auto-on where required.
+- [ ] Occupant sensors: placement and sensitivity cover the whole space; lights go off (or to the setback level) within 15 minutes of vacancy; manual-on or 50 % auto-on where required. Include the manual-on sensors in elevator machine rooms P02 and P03, whose switches are at the point of entry (NEC 620.23(B)), and in 107.
 - [ ] Open office: each control zone is 600 ft2 or less and reduces to 20 % or off when unoccupied.
-- [ ] Corridors and stairs: bi-level sensors reduce output at least 50 % after 15 minutes; full output on loss of normal power (UL 924 relay) - test by opening the inverter input breaker.
+- [ ] Corridors and stairs: bi-level sensors reduce output at least 50 % after 15 minutes; full output on loss of normal power (UL 924 relay) - test by opening the inverter's non-automatic input switch (the input is protected by the 30 A Class J fuses in HDP).
 - [ ] Time switches: correct date, time and holiday schedule; override limited to 2 hours per 5,000 ft2 zone.
 - [ ] Daylight-responsive controls: primary sidelit zones dim the correct luminaires; calibration at the design light level; no luminaires outside the zone respond.
 - [ ] Garage: zones of 3,600 ft2 or less reduce at least 30 % when unoccupied; perimeter zones within 20 ft of openings reduce 50 % in daylight.
-- [ ] Display lighting on its own control, separate from general lighting.
+- [ ] Display lighting on its own control, separate from general lighting; each track run has its permanent current limiter installed, rated as scheduled (Equation 4-9 TRK item 2).
 - [ ] Exterior: photocell off in daylight; 50 % setback midnight to 6 am; facade/landscape off after closing.
 - [ ] Controlled receptacles (C405.13): marked, and switch off with the occupancy schedule.
 - [ ] Demand response (C405.2.8.1): a test signal dims the controlled office and retail lighting to 80 % or less within 15 minutes, and the lighting returns to its normal settings when the signal ends.
-- [ ] Emergency lighting: with normal power off at the inverter input, every LP-EM luminaire comes on at full output; spot-check 1 fc average and 0.1 fc minimum on the egress paths, including the garage and P05.
+- [ ] Emergency lighting: open the inverter's non-automatic input switch (the input is protected by the 30 A Class J fuses in HDP); every LP-EM luminaire and exit sign comes on at full output. Spot-check 1 fc average and 0.1 fc minimum on the egress paths, including the garage, P05, the cafe aisles, the cafe stair and the mezzanine.
 - [ ] Documentation: as-built control zones, sequences and the test report to the owner within 90 days of the certificate of occupancy.

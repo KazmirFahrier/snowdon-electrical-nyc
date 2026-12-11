@@ -405,7 +405,7 @@
    "level": "L2",
    "x": -38.06,
    "y": -18.75,
-   "note": "smoke/CO alarm, unit 202 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 202 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -413,7 +413,7 @@
    "level": "L2",
    "x": -31.32,
    "y": 33.57,
-   "note": "smoke/CO alarm, unit 203 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 203 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -421,7 +421,7 @@
    "level": "L2",
    "x": -8.15,
    "y": 33.96,
-   "note": "smoke/CO alarm, unit 204 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 204 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -429,7 +429,7 @@
    "level": "L3",
    "x": -12.26,
    "y": 27.26,
-   "note": "smoke/CO alarm on the loft story, unit 204 (907.2.11.1 item 3)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, loft story, unit 204 (907.2.11.1 item 3)",
    "z": null
   },
   {
@@ -437,7 +437,7 @@
    "level": "L2",
    "x": 22.95,
    "y": 33.96,
-   "note": "smoke/CO alarm, unit 205 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 205 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -445,7 +445,7 @@
    "level": "L3",
    "x": -34.57,
    "y": -19.19,
-   "note": "smoke/CO alarm, unit 303 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 303 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -453,7 +453,7 @@
    "level": "L3",
    "x": -34.52,
    "y": 34.1,
-   "note": "smoke/CO alarm, unit 304 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 304 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -461,7 +461,7 @@
    "level": "L3",
    "x": 21.22,
    "y": -19.91,
-   "note": "smoke/CO alarm, unit 306 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 306 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -469,7 +469,7 @@
    "level": "L3",
    "x": 21.29,
    "y": 34.1,
-   "note": "smoke/CO alarm, unit 307 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 307 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -477,7 +477,7 @@
    "level": "L3",
    "x": 61.75,
    "y": -15.9,
-   "note": "smoke/CO alarm, unit 308 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 308 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -485,7 +485,7 @@
    "level": "L3",
    "x": 53.65,
    "y": 34.1,
-   "note": "smoke/CO alarm, unit 309 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 309 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -493,7 +493,7 @@
    "level": "L4",
    "x": -34.57,
    "y": -19.19,
-   "note": "smoke/CO alarm, unit 403 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 403 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -501,7 +501,7 @@
    "level": "L4",
    "x": -34.52,
    "y": 34.1,
-   "note": "smoke/CO alarm, unit 404 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 404 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -509,7 +509,7 @@
    "level": "L4",
    "x": -8.1,
    "y": -19.75,
-   "note": "smoke/CO alarm, unit 405 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 405 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -517,7 +517,7 @@
    "level": "L5",
    "x": -9.26,
    "y": -11.06,
-   "note": "smoke/CO alarm on the loft story, unit 405 (907.2.11.1 item 3)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, loft story, unit 405 (907.2.11.1 item 3)",
    "z": null
   },
   {
@@ -525,7 +525,7 @@
    "level": "L4",
    "x": -8.02,
    "y": 33.66,
-   "note": "smoke/CO alarm, unit 406 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 406 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -533,7 +533,7 @@
    "level": "L5",
    "x": -12.26,
    "y": 27.26,
-   "note": "smoke/CO alarm on the loft story, unit 406 (907.2.11.1 item 3)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, loft story, unit 406 (907.2.11.1 item 3)",
    "z": null
   },
   {
@@ -541,7 +541,7 @@
    "level": "L4",
    "x": 21.41,
    "y": -20.17,
-   "note": "smoke/CO alarm, unit 407 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 407 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -549,7 +549,7 @@
    "level": "L4",
    "x": 21.29,
    "y": 34.1,
-   "note": "smoke/CO alarm, unit 408 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 408 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -557,7 +557,7 @@
    "level": "L4",
    "x": 59.96,
    "y": -19.42,
-   "note": "smoke/CO alarm, unit 409 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 409 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -565,7 +565,7 @@
    "level": "L4",
    "x": 53.65,
    "y": 34.1,
-   "note": "smoke/CO alarm, unit 410 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 410 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -573,7 +573,7 @@
    "level": "L5",
    "x": -31.43,
    "y": 33.66,
-   "note": "smoke/CO alarm, unit 504 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 504 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -581,7 +581,7 @@
    "level": "L5",
    "x": 21.82,
    "y": 33.66,
-   "note": "smoke/CO alarm, unit 506 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 506 (907.2.11.6, 915.5.3)",
    "z": null
   },
   {
@@ -589,7 +589,7 @@
    "level": "L5",
    "x": 51.78,
    "y": 33.66,
-   "note": "smoke/CO alarm, unit 507 (907.2.11, 915)",
+   "note": "photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit 507 (907.2.11.6, 915.5.3)",
    "z": null
   }
  ],
