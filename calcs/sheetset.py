@@ -260,7 +260,8 @@ AREAS = {
             ("L1 - Block 43", crop(3.8, -30.4, 70.6, 41.7), 96, "STREET LEVEL - BLOCK 43 (RETAIL 108, 109)")],
     "OFF": [("L4", crop(-110.4, -8.3, -50.0, 41.7), 48, "OFFICE 401")],
     "RES": [("L4", crop(-49.0, -29.6, 70.6, 41.7), 96, "LEVEL 4 RESIDENTIAL (UNITS 403-410)"),
-            ("L4", crop(-19.8, -29.6, 3.1, 2.2), 48, "ENLARGED LOFT UNIT 405")],
+            # top edge 1.8 ft past the unit's north wall face (y 2.24): the corridor 402 luminaires (y 4.4) stay out
+            ("L4", [-22.8, -32.6, 6.1, 4.0], 48, "ENLARGED LOFT UNIT 405")],
 }
 SHEET_OF = {"GAR": "1", "STR": "2", "OFF": "3", "RES": "4"}
 VIEWS = []
@@ -424,7 +425,7 @@ for kind, w, h, txt in EQ:
         R(lg, X2 + 1.5 - w / 2, y - h / 2, X2 + 1.5 + w / 2, y + h / 2)
     T(lg, X2 + 4.5, y + 0.25, txt)
     r2 += 1
-T(lg, X2, -1.8 * (r2 + 1.5), "TAGS: FIXTURE TYPE (LETTER), PANEL-CIRCUIT (E.G. LP-H-12), PANEL NAME. AFF = ABOVE FINISHED FLOOR.")
+T(lg, X2, -1.8 * (r2 + 1.5), "TAGS: FIXTURE TYPE (LETTER), PANEL/CIRCUIT (E.G. LP-EM/3), PANEL NAME. AFF = ABOVE FINISHED FLOOR.")
 
 # ---- one-line diagram (12" = 1'-0", coordinates in sheet inches / 12)
 ol = dv("E-501.1 ONE-LINE DIAGRAM", 1, "ONE-LINE DIAGRAM")
@@ -832,8 +833,10 @@ NOTES = {
            "(105, 108, 109) DIMS TO 80 % OR LESS WITHIN 15 MIN ON A UTILITY DEMAND-RESPONSE SIGNAL.\n3. SHADED "
            f"LUMINAIRES ARE FED FROM LP-EM (CENTRAL INVERTER ELI-1): {em_text(True)}. "
            f"{exit_text(True)}, ON LP-EM (BC 1013.1, 1013.5). MINIMUM 1 FC AVERAGE, 0.1 FC AT ANY POINT ALONG THE EGRESS "
-           "PATH, 40:1 MAX/MIN (BC 1008.3.5); SEE LTG-01.\n4. CIRCUIT TAGS SHOW PANEL-CIRCUIT; "
-           "HOMERUNS AND BRANCH WIRING NOT SHOWN (MODEL CIRCUITS DRIVE THE PANEL SCHEDULES).",
+           "PATH, 40:1 MAX/MIN (BC 1008.3.5); SEE LTG-01.\n4. LUMINAIRE TAGS SHOW THE TYPE. ONE PANEL/CIRCUIT LABEL "
+           "SERVES ALL LUMINAIRES OF THE SAME TYPE AND SHADING IN A ROOM; WHERE THEY ARE ON MORE THAN ONE CIRCUIT, AND "
+           "OUTSIDE ROOMS, EACH LUMINAIRE IS LABELED. HOMERUNS AND BRANCH WIRING NOT SHOWN (MODEL CIRCUITS DRIVE THE "
+           "PANEL SCHEDULES).",
     "pwr": "POWER NOTES\n1. DEVICE TAGS SHOW PANEL-CIRCUIT FROM THE MODEL CIRCUITS; SEE PANEL SCHEDULES E-601 TO E-610.\n"
            "2. GFCI PROTECTION PER 210.8 (KITCHENS, BATHROOMS, GARAGE, OUTDOORS, WITHIN 6 FT OF SINKS); AFCI PER 210.12 "
            "IN DWELLING UNITS.\n3. CONTROLLED RECEPTACLES: AT LEAST 50 % OF 125 V 15/20 A RECEPTACLES IN PRIVATE OFFICES, "
@@ -954,6 +957,9 @@ OUT = dict(stamp=STAMP, views=VIEWS, zones=ZONES, drafting=DRAFT, sheets=SHEETS,
                         address="BROOKLYN, NY (ASSUMED SITE)", client="PORTFOLIO STUDY",
                         status=STAMP, issue="2026-12-11"))
 if __name__ == "__main__":
+    import annotate  # noqa: E402  tag, room tag and label points for b5_views.py (each plan view's "annot")
+    for line in annotate.place(OUT):
+        print(line)
     json.dump(OUT, open(os.path.join(ROOT, "data", "sheetset.json"), "w"), indent=0)
     print(len(VIEWS), "plan views,", len(DRAFT), "drafting views,", len(SHEETS), "sheets,", len(ZONES), "zones")
     for v in DRAFT:

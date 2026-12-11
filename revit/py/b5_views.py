@@ -248,6 +248,28 @@ for e in P["elements"]:
     if e["key"] in PL:
         EL[e["key"]] = e
 
+# circuit of each element in the model, as the device tags print it: "PANEL/CIRCUIT". The luminaire circuit labels on
+# the lighting plans use it (calcs/annotate.py places them and gives the text it expects, used if this fails).
+CKT = {}
+try:
+    from Autodesk.Revit.DB.Electrical import ElectricalSystem
+    for es in FilteredElementCollector(d).OfClass(ElectricalSystem):
+        for m in es.Elements:
+            CKT[m.Id.Value] = "%s/%s" % (es.PanelName, es.CircuitNumber)
+except Exception as ex:
+    LOG_ERR.append("circuits for labels: %s" % str(ex)[:160])
+RESULT["circuit_label_elements"] = len(CKT)
+
+
+def room_leader(rt, head, end):
+    # a room too small for its tag: the tag (made at the leader end, in the room) moves out to head, in a large room
+    # next to it, with a leader back to the end point
+    z = rt.TagHeadPosition.Z
+    rt.HasLeader = True
+    rt.TagHeadPosition = XYZ(head[0], head[1], z)
+    rt.LeaderEnd = XYZ(end[0], end[1], z)
+    return True
+
 HIDE = {"ltg": (BuiltInCategory.OST_ElectricalFixtures, BuiltInCategory.OST_FireAlarmDevices),
         "pwr": (BuiltInCategory.OST_LightingFixtures, BuiltInCategory.OST_LightingDevices,
                 BuiltInCategory.OST_FireAlarmDevices),
@@ -326,10 +348,19 @@ for spec in S["views"]:
         v.SetFilterVisibility(LVL_FILTER[spec["level"]].Id, False)
     t.Commit()
 
-    # tags and room names
+    # tags and room names. calcs/annotate.py works out where each one goes (spec["annot"]): a clear spot near its
+    # element, with a leader where it cannot sit next to it. A view without that data keeps the old fixed offsets.
     t = tx("tags " + key)
     k = spec["scale"] / 96.0
     ntag = 0
+    nlead = 0
+    nlab = 0
+    AN = spec.get("annot") or {}
+    A_TAG = AN.get("tags") or {}        # key: [x, y, leader] tag head
+    A_LAB = AN.get("labels") or {}      # key: [x, y] fire alarm label (text note, top centre)
+    A_CKT = AN.get("ckt") or {}         # key: [x, y, text] luminaire PANEL/CIRCUIT label (text note, top centre)
+    A_MARK = AN.get("marks") or {}      # key: [x, y, text] EV or EVC and the parking space under an EV tag
+    A_ROOM = AN.get("rooms") or {}      # room number: [x, y] or [x, y, leader end x, leader end y]
 
     def inside(e):
         return x0 + 1 < e["x"] < x1 - 1 and y0 + 1 < e["y"] < y1 - 1 and e["level"] == spec["level"]
@@ -351,41 +382,66 @@ for spec in S["views"]:
             off = (-math.sin(r) * 2.2 * k, math.cos(r) * 2.2 * k)
         elif e["cat"] == "fa" and spec["kind"] == "fa":
             # the template's fire alarm tag reads a parameter these families do not carry: label with the type
-            text(v, e["x"], e["y"] + 1.4 * k, e["type"], "3/32", "C")
+            lab = A_LAB.get(kk) or (e["x"], e["y"] + 1.4 * k)
+            text(v, lab[0], lab[1], e["type"], "3/32", "C")
             ntag += 1
             continue
         if what is None or TAG[what] is None:
             continue
         inst = d.GetElement(ElementId(System.Int64(PL[kk])))
+        head = A_TAG.get(kk)
+        lead = bool(head and len(head) > 2 and head[2])
+        pos = XYZ(head[0], head[1], 0) if head else XYZ(e["x"] + off[0], e["y"] + off[1], 0)
         try:
-            IndependentTag.Create(d, TAG[what], v.Id, Reference(inst), False, TagOrientation.Horizontal,
-                                  XYZ(e["x"] + off[0], e["y"] + off[1], 0))
+            IndependentTag.Create(d, TAG[what], v.Id, Reference(inst), lead, TagOrientation.Horizontal, pos)
             ntag += 1
+            nlead += int(lead)
         except Exception as ex:
             if len(LOG_ERR) < 40:
                 LOG_ERR.append("tag %s %s: %s" % (key, kk, str(ex)[:120]))
+        if kk in A_CKT:
+            c_ = A_CKT[kk]
+            lab = (CKT.get(inst.Id.Value) if inst is not None else None) or c_[2]
+            if attempt("circuit label %s %s" % (key, kk), text, v, c_[0], c_[1], lab, "3/32", "C") is not None:
+                nlab += 1
+        if kk in A_MARK:
+            m_ = A_MARK[kk]
+            if attempt("EV mark %s %s" % (key, kk), text, v, m_[0], m_[1], m_[2], "3/32", "C") is not None:
+                nlab += 1
     nroom = 0
     for r in ROOMS_BY_LEVEL.get(spec["level"], []):
         pt = r.Location.Point
         if not (x0 < pt.X < x1 and y0 < pt.Y < y1):
             continue
+        ap = A_ROOM.get(r.Number)
         try:
-            d.Create.NewRoomTag(LinkElementId(ARCH.Id, r.Id), UV(pt.X, pt.Y), v.Id)
+            if ap and len(ap) >= 4:
+                rt = d.Create.NewRoomTag(LinkElementId(ARCH.Id, r.Id), UV(ap[2], ap[3]), v.Id)
+                if attempt("room leader %s %s" % (key, r.Number), room_leader, rt, ap[:2], ap[2:4]):
+                    nlead += 1
+            elif ap:
+                d.Create.NewRoomTag(LinkElementId(ARCH.Id, r.Id), UV(ap[0], ap[1]), v.Id)
+            else:
+                d.Create.NewRoomTag(LinkElementId(ARCH.Id, r.Id), UV(pt.X, pt.Y), v.Id)
             nroom += 1
         except Exception as ex:
             if len(LOG_ERR) < 40:
                 LOG_ERR.append("room tag %s: %s" % (key, str(ex)[:120]))
-    # working-space zones on the enlarged electrical room
+    # working-space zones on the enlarged electrical room; the label fits inside its zone (label_at, label_text)
     if spec["kind"] == "room":
         for z in S["zones"]:
             pts = z["pts"] + [z["pts"][0]]
             for a, b in zip(pts[:-1], pts[1:]):
                 dline(v, a[0], a[1], b[0], b[1], "dash")
+            if z.get("label_at") and z.get("label_text"):
+                text(v, z["label_at"][0], z["label_at"][1], z["label_text"], "1/16", "C")
+                continue
             cx = sum(p_[0] for p_ in z["pts"]) / 4.0
             cy = sum(p_[1] for p_ in z["pts"]) / 4.0
             text(v, cx, cy, z["label"].replace(" WORKING SPACE ", "\nWORKING SPACE\n"), "1/16", "C")
     t.Commit()
-    made[key] = dict(id=v.Id.Value, tags=ntag, rooms=nroom, link_view=(lvw.Name if lvw else None))
+    made[key] = dict(id=v.Id.Value, tags=ntag, rooms=nroom, leaders=nlead, labels=nlab, placed=bool(AN),
+                     link_view=(lvw.Name if lvw else None))
 
 # ------------------------------------------------------------------------------------------------ drafting views
 for spec in S["drafting"]:
