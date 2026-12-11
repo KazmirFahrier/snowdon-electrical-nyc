@@ -1,0 +1,14 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\ping.py",
+ "seconds": 0.02,
+ "result": {
+  "version": "27.4.0.31",
+  "docs": [
+   "Electrical-Default"
+  ]
+ },
+ "log_tail": [
+  "ping ok"
+ ]
+}

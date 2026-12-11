@@ -1,0 +1,7 @@
+' Snowdon: open the electrical template (no dialogs), then run boot.dyn in Dynamo without its UI.
+Dim Jrn
+Set Jrn = CrsJournalScript
+Jrn.Command "Internal" , "Open an existing project , ID_REVIT_FILE_OPEN"
+Jrn.Data "File Name" , "IDOK" , "C:\ProgramData\Autodesk\RVT 2027\Templates\English-Imperial\Electrical-Default.rte"
+Jrn.Command "Ribbon" , "Launch Dynamo , ID_VISUAL_PROGRAMMING_DYNAMO"
+Jrn.Data "APIStringStringMapJournalData" , 5 , "dynPath" , "C:\Users\Public\RVT\boot.dyn" , "dynShowUI" , "true" , "dynAutomation" , "true" , "dynPathExecute" , "true" , "dynModelShutDown" , "false"

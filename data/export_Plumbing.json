@@ -1,0 +1,8712 @@
+{
+ "model": "Plumbing",
+ "title": "Snowdon Towers Sample Plumbing",
+ "levels": [
+  {
+   "name": "Parking",
+   "elev": -16.9167,
+   "id": 1362784
+  },
+  {
+   "name": "L1 - Block 35",
+   "elev": -5.9167,
+   "id": 1362553
+  },
+  {
+   "name": "L1 - Block 37",
+   "elev": -3.4583,
+   "id": 1362693
+  },
+  {
+   "name": "L1 - Block 43",
+   "elev": 0.0,
+   "id": 30
+  },
+  {
+   "name": "M1",
+   "elev": 5.5,
+   "id": 1363126
+  },
+  {
+   "name": "L2",
+   "elev": 8.0833,
+   "id": 9946
+  },
+  {
+   "name": "L3",
+   "elev": 18.8333,
+   "id": 1362622
+  },
+  {
+   "name": "L4",
+   "elev": 32.1667,
+   "id": 1362854
+  },
+  {
+   "name": "L5",
+   "elev": 45.5,
+   "id": 1362986
+  },
+  {
+   "name": "R1",
+   "elev": 52.6667,
+   "id": 1362993
+  },
+  {
+   "name": "R2",
+   "elev": 58.8333,
+   "id": 1363062
+  }
+ ],
+ "grids": [
+  {
+   "name": "1",
+   "p0": [
+    -110.5,
+    -35.5614,
+    0.0
+   ],
+   "p1": [
+    -110.5,
+    55.5387,
+    0.0
+   ]
+  },
+  {
+   "name": "E",
+   "p0": [
+    -114.0519,
+    41.4583,
+    0.0
+   ],
+   "p1": [
+    77.7698,
+    41.4583,
+    0.0
+   ]
+  },
+  {
+   "name": "D",
+   "p0": [
+    -114.0519,
+    19.2083,
+    0.0
+   ],
+   "p1": [
+    77.7698,
+    19.2083,
+    0.0
+   ]
+  },
+  {
+   "name": "C",
+   "p0": [
+    -114.0519,
+    2.5,
+    0.0
+   ],
+   "p1": [
+    77.7698,
+    2.5,
+    0.0
+   ]
+  },
+  {
+   "name": "A",
+   "p0": [
+    -114.0519,
+    -27.5417,
+    0.0
+   ],
+   "p1": [
+    77.7698,
+    -27.5417,
+    0.0
+   ]
+  },
+  {
+   "name": "B",
+   "p0": [
+    -114.0519,
+    -12.7083,
+    0.0
+   ],
+   "p1": [
+    77.7698,
+    -12.7083,
+    0.0
+   ]
+  },
+  {
+   "name": "4",
+   "p0": [
+    -49.25,
+    -35.5614,
+    0.0
+   ],
+   "p1": [
+    -49.25,
+    55.5387,
+    0.0
+   ]
+  },
+  {
+   "name": "5",
+   "p0": [
+    -20.25,
+    -35.5614,
+    0.0
+   ],
+   "p1": [
+    -20.25,
+    55.5387,
+    0.0
+   ]
+  },
+  {
+   "name": "6",
+   "p0": [
+    3.5833,
+    -35.5614,
+    0.0
+   ],
+   "p1": [
+    3.5833,
+    55.5387,
+    0.0
+   ]
+  },
+  {
+   "name": "8",
+   "p0": [
+    41.25,
+    -35.5614,
+    0.0
+   ],
+   "p1": [
+    41.25,
+    55.5387,
+    0.0
+   ]
+  },
+  {
+   "name": "9",
+   "p0": [
+    71.9718,
+    -35.5614,
+    0.0
+   ],
+   "p1": [
+    59.9783,
+    55.5387,
+    0.0
+   ]
+  },
+  {
+   "name": "7",
+   "p0": [
+    23.9167,
+    -35.5614,
+    0.0
+   ],
+   "p1": [
+    23.9167,
+    55.5387,
+    0.0
+   ]
+  },
+  {
+   "name": "2",
+   "p0": [
+    -90.7917,
+    -35.5614,
+    0.0
+   ],
+   "p1": [
+    -90.7917,
+    55.5387,
+    0.0
+   ]
+  },
+  {
+   "name": "3",
+   "p0": [
+    -70.0,
+    -35.5614,
+    0.0
+   ],
+   "p1": [
+    -70.0,
+    55.5387,
+    0.0
+   ]
+  },
+  {
+   "name": "B.1",
+   "p0": [
+    -114.0519,
+    -5.7917,
+    0.0
+   ],
+   "p1": [
+    77.7698,
+    -5.7917,
+    0.0
+   ]
+  }
+ ],
+ "base_points": [
+  {
+   "shared": true,
+   "pos": [
+    -2.6255,
+    -0.29,
+    -792.5
+   ]
+  },
+  {
+   "shared": false,
+   "pos": [
+    -0.0001,
+    0.0001,
+    0.0
+   ]
+  }
+ ],
+ "links": [
+  "Snowdon Towers Sample Architectural.rvt : Architecture : location <Not Shared>",
+  "Snowdon Towers Sample Structural.rvt : Structure : location <Not Shared>",
+  "Snowdon Towers Sample Electrical.rvt : Electrical : location <Not Shared>",
+  "Snowdon Towers Sample Facades.rvt : Existing Facade : location <Not Shared>",
+  "Snowdon Towers Sample HVAC.rvt : 5 : location <Not Shared>"
+ ],
+ "category_counts": {
+  "Levels": 11,
+  "Materials": 95,
+  "Phases": 2,
+  "Views": 103,
+  "Primary Contours": 2,
+  "Area Schemes": 2,
+  "Shared Site": 2,
+  "Work Plane Grid": 69,
+  "Revision": 1,
+  "Project Information": 1,
+  "Structural Load Cases": 8,
+  "Sun Path": 165,
+  "Internal Origin": 1,
+  "Elevations": 6,
+  "Cameras": 5,
+  "Section Boxes": 5,
+  "Color Fill Schema": 10,
+  "HVAC Load Schedules": 50,
+  "Building Type Settings": 33,
+  "Space Type Settings": 125,
+  "Survey Point": 1,
+  "Project Base Point": 1,
+  "Electrical Demand Factor Definitions": 29,
+  "Electrical Load Classifications": 30,
+  "Panel Schedule Templates - Branch Panel": 8,
+  "Panel Schedule Templates - Data Panel": 1,
+  "Panel Schedule Templates - Switchboard": 1,
+  "Electrical Load Classification Parameter Element": 180,
+  "Material Assets": 81,
+  "Pipe Segments": 16,
+  "Legend Components": 182,
+  "Schedules": 33,
+  "Revision Numbering Sequences": 2,
+  "Area Based Load Type": 7,
+  "RVT Links": 5,
+  "Plumbing Fixtures": 179,
+  "Pipes": 3051,
+  "Center Line": 3051,
+  "Piping Systems": 40,
+  "Plumbing Equipment": 35,
+  "Pipe Accessories": 126,
+  "Pipe Fittings": 2656,
+  "Center line": 2987,
+  "Reference Planes": 15,
+  "Grids": 15,
+  "Constraints": 3,
+  "Scope Boxes": 4,
+  "Duct Systems": 31,
+  "Air Terminals": 31,
+  "Ducts": 181,
+  "Duct Fittings": 150,
+  "Lines": 37,
+  "Sheets": 27,
+  "Title Blocks": 27,
+  "Guide Grid": 2,
+  "Viewports": 44,
+  "Spaces": 43,
+  "Space Tags": 111,
+  "Plumbing Equipment Tags": 2,
+  "Text Notes": 26,
+  "Pipe Tags": 81,
+  "Schedule Graphics": 27,
+  "Raster Images": 14,
+  "Generic Annotations": 26,
+  "Detail Items": 3,
+  "<Sketch>": 34,
+  "Automatic Sketch Dimensions": 28
+ },
+ "plumbing_equipment": [
+  {
+   "id": 1387939,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -30.5129,
+     -4.2604,
+     12.0833
+    ],
+    "rot": 3.14159
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 13,Mechanical Exhaust Air 18",
+     "Domestic Cold Water 1,Domestic Hot Water 13,Mechanical Exhaust Air 18"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGw0",
+     "2jOLRm8iL5AvdWvCFIUGw0"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     9946,
+     "L2"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt",
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt"
+    ],
+    "Schedule Level": [
+     9946,
+     "L2"
+    ],
+    "Elevation from Level": [
+     3.9999999999999982,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "1",
+     "1"
+    ],
+    "Flow": [
+     0.036205152528870965,
+     "16 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -31.2629,
+     -4.2604,
+     12.0
+    ],
+    [
+     -29.7629,
+     -3.5312,
+     14.5833
+    ]
+   ]
+  },
+  {
+   "id": 1414274,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -29.5469,
+     11.1201,
+     12.0833
+    ],
+    "rot": 2.0944
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 1,Mechanical Exhaust Air 16",
+     "Domestic Cold Water 1,Domestic Hot Water 1,Mechanical Exhaust Air 16"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "3UfJJT7k91wuUork6_ZT$D",
+     "3UfJJT7k91wuUork6_ZT$D"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     9946,
+     "L2"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Orphaned",
+     "Orphaned"
+    ],
+    "Schedule Level": [
+     9946,
+     "L2"
+    ],
+    "Elevation from Level": [
+     4.000000000000156,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "2",
+     "2"
+    ],
+    "Flow": [
+     0.032528937041324056,
+     "15 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -29.5469,
+     10.3701,
+     12.0
+    ],
+    [
+     -28.8177,
+     11.8701,
+     14.5833
+    ]
+   ]
+  },
+  {
+   "id": 1414383,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -14.0469,
+     11.9338,
+     12.0833
+    ],
+    "rot": 4.18879
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 8,Mechanical Exhaust Air 17",
+     "Domestic Cold Water 1,Domestic Hot Water 8,Mechanical Exhaust Air 17"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "3UfJJT7k91wuUork6_ZT_W",
+     "3UfJJT7k91wuUork6_ZT_W"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     9946,
+     "L2"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Orphaned",
+     "Orphaned"
+    ],
+    "Schedule Level": [
+     9946,
+     "L2"
+    ],
+    "Elevation from Level": [
+     4.000000000000156,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "3",
+     "3"
+    ],
+    "Flow": [
+     0.012811053971754341,
+     "6 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -14.776,
+     11.1838,
+     12.0
+    ],
+    [
+     -14.0469,
+     12.6838,
+     14.5833
+    ]
+   ]
+  },
+  {
+   "id": 1414412,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     21.224,
+     15.0156,
+     12.0833
+    ],
+    "rot": 1.5708
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 14,Mechanical Exhaust Air 15",
+     "Domestic Cold Water 1,Domestic Hot Water 14,Mechanical Exhaust Air 15"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "3UfJJT7k91wuUork6_ZTv3",
+     "3UfJJT7k91wuUork6_ZTv3"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     9946,
+     "L2"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt",
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt"
+    ],
+    "Schedule Level": [
+     9946,
+     "L2"
+    ],
+    "Elevation from Level": [
+     4.000000000000156,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "4",
+     "4"
+    ],
+    "Flow": [
+     0.036205152528870965,
+     "16 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     20.474,
+     14.2865,
+     12.0
+    ],
+    [
+     21.974,
+     15.0156,
+     14.5833
+    ]
+   ]
+  },
+  {
+   "id": 1415075,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -29.5469,
+     11.1201,
+     22.8333
+    ],
+    "rot": 2.0944
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 16,Mechanical Exhaust Air 12",
+     "Domestic Cold Water 1,Domestic Hot Water 16,Mechanical Exhaust Air 12"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "3UfJJT7k91wuUork6_ZTpi",
+     "3UfJJT7k91wuUork6_ZTpi"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362622,
+     "L3"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Orphaned",
+     "Orphaned"
+    ],
+    "Schedule Level": [
+     1362622,
+     "L3"
+    ],
+    "Elevation from Level": [
+     4.000000000000153,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "5",
+     "5"
+    ],
+    "Flow": [
+     0.032528937041324056,
+     "15 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -29.5469,
+     10.3701,
+     22.75
+    ],
+    [
+     -28.8177,
+     11.8701,
+     25.3333
+    ]
+   ]
+  },
+  {
+   "id": 1415173,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     21.1406,
+     15.0156,
+     22.8333
+    ],
+    "rot": 1.5708
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 25,Mechanical Exhaust Air 13",
+     "Domestic Cold Water 1,Domestic Hot Water 25,Mechanical Exhaust Air 13"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "3UfJJT7k91wuUork6_ZTDA",
+     "3UfJJT7k91wuUork6_ZTDA"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362622,
+     "L3"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt",
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt"
+    ],
+    "Schedule Level": [
+     1362622,
+     "L3"
+    ],
+    "Elevation from Level": [
+     4.000000000000153,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "6",
+     "6"
+    ],
+    "Flow": [
+     0.036205152528870965,
+     "16 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     20.3906,
+     14.2865,
+     22.75
+    ],
+    [
+     21.8906,
+     15.0156,
+     25.3333
+    ]
+   ]
+  },
+  {
+   "id": 1416043,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     51.3073,
+     12.0417,
+     22.8333
+    ],
+    "rot": 2.0944
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 29,Mechanical Exhaust Air 14",
+     "Domestic Cold Water 1,Domestic Hot Water 29,Mechanical Exhaust Air 14"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "3UfJJT7k91wuUork6_ZT0a",
+     "3UfJJT7k91wuUork6_ZT0a"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362622,
+     "L3"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Orphaned",
+     "Orphaned"
+    ],
+    "Schedule Level": [
+     1362622,
+     "L3"
+    ],
+    "Elevation from Level": [
+     4.000000000000153,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "7",
+     "7"
+    ],
+    "Flow": [
+     0.032528937041324056,
+     "15 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     51.3073,
+     11.2917,
+     22.75
+    ],
+    [
+     52.0365,
+     12.7917,
+     25.3333
+    ]
+   ]
+  },
+  {
+   "id": 1416147,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     57.4344,
+     -0.9167,
+     22.8333
+    ],
+    "rot": 4.18879
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 20,Mechanical Exhaust Air 21",
+     "Domestic Cold Water 1,Domestic Hot Water 20,Mechanical Exhaust Air 21"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "3UfJJT7k91wuUork6_ZT2S",
+     "3UfJJT7k91wuUork6_ZT2S"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362622,
+     "L3"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Orphaned",
+     "Orphaned"
+    ],
+    "Schedule Level": [
+     1362622,
+     "L3"
+    ],
+    "Elevation from Level": [
+     4.000000000000153,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "8",
+     "8"
+    ],
+    "Flow": [
+     0.032528937041324056,
+     "15 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     56.7052,
+     -1.6667,
+     22.75
+    ],
+    [
+     57.4344,
+     -0.1667,
+     25.3333
+    ]
+   ]
+  },
+  {
+   "id": 1416675,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     22.6667,
+     -4.2135,
+     22.8333
+    ],
+    "rot": 3.14159
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 22,Mechanical Exhaust Air 20",
+     "Domestic Cold Water 1,Domestic Hot Water 22,Mechanical Exhaust Air 20"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "3UfJJT7k91wuUork6_ZTQi",
+     "3UfJJT7k91wuUork6_ZTQi"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362622,
+     "L3"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Orphaned",
+     "Orphaned"
+    ],
+    "Schedule Level": [
+     1362622,
+     "L3"
+    ],
+    "Elevation from Level": [
+     4.000000000000153,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "9",
+     "9"
+    ],
+    "Flow": [
+     0.036205152528870965,
+     "16 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     21.9167,
+     -4.2135,
+     22.75
+    ],
+    [
+     23.4167,
+     -3.4844,
+     25.3333
+    ]
+   ]
+  },
+  {
+   "id": 1417297,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -30.4826,
+     -4.2135,
+     22.8333
+    ],
+    "rot": 3.14159
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 36,Mechanical Exhaust Air 23",
+     "Domestic Cold Water 1,Domestic Hot Water 36,Mechanical Exhaust Air 23"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "3UfJJT7k91wuUork6_ZUiU",
+     "3UfJJT7k91wuUork6_ZUiU"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362622,
+     "L3"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Orphaned",
+     "Orphaned"
+    ],
+    "Schedule Level": [
+     1362622,
+     "L3"
+    ],
+    "Elevation from Level": [
+     4.000000000000153,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "10",
+     "10"
+    ],
+    "Flow": [
+     0.036205152528870965,
+     "16 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -31.2326,
+     -4.2135,
+     22.75
+    ],
+    [
+     -29.7326,
+     -3.4844,
+     25.3333
+    ]
+   ]
+  },
+  {
+   "id": 1417776,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -29.5469,
+     11.1201,
+     36.1667
+    ],
+    "rot": 2.0944
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 4,Mechanical Exhaust Air 4",
+     "Domestic Cold Water 1,Domestic Hot Water 4,Mechanical Exhaust Air 4"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BORE",
+     "1LWWb5yJ16rvs$lyn5BORE"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362854,
+     "L4"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Orphaned",
+     "Orphaned"
+    ],
+    "Schedule Level": [
+     1362854,
+     "L4"
+    ],
+    "Elevation from Level": [
+     4.000000000000156,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "11",
+     "11"
+    ],
+    "Flow": [
+     0.032528937041324056,
+     "15 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -29.5469,
+     10.3701,
+     36.0833
+    ],
+    [
+     -28.8177,
+     11.8701,
+     38.6667
+    ]
+   ]
+  },
+  {
+   "id": 1417803,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -14.0469,
+     11.9338,
+     36.1667
+    ],
+    "rot": 4.18879
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 3,Mechanical Exhaust Air 1",
+     "Domestic Cold Water 1,Domestic Hot Water 3,Mechanical Exhaust Air 1"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BOQr",
+     "1LWWb5yJ16rvs$lyn5BOQr"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362854,
+     "L4"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Orphaned",
+     "Orphaned"
+    ],
+    "Schedule Level": [
+     1362854,
+     "L4"
+    ],
+    "Elevation from Level": [
+     4.000000000000156,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "U406",
+     "U406"
+    ],
+    "Flow": [
+     0.032528937041324056,
+     "15 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -14.776,
+     11.1838,
+     36.0833
+    ],
+    [
+     -14.0469,
+     12.6838,
+     38.6667
+    ]
+   ]
+  },
+  {
+   "id": 1418219,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     21.3906,
+     15.0156,
+     36.1667
+    ],
+    "rot": 1.5708
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 33,Mechanical Exhaust Air 3",
+     "Domestic Cold Water 1,Domestic Hot Water 33,Mechanical Exhaust Air 3"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BOSL",
+     "1LWWb5yJ16rvs$lyn5BOSL"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362854,
+     "L4"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt",
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt"
+    ],
+    "Schedule Level": [
+     1362854,
+     "L4"
+    ],
+    "Elevation from Level": [
+     4.000000000000156,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "13",
+     "13"
+    ],
+    "Flow": [
+     0.036205152528870965,
+     "16 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     20.6406,
+     14.2865,
+     36.0833
+    ],
+    [
+     22.1406,
+     15.0156,
+     38.6667
+    ]
+   ]
+  },
+  {
+   "id": 1419000,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     51.3073,
+     12.0139,
+     36.1667
+    ],
+    "rot": 2.0944
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 7,Mechanical Exhaust Air 2",
+     "Domestic Cold Water 1,Domestic Hot Water 7,Mechanical Exhaust Air 2"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BO86",
+     "1LWWb5yJ16rvs$lyn5BO86"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362854,
+     "L4"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Orphaned",
+     "Orphaned"
+    ],
+    "Schedule Level": [
+     1362854,
+     "L4"
+    ],
+    "Elevation from Level": [
+     4.000000000000156,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "14",
+     "14"
+    ],
+    "Flow": [
+     0.032528937041324056,
+     "15 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     51.3073,
+     11.2639,
+     36.0833
+    ],
+    [
+     52.0365,
+     12.7639,
+     38.6667
+    ]
+   ]
+  },
+  {
+   "id": 1419687,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     57.3385,
+     -0.5833,
+     36.1667
+    ],
+    "rot": 4.18879
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 26,Mechanical Exhaust Air 22",
+     "Domestic Cold Water 1,Domestic Hot Water 26,Mechanical Exhaust Air 22"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BOrP",
+     "1LWWb5yJ16rvs$lyn5BOrP"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362854,
+     "L4"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Orphaned",
+     "Orphaned"
+    ],
+    "Schedule Level": [
+     1362854,
+     "L4"
+    ],
+    "Elevation from Level": [
+     4.000000000000156,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "15",
+     "15"
+    ],
+    "Flow": [
+     0.032528937041324056,
+     "15 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     56.6094,
+     -1.3333,
+     36.0833
+    ],
+    [
+     57.3385,
+     0.1667,
+     38.6667
+    ]
+   ]
+  },
+  {
+   "id": 1420527,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     22.6667,
+     -4.2135,
+     36.1667
+    ],
+    "rot": 3.14159
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 12,Mechanical Exhaust Air 26",
+     "Domestic Cold Water 1,Domestic Hot Water 12,Mechanical Exhaust Air 26"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BOWH",
+     "1LWWb5yJ16rvs$lyn5BOWH"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362854,
+     "L4"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Orphaned",
+     "Orphaned"
+    ],
+    "Schedule Level": [
+     1362854,
+     "L4"
+    ],
+    "Elevation from Level": [
+     4.000000000000156,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "16",
+     "16"
+    ],
+    "Flow": [
+     0.036205152528870965,
+     "16 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     21.9167,
+     -4.2135,
+     36.0833
+    ],
+    [
+     23.4167,
+     -3.4844,
+     38.6667
+    ]
+   ]
+  },
+  {
+   "id": 1421000,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -4.3802,
+     -4.2135,
+     36.1667
+    ],
+    "rot": 3.14159
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 15,Mechanical Exhaust Air 30",
+     "Domestic Cold Water 1,Domestic Hot Water 15,Mechanical Exhaust Air 30"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BOes",
+     "1LWWb5yJ16rvs$lyn5BOes"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362854,
+     "L4"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt",
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt"
+    ],
+    "Schedule Level": [
+     1362854,
+     "L4"
+    ],
+    "Elevation from Level": [
+     4.000000000000156,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "17",
+     "17"
+    ],
+    "Flow": [
+     0.036205152528870965,
+     "16 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -5.1302,
+     -4.2135,
+     36.0833
+    ],
+    [
+     -3.6302,
+     -3.4844,
+     38.6667
+    ]
+   ]
+  },
+  {
+   "id": 1421464,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -30.5129,
+     -4.2135,
+     36.1667
+    ],
+    "rot": 3.14159
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 38,Mechanical Exhaust Air 24",
+     "Domestic Cold Water 1,Domestic Hot Water 38,Mechanical Exhaust Air 24"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BPHc",
+     "1LWWb5yJ16rvs$lyn5BPHc"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362854,
+     "L4"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Orphaned",
+     "Orphaned"
+    ],
+    "Schedule Level": [
+     1362854,
+     "L4"
+    ],
+    "Elevation from Level": [
+     4.000000000000156,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "18",
+     "18"
+    ],
+    "Flow": [
+     0.036205152528870965,
+     "16 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -31.2629,
+     -4.2135,
+     36.0833
+    ],
+    [
+     -29.7629,
+     -3.4844,
+     38.6667
+    ]
+   ]
+  },
+  {
+   "id": 1422137,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -29.5469,
+     11.1201,
+     49.5
+    ],
+    "rot": 2.0944
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 17,Mechanical Exhaust Air 7",
+     "Domestic Cold Water 1,Domestic Hot Water 17,Mechanical Exhaust Air 7"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BPV7",
+     "1LWWb5yJ16rvs$lyn5BPV7"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362986,
+     "L5"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Orphaned",
+     "Orphaned"
+    ],
+    "Schedule Level": [
+     1362986,
+     "L5"
+    ],
+    "Elevation from Level": [
+     4.000000000000156,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "19",
+     "19"
+    ],
+    "Flow": [
+     0.032528937041324056,
+     "15 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -29.5469,
+     10.3701,
+     49.4167
+    ],
+    [
+     -28.8177,
+     11.8701,
+     52.0
+    ]
+   ]
+  },
+  {
+   "id": 1422210,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     21.5573,
+     15.0156,
+     49.5
+    ],
+    "rot": 1.5708
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 34,Mechanical Exhaust Air 6",
+     "Domestic Cold Water 1,Domestic Hot Water 34,Mechanical Exhaust Air 6"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BPTy",
+     "1LWWb5yJ16rvs$lyn5BPTy"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362986,
+     "L5"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt",
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt"
+    ],
+    "Schedule Level": [
+     1362986,
+     "L5"
+    ],
+    "Elevation from Level": [
+     4.000000000000156,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "20",
+     "20"
+    ],
+    "Flow": [
+     0.036205152528870965,
+     "16 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     20.8073,
+     14.2865,
+     49.4167
+    ],
+    [
+     22.3073,
+     15.0156,
+     52.0
+    ]
+   ]
+  },
+  {
+   "id": 1422710,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     51.3073,
+     12.0139,
+     49.5
+    ],
+    "rot": 2.0944
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 6,Mechanical Exhaust Air 5",
+     "Domestic Cold Water 1,Domestic Hot Water 6,Mechanical Exhaust Air 5"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BP68",
+     "1LWWb5yJ16rvs$lyn5BP68"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362986,
+     "L5"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Orphaned",
+     "Orphaned"
+    ],
+    "Schedule Level": [
+     1362986,
+     "L5"
+    ],
+    "Elevation from Level": [
+     4.000000000000156,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "21",
+     "21"
+    ],
+    "Flow": [
+     0.032528937041324056,
+     "15 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     51.3073,
+     11.2639,
+     49.4167
+    ],
+    [
+     52.0365,
+     12.7639,
+     52.0
+    ]
+   ]
+  },
+  {
+   "id": 1423323,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -50.0104,
+     37.125,
+     49.5
+    ],
+    "rot": 4.18879
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 10,Mechanical Exhaust Air 8",
+     "Domestic Cold Water 1,Domestic Hot Water 10,Mechanical Exhaust Air 8"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BPCb",
+     "1LWWb5yJ16rvs$lyn5BPCb"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362986,
+     "L5"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt",
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt"
+    ],
+    "Schedule Level": [
+     1362986,
+     "L5"
+    ],
+    "Elevation from Level": [
+     4.000000000000156,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "22",
+     "22"
+    ],
+    "Flow": [
+     0.012811053971754341,
+     "6 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -50.7396,
+     36.375,
+     49.4167
+    ],
+    [
+     -50.0104,
+     37.875,
+     52.0
+    ]
+   ]
+  },
+  {
+   "id": 1424170,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -50.0104,
+     37.125,
+     36.1667
+    ],
+    "rot": 4.18879
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 9,Mechanical Exhaust Air 11",
+     "Domestic Cold Water 1,Domestic Hot Water 9,Mechanical Exhaust Air 11"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BP$K",
+     "1LWWb5yJ16rvs$lyn5BP$K"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362854,
+     "L4"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt",
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt"
+    ],
+    "Schedule Level": [
+     1362854,
+     "L4"
+    ],
+    "Elevation from Level": [
+     4.000000000000156,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "23",
+     "23"
+    ],
+    "Flow": [
+     0.012811053971754341,
+     "6 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -50.7396,
+     36.375,
+     36.0833
+    ],
+    [
+     -50.0104,
+     37.875,
+     38.6667
+    ]
+   ]
+  },
+  {
+   "id": 1424302,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -50.0104,
+     37.125,
+     22.8333
+    ],
+    "rot": 4.18879
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 11,Mechanical Exhaust Air 9",
+     "Domestic Cold Water 1,Domestic Hot Water 11,Mechanical Exhaust Air 9"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BPzG",
+     "1LWWb5yJ16rvs$lyn5BPzG"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362622,
+     "L3"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt",
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt"
+    ],
+    "Schedule Level": [
+     1362622,
+     "L3"
+    ],
+    "Elevation from Level": [
+     4.000000000000153,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "24",
+     "24"
+    ],
+    "Flow": [
+     0.012811053971754341,
+     "6 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -50.7396,
+     36.375,
+     22.75
+    ],
+    [
+     -50.0104,
+     37.875,
+     25.3333
+    ]
+   ]
+  },
+  {
+   "id": 1424625,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     21.0833,
+     41.6979,
+     0.5417
+    ],
+    "rot": 1.5708
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 32,Mechanical Exhaust Air 29",
+     "Domestic Cold Water 1,Domestic Hot Water 32,Mechanical Exhaust Air 29"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BPWF",
+     "1LWWb5yJ16rvs$lyn5BPWF"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362693,
+     "L1 - Block 37"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt",
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt"
+    ],
+    "Schedule Level": [
+     1362693,
+     "L1 - Block 37"
+    ],
+    "Elevation from Level": [
+     4.0,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "26",
+     "26"
+    ],
+    "Flow": [
+     0.020943288232085355,
+     "9 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     20.3333,
+     40.9688,
+     0.4583
+    ],
+    [
+     21.8333,
+     41.6979,
+     3.0417
+    ]
+   ]
+  },
+  {
+   "id": 1426157,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -30.25,
+     35.776,
+     0.5417
+    ],
+    "rot": 1.5708
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 19,Mechanical Exhaust Air 28",
+     "Domestic Cold Water 1,Domestic Hot Water 19,Mechanical Exhaust Air 28"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BUOJ",
+     "1LWWb5yJ16rvs$lyn5BUOJ"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362693,
+     "L1 - Block 37"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt",
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt"
+    ],
+    "Schedule Level": [
+     1362693,
+     "L1 - Block 37"
+    ],
+    "Elevation from Level": [
+     4.0,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "28",
+     "28"
+    ],
+    "Flow": [
+     0.020943288232085355,
+     "9 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -31.0,
+     35.0469,
+     0.4583
+    ],
+    [
+     -29.5,
+     35.776,
+     3.0417
+    ]
+   ]
+  },
+  {
+   "id": 1426414,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -67.25,
+     41.6979,
+     -1.9167
+    ],
+    "rot": 1.5708
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 23,Mechanical Exhaust Air 25",
+     "Domestic Cold Water 1,Domestic Hot Water 23,Mechanical Exhaust Air 25"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BUSG",
+     "1LWWb5yJ16rvs$lyn5BUSG"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362553,
+     "L1 - Block 35"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt",
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt"
+    ],
+    "Schedule Level": [
+     1362553,
+     "L1 - Block 35"
+    ],
+    "Elevation from Level": [
+     4.0,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "U102",
+     "U102"
+    ],
+    "Flow": [
+     0.032528937041324056,
+     "15 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -68.0,
+     40.9688,
+     -2.0
+    ],
+    [
+     -66.5,
+     41.6979,
+     0.5833
+    ]
+   ]
+  },
+  {
+   "id": 1426502,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -56.25,
+     35.6979,
+     -1.9167
+    ],
+    "rot": 1.5708
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 21,Mechanical Exhaust Air 27",
+     "Domestic Cold Water 1,Domestic Hot Water 21,Mechanical Exhaust Air 27"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1LWWb5yJ16rvs$lyn5BU2u",
+     "1LWWb5yJ16rvs$lyn5BU2u"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362553,
+     "L1 - Block 35"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt",
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt"
+    ],
+    "Schedule Level": [
+     1362553,
+     "L1 - Block 35"
+    ],
+    "Elevation from Level": [
+     4.0,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "U101",
+     "U101"
+    ],
+    "Flow": [
+     0.020943288232085355,
+     "9 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -57.0,
+     34.9688,
+     -2.0
+    ],
+    [
+     -55.5,
+     35.6979,
+     0.5833
+    ]
+   ]
+  },
+  {
+   "id": 1426612,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -21.8229,
+     26.2083,
+     62.8333
+    ],
+    "rot": 4.18879
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 2,Mechanical Exhaust Air 10",
+     "Domestic Cold Water 1,Domestic Hot Water 2,Mechanical Exhaust Air 10"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "08kPbYUAn5buKbmnFnr6C0",
+     "08kPbYUAn5buKbmnFnr6C0"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1363062,
+     "R2"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt",
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt"
+    ],
+    "Schedule Level": [
+     1363062,
+     "R2"
+    ],
+    "Elevation from Level": [
+     4.000000000000156,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "31",
+     "31"
+    ],
+    "Flow": [
+     0.020943288232085355,
+     "9 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -22.5521,
+     25.4583,
+     62.75
+    ],
+    [
+     -21.8229,
+     26.9583,
+     65.3333
+    ]
+   ]
+  },
+  {
+   "id": 1519228,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     -12.25,
+     35.776,
+     0.5417
+    ],
+    "rot": 1.5708
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 24,Mechanical Exhaust Air 31",
+     "Domestic Cold Water 1,Domestic Hot Water 24,Mechanical Exhaust Air 31"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1CElnR5sf6kAlpZcImpbmN",
+     "1CElnR5sf6kAlpZcImpbmN"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362693,
+     "L1 - Block 37"
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt",
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt"
+    ],
+    "Schedule Level": [
+     1362693,
+     "L1 - Block 37"
+    ],
+    "Elevation from Level": [
+     4.0,
+     "4' - 0\""
+    ],
+    "Mark": [
+     "32",
+     "32"
+    ],
+    "Flow": [
+     0.020943288232085355,
+     "9 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     -13.0,
+     35.0469,
+     0.4583
+    ],
+    [
+     -11.5,
+     35.776,
+     3.0417
+    ]
+   ]
+  },
+  {
+   "id": 1519461,
+   "family": "Water Heater - Tankless",
+   "type": "0.6 Gallon",
+   "level": null,
+   "loc": {
+    "pt": [
+     51.5047,
+     41.6979,
+     4.0
+    ],
+    "rot": 1.5708
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power",
+     "Domestic Cold Water,Domestic Hot Water,Exhaust Air,Power"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1,Domestic Hot Water 31,Mechanical Exhaust Air 32",
+     "Domestic Cold Water 1,Domestic Hot Water 31,Mechanical Exhaust Air 32"
+    ],
+    "Panel": [
+     "",
+     ""
+    ],
+    "Circuit Number": [
+     "",
+     ""
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1CElnR5sf6kAlpZcImpbqE",
+     "1CElnR5sf6kAlpZcImpbqE"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     2.5833617390367443,
+     "2.58 CF"
+    ],
+    "Area": [
+     6.60029013822078,
+     "7 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     -1,
+     ""
+    ],
+    "Family and Type": [
+     1387913,
+     "Water Heater - Tankless: 0.6 Gallon"
+    ],
+    "Family": [
+     1387913,
+     "Water Heater - Tankless"
+    ],
+    "Type": [
+     1387913,
+     "0.6 Gallon"
+    ],
+    "Type Id": [
+     1387913,
+     "1387913"
+    ],
+    "Host": [
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt",
+     "Linked Revit Model : Snowdon Towers Sample Architectural.rvt"
+    ],
+    "Schedule Level": [
+     -1,
+     ""
+    ],
+    "Elevation from Level": [
+     0.0,
+     "0' - 0\""
+    ],
+    "Mark": [
+     "33",
+     "33"
+    ],
+    "Flow": [
+     0.020943288232085355,
+     "9 GPM"
+    ],
+    "Flow Pressure": [
+     52538.04834,
+     "25.00 psi"
+    ]
+   },
+   "type_params": {
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2jOLRm8iL5AvdWvCFIUGwg",
+     "2jOLRm8iL5AvdWvCFIUGwg"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.65.35.11.14",
+     "23.65.35.11.14"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "Water Heater - Tankless",
+     "Water Heater - Tankless"
+    ],
+    "Type Name": [
+     "0.6 Gallon",
+     "0.6 Gallon"
+    ],
+    "Default Elevation": [
+     5.0,
+     "5' - 0\""
+    ],
+    "Water Heater Length": [
+     1.5,
+     "1' - 6\""
+    ],
+    "Water Heater Width": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Water Heater Height": [
+     2.5,
+     "2' - 6\""
+    ],
+    "Voltage": [
+     1291.6692500051665,
+     "120 V"
+    ],
+    "Apparent Load": [
+     38750.077500155,
+     "3600 VA"
+    ],
+    "Number of Poles": [
+     1,
+     "1"
+    ],
+    "Water Heater Material": [
+     -1,
+     "<By Category>"
+    ],
+    "Half Water Heater Length": [
+     0.75,
+     "0' - 9\""
+    ],
+    "Hot Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Cold Water Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Gas Radius": [
+     0.020833333333333336,
+     "1/4\""
+    ],
+    "Hot Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Cold Water Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Gas Diameter": [
+     0.04166666666666667,
+     "1/2\""
+    ],
+    "Vent Radius": [
+     0.16666666666666669,
+     "2\""
+    ],
+    "Vent Diameter": [
+     0.33333333333333337,
+     "4\""
+    ],
+    "Load Classification": [
+     615666,
+     "Appliance - Dwelling Unit"
+    ]
+   },
+   "bbox": [
+    [
+     50.7547,
+     40.9688,
+     3.9167
+    ],
+    [
+     52.2547,
+     41.6979,
+     6.5
+    ]
+   ]
+  },
+  {
+   "id": 1554559,
+   "family": "BuildingConnection-Sanitary",
+   "type": "BuildingConnection-Sanitary",
+   "level": "Parking",
+   "loc": {
+    "pt": [
+     70.5491,
+     -35.5744,
+     -20.5716
+    ],
+    "rot": 3.27249
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Sanitary",
+     "Sanitary"
+    ],
+    "System Name": [
+     "Building Sanitary",
+     "Building Sanitary"
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "2SQHsr5$P02uze8bZLPbLF",
+     "2SQHsr5$P02uze8bZLPbLF"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     0.27269475197509174,
+     "0.27 CF"
+    ],
+    "Area": [
+     1.1998409370532188,
+     "1 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362784,
+     "Parking"
+    ],
+    "Family and Type": [
+     1554488,
+     "BuildingConnection-Sanitary: BuildingConnection-Sanitary"
+    ],
+    "Family": [
+     1554488,
+     "BuildingConnection-Sanitary"
+    ],
+    "Type": [
+     1554488,
+     "BuildingConnection-Sanitary"
+    ],
+    "Type Id": [
+     1554488,
+     "1554488"
+    ],
+    "Host": [
+     "Level : Parking",
+     "Level : Parking"
+    ],
+    "Offset from Host": [
+     -3.6549198519711084,
+     "-3' - 7 27/32\""
+    ],
+    "Elevation from Level": [
+     -3.6549198519711084,
+     "-3' - 7 27/32\""
+    ],
+    "Mark": [
+     "35",
+     "35"
+    ]
+   },
+   "type_params": {
+    "Default Elevation": [
+     0.0,
+     "0' - 0\""
+    ],
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "2SQHsr5$P02uze8bZLPbK8",
+     "2SQHsr5$P02uze8bZLPbK8"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Description": [
+     "Sanitary Service Connection",
+     "Sanitary Service Connection"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.75.00.00",
+     "23.75.00.00"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "BuildingConnection-Sanitary",
+     "BuildingConnection-Sanitary"
+    ],
+    "Type Name": [
+     "BuildingConnection-Sanitary",
+     "BuildingConnection-Sanitary"
+    ],
+    "Radius": [
+     0.4166666666666667,
+     "0' - 5\""
+    ],
+    "Connection Diameter": [
+     0.8333333333333334,
+     "0' - 10\""
+    ],
+    "Connection Length": [
+     0.5,
+     "0' - 6\""
+    ]
+   },
+   "bbox": [
+    [
+     70.0707,
+     -35.6288,
+     -20.0999
+    ],
+    [
+     70.9622,
+     -35.0243,
+     -19.2666
+    ]
+   ]
+  },
+  {
+   "id": 1657131,
+   "family": "BuildingConnection-Sanitary",
+   "type": "BuildingConnection-ParkingDrainage",
+   "level": "Parking",
+   "loc": {
+    "pt": [
+     69.8777,
+     -36.951,
+     -20.2843
+    ],
+    "rot": 3.27249
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Sanitary",
+     "Sanitary"
+    ],
+    "System Name": [
+     "Parking Drainage",
+     "Parking Drainage"
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "3eXWpoQrvFEh6lF5UCejp6",
+     "3eXWpoQrvFEh6lF5UCejp6"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     0.043631160316014675,
+     "0.04 CF"
+    ],
+    "Area": [
+     0.3490541826079909,
+     "0 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362784,
+     "Parking"
+    ],
+    "Family and Type": [
+     1657405,
+     "BuildingConnection-Sanitary: BuildingConnection-ParkingDrainage"
+    ],
+    "Family": [
+     1657405,
+     "BuildingConnection-Sanitary"
+    ],
+    "Type": [
+     1657405,
+     "BuildingConnection-ParkingDrainage"
+    ],
+    "Type Id": [
+     1657405,
+     "1657405"
+    ],
+    "Host": [
+     "Pipe Types : PVC - DWV",
+     "Pipe Types : PVC - DWV"
+    ],
+    "Offset from Host": [
+     -3.36759993097019,
+     "-3' - 4 13/32\""
+    ],
+    "Elevation from Level": [
+     -3.36759993097019,
+     "-3' - 4 13/32\""
+    ],
+    "Mark": [
+     "38",
+     "38"
+    ]
+   },
+   "type_params": {
+    "Default Elevation": [
+     0.0,
+     "0' - 0\""
+    ],
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "3eXWpoQrvFEh6lF5UCej$G",
+     "3eXWpoQrvFEh6lF5UCej$G"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Description": [
+     "Sanitary Service Connection",
+     "Sanitary Service Connection"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.75.00.00",
+     "23.75.00.00"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "BuildingConnection-Sanitary",
+     "BuildingConnection-Sanitary"
+    ],
+    "Type Name": [
+     "BuildingConnection-ParkingDrainage",
+     "BuildingConnection-ParkingDrainage"
+    ],
+    "Radius": [
+     0.16666666666666666,
+     "0' - 2\""
+    ],
+    "Connection Diameter": [
+     0.3333333333333333,
+     "0' - 4\""
+    ],
+    "Connection Length": [
+     0.5,
+     "0' - 6\""
+    ]
+   },
+   "bbox": [
+    [
+     69.6472,
+     -36.9728,
+     -19.5626
+    ],
+    [
+     70.0429,
+     -36.4336,
+     -19.2293
+    ]
+   ]
+  },
+  {
+   "id": 1658526,
+   "family": "BuildingConnection-DomesticWater",
+   "type": "BuildingConnection-WaterSupply",
+   "level": "Parking",
+   "loc": {
+    "pt": [
+     49.3353,
+     -34.4979,
+     -14.305
+    ],
+    "rot": 3.14159
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Domestic Cold Water",
+     "Domestic Cold Water"
+    ],
+    "System Name": [
+     "Domestic Cold Water 1",
+     "Domestic Cold Water 1"
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "3eXWpoQrvFEh6lF5UCejjp",
+     "3eXWpoQrvFEh6lF5UCejjp"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     0.09817011071103299,
+     "0.10 CF"
+    ],
+    "Area": [
+     0.5890223700186346,
+     "1 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362784,
+     "Parking"
+    ],
+    "Family and Type": [
+     1658510,
+     "BuildingConnection-DomesticWater: BuildingConnection-WaterSupply"
+    ],
+    "Family": [
+     1658510,
+     "BuildingConnection-DomesticWater"
+    ],
+    "Type": [
+     1658510,
+     "BuildingConnection-WaterSupply"
+    ],
+    "Type Id": [
+     1658510,
+     "1658510"
+    ],
+    "Host": [
+     "Level : Parking",
+     "Level : Parking"
+    ],
+    "Offset from Host": [
+     2.6116880777570906,
+     "2' - 7 11/32\""
+    ],
+    "Elevation from Level": [
+     2.6116880777570906,
+     "2' - 7 11/32\""
+    ],
+    "Mark": [
+     "40",
+     "40"
+    ]
+   },
+   "type_params": {
+    "Default Elevation": [
+     0.0,
+     "0' - 0\""
+    ],
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "3eXWpoQrvFEh6lF5UCejjZ",
+     "3eXWpoQrvFEh6lF5UCejjZ"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Description": [
+     "Domestic Water Supply",
+     "Domestic Water Supply"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.75.00.00",
+     "23.75.00.00"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "BuildingConnection-DomesticWater",
+     "BuildingConnection-DomesticWater"
+    ],
+    "Type Name": [
+     "BuildingConnection-WaterSupply",
+     "BuildingConnection-WaterSupply"
+    ],
+    "Connection Diamter": [
+     0.5,
+     "0' - 6\""
+    ],
+    "Radius": [
+     0.25,
+     "0' - 3\""
+    ],
+    "ConnectionLength": [
+     0.5,
+     "0' - 6\""
+    ]
+   },
+   "bbox": [
+    [
+     49.0853,
+     -34.4979,
+     -13.6667
+    ],
+    [
+     49.5853,
+     -33.9979,
+     -13.1667
+    ]
+   ]
+  },
+  {
+   "id": 1695511,
+   "family": "BuildingConnection-Sanitary",
+   "type": "BuildingConnection-RoofDrain",
+   "level": "Parking",
+   "loc": {
+    "pt": [
+     69.4014,
+     -36.3372,
+     -19.5993
+    ],
+    "rot": 3.27249
+   },
+   "params": {
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "System Classification": [
+     "Sanitary",
+     "Sanitary"
+    ],
+    "System Name": [
+     "Roof Drainage 1",
+     "Roof Drainage 1"
+    ],
+    "Export to IFC": [
+     0,
+     "By Type"
+    ],
+    "IfcGUID": [
+     "1yxj5bGUT0QxRngMnzpJQ$",
+     "1yxj5bGUT0QxRngMnzpJQ$"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Volume": [
+     0.11634976084270074,
+     "0.12 CF"
+    ],
+    "Area": [
+     0.6980850296342778,
+     "1 SF"
+    ],
+    "Phase Demolished": [
+     -1,
+     "None"
+    ],
+    "Phase Created": [
+     21885,
+     "New Construction"
+    ],
+    "Host Id": [
+     -1,
+     "-1"
+    ],
+    "Level": [
+     1362784,
+     "Parking"
+    ],
+    "Family and Type": [
+     1695602,
+     "BuildingConnection-Sanitary: BuildingConnection-RoofDrain"
+    ],
+    "Family": [
+     1695602,
+     "BuildingConnection-Sanitary"
+    ],
+    "Type": [
+     1695602,
+     "BuildingConnection-RoofDrain"
+    ],
+    "Type Id": [
+     1695602,
+     "1695602"
+    ],
+    "Host": [
+     "Pipe Types : Cast Iron",
+     "Pipe Types : Cast Iron"
+    ],
+    "Offset from Host": [
+     -2.682626996238067,
+     "-2' - 8 3/16\""
+    ],
+    "Elevation from Level": [
+     -2.682626996238067,
+     "-2' - 8 3/16\""
+    ],
+    "Mark": [
+     "U104",
+     "U104"
+    ]
+   },
+   "type_params": {
+    "Default Elevation": [
+     0.0,
+     "0' - 0\""
+    ],
+    "Classification": [
+     0,
+     "None"
+    ],
+    "Category": [
+     -2008234,
+     "Plumbing Equipment"
+    ],
+    "Export Type to IFC": [
+     0,
+     "Default"
+    ],
+    "Type IfcGUID": [
+     "1yxj5bGUT0QxRngMnzpJRQ",
+     "1yxj5bGUT0QxRngMnzpJRQ"
+    ],
+    "Design Option": [
+     -1,
+     "-1"
+    ],
+    "Description": [
+     "Sanitary Service Connection",
+     "Sanitary Service Connection"
+    ],
+    "Code Name": [
+     "",
+     ""
+    ],
+    "Classification Title": [
+     "",
+     ""
+    ],
+    "Classification Number": [
+     "23.75.00.00",
+     "23.75.00.00"
+    ],
+    "Assembly Description": [
+     "",
+     ""
+    ],
+    "Assembly Code": [
+     "",
+     ""
+    ],
+    "Family Name": [
+     "BuildingConnection-Sanitary",
+     "BuildingConnection-Sanitary"
+    ],
+    "Type Name": [
+     "BuildingConnection-RoofDrain",
+     "BuildingConnection-RoofDrain"
+    ],
+    "Radius": [
+     0.3333333333333333,
+     "0' - 4\""
+    ],
+    "Connection Diameter": [
+     0.6666666666666666,
+     "0' - 8\""
+    ],
+    "Connection Length": [
+     0.3333333333333333,
+     "0' - 4\""
+    ]
+   },
+   "bbox": [
+    [
+     69.0274,
+     -36.3807,
+     -19.0443
+    ],
+    [
+     69.7319,
+     -35.9632,
+     -18.3776
+    ]
+   ]
+  }
+ ],
+ "mech_equipment": [],
+ "plumbing_fixture_types": {
+  "SinkConnection : Vanity": 31,
+  "SinkConnection : Kitchen Sink": 21,
+  "WaterClosetConnection : Water Closet Connection": 36,
+  "SinkConnection : Retail Sink": 15,
+  "ShowerConnection : Shower Square": 11,
+  "ShowerConnection : Shower Rectangular": 10,
+  "Hose Bib : Hose Bib": 1,
+  "WasherConnection : Washer Left Drain": 16,
+  "WasherConnection : Washer Right Drain": 5,
+  "SinkConnection : Cafe Double Sink": 1,
+  "SinkConnection : Cafe Triple Sink": 1,
+  "SinkConnection : Cafe Hand Sink": 1,
+  "MopSinkConnection : Mop Sink Connection": 1,
+  "Plumb_Floor Sink_TM : Partial Grate": 2,
+  "Floor Drain - Round : 5\" Strainer - 2\" Drain": 3,
+  "Floor Drain - Round : 8\" Strainer - 2\" Drain": 11,
+  "Roof Drain : 12\" Strainer - 6\" Drain": 13
+ }
+}

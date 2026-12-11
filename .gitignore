@@ -1,0 +1,8 @@
+*.rvt
+*.rfa.bak
+*.000*.rvt
+__pycache__/
+.venv/
+venv/
+.DS_Store
+build/tmp/

@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\extract.py",
+ "seconds": 18744.64,
+ "result": {
+  "Structural": {
+   "levels": 19,
+   "categories": 75
+  },
+  "HVAC": {
+   "levels": 11,
+   "categories": 64
+  },
+  "Plumbing": {
+   "levels": 11,
+   "categories": 67
+  },
+  "Electrical": {
+   "levels": 11,
+   "categories": 85
+  },
+  "Site": {
+   "levels": 3,
+   "categories": 62
+  },
+  "Architectural": {
+   "levels": 18,
+   "categories": 138
+  }
+ },
+ "log_tail": [
+  "open C:\\Users\\Public\\RVT\\samples\\Snowdon Towers Sample Structural.rvt",
+  "links unloaded: 6",
+  "saved C:\\Users\\Public\\RVT\\links\\Snowdon Towers Sample Structural.rvt",
+  "open C:\\Users\\Public\\RVT\\samples\\Snowdon Towers Sample HVAC.rvt",
+  "links unloaded: 6",
+  "saved C:\\Users\\Public\\RVT\\links\\Snowdon Towers Sample HVAC.rvt",
+  "open C:\\Users\\Public\\RVT\\samples\\Snowdon Towers Sample Plumbing.rvt",
+  "links unloaded: 5",
+  "saved C:\\Users\\Public\\RVT\\links\\Snowdon Towers Sample Plumbing.rvt",
+  "open C:\\Users\\Public\\RVT\\samples\\Snowdon Towers Sample Electrical.rvt",
+  "links unloaded: 5",
+  "saved C:\\Users\\Public\\RVT\\links\\Snowdon Towers Sample Electrical.rvt",
+  "open C:\\Users\\Public\\RVT\\samples\\Snowdon Towers Sample Site.rvt",
+  "links unloaded: 2",
+  "saved C:\\Users\\Public\\RVT\\links\\Snowdon Towers Sample Site.rvt",
+  "open C:\\Users\\Public\\RVT\\samples\\Snowdon Towers Sample Architectural.rvt",
+  "links unloaded: 6",
+  "saved C:\\Users\\Public\\RVT\\links\\Snowdon Towers Sample Architectural.rvt"
+ ]
+}

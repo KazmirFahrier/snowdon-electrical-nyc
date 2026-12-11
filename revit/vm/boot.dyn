@@ -1,0 +1,78 @@
+{
+  "Uuid": "6475469a-a0b4-4828-a8f6-e3cbe926a6af",
+  "IsCustomNode": false,
+  "Description": "Starts the Snowdon build runner",
+  "Name": "boot",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [],
+  "Outputs": [],
+  "Nodes": [
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "import io, traceback\n_log = r\"C:\\Users\\Public\\RVT\\logs\\bootnode.log\"\nwith io.open(_log, \"w\", encoding=\"utf-8\") as _f:\n    _f.write(u\"node started\\n\")\ntry:\n    _g = {\"__name__\": \"__boot__\"}\n    exec(io.open(r\"C:\\Users\\Public\\RVT\\py\\bootstrap.py\", encoding=\"utf-8\").read(), _g)\n    OUT = _g.get(\"OUT\")\nexcept Exception:\n    OUT = traceback.format_exc()\nwith io.open(_log, \"a\", encoding=\"utf-8\") as _f:\n    _f.write(u\"%s\\n\" % (OUT,))\n",
+      "Engine": "PythonNet3",
+      "EngineName": "PythonNet3",
+      "VariableInputPorts": true,
+      "Id": "a48de52564294a1c809ab5bf119d45c3",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "aa47e68d66a14e6c85d6ff86bd49d273",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    }
+  ],
+  "Connectors": [],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "4.2.2.6377",
+      "RunType": "Automatic",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "NodeViews": [
+      {
+        "Name": "Python Script",
+        "ShowGeometry": true,
+        "Id": "a48de52564294a1c809ab5bf119d45c3",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 0.0,
+        "Y": 0.0
+      }
+    ],
+    "Annotations": [],
+    "X": 0.0,
+    "Y": 0.0,
+    "Zoom": 1.0
+  }
+}

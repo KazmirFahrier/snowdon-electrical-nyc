@@ -1,0 +1,108 @@
+{
+ "model": "Site",
+ "title": "Snowdon Towers Sample Site",
+ "levels": [
+  {
+   "name": "Datum",
+   "elev": -792.0,
+   "id": 9946
+  },
+  {
+   "name": "Project",
+   "elev": 0.0,
+   "id": 30
+  },
+  {
+   "name": "WV_Cut at 20'",
+   "elev": 20.0,
+   "id": 1133233
+  }
+ ],
+ "grids": [],
+ "base_points": [
+  {
+   "shared": true,
+   "pos": [
+    -2.6255,
+    -0.29,
+    -792.5
+   ]
+  },
+  {
+   "shared": false,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "links": [
+  "Snowdon Towers Sample Architectural.rvt : 5 : location <Not Shared>",
+  "Snowdon Towers Sample Facades.rvt : 6 : location <Not Shared>"
+ ],
+ "category_counts": {
+  "Levels": 3,
+  "Views": 96,
+  "Materials": 100,
+  "Elevations": 2,
+  "Primary Contours": 2,
+  "Area Schemes": 2,
+  "Phases": 2,
+  "Shared Site": 2,
+  "Work Plane Grid": 18,
+  "Revision": 1,
+  "Project Information": 1,
+  "Structural Load Cases": 8,
+  "Sun Path": 117,
+  "Internal Origin": 1,
+  "Color Fill Schema": 16,
+  "HVAC Load Schedules": 54,
+  "Building Type Settings": 33,
+  "Space Type Settings": 125,
+  "Survey Point": 1,
+  "Project Base Point": 1,
+  "Electrical Demand Factor Definitions": 29,
+  "Electrical Load Classifications": 31,
+  "Panel Schedule Templates - Branch Panel": 8,
+  "Panel Schedule Templates - Data Panel": 1,
+  "Panel Schedule Templates - Switchboard": 1,
+  "Electrical Load Classification Parameter Element": 186,
+  "Material Assets": 68,
+  "Pipe Segments": 18,
+  "Legend Components": 247,
+  "Revision Numbering Sequences": 2,
+  "Sheets": 3,
+  "Title Blocks": 3,
+  "Reference Planes": 31,
+  "Cameras": 2,
+  "Section Boxes": 2,
+  "Schedules": 10,
+  "Area Based Load Type": 2,
+  "Schedule Graphics": 3,
+  "Viewports": 4,
+  "Site": 12,
+  "Raster Images": 15,
+  "Model Groups": 1,
+  "Constraints": 1,
+  "Railings": 2,
+  "Top Rails": 2,
+  "Walls": 10,
+  "<Sketch>": 691,
+  "Automatic Sketch Dimensions": 57,
+  "Railing Rail Path Extension Lines": 8,
+  "Parking": 43,
+  "Floors": 8,
+  "Balusters": 4,
+  "RVT Links": 2,
+  "Toposolid": 2,
+  "Sub-divisions": 8,
+  "Mass": 4,
+  "Dimensions": 1,
+  "Generic Models": 1,
+  "Generic Annotations": 3,
+  "Text Notes": 18,
+  "Lines": 26,
+  "Detail Items": 3
+ }
+}

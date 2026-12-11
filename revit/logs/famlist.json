@@ -1,0 +1,1508 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\famlist.py",
+ "seconds": 10.75,
+ "result": {
+  "template": {
+   "Curtain Panels": {
+    "System Panel": [
+     "Glazed",
+     "Wall"
+    ]
+   },
+   "Curtain Wall Mullions": {
+    "Rectangular Mullion": [
+     "2.5\" x 5\" rectangular"
+    ],
+    "Circular Mullion": [],
+    "L Corner Mullion": [],
+    "V Corner Mullion": [],
+    "Trapezoid Corner Mullion": [],
+    "Quad Corner Mullion": []
+   },
+   "Section Marks": {
+    "Section Tail - Filled Horizontal": [
+     "3/8\" x 3/32\"",
+     "1/2\" x 3/16\""
+    ],
+    "Section Tail - Filled": [
+     "3/32\" x 3/8\"",
+     "3/16\" x 1/2\""
+    ],
+    "Section Head - Open": [
+     "Section Head - Open"
+    ],
+    "Section Head - no arrow": [
+     "Section Head - no arrow"
+    ],
+    "Section Head - Filled": [
+     "Section Head - Filled"
+    ]
+   },
+   "Profiles": {
+    "Stair Nosing - Pan": [
+     "Stair Nosing - Pan"
+    ],
+    "Slab Edge-Thickened": [
+     "24\" x 12\""
+    ],
+    "Rectangular Handrail": [
+     "2\" x 2\""
+    ],
+    "Gutter Profile-Bevel": [
+     "6\" x 6\"",
+     "5\" x 5\"",
+     "4\" x 4\"",
+     "4\" x 5\"",
+     "5\" x 6\"",
+     "6\" x 4\"",
+     "6\" x 5\""
+    ],
+    "Fascia-Flat": [
+     "1x8",
+     "1x6",
+     "1x10",
+     "1x12",
+     "1x4"
+    ]
+   },
+   "Detail Items": {
+    "Brick Standard": [
+     "Running Section"
+    ]
+   },
+   "Window Tags": {
+    "Window Tag": [
+     "Window Tag"
+    ]
+   },
+   "Wall Tags": {
+    "Wall Tag": [
+     "1/4\"",
+     "1/2\""
+    ]
+   },
+   "View Titles": {
+    "View Title": [
+     "View Title"
+    ]
+   },
+   "Room Tags": {
+    "Room Tag": [
+     "Room Tag",
+     "Room Tag With Area"
+    ]
+   },
+   "Generic Annotations": {
+    "North Arrow 2": [
+     "North Arrow 2"
+    ],
+    "Centerline": [
+     "Centerline"
+    ]
+   },
+   "Level Heads": {
+    "Level Head - No Bubble": [
+     "Level Head - No Bubble"
+    ],
+    "Level Head - Circle": [
+     "Level Head - Circle"
+    ]
+   },
+   "Grid Heads": {
+    "Grid Head - No Bubble": [
+     "Grid Head - No Bubble"
+    ],
+    "Grid Head - Circle": [
+     "Grid Head - Circle"
+    ]
+   },
+   "Door Tags": {
+    "Door Tag": [
+     "Door Tag"
+    ]
+   },
+   "Callout Heads": {
+    "Callout Head": [
+     "Callout Head"
+    ]
+   },
+   "Area Tags": {
+    "Area Tag": [
+     "Area Tag"
+    ]
+   },
+   "Duct Tags": {
+    "Duct Size Tag": [
+     "Duct Size Tag"
+    ]
+   },
+   "Pipe Tags": {
+    "Pipe Size Tag": [
+     "Pipe Size Tag"
+    ]
+   },
+   "Flex Duct Tags": {
+    "Flex Duct Tag Round": [
+     "Flex Duct Tag Round"
+    ]
+   },
+   "Spot Elevation Symbols": {
+    "Spot Elevation - Target Filled": [
+     "Spot Elevation - Target Filled"
+    ],
+    "Spot Elevation - Crosshair": [
+     "Spot Elevation - Crosshair"
+    ]
+   },
+   "Wire Tick Marks": {
+    "Circle Wire Tick Mark": [
+     "Circle Wire Tick Mark"
+    ],
+    "Hook Wire Tick Mark": [
+     "Hook Wire Tick Mark"
+    ],
+    "Long Wire Tick Mark": [
+     "Long Wire Tick Mark"
+    ],
+    "Short Wire Tick Mark": [
+     "Short Wire Tick Mark"
+    ]
+   },
+   "Zone Tags": {
+    "Zone Tag": [
+     "Zone Tag"
+    ]
+   },
+   "Lighting Fixture Tags": {
+    "Lighting Fixture Circuit Tag": [
+     "Boxed",
+     "Standard"
+    ]
+   },
+   "Telephone Device Tags": {
+    "Telephone Device Tag": [
+     "Telephone Device Tag"
+    ]
+   },
+   "Wire Tags": {
+    "Wire Tag": [
+     "Wire Tag"
+    ]
+   },
+   "Data Device Tags": {
+    "Data Device Tag": [
+     "Data Device Tag"
+    ]
+   },
+   "Electrical Fixture Tags": {
+    "Electrical Device Circuit Tag": [
+     "Electrical Device Circuit Tag"
+    ],
+    "Electrical Device Panel Tag": [
+     "Electrical Device Panel Tag"
+    ]
+   },
+   "Electrical Equipment Tags": {
+    "Electrical Equipment Tag": [
+     "Electrical Equipment Tag"
+    ],
+    "Electrical Equipment Type Mark Tag": [
+     "Electrical Equipment Type Mark Tag"
+    ]
+   },
+   "Fire Alarm Device Tags": {
+    "Fire Alarm Device Tag": [
+     "Fire Alarm Device Tag"
+    ]
+   },
+   "Lighting Device Tags": {
+    "Light Switch Tag": [
+     "Boxed",
+     "Standard"
+    ]
+   },
+   "Telephone Devices": {
+    "Telephone Outlet": [
+     "Plain",
+     "Public",
+     "Wall"
+    ],
+    "Telephone Outlet - Data": [
+     "Plain"
+    ]
+   },
+   "Data Devices": {
+    "Data Outlet": [
+     "Plain"
+    ]
+   },
+   "Balusters": {
+    "Baluster - Square": [
+     "3/4\"",
+     "1\"",
+     "2\"",
+     "1 1/2\""
+    ]
+   },
+   "Flex Pipe Tags": {
+    "Flex Pipe Size Tag": [
+     "Flex Pipe Size Tag"
+    ]
+   },
+   "Air Terminal Tags": {
+    "Diffuser Tag": [
+     "Diffuser Tag"
+    ]
+   },
+   "View Reference": {
+    "View Reference": [
+     "View Reference"
+    ]
+   },
+   "Elevation Marks": {
+    "Elevation Mark Body_Circle": [
+     "Filled Arrow",
+     "Detail Number",
+     "Detail Number and View Name",
+     "Filled Arrow and View Name"
+    ],
+    "Elevation Mark Pointer_Circle": [
+     "Detail Number",
+     "Filled Arrow",
+     "Detail Number and View Name",
+     "Filled Arrow and View Name"
+    ],
+    "Elevation Mark Body_Square": [
+     "Filled Arrow",
+     "Detail Number and View Name",
+     "Detail Number",
+     "Filled Arrow and View Name"
+    ],
+    "Elevation Mark Pointer_Square": [
+     "Detail Number and View Name",
+     "Detail Number",
+     "Filled Arrow",
+     "Filled Arrow and View Name"
+    ]
+   },
+   "Conduit Tags": {
+    "Conduit Size Tag": [
+     "Conduit Size Tag"
+    ]
+   },
+   "Cable Tray Tags": {
+    "Cable Tray Size Tag": [
+     "Cable Tray Size Tag"
+    ]
+   },
+   "Lighting Devices": {
+    "Lighting Switches": [
+     "Three Way",
+     "Single Pole",
+     "Four Way",
+     "Circuit Breaker",
+     "Dimmer",
+     "Door",
+     "Key Operated",
+     "Pilot Lighted",
+     "Low Voltage",
+     "Timer"
+    ]
+   },
+   "Electrical Equipment": {
+    "Dry Type Transformer - 480-208Y120 - NEMA Type 2": [
+     "15 kVA",
+     "45 kVA",
+     "30 kVA",
+     "75 kVA",
+     "112.5 kVA",
+     "150 kVA",
+     "225 kVA",
+     "300 kVA",
+     "500 kVA",
+     "750 kVA"
+    ],
+    "Lighting and Appliance Panelboard - 480V MLO": [
+     "125 A",
+     "250 A",
+     "400 A",
+     "600 A"
+    ],
+    "Lighting and Appliance Panelboard - 208V MLO": [
+     "100 A",
+     "225 A",
+     "400 A",
+     "600 A"
+    ],
+    "Ethernet Switch": [
+     "Standard"
+    ]
+   },
+   "Space Tags": {
+    "Space Tag": [
+     "Space Tag",
+     "Space Tag With Area",
+     "Space Tag With Volume"
+    ]
+   },
+   "Communication Device Tags": {
+    "Communication Devices Tag": [
+     "Communication Devices Tag"
+    ]
+   },
+   "Nurse Call Device Tags": {
+    "Nurse Call Devices Tag": [
+     "Nurse Call Devices Tag"
+    ]
+   },
+   "Security Device Tags": {
+    "Security Devices Tag": [
+     "Security Devices Tag"
+    ]
+   },
+   "Electrical Fixtures": {
+    "Duplex Receptacle": [
+     "GFCI",
+     "Standard"
+    ]
+   },
+   "Cable Tray Fittings": {
+    "Channel Horizontal Cross": [
+     "12\" Radius",
+     "24\" Radius",
+     "36\" Radius",
+     "48\" Radius"
+    ],
+    "Channel Horizontal Tee": [
+     "12\" Radius",
+     "24\" Radius",
+     "36\" Radius",
+     "48\" Radius"
+    ],
+    "Channel Reducer": [
+     "Standard"
+    ],
+    "Channel Union": [
+     "Standard"
+    ],
+    "Channel Vertical Inside Bend": [
+     "Standard"
+    ],
+    "Channel Vertical Outside Bend": [
+     "Standard"
+    ],
+    "Ladder Horizontal Bend": [
+     "Standard"
+    ],
+    "Ladder Horizontal Cross": [
+     "12\" Radius",
+     "24\" Radius",
+     "36\" Radius"
+    ],
+    "Ladder Horizontal Tee": [
+     "12\" Radius",
+     "24\" Radius",
+     "36\" Radius"
+    ],
+    "Ladder Reducer": [
+     "Standard"
+    ],
+    "Ladder Union": [
+     "Standard"
+    ],
+    "Ladder Vertical Inside Bend": [
+     "Standard"
+    ],
+    "Ladder Vertical Outside Bend": [
+     "Standard"
+    ],
+    "Channel Horizontal Bend": [
+     "Standard"
+    ]
+   },
+   "Conduit Fittings": {
+    "Conduit Junction Box - Transition - PVC": [
+     "Standard"
+    ],
+    "Conduit Coupling - Aluminum": [
+     "Standard"
+    ],
+    "Conduit Coupling - PVC": [
+     "Standard"
+    ],
+    "Conduit Coupling - Steel": [
+     "Standard"
+    ],
+    "Conduit Elbow - Aluminum": [
+     "Standard"
+    ],
+    "Conduit Elbow - Steel": [
+     "Standard"
+    ],
+    "Conduit Elbow - without Fittings - EMT": [
+     "Standard"
+    ],
+    "Conduit Elbow - without Fittings - RMC": [
+     "Standard"
+    ],
+    "Conduit Elbow - without Fittings - RNC": [
+     "Standard"
+    ],
+    "Conduit Junction Box - Cross - Aluminum": [
+     "Standard"
+    ],
+    "Conduit Junction Box - Cross - PVC": [
+     "Standard"
+    ],
+    "Conduit Junction Box - Tee - Aluminum": [
+     "Standard"
+    ],
+    "Conduit Junction Box - Tee - PVC": [
+     "Standard"
+    ],
+    "Conduit Junction Box - Transition - Aluminum": [
+     "Standard"
+    ],
+    "Conduit Elbow - Plain End - PVC": [
+     "Standard"
+    ]
+   },
+   "Lighting Fixtures": {
+    "Plain Recessed Lighting Fixture": [
+     "1x4 - 120",
+     "1x4 - 277",
+     "20x4 - 120",
+     "20x4 - 277",
+     "2x2 - 120",
+     "2x2 - 277",
+     "2x4 - 120",
+     "2x4 - 277"
+    ]
+   },
+   "Area Based Load Tags": {
+    "Area Based Load Tag": [
+     "1/4\"",
+     "1/2\""
+    ]
+   },
+   "Title Blocks": {
+    "E1 30 x 42 Horizontal": [
+     "E1 30x42 Horizontal"
+    ]
+   }
+  },
+  "Electrical": {
+   "Curtain Panels": {
+    "System Panel": [
+     "Glazed",
+     "Wall"
+    ]
+   },
+   "Curtain Wall Mullions": {
+    "Rectangular Mullion": [
+     "2.5\" x 5\" rectangular"
+    ],
+    "Circular Mullion": [],
+    "L Corner Mullion": [],
+    "V Corner Mullion": [],
+    "Trapezoid Corner Mullion": [],
+    "Quad Corner Mullion": []
+   },
+   "Section Marks": {
+    "Section Tail - Filled Horizontal": [
+     "3/8\" x 3/32\"",
+     "1/2\" x 3/16\""
+    ],
+    "Section Tail - Filled": [
+     "3/32\" x 3/8\"",
+     "3/16\" x 1/2\""
+    ],
+    "Section Head - Open": [
+     "Section Head - Open"
+    ],
+    "Section Head - no arrow": [
+     "Section Head - no arrow"
+    ],
+    "Section Head - Filled": [
+     "Section Head - Filled"
+    ]
+   },
+   "Profiles": {
+    "Stair Nosing - Pan": [
+     "Stair Nosing - Pan"
+    ],
+    "Slab Edge-Thickened": [
+     "24\" x 12\""
+    ],
+    "Rectangular Handrail": [
+     "2\" x 2\""
+    ],
+    "Gutter Profile-Bevel": [
+     "6\" x 6\"",
+     "5\" x 5\"",
+     "4\" x 4\"",
+     "4\" x 5\"",
+     "5\" x 6\"",
+     "6\" x 4\"",
+     "6\" x 5\""
+    ],
+    "Fascia-Flat": [
+     "1x8",
+     "1x6",
+     "1x10",
+     "1x12",
+     "1x4"
+    ]
+   },
+   "Detail Items": {
+    "Brick Standard": [
+     "Running Section"
+    ],
+    "Break Line": [
+     "Break Line"
+    ]
+   },
+   "Window Tags": {
+    "Window Tag": [
+     "Window Tag"
+    ]
+   },
+   "Wall Tags": {
+    "Wall Tag": [
+     "1/4\"",
+     "1/2\""
+    ]
+   },
+   "Room Tags": {
+    "Room Tag": [
+     "Room Tag",
+     "Room Tag With Area"
+    ]
+   },
+   "Level Heads": {
+    "Level Head - No Bubble": [
+     "Level Head - No Bubble"
+    ],
+    "Level Head - Circle": [
+     "Level Head - Circle"
+    ]
+   },
+   "Grid Heads": {
+    "Grid Head - No Bubble": [
+     "Grid Head - No Bubble"
+    ],
+    "Grid Head - Circle": [
+     "Grid Head - Circle"
+    ]
+   },
+   "Door Tags": {
+    "Door Tag": [
+     "Door Tag"
+    ]
+   },
+   "Generic Annotations": {
+    "Centerline": [
+     "Centerline"
+    ],
+    "Sheet Issue Label": [
+     "Not for Construction"
+    ]
+   },
+   "Callout Heads": {
+    "Callout Head": [
+     "Callout Head"
+    ]
+   },
+   "Area Tags": {
+    "Area Tag": [
+     "Area Tag"
+    ]
+   },
+   "Spot Elevation Symbols": {
+    "Spot Elevation - Target Filled": [
+     "Spot Elevation - Target Filled"
+    ],
+    "Spot Elevation - Crosshair": [
+     "Spot Elevation - Crosshair"
+    ]
+   },
+   "Wire Tick Marks": {
+    "Circle Wire Tick Mark": [
+     "Circle Wire Tick Mark"
+    ],
+    "Hook Wire Tick Mark": [
+     "Hook Wire Tick Mark"
+    ],
+    "Long Wire Tick Mark": [
+     "Long Wire Tick Mark"
+    ],
+    "Short Wire Tick Mark": [
+     "Short Wire Tick Mark"
+    ]
+   },
+   "Zone Tags": {
+    "Zone Tag": [
+     "Zone Tag"
+    ]
+   },
+   "Lighting Fixture Tags": {
+    "Lighting Fixture Circuit Tag": [
+     "Boxed",
+     "Standard"
+    ],
+    "Lighting Fixture Tag": [
+     "Boxed",
+     "Standard"
+    ]
+   },
+   "Telephone Device Tags": {
+    "Telephone Device Tag": [
+     "Telephone Device Tag"
+    ]
+   },
+   "Data Device Tags": {
+    "Data Device Tag": [
+     "Data Device Tag"
+    ]
+   },
+   "Electrical Fixture Tags": {
+    "Electrical Device Circuit Tag": [
+     "Electrical Device Circuit Tag"
+    ],
+    "Electrical Device Panel Tag": [
+     "Electrical Device Panel Tag"
+    ],
+    "Electrical Device Panel-Circuit Tag": [
+     "Electrical Device Panel-Circuit Tag"
+    ]
+   },
+   "Electrical Equipment Tags": {
+    "Electrical Equipment Tag": [
+     "Electrical Equipment Tag"
+    ],
+    "Electrical Equipment Type Mark Tag": [
+     "Electrical Equipment Type Mark Tag"
+    ],
+    "Electrical Equipment Panel Tag": [
+     "Electrical Equipment Panel Tag"
+    ]
+   },
+   "Fire Alarm Device Tags": {
+    "Fire Alarm Device Tag": [
+     "Fire Alarm Device Tag"
+    ]
+   },
+   "Lighting Device Tags": {
+    "Light Switch Tag": [
+     "Boxed",
+     "Standard"
+    ]
+   },
+   "Data Devices": {
+    "Data Outlet": [
+     "Plain"
+    ]
+   },
+   "Electrical Equipment": {
+    "Ethernet Switch": [
+     "Standard"
+    ],
+    "Variable Frequency AC Drive": [
+     "1-7.5 HP",
+     "10-20 HP",
+     "25-50 HP",
+     "60-100 HP"
+    ],
+    "Wet Type Transformer - 12000-480Y277": [
+     "75 kVA",
+     "112.5 kVA",
+     "150 kVA",
+     "225 kVA",
+     "300 kVA",
+     "500 kVA",
+     "750 kVA",
+     "1000 kVA",
+     "1500 kVA",
+     "2000 kVA",
+     "2500 kVA",
+     "3000 kVA",
+     "3750 kVA",
+     "5000 kVA"
+    ],
+    "Diesel Emergency Power Generator": [
+     "4000 kW",
+     "3000 kW",
+     "2000 kW",
+     "1600 kW",
+     "1200 kW",
+     "800 kW",
+     "600 kW",
+     "300 kW",
+     "200 kW"
+    ],
+    "Dry Type Transformer - 480-208Y120 - NEMA Type 2": [
+     "15 kVA",
+     "45 kVA",
+     "30 kVA",
+     "75 kVA",
+     "112.5 kVA",
+     "150 kVA",
+     "225 kVA",
+     "300 kVA",
+     "500 kVA",
+     "750 kVA"
+    ],
+    "Dry Type Transformer - 480-208Y120 - NEMA Type 3R": [
+     "3 kVA",
+     "6 kVA",
+     "9 kVA",
+     "15 kVA",
+     "30 kVA"
+    ],
+    "Dry Type Transformer - 12000-208Y120 - NEMA Type 1": [
+     "1000 kVA",
+     "1500 kVA",
+     "2000 kVA",
+     "2500 kVA",
+     "3000 kVA"
+    ],
+    "Gas Emergency Power Generator": [
+     "125 kW",
+     "25 kW",
+     "32 kW"
+    ],
+    "Uninterruptible Power Supply": [
+     "10 kVA",
+     "40 kVA",
+     "80 kVA"
+    ],
+    "Metering Switchboard": [
+     "24\"x26.25\"",
+     "30\"x26.25\"",
+     "30\"x38.25\"",
+     "36\"x26.25\"",
+     "42\"x26.25\"",
+     "42\"x38.25\"",
+     "48\"x26.25\"",
+     "48\"x50.25\""
+    ],
+    "Automatic Transfer Switch": [
+     "100-200 A",
+     "200-400 A",
+     "400-1000 A",
+     "1000-2000 A",
+     "2000-4000 A"
+    ],
+    "Transformer Switchboard": [
+     "36\"x26.5\"",
+     "24\"x24.5\"",
+     "30\"x36.5\""
+    ],
+    "Utility Switchboard": [
+     "36\"x26.25\"",
+     "36\"x16.25\""
+    ],
+    "Lighting and Appliance Panelboard - 208V MCB": [
+     "100 A",
+     "225 A",
+     "400 A"
+    ],
+    "PV Battery Cabinet": [
+     "36\"x26.5\"",
+     "24\"x24.5\"",
+     "30\"x36.5\""
+    ],
+    "Electrical Equipment - Unbalanced Power Connector": [
+     "120 V",
+     "208 V",
+     "277 V",
+     "240 V",
+     "480 V",
+     "12 V"
+    ],
+    "PV Inverter": [
+     "36\"x26.5\"",
+     "24\"x24.5\"",
+     "30\"x36.5\""
+    ],
+    "PV Panelboard 12V MCB - Surface": [
+     "100 A",
+     "225 A",
+     "400 A"
+    ],
+    "Disconnect Switches": [
+     "240V - Non-Fusible 30A",
+     "240V - Non-Fusible 60A",
+     "240V - Non-Fusible 100A",
+     "240V - Non-Fusible 200A",
+     "240V - Non-Fusible 400A",
+     "240V - Non-Fusible 600A",
+     "480V - Non-Fusible 30A",
+     "480V - Non-Fusible 60A",
+     "480V - Non-Fusible 100A",
+     "480V - Non-Fusible 200A",
+     "480V - Non-Fusible 400A",
+     "480V - Non-Fusible 600A",
+     "240V - Fusible 30A",
+     "208V - Fusible 60A",
+     "240V - Fusible 100A",
+     "240V - Fusible 200A",
+     "240V - Fusible 400A",
+     "480V - Fusible 30A",
+     "480V - Fusible 60A",
+     "480V - Fusible 100A",
+     "480V - Fusible 200A",
+     "480V - Fusible 400A"
+    ],
+    "Wiring Pull Box": [
+     "Wiring Pull Box"
+    ],
+    "Lighting and Appliance Panelboard - 208V MCB - Surface": [
+     "100 A",
+     "225 A",
+     "400 A"
+    ],
+    "Lighting and Appliance Panelboard - 480V MCB": [
+     "100 A",
+     "125 A",
+     "250 A",
+     "400 A"
+    ],
+    "Lighting and Appliance Panelboard - 480V MCB - Surface": [
+     "100 A",
+     "125 A",
+     "250 A",
+     "400 A"
+    ],
+    "Meter Main": [
+     "1200A",
+     "1600A"
+    ],
+    "Meter Bank": [
+     "125A - 4 Socket",
+     "125A - 5 Socket",
+     "225A - 3 Socket",
+     "225A - 4 Socket"
+    ],
+    "Circuit Breaker Switchboard": [
+     "24\"x26\"",
+     "30\"x38\"",
+     "36\"x38\""
+    ],
+    "Switchboard": [
+     "Two Section",
+     "1600A"
+    ]
+   },
+   "Balusters": {
+    "Baluster - Square": [
+     "3/4\"",
+     "1\"",
+     "2\"",
+     "1 1/2\""
+    ]
+   },
+   "Air Terminal Tags": {
+    "Diffuser Tag": [
+     "Diffuser Tag"
+    ]
+   },
+   "Pipe Tags": {
+    "Pipe Size Tag": [
+     "Pipe Size Tag"
+    ],
+    "Piping System Abbreviation Tag": [
+     "Piping System Abbreviation Tag"
+    ]
+   },
+   "Flex Pipe Tags": {
+    "Flex Pipe Size Tag": [
+     "Flex Pipe Size Tag"
+    ]
+   },
+   "Flex Duct Tags": {
+    "Flex Duct Tag Round": [
+     "Flex Duct Tag Round"
+    ]
+   },
+   "Duct Tags": {
+    "Duct Size Tag": [
+     "Duct Size Tag"
+    ],
+    "Duct System Abbreviation Tag": [
+     "Duct System Abbreviation Tag"
+    ]
+   },
+   "View Reference": {
+    "View Reference": [
+     "View Reference"
+    ]
+   },
+   "Duct Accessories": {
+    "Fire Damper - Rectangular - Simple": [
+     "Standard"
+    ]
+   },
+   "Elevation Marks": {
+    "Elevation Mark Body_Circle": [
+     "Filled Arrow",
+     "Detail Number",
+     "Detail Number and View Name",
+     "Filled Arrow and View Name"
+    ],
+    "Elevation Mark Pointer_Circle": [
+     "Detail Number",
+     "Filled Arrow",
+     "Detail Number and View Name",
+     "Filled Arrow and View Name"
+    ],
+    "Elevation Mark Body_Square": [
+     "Filled Arrow",
+     "Detail Number and View Name",
+     "Detail Number",
+     "Filled Arrow and View Name"
+    ],
+    "Elevation Mark Pointer_Square": [
+     "Detail Number and View Name",
+     "Detail Number",
+     "Filled Arrow",
+     "Filled Arrow and View Name"
+    ]
+   },
+   "Conduit Tags": {
+    "Conduit Size Tag": [
+     "Conduit Size Tag"
+    ]
+   },
+   "Cable Tray Tags": {
+    "Cable Tray Size Tag": [
+     "Cable Tray Size Tag"
+    ]
+   },
+   "Communication Device Tags": {
+    "Communication Devices Tag": [
+     "Communication Devices Tag"
+    ]
+   },
+   "Nurse Call Device Tags": {
+    "Nurse Call Devices Tag": [
+     "Nurse Call Devices Tag"
+    ]
+   },
+   "Plumbing Fixture Tags": {
+    "Plumbing Fixture Tag": [
+     "Boxed",
+     "Standard"
+    ]
+   },
+   "Security Device Tags": {
+    "Security Devices Tag": [
+     "Security Devices Tag"
+    ]
+   },
+   "Space Tags": {
+    "Space Tag": [
+     "Space Tag",
+     "Space Tag With Area",
+     "Space Tag With Volume"
+    ]
+   },
+   "Sprinkler Tags": {
+    "Sprinklers Tag": [
+     "Sprinklers Tag"
+    ]
+   },
+   "Mechanical Equipment Tags": {
+    "Mechanical Equipment Tag": [
+     "Mechanical Equipment Tag"
+    ]
+   },
+   "Cable Tray Fittings": {
+    "Channel Horizontal Cross": [
+     "12\" Radius",
+     "24\" Radius",
+     "36\" Radius",
+     "48\" Radius"
+    ],
+    "Channel Horizontal Tee": [
+     "12\" Radius",
+     "24\" Radius",
+     "36\" Radius",
+     "48\" Radius"
+    ],
+    "Channel Reducer": [
+     "Standard"
+    ],
+    "Channel Union": [
+     "Standard"
+    ],
+    "Channel Vertical Inside Bend": [
+     "Standard"
+    ],
+    "Channel Vertical Outside Bend": [
+     "Standard"
+    ],
+    "Ladder Horizontal Bend": [
+     "Standard"
+    ],
+    "Ladder Horizontal Cross": [
+     "12\" Radius",
+     "24\" Radius",
+     "36\" Radius"
+    ],
+    "Ladder Horizontal Tee": [
+     "12\" Radius",
+     "24\" Radius",
+     "36\" Radius"
+    ],
+    "Ladder Reducer": [
+     "Standard"
+    ],
+    "Ladder Union": [
+     "Standard"
+    ],
+    "Ladder Vertical Inside Bend": [
+     "Standard"
+    ],
+    "Ladder Vertical Outside Bend": [
+     "Standard"
+    ],
+    "Channel Horizontal Bend": [
+     "Standard"
+    ]
+   },
+   "Conduit Fittings": {
+    "Conduit Junction Box - Transition - PVC": [
+     "Standard"
+    ],
+    "Conduit Coupling - Aluminum": [
+     "Standard"
+    ],
+    "Conduit Coupling - PVC": [
+     "Standard"
+    ],
+    "Conduit Coupling - Steel": [
+     "Standard"
+    ],
+    "Conduit Elbow - Aluminum": [
+     "Standard"
+    ],
+    "Conduit Elbow - Steel": [
+     "Standard"
+    ],
+    "Conduit Elbow - without Fittings - EMT": [
+     "Standard"
+    ],
+    "Conduit Elbow - without Fittings - RMC": [
+     "Standard"
+    ],
+    "Conduit Elbow - without Fittings - RNC": [
+     "Standard"
+    ],
+    "Conduit Junction Box - Cross - Aluminum": [
+     "Standard"
+    ],
+    "Conduit Junction Box - Cross - PVC": [
+     "Standard"
+    ],
+    "Conduit Junction Box - Tee - Aluminum": [
+     "Standard"
+    ],
+    "Conduit Junction Box - Tee - PVC": [
+     "Standard"
+    ],
+    "Conduit Junction Box - Transition - Aluminum": [
+     "Standard"
+    ],
+    "Conduit Elbow - Plain End - PVC": [
+     "Standard"
+    ]
+   },
+   "Duct Fittings": {
+    "Round Union": [
+     "Standard"
+    ],
+    "Oval Cross - Straight": [
+     "Standard"
+    ],
+    "Oval Elbow - Gored": [
+     "Standard"
+    ],
+    "Oval Elbow - Mitered": [
+     "Standard"
+    ],
+    "Oval Tap - Shoe": [
+     "Standard"
+    ],
+    "Oval Tap - Straight": [
+     "Standard"
+    ],
+    "Oval Tee - Straight": [
+     "Standard"
+    ],
+    "Oval to Round Transition - Length": [
+     "Standard"
+    ],
+    "Oval Transition - Length": [
+     "Standard"
+    ],
+    "Oval Union": [
+     "Standard"
+    ],
+    "Rectangular Cross": [
+     "Standard"
+    ],
+    "Rectangular Elbow - Mitered": [
+     "Standard"
+    ],
+    "Rectangular Elbow - Radius": [
+     "1.5 W",
+     "1 W",
+     "2 W"
+    ],
+    "Rectangular Endcap": [
+     "Standard"
+    ],
+    "Rectangular Tee": [
+     "Standard"
+    ],
+    "Rectangular to Oval Transition - Length": [
+     "Standard"
+    ],
+    "Rectangular to Round Transition - Angle": [
+     "30 Degree",
+     "15 Degree",
+     "45 Degree",
+     "60 Degree"
+    ],
+    "Rectangular Transition - Angle": [
+     "45 Degree",
+     "15 Degree",
+     "30 Degree",
+     "60 Degree"
+    ],
+    "Rectangular Union": [
+     "Standard"
+    ],
+    "Round Cross": [
+     "Standard"
+    ],
+    "Round Elbow": [
+     "1.5 D",
+     "1 D",
+     "2 D"
+    ],
+    "Round Endcap": [
+     "Standard"
+    ],
+    "Round Takeoff - Shoe": [
+     "Standard"
+    ],
+    "Round Tee": [
+     "Standard"
+    ],
+    "Round Transition - Angle": [
+     "30 Degree",
+     "15 Degree",
+     "45 Degree",
+     "60 Degree"
+    ],
+    "Round Takeoff": [
+     "Standard"
+    ],
+    "Oval Endcap": [
+     "Standard"
+    ],
+    "Rectangular Takeoff": [
+     "Standard"
+    ]
+   },
+   "Pipe Fittings": {
+    "Bend - PVC - Sch 40 - DWV": [
+     "Standard"
+    ],
+    "Cap - Generic": [
+     "Standard"
+    ],
+    "Coupling - Generic": [
+     "Standard"
+    ],
+    "Coupling - PVC - Sch 40 - DWV": [
+     "Standard"
+    ],
+    "Plug - PVC - Sch 40 - DWV": [
+     "Standard"
+    ],
+    "Reducer - PVC - Sch 40 - DWV": [
+     "Standard"
+    ],
+    "Tee - Generic": [
+     "Standard"
+    ],
+    "Tee Sanitary - PVC - Sch 40 - DWV": [
+     "Standard"
+    ],
+    "Transition - Generic": [
+     "Standard"
+    ],
+    "Wye 45 Deg Double - PVC - Sch 40 - DWV": [
+     "Standard"
+    ],
+    "Tee - Welded - Generic": [
+     "Standard"
+    ],
+    "Elbow - Welded - Generic": [
+     "Standard"
+    ],
+    "Transition - Welded - Generic": [
+     "Standard"
+    ],
+    "Cap - Welded - Generic": [
+     "Standard"
+    ],
+    "Elbow - Generic": [
+     "Standard"
+    ],
+    "Cross - Generic": [
+     "Standard"
+    ],
+    "Cross - Welded - Generic": [
+     "Standard"
+    ]
+   },
+   "Mechanical Equipment Set Tags": {
+    "Mechanical Equipment Set Tag": [
+     "Standard",
+     "Boxed"
+    ]
+   },
+   "Area Based Load Tags": {
+    "Area Based Load Tag": [
+     "1/4\"",
+     "1/2\""
+    ],
+    "ABL Area": [
+     "ABL Area"
+    ]
+   },
+   "Electrical Fixtures": {
+    "Countertop Receptacle": [
+     "Standard"
+    ],
+    "Duplex Receptacle - Top Switched": [
+     "Standard"
+    ],
+    "High Voltage Receptacle": [
+     "Standard"
+    ],
+    "Motor Switch": [
+     "Standard"
+    ],
+    "Quadruplex Receptacle": [
+     "GFCI",
+     "Plain"
+    ],
+    "Receptacle - 220V": [
+     "Standard"
+    ],
+    "Simplex Receptacle": [
+     "Standard"
+    ],
+    "Special Purpose Receptacle": [
+     "Standard"
+    ],
+    "Split Wired Receptacle": [
+     "Standard"
+    ],
+    "Switch": [
+     "Motorized Door",
+     "Motorized Shade",
+     "Projection Screen",
+     "Fan"
+    ],
+    "Motor with Disconnect": [
+     "Single Phase - 120",
+     "Single Phase - 240",
+     "Three Phase - 208",
+     "Three Phase - 480"
+    ],
+    "Motor": [
+     "Single Phase - 120",
+     "Single Phase - 240",
+     "Three Phase - 208",
+     "Three Phase - 480"
+    ],
+    "Junction Boxes - Load": [
+     "4\" Square 120 - 1",
+     "4\" Square 208 - 2",
+     "4\" Square 208- 3",
+     "4\" Square 277- 1",
+     "4\" Square 480- 2",
+     "4\" Square 480- 3"
+    ],
+    "Hand Dryer": [
+     "120 V",
+     "208 V"
+    ],
+    "Duplex Receptacle": [
+     "GFCI",
+     "Standard",
+     "Flush Valve",
+     "Counter Top"
+    ],
+    "Weather Proof Receptacle": [
+     "Standard"
+    ],
+    "Electrical Fixtures - Balanced Power Connector": [
+     "120 V",
+     "208 V",
+     "277 V",
+     "240 V",
+     "480 V"
+    ],
+    "Electrical Fixtures - Unbalanced Power Connector": [
+     "120 V",
+     "208 V",
+     "277 V",
+     "240 V",
+     "480 V",
+     "HRU Connection 208V"
+    ]
+   },
+   "Lighting Fixtures": {
+    "Recessed Lamp - Round - LED": [
+     "4\" Trimmed Downlight",
+     "4\" Trimmed Wall Wash",
+     "4\" Trimless Downlight",
+     "4\" Trimless Wall Wash"
+    ],
+    "Recessed Lamp - Linear - LED": [
+     "24''",
+     "36''",
+     "48''"
+    ],
+    "Downlight - Under Cabinet": [
+     "12\" 120V",
+     "277V",
+     "24\" 120V",
+     "18\" 120V"
+    ],
+    "Downlight - Round - LED": [
+     "LED15FM12-W120",
+     "LED15FMM9-W120"
+    ],
+    "Sconce Light - Uplight": [
+     "100W - 277V",
+     "100W - 120V",
+     "60W - 120V",
+     "60W - 277V"
+    ],
+    "Lobby Chandelier": [
+     "Lobby Chandelier"
+    ],
+    "Pendant Lamp - Art Glass - LED": [
+     "Standard"
+    ],
+    "Wall Lamp - Bracket": [
+     "100W - 120V",
+     "100W - 277V",
+     "150W - 120V",
+     "150W - 277V"
+    ],
+    "Pendant-Dome": [
+     "18\" D x 5\" H",
+     "30\" D x 3\" H",
+     "18\" D x 15\" H"
+    ],
+    "Lighting-Exterior-Spot": [
+     "Lighting-Exterior-Spot"
+    ],
+    "Bollard Light": [
+     "Incandescent - 120V",
+     "Incandescent - 277V",
+     "Fluorescent - 120V",
+     "Fluorescent - 277V"
+    ],
+    "Ceiling Light - Linear Box": [
+     "1'x4'(1 Lamp) - 120V",
+     "1'x4'(1 Lamp) - 277V",
+     "1'x4'(2 Lamp) - 120V",
+     "1'x4'(2 Lamp) - 277V",
+     "2'x2'(2 Lamp) - 120V",
+     "2'x2'(2 Lamp) - 277V",
+     "2'x4'(2 Lamp) - 120V",
+     "2'x4'(2 Lamp) - 277V"
+    ],
+    "Wall Lamp - Industrial": [
+     "100W - 120V",
+     "100W - 277V",
+     "150W - 120V",
+     "150W - 277V"
+    ],
+    "Pendant Light - Linear - 1 Lamp": [
+     "48\" - 120V",
+     "48\" - 277V",
+     "96\" - 120V",
+     "96\" - 277V"
+    ],
+    "Pendant Light - Hemisphere": [
+     "100W - 120V",
+     "100W - 277V",
+     "150W - 120V 12\" Drop",
+     "150W - 277V",
+     "150W - 120V 36\" Drop",
+     "150W - 120V 58\" Drop"
+    ],
+    "Downlight - Rectangle - LED": [
+     "18W Square",
+     "25W Rectangle",
+     "29W Square",
+     "35W Square",
+     "40W Rectangle",
+     "47W Rectangle",
+     "68W Rectangle"
+    ]
+   },
+   "Wire Tags": {
+    "Wire Tag": [
+     "Wire Tag"
+    ],
+    "Wire Tag Comments": [
+     "Wire Tag Comments"
+    ]
+   },
+   "View Titles": {
+    "View Title": [
+     "View Title",
+     "Views Typical",
+     "Views Legends"
+    ]
+   },
+   "Lighting Devices": {
+    "Lighting Switches": [
+     "Three Way",
+     "Single Pole",
+     "Four Way",
+     "Circuit Breaker",
+     "Dimmer",
+     "Door",
+     "Key Operated",
+     "Pilot Lighted",
+     "Low Voltage",
+     "Timer",
+     "Motion Sensor"
+    ]
+   },
+   "Title Blocks": {
+    "E1 30 x 42 Horizontal_Snowdon": [
+     "E1 30 x 42 Horizontal_Snowdon"
+    ],
+    "E1 30 x 42 Cover_Snowdon": [
+     "E1 30 x 42 Cover_Snowdon"
+    ]
+   }
+  }
+ },
+ "log_tail": []
+}
