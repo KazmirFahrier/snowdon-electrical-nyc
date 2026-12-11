@@ -365,6 +365,11 @@ for spec in S["views"]:
     if OTHER.Count:
         attempt("hide links", v.HideElements, OTHER)
     lvw = pick_link_view(spec["level"])
+    if lvw is None or lvw.Name != "SNW-E Underlay - " + spec["level"]:
+        # no clean background view for this level (E-102.4 needs the M1 one): the sample's own plan, with its tags
+        # and dimensions, is used instead. Step 5a must run again first (RVT-01).
+        LOG_ERR.append("link view %s: no SNW-E Underlay - %s in the link, run b5_underlay.py first; using %s"
+                       % (key, spec["level"], lvw.Name if lvw is not None else "none"))
     if lvw is not None:
         try:
             from Autodesk.Revit.DB import RevitLinkGraphicsSettings, LinkVisibility
