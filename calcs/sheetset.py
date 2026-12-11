@@ -613,10 +613,13 @@ ol_t(0.2, 4.9, "TYPICAL: EVERY FEEDER CARRIES AN INSULATED COPPER EQUIPMENT GROU
 # ---- feeder schedule (12" = 1'-0"): 3/32" text, load amps beside the conductor ampacity (215.2(A)(1))
 fs = dv("E-502.1 FEEDER SCHEDULE", 1, "FEEDER SCHEDULE")
 COLS = [("FEEDER", 1.3), ("FROM", 2.0), ("LOAD kVA", 1.1), ("LOAD A", 1.0), ("OCPD A", 1.0), ("SETS", 0.7),
-        ("PHASE COND. CU", 1.9), ("AMPACITY A", 1.3), ("EGC", 0.8), ("CONDUIT", 1.1), ("LENGTH FT", 1.2),
+        ("CONDUCTORS PER SET", 1.9), ("AMPACITY A", 1.3), ("EGC", 0.8), ("CONDUIT", 1.1), ("LENGTH FT", 1.2),
         ("VD %", 0.8), ("CUM VD %", 1.2), ("ISC kA", 0.9)]
 rows = [f for f in DES["feeders"]]
 rh = 0.28
+# Revit puts the top of a text note at its point (b5_views text() sets no vertical alignment). Text hung 0.07" below
+# a row's top line puts the 3/32" capitals in the middle of the 0.28" row, clear of both lines.
+TOP_GAP = 0.07
 W = sum(w for _, w in COLS)
 x = 0.0
 T(fs, 0, (len(rows) + 2) * rh * IN + 0.12 * IN, "FEEDER SCHEDULE (CALC-01: COPPER THHN/THWN-2 AT 75 C, VOLTAGE DROP AT "
@@ -626,7 +629,7 @@ top = (len(rows) + 1) * rh
 L(fs, 0, top * IN, W * IN, top * IN, "med")
 L(fs, 0, (top - rh) * IN, W * IN, (top - rh) * IN, "med")
 for name, w in COLS:
-    T(fs, (x + 0.06) * IN, (top - rh + 0.08) * IN, name, "3/32")
+    T(fs, (x + 0.06) * IN, (top - TOP_GAP) * IN, name, "3/32")
     x += w
 for i, f in enumerate(rows):
     y = top - rh * (i + 2)
@@ -637,18 +640,28 @@ for i, f in enumerate(rows):
             f"{f['vd_pct']:.2f}", f"{f['vd_total_feeder']:.2f}", f"{f['isc_a'] / 1000:.1f}"]
     x = 0.0
     for (name, w), v in zip(COLS, vals):
-        T(fs, (x + 0.06) * IN, (y + 0.08) * IN, v, "3/32")
+        T(fs, (x + 0.06) * IN, (y + rh - TOP_GAP) * IN, v, "3/32")
         x += w
     L(fs, 0, y * IN, W * IN, y * IN, "thin")
 x = 0.0
 for name, w in COLS + [("", 0)]:
     L(fs, x * IN, (top - rh * (len(rows) + 1)) * IN, x * IN, top * IN, "thin")
     x += w
-T(fs, 0, (top - rh * (len(rows) + 1) - 0.3) * IN,
-  f"ELEVATOR FEEDERS: LOAD A IS THE MOTOR FLA (88 A), NO NEUTRAL; CONDUCTORS AT 125 % (430.22), {DES['elev_fuse']} A CLASS J "
-  f"TIME-DELAY FUSES (TABLE 430.52, 175 % FLA). EVP: 16 TWO-POLE EV CIRCUITS ON A-B/B-C/C-A "
-  f"({'/'.join(str(n) for n in DES['evp']['pairs'])}); LOAD A = HEAVIEST LINE {DES['evp']['line_a']:.0f} A x 1.25 = "
-  f"{DES['evp']['load_a']:.0f} A (625.42). AMPACITY: TABLE 310.16, 75 C, TIMES PARALLEL SETS.", "3/32")
+# notes under the table, one text note per line, none longer than the first, so the view gets no wider
+for i, s in enumerate([
+        f"ELEVATOR FEEDERS: LOAD A IS THE MOTOR FLA (88 A), NO NEUTRAL; CONDUCTORS AT 125 % (430.22), {DES['elev_fuse']} A "
+        f"CLASS J TIME-DELAY FUSES (TABLE 430.52, 175 % FLA). EVP: 16 TWO-POLE EV CIRCUITS ON A-B/B-C/C-A "
+        f"({'/'.join(str(n) for n in DES['evp']['pairs'])}); LOAD A = HEAVIEST LINE {DES['evp']['line_a']:.0f} A x 1.25 = "
+        f"{DES['evp']['load_a']:.0f} A (625.42). AMPACITY: TABLE 310.16, 75 C, TIMES PARALLEL SETS.",
+        "CONDUCTORS PER SET: THE PHASE CONDUCTORS PLUS THE NEUTRAL WHERE ONE IS RUN; THE EGC IS IN ITS OWN COLUMN. "
+        "4# = 3 PHASES + N (3-PHASE 4-WIRE). 3# = 2 PHASES + N (120/208 V 1-PHASE 3-WIRE UNIT AND FACP FEEDERS), "
+        "OR 3 PHASES, NO NEUTRAL (ELEVATORS).",
+        f"CUM VD: FROM THE SERVICE. EVERY ROW, THE FACP TAP INCLUDED, STARTS WITH THE {DES['service_vd']:.2f} % DROP IN "
+        "THE SERVICE CONDUCTORS (E-501). EACH ROW ADDS ITS OWN VD TO ITS SOURCE'S CUM VD BEFORE ROUNDING, AS CALC-01 "
+        "DOES (FEEDERS, COLUMN Q).",
+        f"LP-EM: THE ELI-1 OUTPUT FEEDER, AT THE INVERTER'S FULL {FEED['LP-EM']['load_va'] / 1000:.0f} kVA OUTPUT. ITS "
+        "CUM VD AND ISC CARRY ON FROM THE ELI-1 INPUT FEEDER, AS WITH THE INVERTER IN BYPASS (THE WORST CASE)."]):
+    T(fs, 0, (top - rh * (len(rows) + 1) - 0.3 - 0.25 * i) * IN, s, "3/32")
 
 # ---- fire alarm riser (12" = 1'-0")
 fr = dv("E-301.2 FIRE ALARM RISER", 1, "FIRE ALARM RISER DIAGRAM")

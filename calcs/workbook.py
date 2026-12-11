@@ -288,8 +288,10 @@ for f in D.FEEDERS:
     up = fidx.get(f["from_"])
     if up:
         upstream = f"=Q{up}"
-    elif f["from_"] == "MSB":
-        upstream = round(D.SVC_VD, 3)
+    elif f["from_"] in ("MSB", "Service (line side)"):
+        # service-conductor drop, unrounded as design.py chains it (E-502 CUM VD); the fire-alarm tap is at the CT
+        # cabinet, at the end of the service conductors, so it starts there too
+        upstream = D.SVC_VD
     else:
         upstream = 0
     amps = f"=D{r}/(SQRT(3)*208)" if f["phase"] == "3" else f"=D{r}/208"
@@ -309,6 +311,8 @@ for f in D.FEEDERS:
                 f"=O{r}+P{r}", D.BRANCH_VD, f"=Q{r}+R{r}", f'=IF(S{r}<=5,"OK","CHECK")', amp_formula, chk, load,
                 f["note"]],
         inputs=(4, 6, 7, 8, 9, 10, 11))
+    if isinstance(upstream, float):
+        fd.cell(row=r, column=16).number_format = "0.000"       # the entered service drop, shown as 0.345
     r += 1
 
 # ------------------------------------------------------------------------------------------------
