@@ -128,7 +128,7 @@ def bod():
         w(f"- {c}")
     w("\n## 3. Utility service\n")
     w(f"Con Edison 120/208 V, 3-phase, 4-wire network service, entering the parking-level utility room P05. "
-      f"Calculated demand {S['service_va'] / 1000:.1f} kVA ({S['service_a']:.0f} A), so the service is "
+      f"Calculated demand {S['service_va'] / 1000:.1f} kVA ({S['service_a']:,.0f} A), so the service is "
       f"{S['service_ocpd']} A: main fused bolted-pressure switch with Class L fuses and shunt trip, {S['service_sets']} "
       f"sets of 4 x {S['service_size']} kcmil Cu, grounding electrode conductor {S['gec']} Cu (250.66), main bonding "
       f"jumper {MBJ:.0f} kcmil Cu (250.28(D)(1)). Arc energy reduction for fuses rated 1200 A and more (240.67): an "
@@ -216,7 +216,7 @@ def bod():
     w("| Generator (700.12(D)) | could also carry elevators and the booster pump | transfer switches in a 2-hour "
       "room apart from the service (BC 2702.1.7.1-2), generator room or roof enclosure, 6-hour fuel on site (BC "
       "2702.1.1) or a gas service; air permits; far larger cost for 6 kW of required load (emergency and standby "
-      "generators are excepted from LL154, Admin Code 28-506.1 exception 9) |")
+      "generators are excepted from LL154, Admin Code 28-506.1) |")
     w(f"\n**Chosen: central lighting inverter ELI-1 (6 kVA, 90 min) in L1 utility room 107**, fed from HDP through a "
       f"non-automatic input switch ({F['ELI-1']['ocpd']} A Class J fuse in HDP), serving emergency panel LP-EM. LP-EM "
       f"feeds the egress lighting for {SS.em_text()}; and the {SS.exit_text()} (BC 1013.1, 1013.5). Emergency load "

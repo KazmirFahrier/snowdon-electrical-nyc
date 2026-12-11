@@ -87,7 +87,8 @@ CAFE_STAIR = dict(number="101-ST", name="Cafe stair to mezzanine 200", base="L1 
                   x=(-54.2, -50.6), y=(20.6, 35.7), landing=((-57.67, -50.6), (35.7, 41.7)))
 # retail display track (C405.3.1 TRK, C405.3.2.2.1): runs along each store at these x, midway between the columns of
 # general luminaires, 3 ft clear of the walls (the longest clear piece of each line); heads evenly spaced on the runs
-TRACK_X = {"105": [-39.6, -30.2], "108": [18.6, 33.4], "109": [56.2]}
+# (the west run in 105 sits 6 in east of that line, clear of the 16K6 joist above it: COORD-01)
+TRACK_X = {"105": [-39.1, -30.2], "108": [18.6, 33.4], "109": [56.2]}
 TRACK_INSET = 3.0
 # each run is protected by a permanent current limiter rated at the heads' current (12 W at 0.9 power factor),
 # rounded up to 50 W; TRK is the limiters' wattage limit (Equation 4-9 TRK item 2)

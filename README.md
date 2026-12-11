@@ -21,23 +21,23 @@ schedules and schedules come out of a Revit 2027 model that was built entirely b
 
 | Item | Result |
 |---|---|
-| Service | Con Edison 120/208 V 3-phase 4-wire network, 2,500 A fused main, 837 kVA (2,322 A) calculated demand, under the 1,000 kVA DOB plan-review trigger |
+| Service | Con Edison 120/208 V 3-phase 4-wire network, 2,500 A fused main, 825 kVA (2,290 A) calculated demand; service capacity 922.9 kVA by NYC EC 110.2(C) (main, fire-alarm switch, PV and inverter ratings), under the 1,000 kVA DOB plan-review trigger |
 | Available fault current | 200 kA at the service (Con Edison EO-2080 network design value), 153.6 kA at the main switchboard by point-to-point |
 | Distribution | 38 panels and switchboards: main switchboard MSB, residential and commercial meter centers, house distribution switchboard HDP, house panels LP-H, MP-H and RP-H, 21 dwelling-unit panels, 7 tenant panels, EV panel, emergency lighting inverter ELI-1 and its panel LP-EM |
 | Dwelling units | 21 units, all electric (LL154), NEC 220.84 optional method |
 | EV charging | 4 Level 2 stations and 12 EV-capable spaces, 80 % of the 20 garage spaces (Local Law 55), on panel EVP sized on its heaviest line at 125 % (625.42): 413 A on a 450 A main |
-| Emergency | central lighting inverter (UL 924) on its own fused panel, selectively coordinated (700.32): corridors, stairs, lobby, the garage route to the exits, the electrical room, retail aisles and all 15 exterior exit doors; the egress spaces checked point by point on emergency power alone for 1 fc average, 0.1 fc minimum and 40:1 (BC 1008.3.5) |
-| Fire alarm | addressable FACP on a service-side tap; smoke detection at all 14 elevator landings, smoke/CO alarms in the units, CO detection with amber CO strobes in the commercial spaces (BC 915, 1 RCNY 915-01) |
-| Interior lighting power | 56 % of the NYCECC space-by-space allowance (8,170 W against 14,505 W); demand-response dimming for the 11,904 ft2 of office and retail (C405.2.8) |
+| Emergency | central lighting inverter (UL 924, 6 kVA, 90 min) feeding its own fusible panel, selectively coordinated (700.32): corridors, stairs, lobby, the garage route to the exits, the electrical room, retail aisles, the café and mezzanine dining with the stair between them, and all 16 exterior exit doors; the 11 egress spaces checked point by point on emergency power alone for 1 fc average, 0.1 fc minimum and 40:1 (BC 1008.3.5), and every emergency branch circuit checked for voltage drop |
+| Fire alarm | addressable FACP on a service-side tap with its own grounding electrode conductor (NYC EC 760.33(A)); smoke detection at all 14 elevator landings, photoelectric smoke/CO alarms listed to UL 217 8th edition and UL 2034 in the units, CO detection with amber CO strobes in the commercial spaces (BC 915, 1 RCNY 915-01) |
+| Interior lighting power | 59.6 % of the NYCECC allowance: 9,460 W, including 1,250 W of retail display track on current limiters (Eq 4-9), against 15,859 W (space-by-space plus the retail display allowance, C405.3.2.2.1); demand-response dimming for the 11,904 ft2 of office and retail (C405.2.8) |
 | Renewable energy | green roof and occupied terraces cover 87 % of the roof, so NYCECC C405.15.1 exception 2 applies: 322,505 kWh of off-site renewable energy (C405.15.2), net of a voluntary 10.3 kW DC array on the upper roofs |
-| Coordination | clash check in Revit against the linked structure, HVAC and plumbing: 97 hard clashes in the first run, 12 after the layout fixes and 37 coordination moves found by a search in the model, all at two luminaires in room 105, where the sample's own ducts, pipes and steel hang below the ceiling (RFIs in COORD-01); NEC 110.26 working space in P05 and dedicated space at all 38 panels clear |
+| Coordination | clash check in Revit against the linked structure, HVAC and plumbing: 97 hard clashes in the first run, 12 after the layout fixes and 38 coordination moves (plus one shifted track run) found by a search in the model, all at two luminaires in room 105, where the sample's own ducts, pipes and steel hang below the ceiling (RFIs in COORD-01); NEC 110.26 working space in P05 and dedicated space at all 38 panels clear |
 
 ## Revit model in numbers
 
 | Item | Count |
 |---|---|
-| Elements placed by script | 1,193 (407 luminaires, 213 devices and equipment connections, 48 lighting controls, 74 fire alarm devices, 38 panels, 413 schedule-only loads) |
-| Power circuits | 581, on 38 Revit panel schedules |
+| Elements placed by script | 1,318 (535 luminaires, 213 devices and equipment connections, 51 lighting controls, 74 fire alarm devices, 38 panels, 407 schedule-only loads) |
+| Power circuits | 585, on 38 Revit panel schedules |
 | Luminaire types | 12 in one parametric family: 11 lighting types, each with its own LM-63 photometric file, plus exit sign X |
 | Sheets | 24 (E-001 to E-701), exported to one PDF; E-401 and E-501 also to DWG |
 | Scripts | 18 Revit API scripts (Python 3 in Dynamo) and 18 calculation modules |
@@ -105,10 +105,20 @@ The `.rvt` files are not in this repository.
   breaker protects under 240.4(B) and never compared it with the load, so a 584 A meter-center feeder landed on two
   sets of 250 kcmil (510 A). The audit caught it; the routine now checks ampacity against the load first, and the
   feeder schedule prints load amps beside conductor ampacity.
-- **EV charging is a continuous load, and two-pole chargers do not balance.** 220.57 gives 7,200 VA per space and
-  625.42 makes it continuous. Sixteen two-pole circuits on a three-phase panel split 6/5/5 across the phase pairs, so
-  the heaviest line carries 330 A, not the 320 A a balanced calculation gives; at 125 % that is 413 A, and the EV
-  panel needs a 450 A main.
+- **EV charging is a continuous load, and two-pole chargers do not balance.** The design carries 7,200 VA per space,
+  above the 6,656 VA rating of a 32 A charger (220.14(A)); 7,200 VA is the 2023 NEC figure, which NYC has not adopted,
+  so it stays a design allowance and not a code citation. 625.42 makes the load continuous. Sixteen two-pole circuits
+  on a three-phase panel split 6/5/5 across the phase pairs at best, so the heaviest line carries 330 A, not the
+  320 A a balanced calculation gives; at 125 % that is 413 A on a 450 A main. Revit filled the slots in order and
+  landed 6/4/6: 360 A on the heaviest line, 450 A at 125 %, more than the feeder carries. The build script now moves
+  circuits in the panel schedule until the phase pairs match the calculation, and the panel check compares them.
+- **A threshold can be set by ratings, not load.** The DOB plan-review trigger (NYC EC 110.2) counts service
+  capacity: the rating of every service disconnect plus other sources such as the PV and lighting inverters, 923 kVA
+  here, not the 825 kVA demand. The margin is 77 kVA, and only a larger main, not more load, would cross it.
+- **Display lighting is lighting power.** Only display windows behind ceiling-height partitions are exempt; sales-floor
+  track counts under Equation 4-9 at the larger of its heads or 8 W per foot unless a current limiter caps it. A
+  limiter on each run holds the retail track at 1,250 W, and the extra retail allowance is the lesser of that and
+  Equation 4-10.
 - **Check what an exception is measured against.** The first pass compared the green roof with a floor area, got
   71 % and sized a 25 kW array for 1,430 ft2 of upper roofs. NYCECC C405.15.1 exception 2 is measured against the
   roof: green roof and occupied terraces are 87 % of it, so the building complies through off-site renewable energy
@@ -136,12 +146,12 @@ The `.rvt` files are not in this repository.
 ## Resume bullets
 
 - Designed the electrical systems of a mixed-use building (21 dwelling units, retail, restaurant, office, 20-space
-  garage) to the 2025 NYC Electrical Code: 2,500 A 120/208 V network service (837 kVA demand), 38 panels,
-  581 circuits, 200 kA fault-current study, voltage drop under 5 %, and fuse selectivity for the emergency system
+  garage) to the 2025 NYC Electrical Code: 2,500 A 120/208 V network service (825 kVA demand), 38 panels,
+  585 circuits, 200 kA fault-current study, voltage drop under 5 %, and fuse selectivity for the emergency system
   (700.32) and the elevators (620.62).
-- Built the Revit 2027 model by script with the Revit API in Python: 1,193 elements, 12 parametric luminaire types
+- Built the Revit 2027 model by script with the Revit API in Python: 1,318 elements, 12 parametric luminaire types
   with IES photometry, 38 panel schedules and a 24-sheet drawing set exported to PDF and DWG.
-- Calculated lighting point by point from LM-63 files and checked it against NYCECC: 56 % of the lighting power
+- Calculated lighting point by point from LM-63 files and checked it against NYCECC: 60 % of the lighting power
   allowance, demand-response controls, and egress lighting checked on emergency power alone for 1 fc average,
   0.1 fc minimum and 40:1 on a UL 924 central inverter.
 - Applied the NYC Building Code to fire alarm and CO detection (BC 907, 915 and 1 RCNY 915-01) and NYCECC C405.15

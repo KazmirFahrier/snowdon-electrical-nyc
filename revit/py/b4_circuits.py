@@ -62,8 +62,9 @@ for e in P["elements"]:
     if e["cat"] == "panel" and e["key"] in PL:
         PANEL[e["params"]["panel_name"]] = el(e["key"])
 
+PAIRS_ONLY = ARGS.get("pairs_only")
 # remove circuits from a previous run
-if not ARGS.get("keep"):
+if not ARGS.get("keep") and not PAIRS_ONLY:
     old = [x.Id for x in FilteredElementCollector(d).OfClass(ElectricalSystem)]
     t = tx("delete circuits")
     if old:
@@ -82,7 +83,7 @@ fails = []
 made = 0
 only = ARGS.get("panels")
 BATCH = 60
-for b in range(0, len(circuits), BATCH):
+for b in range(0, 0 if PAIRS_ONLY else len(circuits), BATCH):
     t = tx("circuits %d" % b)
     for c in circuits[b:b + BATCH]:
         if only and c["panel"] not in only:
@@ -118,7 +119,7 @@ LOG("circuits made", made, "failed", len(fails))
 # panel schedules
 sched = []
 t = tx("panel schedules")
-for name, p in PANEL.items():
+for name, p in ({} if PAIRS_ONLY else PANEL).items():
     try:
         v = PanelScheduleView.CreateInstanceView(d, p.Id)
         v.Name = "PS - " + name
@@ -136,7 +137,7 @@ def pair_of(slot):
 
 
 def slot_cells(v, nmax):
-    # slot number -> (row, column) of its first cell in the schedule body
+    # slot number -> the (row, column) cells of that slot in the schedule body
     body = v.GetTableData().GetSectionData(SectionType.Body)
     cell = {}
     for r in range(body.NumberOfRows):
@@ -145,8 +146,8 @@ def slot_cells(v, nmax):
                 n = v.GetSlotNumberByCell(r, col)
             except Exception:
                 continue
-            if n > 0 and n not in cell:
-                cell[n] = (r, col)
+            if n > 0:
+                cell.setdefault(n, []).append((r, col))
     if cell:
         return cell
     for n in range(1, nmax + 1):
@@ -158,7 +159,7 @@ def slot_cells(v, nmax):
             if isinstance(res, tuple) and len(res) >= 2:
                 rows, cols = list(res[-2] or []), list(res[-1] or [])
                 if rows and cols:
-                    cell[n] = (rows[0], cols[0])
+                    cell[n] = list(zip(rows, cols))
                     break
     return cell
 
@@ -184,17 +185,26 @@ def balance_pairs(v, target):
         under = [k for k in target if cnt.get(k, 0) < target[k]]
         if not over or not under:
             break
-        c = max([c for c in two if pair_of(c.StartSlot) == over[0]], key=lambda c: c.StartSlot)
         to = [n for n in sorted(cell) if pair_of(n) == under[0] and n not in used and n + 2 not in used
               and n + 2 <= top and n + 2 in cell]
-        if not to:
+        hit = None
+        for c in sorted([c for c in two if pair_of(c.StartSlot) == over[0]], key=lambda c: -c.StartSlot):
+            for n in sorted(to, key=lambda n: (n % 2 != c.StartSlot % 2, n)):      # same side of the panel first
+                pairs = [(a, b) for a in cell.get(c.StartSlot, []) for b in cell[n]]
+                for a, b in sorted(pairs, key=lambda ab: ab[0][1] != ab[1][1]):     # same column first
+                    if v.CanMoveSlotTo(a[0], a[1], b[0], b[1]):
+                        hit = (c, a, b)
+                        break
+                if hit:
+                    break
+            if hit:
+                break
+        if hit is None:
+            moves.append("no allowed move %s -> %s (free %s)" % (over[0], under[0], to[:6]))
             break
-        src, dst = cell[c.StartSlot], cell[to[0]]
-        if not v.CanMoveSlotTo(src[0], src[1], dst[0], dst[1]):
-            moves.append("cannot move %s" % c.StartSlot)
-            break
+        c, a, b = hit
         old = c.StartSlot
-        v.MoveSlotTo(src[0], src[1], dst[0], dst[1])
+        v.MoveSlotTo(a[0], a[1], b[0], b[1])
         d.Regenerate()
         used.difference_update(old + 2 * k for k in range(c.PolesNumber))
         used.update(c.StartSlot + 2 * k for k in range(c.PolesNumber))
@@ -231,7 +241,7 @@ for v in FilteredElementCollector(d).OfClass(PanelScheduleView):
     if v.IsTemplate:
         continue
     name = v.Name.replace("PS - ", "")
-    n = spares.get(name, 0)
+    n = 0 if PAIRS_ONLY else spares.get(name, 0)
     if not n:
         continue
     body = v.GetTableData().GetSectionData(SectionType.Body)

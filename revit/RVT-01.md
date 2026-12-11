@@ -10,8 +10,8 @@ Portfolio study - not for construction.
 | Electrical model | `SNW-E.rvt`, started from Autodesk's Electrical-Default template (not in this repository) |
 | Links | Snowdon Towers sample architecture, structure, HVAC and plumbing, origin to origin |
 | Levels | 11 of the architectural model's 18 levels, copied into the electrical model (the five parapet levels and roofs R1 and R3 are left out) |
-| Elements placed by script | 1,193: 407 luminaires (34 exit signs and the exterior lights included), 213 devices and connections, 48 lighting controls, 74 fire alarm devices, 38 panels and switchboards, plus 413 loads that appear only on panel schedules |
-| Circuits | 581 power circuits on 38 panels, created through the API; the panel schedules are Revit panel schedule views of those circuits. Each panel's mains type, main device rating, short-circuit rating, mounting, enclosure and schedule notes are written to its built-in parameters, and each breaker gets the smallest standard frame at or above its trip (fused switches on the MSB and HDP) |
+| Elements placed by script | 1,318: 535 luminaires (36 exit signs, 83 retail track heads, 42 stair luminaires and the exterior lights included), 213 devices and connections, 51 lighting controls, 74 fire alarm devices, 38 panels and switchboards, plus 407 loads that appear only on panel schedules |
+| Circuits | 585 power circuits on 38 panels, created through the API; the panel schedules are Revit panel schedule views of those circuits. Each panel's mains type, main device rating, short-circuit rating, mounting, enclosure and schedule notes are written to its built-in parameters, and each breaker gets the smallest standard frame at or above its trip (fused switches on the MSB and HDP) |
 | Views | 16 floor plans, 6 drafting views (legend, one-line, feeder schedule, fire alarm riser, grounding riser, mounting heights), 3 schedules, 38 panel schedules |
 | Sheets | 24: E-001 to E-701 on a 30 x 42 title block, panel schedules on E-601 to E-610 |
 

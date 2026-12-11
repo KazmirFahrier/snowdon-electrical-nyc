@@ -1,7 +1,7 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b3_place.py",
- "seconds": 11.75,
+ "seconds": 14.53,
  "result": {
   "distribution": [
    "120/208 1PH 3W",
@@ -19,7 +19,7 @@
    "SNW Meter Center MC-C (1 types)",
    "SNW Meter Center MC-R (1 types)",
    "SNW Panelboard 1PH (1 types)",
-   "SNW Panelboard 3PH (1 types)",
+   "SNW Panelboard 3PH (2 types)",
    "SNW Switchboard MSB (1 types)",
    "SNW Wiring Device (4 types)"
   ],
@@ -55,13 +55,13 @@
    "Transformer",
    "X-Ray"
   ],
-  "placed": 1193,
+  "placed": 1318,
   "missing_symbols": {},
   "errors": [],
   "n_errors": 0
  },
  "log_tail": [
-  "deleted 1193 previous elements",
+  "deleted 1318 previous elements",
   "saved"
  ]
 }

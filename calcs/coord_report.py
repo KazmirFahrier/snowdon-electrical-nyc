@@ -21,6 +21,8 @@ CAT = {"luminaire": "Luminaire", "panel": "Panel / switchboard", "device": "Wiri
 FIRST_RUN = 97          # hard clashes in the first run, before the electrical layout was corrected (audit log 15)
 SECOND_RUN = 74         # after the layout corrections, before the coordination moves (audit log 28)
 THIRD_RUN = (21, 32)    # clashes and moves after the first round of coordination moves (audit log 28)
+FOURTH_RUN = (12, 37)   # after the second round and the L2 corridor ceiling (audit log 28)
+FIFTH_RUN = 17          # once the retail track heads and the stair luminaires were modeled (audit log 35)
 P05 = {"MSB", "MC-R", "MC-C", "HDP", "LP-H", "MP-H"}
 
 
@@ -92,14 +94,17 @@ w("For every element that still clashes, the script also looks for the nearest p
   "in `data/nudges.json`, the layout scripts apply them (so the lighting calculations in LTG-01 use the moved "
   "positions), and the model is rebuilt and checked again.")
 w("")
-n_l = sum(1 for k in NUDGE if k.startswith(("ltg:", "unit_ltg:")))
+n_l = sum(1 for k in NUDGE if k.startswith(("ltg:", "unit_ltg:", "trk:", "stair:")))
 n_p = sum(1 for k in NUDGE if k.startswith("panel:"))
 n_w = len(NUDGE) - n_l - n_p
 w(f"Elements checked: {C['checked']}. Hard clashes: {FIRST_RUN} in the first run; {SECOND_RUN} after the electrical "
   f"layout was corrected (audit log, item 15); {THIRD_RUN[0]} after the first round of coordination moves "
-  f"({THIRD_RUN[1]} moves); {len(cl)} after the second round and the L2 corridor ceiling held at 8.5 ft under the "
-  f"joists ({len(NUDGE)} moves in all: {n_l} luminaires, {n_w} wall-mounted items and devices, {n_p} panels; audit "
-  f"log, item 28). Dedicated spaces checked: {len(z_p05) // 2 + len(z_other)}.")
+  f"({THIRD_RUN[1]} moves); {FOURTH_RUN[0]} after the second round and the L2 corridor ceiling held at 8.5 ft under "
+  f"the joists ({FOURTH_RUN[1]} moves; audit log, item 28); {FIFTH_RUN} once the retail track heads and the stair "
+  f"luminaires were modeled, and {len(cl)} after the west track run in 105 moved 6 in east, clear of a joist, and one "
+  f"head slid 6 in along its track ({len(NUDGE)} moves in all: {n_l} luminaires, {n_w} wall-mounted items and "
+  f"devices, {n_p} panels, plus the track run; audit log, item 35). Dedicated spaces checked: "
+  f"{len(z_p05) // 2 + len(z_other)}.")
 w("")
 w("## Hard clashes by element and linked category")
 w("")

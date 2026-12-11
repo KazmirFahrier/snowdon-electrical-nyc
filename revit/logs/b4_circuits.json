@@ -1,15 +1,23 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b4_circuits.py",
- "seconds": 34.09,
+ "seconds": 34.33,
  "result": {
-  "circuits": 581,
+  "evp_moves": [
+   "34,36 30->34"
+  ],
+  "evp_pairs": {
+   "AB": 6,
+   "CA": 5,
+   "BC": 5
+  },
+  "circuits": 585,
   "failed": 0,
   "fails": [],
   "schedules": 38
  },
  "log_tail": [
-  "circuits made 581 failed 0",
+  "circuits made 585 failed 0",
   "spares MP-H 0 of 1"
  ]
 }
