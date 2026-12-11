@@ -72,4 +72,9 @@ d.SaveAs(OUT, o)
 RESULT["template"] = OUT
 RESULT["view_templates"] = sorted(v.Name for v in FilteredElementCollector(d).OfClass(View) if v.IsTemplate and v.Name.startswith("SNW"))
 # Revit keeps the file it saved to open and locked: move the open document to a working copy so the .rte can be copied
-d.SaveAs(WORK.replace(".rvt", "-open.rte"), o)
+# (closing the copy a previous run left open, which still holds that path)
+OPEN = WORK.replace(".rvt", "-open.rte")
+for x in list(app.Documents):
+    if x.PathName and x.PathName.lower() == OPEN.lower():
+        x.Close(False)
+d.SaveAs(OPEN, o)

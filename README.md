@@ -52,7 +52,7 @@ schedules and schedules come out of a Revit 2027 model that was built entirely b
 | `lighting/` | LTG-01 lighting report, illuminance figures, LM-63 photometric files written for this study |
 | `coordination/` | COORD-01 interference and NEC 110.26 report with its issue log |
 | `specs/` | SPEC-01 basis of design and sections 26 05 19, 26 24 16, 26 51 00 |
-| `qa/` | QA-01 checklist, submittal review and mock RFI; the model-against-CALC-01 panel check |
+| `qa/` | QA-01 checklist, submittal review and mock RFI; the model-against-CALC-01 panel check; the final sheet review and its status |
 | `revit/` | RVT-01 model notes, the families, the shared parameter file, the Revit API build scripts and the VM-side runner |
 | `data/` | room, level and equipment data exported from the sample models, and the design outputs |
 | `docs/` | audit log, research notes, screenshots |
@@ -132,7 +132,7 @@ The `.rvt` files are not in this repository.
   units have loft stories. Checks that run per story (a smoke detector in each elevator lobby, a smoke alarm on each
   story of a unit) have to run on each of those levels, or devices land on the wrong one.
 - **Revit panel schedules are not a load calculation.** They total connected load at 100 %, so the main switchboard
-  schedule shows 1.29 MVA on a service sized for 837 kVA of demand. The demand calculation stays in CALC-01, and a
+  schedule shows 1.29 MVA on a service sized for 825 kVA of demand. The demand calculation stays in CALC-01, and a
   note on E-601 says which number is which.
 - **Linked sample models bring their annotations.** Showing the architecture "by linked view" carried the sample's
   tags, reference planes and named layout grids onto every plan. Clean background views made inside the link, plus

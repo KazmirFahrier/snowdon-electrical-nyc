@@ -1,7 +1,7 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b5_sheets.py",
- "seconds": 55.6,
+ "seconds": 43.01,
  "result": {
   "titleblock_in": [
    -0.01,
@@ -11,15 +11,15 @@
   ],
   "fixture_schedule_in": [
    1.72,
-   22.97,
+   22.73,
    12.08,
    28.2
   ],
   "equipment_schedule_in": [
    1.72,
-   10.18,
+   9.94,
    10.88,
-   22.47
+   22.23
   ],
   "sheets": [
    "E-001",

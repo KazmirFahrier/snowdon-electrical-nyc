@@ -5,6 +5,7 @@
 "ckt": "1",
 "name": "Feeder MC-R",
 "poles": 3,
+"rating": 800.0,
 "va": 795162.1,
 "elements": 1
 },
@@ -13,7 +14,8 @@
 "ckt": "2",
 "name": "Feeder MC-C",
 "poles": 3,
-"va": 224341.8,
+"rating": 700.0,
+"va": 224027.1,
 "elements": 1
 },
 {
@@ -21,7 +23,8 @@
 "ckt": "3",
 "name": "Feeder HDP",
 "poles": 3,
-"va": 274601.6,
+"rating": 1000.0,
+"va": 273345.4,
 "elements": 1
 },
 {
@@ -29,6 +32,7 @@
 "ckt": "1",
 "name": "Unit 202 panel U-202",
 "poles": 2,
+"rating": 125.0,
 "va": 38672.0,
 "elements": 1
 },
@@ -37,6 +41,7 @@
 "ckt": "2",
 "name": "Unit 203 panel U-203",
 "poles": 2,
+"rating": 110.0,
 "va": 36370.0,
 "elements": 1
 },
@@ -45,6 +50,7 @@
 "ckt": "3",
 "name": "Unit 204 panel U-204",
 "poles": 2,
+"rating": 125.0,
 "va": 38688.0,
 "elements": 1
 },
@@ -53,6 +59,7 @@
 "ckt": "4",
 "name": "Unit 205 panel U-205",
 "poles": 2,
+"rating": 125.0,
 "va": 39910.0,
 "elements": 1
 },
@@ -61,6 +68,7 @@
 "ckt": "5",
 "name": "Unit 303 panel U-303",
 "poles": 2,
+"rating": 125.0,
 "va": 38672.0,
 "elements": 1
 },
@@ -69,6 +77,7 @@
 "ckt": "6",
 "name": "Unit 304 panel U-304",
 "poles": 2,
+"rating": 110.0,
 "va": 36370.0,
 "elements": 1
 },
@@ -77,6 +86,7 @@
 "ckt": "7",
 "name": "Unit 306 panel U-306",
 "poles": 2,
+"rating": 125.0,
 "va": 40946.0,
 "elements": 1
 },
@@ -85,6 +95,7 @@
 "ckt": "8",
 "name": "Unit 307 panel U-307",
 "poles": 2,
+"rating": 125.0,
 "va": 39910.0,
 "elements": 1
 },
@@ -93,6 +104,7 @@
 "ckt": "9",
 "name": "Unit 308 panel U-308",
 "poles": 2,
+"rating": 110.0,
 "va": 36360.0,
 "elements": 1
 },
@@ -101,6 +113,7 @@
 "ckt": "10",
 "name": "Unit 309 panel U-309",
 "poles": 2,
+"rating": 125.0,
 "va": 37526.0,
 "elements": 1
 },
@@ -109,6 +122,7 @@
 "ckt": "11",
 "name": "Unit 403 panel U-403",
 "poles": 2,
+"rating": 125.0,
 "va": 36458.1,
 "elements": 1
 },
@@ -117,6 +131,7 @@
 "ckt": "12",
 "name": "Unit 404 panel U-404",
 "poles": 2,
+"rating": 110.0,
 "va": 35206.0,
 "elements": 1
 },
@@ -125,6 +140,7 @@
 "ckt": "13",
 "name": "Unit 405 panel U-405",
 "poles": 2,
+"rating": 150.0,
 "va": 39224.0,
 "elements": 1
 },
@@ -133,6 +149,7 @@
 "ckt": "14",
 "name": "Unit 406 panel U-406",
 "poles": 2,
+"rating": 125.0,
 "va": 36368.0,
 "elements": 1
 },
@@ -141,6 +158,7 @@
 "ckt": "15",
 "name": "Unit 407 panel U-407",
 "poles": 2,
+"rating": 125.0,
 "va": 38674.1,
 "elements": 1
 },
@@ -149,6 +167,7 @@
 "ckt": "16",
 "name": "Unit 408 panel U-408",
 "poles": 2,
+"rating": 125.0,
 "va": 37836.1,
 "elements": 1
 },
@@ -157,6 +176,7 @@
 "ckt": "17",
 "name": "Unit 409 panel U-409",
 "poles": 2,
+"rating": 110.0,
 "va": 35368.0,
 "elements": 1
 },
@@ -165,6 +185,7 @@
 "ckt": "18",
 "name": "Unit 410 panel U-410",
 "poles": 2,
+"rating": 125.0,
 "va": 36584.0,
 "elements": 1
 },
@@ -173,6 +194,7 @@
 "ckt": "19",
 "name": "Unit 504 panel U-504",
 "poles": 2,
+"rating": 110.0,
 "va": 36370.0,
 "elements": 1
 },
@@ -181,6 +203,7 @@
 "ckt": "20",
 "name": "Unit 506 panel U-506",
 "poles": 2,
+"rating": 125.0,
 "va": 39910.0,
 "elements": 1
 },
@@ -189,6 +212,7 @@
 "ckt": "21",
 "name": "Unit 507 panel U-507",
 "poles": 2,
+"rating": 125.0,
 "va": 39740.0,
 "elements": 1
 },
@@ -197,7 +221,8 @@
 "ckt": "1",
 "name": "Retail tenant panel RP-105",
 "poles": 3,
-"va": 13178.7,
+"rating": 50.0,
+"va": 13148.8,
 "elements": 1
 },
 {
@@ -205,7 +230,8 @@
 "ckt": "2",
 "name": "Retail tenant panel RP-108",
 "poles": 3,
-"va": 19334.3,
+"rating": 80.0,
+"va": 19287.1,
 "elements": 1
 },
 {
@@ -213,7 +239,8 @@
 "ckt": "3",
 "name": "Retail tenant panel RP-109",
 "poles": 3,
-"va": 11537.0,
+"rating": 45.0,
+"va": 11514.6,
 "elements": 1
 },
 {
@@ -221,6 +248,7 @@
 "ckt": "4",
 "name": "Office tenant panel OP-301",
 "poles": 3,
+"rating": 80.0,
 "va": 20269.9,
 "elements": 1
 },
@@ -229,6 +257,7 @@
 "ckt": "5",
 "name": "Office tenant panel OP-401",
 "poles": 3,
+"rating": 70.0,
 "va": 18924.5,
 "elements": 1
 },
@@ -237,6 +266,7 @@
 "ckt": "6",
 "name": "Office tenant panel OP-501",
 "poles": 3,
+"rating": 70.0,
 "va": 18923.8,
 "elements": 1
 },
@@ -245,7 +275,8 @@
 "ckt": "7",
 "name": "Restaurant tenant panel KP-101",
 "poles": 3,
-"va": 122181.5,
+"rating": 300.0,
+"va": 121972.2,
 "elements": 1
 },
 {
@@ -253,6 +284,7 @@
 "ckt": "1",
 "name": "Panel EVP",
 "poles": 3,
+"rating": 450.0,
 "va": 115200.0,
 "elements": 1
 },
@@ -261,7 +293,8 @@
 "ckt": "2",
 "name": "Panel LP-H",
 "poles": 3,
-"va": 26604.7,
+"rating": 80.0,
+"va": 25165.0,
 "elements": 1
 },
 {
@@ -269,6 +302,7 @@
 "ckt": "3",
 "name": "Panel MP-H",
 "poles": 3,
+"rating": 150.0,
 "va": 44452.0,
 "elements": 1
 },
@@ -277,6 +311,7 @@
 "ckt": "4",
 "name": "Panel RP-H",
 "poles": 3,
+"rating": 70.0,
 "va": 21360.0,
 "elements": 1
 },
@@ -285,7 +320,8 @@
 "ckt": "5",
 "name": "Panel ELI-1",
 "poles": 3,
-"va": 3806.5,
+"rating": 30.0,
+"va": 4174.4,
 "elements": 1
 },
 {
@@ -293,7 +329,8 @@
 "ckt": "1,3,5",
 "name": "Emergency lighting panel LP-EM (inverter output)",
 "poles": 3,
-"va": 3806.5,
+"rating": 30.0,
+"va": 4174.4,
 "elements": 1
 },
 {
@@ -301,6 +338,7 @@
 "ckt": "6",
 "name": "PV inverter INV-1, 10 kW (source, 705.12(B)(3)(2))",
 "poles": 3,
+"rating": 35.0,
 "va": 0.0,
 "elements": 1
 },
@@ -309,6 +347,7 @@
 "ckt": "7",
 "name": "Elevator 1 hydraulic pump, 30 hp, via fused disconnect",
 "poles": 3,
+"rating": 175.0,
 "va": 31703.0,
 "elements": 1
 },
@@ -317,6 +356,7 @@
 "ckt": "8",
 "name": "Elevator 2 hydraulic pump, 30 hp, via fused disconnect",
 "poles": 3,
+"rating": 175.0,
 "va": 31703.0,
 "elements": 1
 },
@@ -325,6 +365,7 @@
 "ckt": "1",
 "name": "Lighting P02 Machine RM",
 "poles": 1,
+"rating": 20.0,
 "va": 57.8,
 "elements": 2
 },
@@ -333,6 +374,7 @@
 "ckt": "2",
 "name": "Lighting P03 Machine RM",
 "poles": 1,
+"rating": 20.0,
 "va": 57.8,
 "elements": 2
 },
@@ -341,6 +383,7 @@
 "ckt": "3",
 "name": "Lighting P04 Storage",
 "poles": 1,
+"rating": 20.0,
 "va": 28.9,
 "elements": 1
 },
@@ -349,6 +392,7 @@
 "ckt": "4",
 "name": "Lighting 107 Utility",
 "poles": 1,
+"rating": 20.0,
 "va": 115.6,
 "elements": 4
 },
@@ -357,6 +401,7 @@
 "ckt": "5",
 "name": "Exterior: Pocket park 104 (plaza)",
 "poles": 1,
+"rating": 20.0,
 "va": 146.7,
 "elements": 12
 },
@@ -365,6 +410,7 @@
 "ckt": "6",
 "name": "Exterior: Green roof hardscape R100 (plaza)",
 "poles": 1,
+"rating": 20.0,
 "va": 305.6,
 "elements": 25
 },
@@ -373,6 +419,7 @@
 "ckt": "7",
 "name": "Exterior: Outdoor covered dining 103",
 "poles": 1,
+"rating": 20.0,
 "va": 155.6,
 "elements": 10
 },
@@ -381,6 +428,7 @@
 "ckt": "8",
 "name": "Exterior: Bandstand R101 (canopy)",
 "poles": 1,
+"rating": 20.0,
 "va": 155.6,
 "elements": 10
 },
@@ -389,6 +437,7 @@
 "ckt": "9",
 "name": "GFCI receptacles P01 (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -397,6 +446,7 @@
 "ckt": "10",
 "name": "GFCI receptacles P01 (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 900.0,
 "elements": 5
 },
@@ -405,6 +455,7 @@
 "ckt": "11",
 "name": "Telecom room: equipment racks, BDA head end",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -413,6 +464,7 @@
 "ckt": "12",
 "name": "Access control and intercom power supplies",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -421,15 +473,17 @@
 "ckt": "13",
 "name": "Elevator 1 car lights, fan and car-top receptacle",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
 {
 "panel": "LP-H",
 "ckt": "14",
-"name": "Elevator 1 machine room P02 lighting and receptacle",
+"name": "Elevator 1 machine room P02 GFCI receptacle",
 "poles": 1,
-"va": 900.0,
+"rating": 20.0,
+"va": 180.0,
 "elements": 1
 },
 {
@@ -437,6 +491,7 @@
 "ckt": "15",
 "name": "Elevator 1 pit lighting and receptacle",
 "poles": 1,
+"rating": 20.0,
 "va": 900.0,
 "elements": 1
 },
@@ -445,15 +500,17 @@
 "ckt": "16",
 "name": "Elevator 2 car lights, fan and car-top receptacle",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
 {
 "panel": "LP-H",
 "ckt": "17",
-"name": "Elevator 2 machine room P03 lighting and receptacle",
+"name": "Elevator 2 machine room P03 GFCI receptacle",
 "poles": 1,
-"va": 900.0,
+"rating": 20.0,
+"va": 180.0,
 "elements": 1
 },
 {
@@ -461,6 +518,7 @@
 "ckt": "18",
 "name": "Elevator 2 pit lighting and receptacle",
 "poles": 1,
+"rating": 20.0,
 "va": 900.0,
 "elements": 1
 },
@@ -469,6 +527,7 @@
 "ckt": "19,21",
 "name": "Elevator machine room ductless cooling MR-1",
 "poles": 2,
+"rating": 20.0,
 "va": 2400.0,
 "elements": 1
 },
@@ -477,6 +536,7 @@
 "ckt": "20,22",
 "name": "Elevator machine room ductless cooling MR-2",
 "poles": 2,
+"rating": 20.0,
 "va": 2400.0,
 "elements": 1
 },
@@ -485,6 +545,7 @@
 "ckt": "23",
 "name": "House receptacles: corridors and roof service (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -493,6 +554,7 @@
 "ckt": "24",
 "name": "House receptacles: corridors and roof service (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -501,6 +563,7 @@
 "ckt": "25",
 "name": "House receptacles: corridors and roof service (3)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -509,6 +572,7 @@
 "ckt": "26",
 "name": "House receptacles: corridors and roof service (4)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -517,6 +581,7 @@
 "ckt": "27",
 "name": "House receptacles: corridors and roof service (5)",
 "poles": 1,
+"rating": 20.0,
 "va": 900.0,
 "elements": 1
 },
@@ -525,6 +590,7 @@
 "ckt": "28",
 "name": "Roof bandstand receptacles (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 540.0,
 "elements": 1
 },
@@ -533,6 +599,7 @@
 "ckt": "29",
 "name": "Roof bandstand receptacles (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 540.0,
 "elements": 1
 },
@@ -541,6 +608,7 @@
 "ckt": "30,32",
 "name": "Roof bandstand event power",
 "poles": 2,
+"rating": 30.0,
 "va": 3600.0,
 "elements": 1
 },
@@ -549,6 +617,7 @@
 "ckt": "1,3,5",
 "name": "Garage exhaust fan EF-1",
 "poles": 3,
+"rating": 30.0,
 "va": 6016.0,
 "elements": 1
 },
@@ -557,6 +626,7 @@
 "ckt": "2,4,6",
 "name": "Garage exhaust fan EF-2",
 "poles": 3,
+"rating": 30.0,
 "va": 6016.0,
 "elements": 1
 },
@@ -565,6 +635,7 @@
 "ckt": "7,9,11",
 "name": "Domestic water booster pump set (duplex, 7.5 hp each)",
 "poles": 3,
+"rating": 60.0,
 "va": 8718.0,
 "elements": 1
 },
@@ -573,6 +644,7 @@
 "ckt": "8,10,12",
 "name": "Sump / ejector pump control panel (duplex, 2 hp each)",
 "poles": 3,
+"rating": 20.0,
 "va": 2702.0,
 "elements": 1
 },
@@ -581,6 +653,7 @@
 "ckt": "13,15,17",
 "name": "Corridor make-up air ERV",
 "poles": 3,
+"rating": 15.0,
 "va": 3000.0,
 "elements": 1
 },
@@ -589,6 +662,7 @@
 "ckt": "14,16",
 "name": "Unit heater UH-1, 3 kW (stairs, vestibules)",
 "poles": 2,
+"rating": 20.0,
 "va": 3000.0,
 "elements": 1
 },
@@ -597,6 +671,7 @@
 "ckt": "18,20",
 "name": "Unit heater UH-2, 3 kW (stairs, vestibules)",
 "poles": 2,
+"rating": 20.0,
 "va": 3000.0,
 "elements": 1
 },
@@ -605,6 +680,7 @@
 "ckt": "19,21",
 "name": "Unit heater UH-3, 3 kW (stairs, vestibules)",
 "poles": 2,
+"rating": 20.0,
 "va": 3000.0,
 "elements": 1
 },
@@ -613,6 +689,7 @@
 "ckt": "22,24",
 "name": "Unit heater UH-4, 3 kW (stairs, vestibules)",
 "poles": 2,
+"rating": 20.0,
 "va": 3000.0,
 "elements": 1
 },
@@ -621,6 +698,7 @@
 "ckt": "23,25",
 "name": "Unit heater UH-5, 3 kW (stairs, vestibules)",
 "poles": 2,
+"rating": 20.0,
 "va": 3000.0,
 "elements": 1
 },
@@ -629,6 +707,7 @@
 "ckt": "26,28",
 "name": "Unit heater UH-6, 3 kW (stairs, vestibules)",
 "poles": 2,
+"rating": 20.0,
 "va": 3000.0,
 "elements": 1
 },
@@ -637,6 +716,7 @@
 "ckt": "1,3",
 "name": "EV-capable space P06",
 "poles": 2,
+"rating": 40.0,
 "va": 7200.0,
 "elements": 1
 },
@@ -645,6 +725,7 @@
 "ckt": "2,4",
 "name": "EV-capable space P11",
 "poles": 2,
+"rating": 40.0,
 "va": 7200.0,
 "elements": 1
 },
@@ -653,6 +734,7 @@
 "ckt": "5,7",
 "name": "EV-capable space P05",
 "poles": 2,
+"rating": 40.0,
 "va": 7200.0,
 "elements": 1
 },
@@ -661,6 +743,7 @@
 "ckt": "6,8",
 "name": "EV-capable space P12",
 "poles": 2,
+"rating": 40.0,
 "va": 7200.0,
 "elements": 1
 },
@@ -669,6 +752,7 @@
 "ckt": "9,11",
 "name": "EV-capable space P13",
 "poles": 2,
+"rating": 40.0,
 "va": 7200.0,
 "elements": 1
 },
@@ -677,6 +761,7 @@
 "ckt": "10,12",
 "name": "EV-capable space P04",
 "poles": 2,
+"rating": 40.0,
 "va": 7200.0,
 "elements": 1
 },
@@ -685,6 +770,7 @@
 "ckt": "13,15",
 "name": "EV-capable space P03",
 "poles": 2,
+"rating": 40.0,
 "va": 7200.0,
 "elements": 1
 },
@@ -693,6 +779,7 @@
 "ckt": "14,16",
 "name": "EV-capable space P14",
 "poles": 2,
+"rating": 40.0,
 "va": 7200.0,
 "elements": 1
 },
@@ -701,6 +788,7 @@
 "ckt": "17,19",
 "name": "EV-capable space P15",
 "poles": 2,
+"rating": 40.0,
 "va": 7200.0,
 "elements": 1
 },
@@ -709,6 +797,7 @@
 "ckt": "18,20",
 "name": "EV-capable space P16",
 "poles": 2,
+"rating": 40.0,
 "va": 7200.0,
 "elements": 1
 },
@@ -717,6 +806,7 @@
 "ckt": "21,23",
 "name": "EV-capable space P02",
 "poles": 2,
+"rating": 40.0,
 "va": 7200.0,
 "elements": 1
 },
@@ -725,6 +815,7 @@
 "ckt": "22,24",
 "name": "EV-capable space P17",
 "poles": 2,
+"rating": 40.0,
 "va": 7200.0,
 "elements": 1
 },
@@ -733,6 +824,7 @@
 "ckt": "25,27",
 "name": "EVSE P10",
 "poles": 2,
+"rating": 40.0,
 "va": 7200.0,
 "elements": 1
 },
@@ -741,6 +833,7 @@
 "ckt": "26,28",
 "name": "EVSE P09",
 "poles": 2,
+"rating": 40.0,
 "va": 7200.0,
 "elements": 1
 },
@@ -749,14 +842,16 @@
 "ckt": "29,31",
 "name": "EVSE P08",
 "poles": 2,
+"rating": 40.0,
 "va": 7200.0,
 "elements": 1
 },
 {
 "panel": "EVP",
-"ckt": "30,32",
+"ckt": "34,36",
 "name": "EVSE P07",
 "poles": 2,
+"rating": 40.0,
 "va": 7200.0,
 "elements": 1
 },
@@ -765,6 +860,7 @@
 "ckt": "1,3,5",
 "name": "Common-area VRF heat pump HP-C1, 6 ton",
 "poles": 3,
+"rating": 60.0,
 "va": 10500.0,
 "elements": 1
 },
@@ -773,6 +869,7 @@
 "ckt": "2,4,6",
 "name": "Common-area VRF heat pump HP-C2, 6 ton",
 "poles": 3,
+"rating": 60.0,
 "va": 10500.0,
 "elements": 1
 },
@@ -781,6 +878,7 @@
 "ckt": "7",
 "name": "Roof service receptacles (GFCI, 210.63)",
 "poles": 1,
+"rating": 20.0,
 "va": 360.0,
 "elements": 1
 },
@@ -789,22 +887,25 @@
 "ckt": "1",
 "name": "Lighting P01 Parking Garage (1)",
 "poles": 1,
-"va": 1182.2,
-"elements": 28
+"rating": 15.0,
+"va": 633.3,
+"elements": 15
 },
 {
 "panel": "LP-EM",
 "ckt": "2",
 "name": "Lighting P01 Parking Garage (2)",
 "poles": 1,
-"va": 84.4,
-"elements": 2
+"rating": 15.0,
+"va": 633.3,
+"elements": 15
 },
 {
 "panel": "LP-EM",
 "ckt": "3",
 "name": "Lighting P05 Utility",
 "poles": 1,
+"rating": 15.0,
 "va": 202.2,
 "elements": 7
 },
@@ -813,6 +914,7 @@
 "ckt": "4",
 "name": "Lighting 106 Residential Lobby",
 "poles": 1,
+"rating": 15.0,
 "va": 168.9,
 "elements": 8
 },
@@ -821,78 +923,205 @@
 "ckt": "5",
 "name": "Lighting 108 Commercial/Retail (egress)",
 "poles": 1,
+"rating": 15.0,
 "va": 340.0,
 "elements": 9
 },
 {
 "panel": "LP-EM",
 "ckt": "6",
-"name": "Lighting 201 Corridor",
+"name": "Lighting 101 Caf\u00e9 (egress)",
 "poles": 1,
-"va": 177.8,
-"elements": 8
+"rating": 15.0,
+"va": 105.6,
+"elements": 5
 },
 {
 "panel": "LP-EM",
 "ckt": "7",
-"name": "Lighting 302 Corridor",
+"name": "Lighting 200 Mezzanine Dining (egress)",
 "poles": 1,
-"va": 133.3,
+"rating": 15.0,
+"va": 126.7,
 "elements": 6
 },
 {
 "panel": "LP-EM",
 "ckt": "8",
-"name": "Lighting 402 Corridor",
+"name": "Lighting 201 Corridor",
 "poles": 1,
+"rating": 15.0,
 "va": 177.8,
 "elements": 8
 },
 {
 "panel": "LP-EM",
 "ckt": "9",
-"name": "Lighting 502 Corridor",
+"name": "Lighting 302 Corridor",
 "poles": 1,
+"rating": 15.0,
+"va": 133.3,
+"elements": 6
+},
+{
+"panel": "LP-EM",
+"ckt": "10",
+"name": "Lighting 402 Corridor",
+"poles": 1,
+"rating": 15.0,
 "va": 177.8,
 "elements": 8
 },
 {
 "panel": "LP-EM",
-"ckt": "10",
-"name": "Stair S1 lighting, all landings (typical-floor reference)",
-"poles": 1,
-"va": 311.0,
-"elements": 1
-},
-{
-"panel": "LP-EM",
 "ckt": "11",
-"name": "Stair S2 lighting, all landings (typical-floor reference)",
+"name": "Lighting 502 Corridor",
 "poles": 1,
-"va": 311.0,
-"elements": 1
+"rating": 15.0,
+"va": 177.8,
+"elements": 8
 },
 {
 "panel": "LP-EM",
 "ckt": "12",
-"name": "Stair S3 lighting, all landings (typical-floor reference)",
+"name": "Stair S1 lighting, all landings",
 "poles": 1,
-"va": 267.0,
-"elements": 1
+"rating": 15.0,
+"va": 288.9,
+"elements": 13
 },
 {
 "panel": "LP-EM",
 "ckt": "13",
-"name": "Exterior: Building entrances and exit landings (15 doors, 61 ft of door width)",
+"name": "Stair S2 lighting, all landings",
 "poles": 1,
-"va": 266.7,
-"elements": 15
+"rating": 15.0,
+"va": 288.9,
+"elements": 13
+},
+{
+"panel": "LP-EM",
+"ckt": "14",
+"name": "Stair S3 lighting, all landings",
+"poles": 1,
+"rating": 15.0,
+"va": 288.9,
+"elements": 13
+},
+{
+"panel": "LP-EM",
+"ckt": "15",
+"name": "Stair 101-ST lighting, all landings",
+"poles": 1,
+"rating": 15.0,
+"va": 66.7,
+"elements": 3
+},
+{
+"panel": "LP-EM",
+"ckt": "16",
+"name": "Exterior: Building entrances and exit landings (16 doors, 64 ft of door width)",
+"poles": 1,
+"rating": 15.0,
+"va": 284.4,
+"elements": 16
+},
+{
+"panel": "LP-EM",
+"ckt": "17",
+"name": "Exit signs L1 - Block 35",
+"poles": 1,
+"rating": 15.0,
+"va": 8.9,
+"elements": 4
+},
+{
+"panel": "LP-EM",
+"ckt": "18",
+"name": "Exit signs L1 - Block 37",
+"poles": 1,
+"rating": 15.0,
+"va": 15.6,
+"elements": 7
+},
+{
+"panel": "LP-EM",
+"ckt": "19",
+"name": "Exit signs L1 - Block 43",
+"poles": 1,
+"rating": 15.0,
+"va": 15.6,
+"elements": 7
+},
+{
+"panel": "LP-EM",
+"ckt": "20",
+"name": "Exit signs L2",
+"poles": 1,
+"rating": 15.0,
+"va": 4.4,
+"elements": 2
+},
+{
+"panel": "LP-EM",
+"ckt": "21",
+"name": "Exit signs L3",
+"poles": 1,
+"rating": 15.0,
+"va": 6.7,
+"elements": 3
+},
+{
+"panel": "LP-EM",
+"ckt": "22",
+"name": "Exit signs L4",
+"poles": 1,
+"rating": 15.0,
+"va": 6.7,
+"elements": 3
+},
+{
+"panel": "LP-EM",
+"ckt": "23",
+"name": "Exit signs L5",
+"poles": 1,
+"rating": 15.0,
+"va": 6.7,
+"elements": 3
+},
+{
+"panel": "LP-EM",
+"ckt": "24",
+"name": "Exit signs M1",
+"poles": 1,
+"rating": 15.0,
+"va": 2.2,
+"elements": 1
+},
+{
+"panel": "LP-EM",
+"ckt": "25",
+"name": "Exit signs Parking",
+"poles": 1,
+"rating": 15.0,
+"va": 6.7,
+"elements": 3
+},
+{
+"panel": "LP-EM",
+"ckt": "26",
+"name": "Exit signs R2",
+"poles": 1,
+"rating": 15.0,
+"va": 6.7,
+"elements": 3
 },
 {
 "panel": "U-202",
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 378.0,
 "elements": 1
 },
@@ -901,6 +1130,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 378.0,
 "elements": 1
 },
@@ -909,6 +1139,7 @@
 "ckt": "3",
 "name": "Receptacles 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -917,6 +1148,7 @@
 "ckt": "4",
 "name": "Receptacles 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -925,6 +1157,7 @@
 "ckt": "5",
 "name": "Receptacles 3",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -933,6 +1166,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -941,6 +1175,7 @@
 "ckt": "7",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -949,6 +1184,7 @@
 "ckt": "8",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -957,6 +1193,7 @@
 "ckt": "9",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -965,6 +1202,7 @@
 "ckt": "10,12",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -973,6 +1211,7 @@
 "ckt": "11,13",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -981,6 +1220,7 @@
 "ckt": "14,16",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -989,6 +1229,7 @@
 "ckt": "15",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -997,6 +1238,7 @@
 "ckt": "17",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -1005,6 +1247,7 @@
 "ckt": "18",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1013,6 +1256,7 @@
 "ckt": "19",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -1021,6 +1265,7 @@
 "ckt": "20,22",
 "name": "Heat pump outdoor unit, 2.0 ton (roof)",
 "poles": 2,
+"rating": 35.0,
 "va": 4000.0,
 "elements": 1
 },
@@ -1029,6 +1274,7 @@
 "ckt": "21,23",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -1037,6 +1283,7 @@
 "ckt": "24",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -1045,6 +1292,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 267.0,
 "elements": 1
 },
@@ -1053,6 +1301,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 267.0,
 "elements": 1
 },
@@ -1061,6 +1310,7 @@
 "ckt": "3",
 "name": "Receptacles 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1069,6 +1319,7 @@
 "ckt": "4",
 "name": "Receptacles 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1077,6 +1328,7 @@
 "ckt": "5",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1085,6 +1337,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1093,6 +1346,7 @@
 "ckt": "7",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1101,6 +1355,7 @@
 "ckt": "8",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1109,6 +1364,7 @@
 "ckt": "9,11",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -1117,6 +1373,7 @@
 "ckt": "10,12",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -1125,6 +1382,7 @@
 "ckt": "13,15",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -1133,6 +1391,7 @@
 "ckt": "14",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -1141,6 +1400,7 @@
 "ckt": "16",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -1149,6 +1409,7 @@
 "ckt": "17",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1157,6 +1418,7 @@
 "ckt": "18",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -1165,6 +1427,7 @@
 "ckt": "19,21",
 "name": "Heat pump outdoor unit, 1.5 ton (roof)",
 "poles": 2,
+"rating": 30.0,
 "va": 3000.0,
 "elements": 1
 },
@@ -1173,6 +1436,7 @@
 "ckt": "20,22",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -1181,6 +1445,7 @@
 "ckt": "23",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -1189,6 +1454,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 386.0,
 "elements": 1
 },
@@ -1197,6 +1463,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 386.0,
 "elements": 1
 },
@@ -1205,6 +1472,7 @@
 "ckt": "3",
 "name": "Receptacles 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1213,6 +1481,7 @@
 "ckt": "4",
 "name": "Receptacles 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1221,6 +1490,7 @@
 "ckt": "5",
 "name": "Receptacles 3",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1229,6 +1499,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1237,6 +1508,7 @@
 "ckt": "7",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1245,6 +1517,7 @@
 "ckt": "8",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1253,6 +1526,7 @@
 "ckt": "9",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1261,6 +1535,7 @@
 "ckt": "10,12",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -1269,6 +1544,7 @@
 "ckt": "11,13",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -1277,6 +1553,7 @@
 "ckt": "14,16",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -1285,6 +1562,7 @@
 "ckt": "15",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -1293,6 +1571,7 @@
 "ckt": "17",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -1301,6 +1580,7 @@
 "ckt": "18",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1309,6 +1589,7 @@
 "ckt": "19",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -1317,6 +1598,7 @@
 "ckt": "20,22",
 "name": "Heat pump outdoor unit, 2.0 ton (roof)",
 "poles": 2,
+"rating": 35.0,
 "va": 4000.0,
 "elements": 1
 },
@@ -1325,6 +1607,7 @@
 "ckt": "21,23",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -1333,6 +1616,7 @@
 "ckt": "24",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -1341,6 +1625,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 497.0,
 "elements": 1
 },
@@ -1349,6 +1634,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 497.0,
 "elements": 1
 },
@@ -1357,6 +1643,7 @@
 "ckt": "3",
 "name": "Receptacles 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1365,6 +1652,7 @@
 "ckt": "4",
 "name": "Receptacles 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1373,6 +1661,7 @@
 "ckt": "5",
 "name": "Receptacles 3",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1381,6 +1670,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1389,6 +1679,7 @@
 "ckt": "7",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1397,6 +1688,7 @@
 "ckt": "8",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1405,6 +1697,7 @@
 "ckt": "9",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1413,6 +1706,7 @@
 "ckt": "10,12",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -1421,6 +1715,7 @@
 "ckt": "11,13",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -1429,6 +1724,7 @@
 "ckt": "14,16",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -1437,6 +1733,7 @@
 "ckt": "15",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -1445,6 +1742,7 @@
 "ckt": "17",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -1453,6 +1751,7 @@
 "ckt": "18",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1461,6 +1760,7 @@
 "ckt": "19",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -1469,6 +1769,7 @@
 "ckt": "20,22",
 "name": "Heat pump outdoor unit, 2.5 ton (roof)",
 "poles": 2,
+"rating": 45.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -1477,6 +1778,7 @@
 "ckt": "21,23",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -1485,6 +1787,7 @@
 "ckt": "24",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -1493,6 +1796,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 378.0,
 "elements": 1
 },
@@ -1501,6 +1805,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 378.0,
 "elements": 1
 },
@@ -1509,6 +1814,7 @@
 "ckt": "3",
 "name": "Receptacles 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1517,6 +1823,7 @@
 "ckt": "4",
 "name": "Receptacles 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1525,6 +1832,7 @@
 "ckt": "5",
 "name": "Receptacles 3",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1533,6 +1841,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1541,6 +1850,7 @@
 "ckt": "7",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1549,6 +1859,7 @@
 "ckt": "8",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1557,6 +1868,7 @@
 "ckt": "9",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1565,6 +1877,7 @@
 "ckt": "10,12",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -1573,6 +1886,7 @@
 "ckt": "11,13",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -1581,6 +1895,7 @@
 "ckt": "14,16",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -1589,6 +1904,7 @@
 "ckt": "15",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -1597,6 +1913,7 @@
 "ckt": "17",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -1605,6 +1922,7 @@
 "ckt": "18",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1613,6 +1931,7 @@
 "ckt": "19",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -1621,6 +1940,7 @@
 "ckt": "20,22",
 "name": "Heat pump outdoor unit, 2.0 ton (roof)",
 "poles": 2,
+"rating": 35.0,
 "va": 4000.0,
 "elements": 1
 },
@@ -1629,6 +1949,7 @@
 "ckt": "21,23",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -1637,6 +1958,7 @@
 "ckt": "24",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -1645,6 +1967,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 267.0,
 "elements": 1
 },
@@ -1653,6 +1976,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 267.0,
 "elements": 1
 },
@@ -1661,6 +1985,7 @@
 "ckt": "3",
 "name": "Receptacles 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1669,6 +1994,7 @@
 "ckt": "4",
 "name": "Receptacles 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1677,6 +2003,7 @@
 "ckt": "5",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1685,6 +2012,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1693,6 +2021,7 @@
 "ckt": "7",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1701,6 +2030,7 @@
 "ckt": "8",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1709,6 +2039,7 @@
 "ckt": "9,11",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -1717,6 +2048,7 @@
 "ckt": "10,12",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -1725,6 +2057,7 @@
 "ckt": "13,15",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -1733,6 +2066,7 @@
 "ckt": "14",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -1741,6 +2075,7 @@
 "ckt": "16",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -1749,6 +2084,7 @@
 "ckt": "17",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1757,6 +2093,7 @@
 "ckt": "18",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -1765,6 +2102,7 @@
 "ckt": "19,21",
 "name": "Heat pump outdoor unit, 1.5 ton (roof)",
 "poles": 2,
+"rating": 30.0,
 "va": 3000.0,
 "elements": 1
 },
@@ -1773,6 +2111,7 @@
 "ckt": "20,22",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -1781,6 +2120,7 @@
 "ckt": "23",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -1789,6 +2129,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 515.0,
 "elements": 1
 },
@@ -1797,6 +2138,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 515.0,
 "elements": 1
 },
@@ -1805,6 +2147,7 @@
 "ckt": "3",
 "name": "Receptacles 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1813,6 +2156,7 @@
 "ckt": "4",
 "name": "Receptacles 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1821,6 +2165,7 @@
 "ckt": "5",
 "name": "Receptacles 3",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1829,6 +2174,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1837,6 +2183,7 @@
 "ckt": "7",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1845,6 +2192,7 @@
 "ckt": "8",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1853,6 +2201,7 @@
 "ckt": "9",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1861,6 +2210,7 @@
 "ckt": "10,12",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -1869,6 +2219,7 @@
 "ckt": "11,13",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -1877,6 +2228,7 @@
 "ckt": "14,16",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -1885,6 +2237,7 @@
 "ckt": "15",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -1893,6 +2246,7 @@
 "ckt": "17",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -1901,6 +2255,7 @@
 "ckt": "18",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1909,6 +2264,7 @@
 "ckt": "19",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -1917,6 +2273,7 @@
 "ckt": "20,22",
 "name": "Heat pump outdoor unit, 3.0 ton (roof)",
 "poles": 2,
+"rating": 60.0,
 "va": 6000.0,
 "elements": 1
 },
@@ -1925,6 +2282,7 @@
 "ckt": "21,23",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -1933,6 +2291,7 @@
 "ckt": "24",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -1941,6 +2300,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 497.0,
 "elements": 1
 },
@@ -1949,6 +2309,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 497.0,
 "elements": 1
 },
@@ -1957,6 +2318,7 @@
 "ckt": "3",
 "name": "Receptacles 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1965,6 +2327,7 @@
 "ckt": "4",
 "name": "Receptacles 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1973,6 +2336,7 @@
 "ckt": "5",
 "name": "Receptacles 3",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -1981,6 +2345,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1989,6 +2354,7 @@
 "ckt": "7",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -1997,6 +2363,7 @@
 "ckt": "8",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2005,6 +2372,7 @@
 "ckt": "9",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2013,6 +2381,7 @@
 "ckt": "10,12",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -2021,6 +2390,7 @@
 "ckt": "11,13",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -2029,6 +2399,7 @@
 "ckt": "14,16",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -2037,6 +2408,7 @@
 "ckt": "15",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -2045,6 +2417,7 @@
 "ckt": "17",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -2053,6 +2426,7 @@
 "ckt": "18",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2061,6 +2435,7 @@
 "ckt": "19",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -2069,6 +2444,7 @@
 "ckt": "20,22",
 "name": "Heat pump outdoor unit, 2.5 ton (roof)",
 "poles": 2,
+"rating": 45.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -2077,6 +2453,7 @@
 "ckt": "21,23",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -2085,6 +2462,7 @@
 "ckt": "24",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -2093,6 +2471,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 262.0,
 "elements": 1
 },
@@ -2101,6 +2480,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 262.0,
 "elements": 1
 },
@@ -2109,6 +2489,7 @@
 "ckt": "3",
 "name": "Receptacles 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -2117,6 +2498,7 @@
 "ckt": "4",
 "name": "Receptacles 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -2125,6 +2507,7 @@
 "ckt": "5",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2133,6 +2516,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2141,6 +2525,7 @@
 "ckt": "7",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2149,6 +2534,7 @@
 "ckt": "8",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2157,6 +2543,7 @@
 "ckt": "9,11",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -2165,6 +2552,7 @@
 "ckt": "10,12",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -2173,6 +2561,7 @@
 "ckt": "13,15",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -2181,6 +2570,7 @@
 "ckt": "14",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -2189,6 +2579,7 @@
 "ckt": "16",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -2197,6 +2588,7 @@
 "ckt": "17",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2205,6 +2597,7 @@
 "ckt": "18",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -2213,6 +2606,7 @@
 "ckt": "19,21",
 "name": "Heat pump outdoor unit, 1.5 ton (roof)",
 "poles": 2,
+"rating": 30.0,
 "va": 3000.0,
 "elements": 1
 },
@@ -2221,6 +2615,7 @@
 "ckt": "20,22",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -2229,6 +2624,7 @@
 "ckt": "23",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -2237,6 +2633,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 345.0,
 "elements": 1
 },
@@ -2245,6 +2642,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 345.0,
 "elements": 1
 },
@@ -2253,6 +2651,7 @@
 "ckt": "3",
 "name": "Receptacles 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -2261,6 +2660,7 @@
 "ckt": "4",
 "name": "Receptacles 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -2269,6 +2669,7 @@
 "ckt": "5",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2277,6 +2678,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2285,6 +2687,7 @@
 "ckt": "7",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2293,6 +2696,7 @@
 "ckt": "8",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2301,6 +2705,7 @@
 "ckt": "9,11",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -2309,6 +2714,7 @@
 "ckt": "10,12",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -2317,6 +2723,7 @@
 "ckt": "13,15",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -2325,6 +2732,7 @@
 "ckt": "14",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -2333,6 +2741,7 @@
 "ckt": "16",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -2341,6 +2750,7 @@
 "ckt": "17",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2349,6 +2759,7 @@
 "ckt": "18",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -2357,6 +2768,7 @@
 "ckt": "19,21",
 "name": "Heat pump outdoor unit, 2.0 ton (roof)",
 "poles": 2,
+"rating": 35.0,
 "va": 4000.0,
 "elements": 1
 },
@@ -2365,6 +2777,7 @@
 "ckt": "20,22",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -2373,6 +2786,7 @@
 "ckt": "23",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -2381,6 +2795,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 80.0,
 "elements": 4
 },
@@ -2389,6 +2804,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 100.0,
 "elements": 5
 },
@@ -2397,6 +2813,7 @@
 "ckt": "3",
 "name": "Receptacles 403 (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -2405,6 +2822,7 @@
 "ckt": "4",
 "name": "Receptacles 403 (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 540.0,
 "elements": 3
 },
@@ -2413,6 +2831,7 @@
 "ckt": "5",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2421,6 +2840,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2429,6 +2849,7 @@
 "ckt": "7",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2437,6 +2858,7 @@
 "ckt": "8",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2445,6 +2867,7 @@
 "ckt": "9,11",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -2453,6 +2876,7 @@
 "ckt": "10,12",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -2461,6 +2885,7 @@
 "ckt": "13,15",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -2469,6 +2894,7 @@
 "ckt": "14",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -2477,6 +2903,7 @@
 "ckt": "16",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -2485,6 +2912,7 @@
 "ckt": "17",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2493,6 +2921,7 @@
 "ckt": "18",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -2501,6 +2930,7 @@
 "ckt": "19,21",
 "name": "Heat pump outdoor unit, 2.0 ton (roof)",
 "poles": 2,
+"rating": 35.0,
 "va": 4000.0,
 "elements": 1
 },
@@ -2509,6 +2939,7 @@
 "ckt": "20,22",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -2517,6 +2948,7 @@
 "ckt": "23",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -2525,6 +2957,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 40.0,
 "elements": 2
 },
@@ -2533,6 +2966,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 60.0,
 "elements": 3
 },
@@ -2541,6 +2975,7 @@
 "ckt": "3",
 "name": "Receptacles 404 (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -2549,6 +2984,7 @@
 "ckt": "4",
 "name": "Receptacles 404 (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 360.0,
 "elements": 2
 },
@@ -2557,6 +2993,7 @@
 "ckt": "5",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2565,6 +3002,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2573,6 +3011,7 @@
 "ckt": "7",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2581,6 +3020,7 @@
 "ckt": "8",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2589,6 +3029,7 @@
 "ckt": "9,11",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -2597,6 +3038,7 @@
 "ckt": "10,12",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -2605,6 +3047,7 @@
 "ckt": "13,15",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -2613,6 +3056,7 @@
 "ckt": "14",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -2621,6 +3065,7 @@
 "ckt": "16",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -2629,6 +3074,7 @@
 "ckt": "17",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2637,6 +3083,7 @@
 "ckt": "18",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -2645,6 +3092,7 @@
 "ckt": "19,21",
 "name": "Heat pump outdoor unit, 1.5 ton (roof)",
 "poles": 2,
+"rating": 30.0,
 "va": 3000.0,
 "elements": 1
 },
@@ -2653,6 +3101,7 @@
 "ckt": "20,22",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -2661,6 +3110,7 @@
 "ckt": "23",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -2669,6 +3119,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 60.0,
 "elements": 3
 },
@@ -2677,6 +3128,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 60.0,
 "elements": 3
 },
@@ -2685,6 +3137,7 @@
 "ckt": "3",
 "name": "Receptacles 405 (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -2693,6 +3146,7 @@
 "ckt": "4",
 "name": "Receptacles 405 (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 360.0,
 "elements": 2
 },
@@ -2701,6 +3155,7 @@
 "ckt": "5",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2709,6 +3164,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2717,6 +3173,7 @@
 "ckt": "7",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2725,6 +3182,7 @@
 "ckt": "8",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2733,6 +3191,7 @@
 "ckt": "9,11",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -2741,6 +3200,7 @@
 "ckt": "10,12",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -2749,6 +3209,7 @@
 "ckt": "13,15",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -2757,6 +3218,7 @@
 "ckt": "14",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -2765,6 +3227,7 @@
 "ckt": "16",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -2773,6 +3236,7 @@
 "ckt": "17",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2781,6 +3245,7 @@
 "ckt": "18",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -2789,6 +3254,7 @@
 "ckt": "19,21",
 "name": "Heat pump outdoor unit, 3.5 ton (roof)",
 "poles": 2,
+"rating": 60.0,
 "va": 7000.0,
 "elements": 1
 },
@@ -2797,6 +3263,7 @@
 "ckt": "20,22",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -2805,6 +3272,7 @@
 "ckt": "23",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -2813,6 +3281,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 40.0,
 "elements": 2
 },
@@ -2821,6 +3290,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 40.0,
 "elements": 2
 },
@@ -2829,6 +3299,7 @@
 "ckt": "3",
 "name": "Receptacles 406 (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -2837,6 +3308,7 @@
 "ckt": "4",
 "name": "Receptacles 406 (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 540.0,
 "elements": 3
 },
@@ -2845,6 +3317,7 @@
 "ckt": "5",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2853,6 +3326,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2861,6 +3335,7 @@
 "ckt": "7",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2869,6 +3344,7 @@
 "ckt": "8",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2877,6 +3353,7 @@
 "ckt": "9,11",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -2885,6 +3362,7 @@
 "ckt": "10,12",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -2893,6 +3371,7 @@
 "ckt": "13,15",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -2901,6 +3380,7 @@
 "ckt": "14",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -2909,6 +3389,7 @@
 "ckt": "16",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -2917,6 +3398,7 @@
 "ckt": "17",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2925,6 +3407,7 @@
 "ckt": "18",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -2933,6 +3416,7 @@
 "ckt": "19,21",
 "name": "Heat pump outdoor unit, 2.0 ton (roof)",
 "poles": 2,
+"rating": 35.0,
 "va": 4000.0,
 "elements": 1
 },
@@ -2941,6 +3425,7 @@
 "ckt": "20,22",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -2949,6 +3434,7 @@
 "ckt": "23",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -2957,6 +3443,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 100.0,
 "elements": 5
 },
@@ -2965,6 +3452,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 120.0,
 "elements": 6
 },
@@ -2973,6 +3461,7 @@
 "ckt": "3",
 "name": "Receptacles 407 (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -2981,6 +3470,7 @@
 "ckt": "4",
 "name": "Receptacles 407 (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 720.0,
 "elements": 4
 },
@@ -2989,6 +3479,7 @@
 "ckt": "5",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -2997,6 +3488,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3005,6 +3497,7 @@
 "ckt": "7",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3013,6 +3506,7 @@
 "ckt": "8",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3021,6 +3515,7 @@
 "ckt": "9,11",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -3029,6 +3524,7 @@
 "ckt": "10,12",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -3037,6 +3533,7 @@
 "ckt": "13,15",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -3045,6 +3542,7 @@
 "ckt": "14",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -3053,6 +3551,7 @@
 "ckt": "16",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -3061,6 +3560,7 @@
 "ckt": "17",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3069,6 +3569,7 @@
 "ckt": "18",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -3077,6 +3578,7 @@
 "ckt": "19,21",
 "name": "Heat pump outdoor unit, 3.0 ton (roof)",
 "poles": 2,
+"rating": 60.0,
 "va": 6000.0,
 "elements": 1
 },
@@ -3085,6 +3587,7 @@
 "ckt": "20,22",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -3093,6 +3596,7 @@
 "ckt": "23",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -3101,6 +3605,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 100.0,
 "elements": 5
 },
@@ -3109,6 +3614,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 100.0,
 "elements": 5
 },
@@ -3117,6 +3623,7 @@
 "ckt": "3",
 "name": "Receptacles 408 (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -3125,6 +3632,7 @@
 "ckt": "4",
 "name": "Receptacles 408 (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 900.0,
 "elements": 5
 },
@@ -3133,6 +3641,7 @@
 "ckt": "5",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3141,6 +3650,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3149,6 +3659,7 @@
 "ckt": "7",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3157,6 +3668,7 @@
 "ckt": "8",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3165,6 +3677,7 @@
 "ckt": "9,11",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -3173,6 +3686,7 @@
 "ckt": "10,12",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -3181,6 +3695,7 @@
 "ckt": "13,15",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -3189,6 +3704,7 @@
 "ckt": "14",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -3197,6 +3713,7 @@
 "ckt": "16",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -3205,6 +3722,7 @@
 "ckt": "17",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3213,6 +3731,7 @@
 "ckt": "18",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -3221,6 +3740,7 @@
 "ckt": "19,21",
 "name": "Heat pump outdoor unit, 2.5 ton (roof)",
 "poles": 2,
+"rating": 45.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -3229,6 +3749,7 @@
 "ckt": "20,22",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -3237,6 +3758,7 @@
 "ckt": "23",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -3245,6 +3767,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 40.0,
 "elements": 2
 },
@@ -3253,6 +3776,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 40.0,
 "elements": 2
 },
@@ -3261,6 +3785,7 @@
 "ckt": "3",
 "name": "Receptacles 409 (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -3269,6 +3794,7 @@
 "ckt": "4",
 "name": "Receptacles 409 (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 540.0,
 "elements": 3
 },
@@ -3277,6 +3803,7 @@
 "ckt": "5",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3285,6 +3812,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3293,6 +3821,7 @@
 "ckt": "7",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3301,6 +3830,7 @@
 "ckt": "8",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3309,6 +3839,7 @@
 "ckt": "9,11",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -3317,6 +3848,7 @@
 "ckt": "10,12",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -3325,6 +3857,7 @@
 "ckt": "13,15",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -3333,6 +3866,7 @@
 "ckt": "14",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -3341,6 +3875,7 @@
 "ckt": "16",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -3349,6 +3884,7 @@
 "ckt": "17",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3357,6 +3893,7 @@
 "ckt": "18",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -3365,6 +3902,7 @@
 "ckt": "19,21",
 "name": "Heat pump outdoor unit, 1.5 ton (roof)",
 "poles": 2,
+"rating": 30.0,
 "va": 3000.0,
 "elements": 1
 },
@@ -3373,6 +3911,7 @@
 "ckt": "20,22",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -3381,6 +3920,7 @@
 "ckt": "23",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -3389,6 +3929,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 60.0,
 "elements": 3
 },
@@ -3397,6 +3938,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 60.0,
 "elements": 3
 },
@@ -3405,6 +3947,7 @@
 "ckt": "3",
 "name": "Receptacles 410 (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -3413,6 +3956,7 @@
 "ckt": "4",
 "name": "Receptacles 410 (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 720.0,
 "elements": 4
 },
@@ -3421,6 +3965,7 @@
 "ckt": "5",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3429,6 +3974,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3437,6 +3983,7 @@
 "ckt": "7",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3445,6 +3992,7 @@
 "ckt": "8",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3453,6 +4001,7 @@
 "ckt": "9,11",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -3461,6 +4010,7 @@
 "ckt": "10,12",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -3469,6 +4019,7 @@
 "ckt": "13,15",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -3477,6 +4028,7 @@
 "ckt": "14",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -3485,6 +4037,7 @@
 "ckt": "16",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -3493,6 +4046,7 @@
 "ckt": "17",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3501,6 +4055,7 @@
 "ckt": "18",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -3509,6 +4064,7 @@
 "ckt": "19,21",
 "name": "Heat pump outdoor unit, 2.0 ton (roof)",
 "poles": 2,
+"rating": 35.0,
 "va": 4000.0,
 "elements": 1
 },
@@ -3517,6 +4073,7 @@
 "ckt": "20,22",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -3525,6 +4082,7 @@
 "ckt": "23",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -3533,6 +4091,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 267.0,
 "elements": 1
 },
@@ -3541,6 +4100,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 267.0,
 "elements": 1
 },
@@ -3549,6 +4109,7 @@
 "ckt": "3",
 "name": "Receptacles 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -3557,6 +4118,7 @@
 "ckt": "4",
 "name": "Receptacles 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -3565,6 +4127,7 @@
 "ckt": "5",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3573,6 +4136,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3581,6 +4145,7 @@
 "ckt": "7",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3589,6 +4154,7 @@
 "ckt": "8",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3597,6 +4163,7 @@
 "ckt": "9,11",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -3605,6 +4172,7 @@
 "ckt": "10,12",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -3613,6 +4181,7 @@
 "ckt": "13,15",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -3621,6 +4190,7 @@
 "ckt": "14",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -3629,6 +4199,7 @@
 "ckt": "16",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -3637,6 +4208,7 @@
 "ckt": "17",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3645,6 +4217,7 @@
 "ckt": "18",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -3653,6 +4226,7 @@
 "ckt": "19,21",
 "name": "Heat pump outdoor unit, 1.5 ton (roof)",
 "poles": 2,
+"rating": 30.0,
 "va": 3000.0,
 "elements": 1
 },
@@ -3661,6 +4235,7 @@
 "ckt": "20,22",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -3669,6 +4244,7 @@
 "ckt": "23",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -3677,6 +4253,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 497.0,
 "elements": 1
 },
@@ -3685,6 +4262,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 497.0,
 "elements": 1
 },
@@ -3693,6 +4271,7 @@
 "ckt": "3",
 "name": "Receptacles 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -3701,6 +4280,7 @@
 "ckt": "4",
 "name": "Receptacles 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -3709,6 +4289,7 @@
 "ckt": "5",
 "name": "Receptacles 3",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -3717,6 +4298,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3725,6 +4307,7 @@
 "ckt": "7",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3733,6 +4316,7 @@
 "ckt": "8",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3741,6 +4325,7 @@
 "ckt": "9",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3749,6 +4334,7 @@
 "ckt": "10,12",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -3757,6 +4343,7 @@
 "ckt": "11,13",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -3765,6 +4352,7 @@
 "ckt": "14,16",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -3773,6 +4361,7 @@
 "ckt": "15",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -3781,6 +4370,7 @@
 "ckt": "17",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -3789,6 +4379,7 @@
 "ckt": "18",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3797,6 +4388,7 @@
 "ckt": "19",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -3805,6 +4397,7 @@
 "ckt": "20,22",
 "name": "Heat pump outdoor unit, 2.5 ton (roof)",
 "poles": 2,
+"rating": 45.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -3813,6 +4406,7 @@
 "ckt": "21,23",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -3821,6 +4415,7 @@
 "ckt": "24",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -3829,6 +4424,7 @@
 "ckt": "1",
 "name": "Lighting 1",
 "poles": 1,
+"rating": 15.0,
 "va": 412.0,
 "elements": 1
 },
@@ -3837,6 +4433,7 @@
 "ckt": "2",
 "name": "Lighting 2",
 "poles": 1,
+"rating": 15.0,
 "va": 412.0,
 "elements": 1
 },
@@ -3845,6 +4442,7 @@
 "ckt": "3",
 "name": "Receptacles 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -3853,6 +4451,7 @@
 "ckt": "4",
 "name": "Receptacles 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -3861,6 +4460,7 @@
 "ckt": "5",
 "name": "Receptacles 3",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -3869,6 +4469,7 @@
 "ckt": "6",
 "name": "Kitchen countertop SA 1",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3877,6 +4478,7 @@
 "ckt": "7",
 "name": "Kitchen countertop SA 2",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3885,6 +4487,7 @@
 "ckt": "8",
 "name": "Laundry (washer)",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3893,6 +4496,7 @@
 "ckt": "9",
 "name": "Bathroom receptacles",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3901,6 +4505,7 @@
 "ckt": "10,12",
 "name": "Electric range (induction)",
 "poles": 2,
+"rating": 50.0,
 "va": 9600.0,
 "elements": 1
 },
@@ -3909,6 +4514,7 @@
 "ckt": "11,13",
 "name": "Clothes dryer",
 "poles": 2,
+"rating": 30.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -3917,6 +4523,7 @@
 "ckt": "14,16",
 "name": "Heat-pump water heater",
 "poles": 2,
+"rating": 30.0,
 "va": 4500.0,
 "elements": 1
 },
@@ -3925,6 +4532,7 @@
 "ckt": "15",
 "name": "Dishwasher",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -3933,6 +4541,7 @@
 "ckt": "17",
 "name": "Food waste disposer",
 "poles": 1,
+"rating": 20.0,
 "va": 1176.0,
 "elements": 1
 },
@@ -3941,6 +4550,7 @@
 "ckt": "18",
 "name": "Microwave and hood combination",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -3949,6 +4559,7 @@
 "ckt": "19",
 "name": "Refrigerator",
 "poles": 1,
+"rating": 20.0,
 "va": 800.0,
 "elements": 1
 },
@@ -3957,6 +4568,7 @@
 "ckt": "20,22",
 "name": "Heat pump outdoor unit, 2.5 ton (roof)",
 "poles": 2,
+"rating": 45.0,
 "va": 5000.0,
 "elements": 1
 },
@@ -3965,6 +4577,7 @@
 "ckt": "21,23",
 "name": "Heat pump air handler",
 "poles": 2,
+"rating": 15.0,
 "va": 600.0,
 "elements": 1
 },
@@ -3973,6 +4586,7 @@
 "ckt": "24",
 "name": "Smoke/CO alarms, ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 300.0,
 "elements": 1
 },
@@ -3981,6 +4595,7 @@
 "ckt": "1",
 "name": "Lighting 105 Commercial/Retail",
 "poles": 1,
+"rating": 20.0,
 "va": 482.2,
 "elements": 14
 },
@@ -3989,14 +4604,16 @@
 "ckt": "2",
 "name": "Display track lighting 105 (separate control, C405.2.5)",
 "poles": 1,
-"va": 333.0,
-"elements": 1
+"rating": 20.0,
+"va": 333.3,
+"elements": 25
 },
 {
 "panel": "RP-105",
 "ckt": "3",
 "name": "Receptacles 105 (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -4005,6 +4622,7 @@
 "ckt": "4",
 "name": "Receptacles 105 (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -4013,6 +4631,7 @@
 "ckt": "5,7,9",
 "name": "VRF heat pump 5.0 ton (roof)",
 "poles": 3,
+"rating": 45.0,
 "va": 8750.0,
 "elements": 1
 },
@@ -4021,6 +4640,7 @@
 "ckt": "6",
 "name": "Sign outlet (600.5(A))",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -4029,6 +4649,7 @@
 "ckt": "8",
 "name": "Lighting controls, EMS, fire/smoke dampers",
 "poles": 1,
+"rating": 20.0,
 "va": 300.0,
 "elements": 1
 },
@@ -4037,6 +4658,7 @@
 "ckt": "1",
 "name": "Lighting 108 Commercial/Retail",
 "poles": 1,
+"rating": 20.0,
 "va": 680.0,
 "elements": 18
 },
@@ -4045,14 +4667,16 @@
 "ckt": "2",
 "name": "Display track lighting 108 (separate control, C405.2.5)",
 "poles": 1,
+"rating": 20.0,
 "va": 520.0,
-"elements": 1
+"elements": 39
 },
 {
 "panel": "RP-108",
 "ckt": "3",
 "name": "Receptacles 108 (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -4061,6 +4685,7 @@
 "ckt": "4",
 "name": "Receptacles 108 (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -4069,6 +4694,7 @@
 "ckt": "5",
 "name": "Receptacles 108 (3)",
 "poles": 1,
+"rating": 20.0,
 "va": 540.0,
 "elements": 3
 },
@@ -4077,6 +4703,7 @@
 "ckt": "6,8,10",
 "name": "VRF heat pump 8.0 ton (roof)",
 "poles": 3,
+"rating": 70.0,
 "va": 14000.0,
 "elements": 1
 },
@@ -4085,6 +4712,7 @@
 "ckt": "7",
 "name": "Sign outlet (600.5(A))",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -4093,6 +4721,7 @@
 "ckt": "9",
 "name": "Lighting controls, EMS, fire/smoke dampers",
 "poles": 1,
+"rating": 20.0,
 "va": 300.0,
 "elements": 1
 },
@@ -4101,6 +4730,7 @@
 "ckt": "1",
 "name": "Lighting 109 Commercial/Retail",
 "poles": 1,
+"rating": 20.0,
 "va": 491.1,
 "elements": 13
 },
@@ -4109,14 +4739,16 @@
 "ckt": "2",
 "name": "Display track lighting 109 (separate control, C405.2.5)",
 "poles": 1,
-"va": 253.0,
-"elements": 1
+"rating": 20.0,
+"va": 253.3,
+"elements": 19
 },
 {
 "panel": "RP-109",
 "ckt": "3",
 "name": "Receptacles 109 (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -4125,6 +4757,7 @@
 "ckt": "4",
 "name": "Receptacles 109 (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -4133,6 +4766,7 @@
 "ckt": "5",
 "name": "Receptacles 109 (3)",
 "poles": 1,
+"rating": 20.0,
 "va": 180.0,
 "elements": 1
 },
@@ -4141,6 +4775,7 @@
 "ckt": "6,8,10",
 "name": "VRF heat pump 4.0 ton (roof)",
 "poles": 3,
+"rating": 35.0,
 "va": 7000.0,
 "elements": 1
 },
@@ -4149,6 +4784,7 @@
 "ckt": "7",
 "name": "Sign outlet (600.5(A))",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -4157,6 +4793,7 @@
 "ckt": "9",
 "name": "Lighting controls, EMS, fire/smoke dampers",
 "poles": 1,
+"rating": 20.0,
 "va": 300.0,
 "elements": 1
 },
@@ -4165,6 +4802,7 @@
 "ckt": "1",
 "name": "Lighting 301 Office Unit",
 "poles": 1,
+"rating": 20.0,
 "va": 906.7,
 "elements": 24
 },
@@ -4173,6 +4811,7 @@
 "ckt": "2,4,6",
 "name": "VRF heat pump 7.0 ton (roof)",
 "poles": 3,
+"rating": 60.0,
 "va": 12250.0,
 "elements": 1
 },
@@ -4181,6 +4820,7 @@
 "ckt": "3",
 "name": "Lighting controls, EMS, fire/smoke dampers",
 "poles": 1,
+"rating": 20.0,
 "va": 300.0,
 "elements": 1
 },
@@ -4189,6 +4829,7 @@
 "ckt": "5",
 "name": "Receptacles (1) - typical-floor reference",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -4197,6 +4838,7 @@
 "ckt": "7",
 "name": "Receptacles (2) - typical-floor reference",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -4205,6 +4847,7 @@
 "ckt": "8",
 "name": "Receptacles (3) - typical-floor reference",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -4213,6 +4856,7 @@
 "ckt": "9",
 "name": "Receptacles (4) - typical-floor reference",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -4221,6 +4865,7 @@
 "ckt": "10",
 "name": "Receptacles (5) - typical-floor reference",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -4229,6 +4874,7 @@
 "ckt": "11",
 "name": "Copier / break room appliances",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -4237,6 +4883,7 @@
 "ckt": "1",
 "name": "Lighting 401 Office Unit",
 "poles": 1,
+"rating": 20.0,
 "va": 944.4,
 "elements": 25
 },
@@ -4245,6 +4892,7 @@
 "ckt": "2",
 "name": "Controlled receptacles (C405.13) 401 (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -4253,6 +4901,7 @@
 "ckt": "3",
 "name": "Controlled receptacles (C405.13) 401 (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 720.0,
 "elements": 4
 },
@@ -4261,6 +4910,7 @@
 "ckt": "4",
 "name": "Receptacles 401 (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -4269,6 +4919,7 @@
 "ckt": "5",
 "name": "Receptacles 401 (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 720.0,
 "elements": 4
 },
@@ -4277,6 +4928,7 @@
 "ckt": "6",
 "name": "Floor boxes 401 (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 720.0,
 "elements": 2
 },
@@ -4285,6 +4937,7 @@
 "ckt": "7",
 "name": "Floor boxes 401 (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 720.0,
 "elements": 2
 },
@@ -4293,6 +4946,7 @@
 "ckt": "8",
 "name": "HRU401A ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 240.0,
 "elements": 1
 },
@@ -4301,6 +4955,7 @@
 "ckt": "9",
 "name": "HRU401B ERV",
 "poles": 1,
+"rating": 15.0,
 "va": 240.0,
 "elements": 1
 },
@@ -4309,6 +4964,7 @@
 "ckt": "10,12,14",
 "name": "VRF heat pump 7.0 ton (roof)",
 "poles": 3,
+"rating": 60.0,
 "va": 12250.0,
 "elements": 1
 },
@@ -4317,6 +4973,7 @@
 "ckt": "11",
 "name": "Lighting controls, EMS, fire/smoke dampers",
 "poles": 1,
+"rating": 20.0,
 "va": 300.0,
 "elements": 1
 },
@@ -4325,6 +4982,7 @@
 "ckt": "1",
 "name": "Lighting 501 Office Unit",
 "poles": 1,
+"rating": 20.0,
 "va": 982.2,
 "elements": 26
 },
@@ -4333,6 +4991,7 @@
 "ckt": "2,4,6",
 "name": "VRF heat pump 6.5 ton (roof)",
 "poles": 3,
+"rating": 60.0,
 "va": 11375.0,
 "elements": 1
 },
@@ -4341,6 +5000,7 @@
 "ckt": "3",
 "name": "Lighting controls, EMS, fire/smoke dampers",
 "poles": 1,
+"rating": 20.0,
 "va": 300.0,
 "elements": 1
 },
@@ -4349,6 +5009,7 @@
 "ckt": "5",
 "name": "Receptacles (1) - typical-floor reference",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -4357,6 +5018,7 @@
 "ckt": "7",
 "name": "Receptacles (2) - typical-floor reference",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -4365,6 +5027,7 @@
 "ckt": "8",
 "name": "Receptacles (3) - typical-floor reference",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -4373,6 +5036,7 @@
 "ckt": "9",
 "name": "Receptacles (4) - typical-floor reference",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 1
 },
@@ -4381,6 +5045,7 @@
 "ckt": "10",
 "name": "Receptacles (5) - typical-floor reference",
 "poles": 1,
+"rating": 20.0,
 "va": 540.0,
 "elements": 1
 },
@@ -4389,6 +5054,7 @@
 "ckt": "11",
 "name": "Copier / break room appliances",
 "poles": 1,
+"rating": 20.0,
 "va": 1500.0,
 "elements": 1
 },
@@ -4397,14 +5063,16 @@
 "ckt": "1",
 "name": "Lighting 101 Caf\u00e9",
 "poles": 1,
-"va": 190.0,
-"elements": 9
+"rating": 20.0,
+"va": 84.4,
+"elements": 4
 },
 {
 "panel": "KP-101",
 "ckt": "2",
 "name": "Lighting 102 Caf\u00e9 Kitchen",
 "poles": 1,
+"rating": 20.0,
 "va": 375.6,
 "elements": 13
 },
@@ -4413,14 +5081,16 @@
 "ckt": "3",
 "name": "Lighting 200 Mezzanine Dining",
 "poles": 1,
-"va": 232.2,
-"elements": 11
+"rating": 20.0,
+"va": 105.6,
+"elements": 5
 },
 {
 "panel": "KP-101",
 "ckt": "4",
 "name": "Receptacles 101 (1)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -4429,6 +5099,7 @@
 "ckt": "5",
 "name": "Receptacles 101 (2)",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -4437,6 +5108,7 @@
 "ckt": "6",
 "name": "Receptacles 101 (3)",
 "poles": 1,
+"rating": 20.0,
 "va": 540.0,
 "elements": 3
 },
@@ -4445,6 +5117,7 @@
 "ckt": "7",
 "name": "GFCI receptacles 102",
 "poles": 1,
+"rating": 20.0,
 "va": 1080.0,
 "elements": 6
 },
@@ -4453,6 +5126,7 @@
 "ckt": "8,10,12",
 "name": "K1 Combination oven, 10-pan",
 "poles": 3,
+"rating": 50.0,
 "va": 11000.0,
 "elements": 1
 },
@@ -4461,6 +5135,7 @@
 "ckt": "9,11,13",
 "name": "K2 Induction range, 4 hob with oven",
 "poles": 3,
+"rating": 50.0,
 "va": 14000.0,
 "elements": 1
 },
@@ -4469,6 +5144,7 @@
 "ckt": "14,16,18",
 "name": "K3 Fryer, 50 lb",
 "poles": 3,
+"rating": 50.0,
 "va": 14000.0,
 "elements": 1
 },
@@ -4477,6 +5153,7 @@
 "ckt": "15,17,19",
 "name": "K4 Griddle, 36 in",
 "poles": 3,
+"rating": 40.0,
 "va": 10800.0,
 "elements": 1
 },
@@ -4485,6 +5162,7 @@
 "ckt": "20,22,24",
 "name": "K5 Dishwasher, high-temp door type with booster",
 "poles": 3,
+"rating": 70.0,
 "va": 18500.0,
 "elements": 1
 },
@@ -4493,6 +5171,7 @@
 "ckt": "21,23",
 "name": "K6 Espresso machine",
 "poles": 2,
+"rating": 35.0,
 "va": 5600.0,
 "elements": 1
 },
@@ -4501,6 +5180,7 @@
 "ckt": "25,27,29",
 "name": "K7 Heat-pump water heater, commercial, 6 kW backup",
 "poles": 3,
+"rating": 25.0,
 "va": 6000.0,
 "elements": 1
 },
@@ -4509,6 +5189,7 @@
 "ckt": "26,28",
 "name": "K8 Walk-in cooler condensing unit, 1.5 hp, 208 V 1-ph",
 "poles": 2,
+"rating": 20.0,
 "va": 2496.0,
 "elements": 1
 },
@@ -4517,6 +5198,7 @@
 "ckt": "30",
 "name": "K9 Walk-in cooler evaporator",
 "poles": 1,
+"rating": 15.0,
 "va": 360.0,
 "elements": 1
 },
@@ -4525,6 +5207,7 @@
 "ckt": "31,33,35",
 "name": "K10 Kitchen hood exhaust fan, 2 hp, 208 V 3-ph",
 "poles": 3,
+"rating": 15.0,
 "va": 2702.0,
 "elements": 1
 },
@@ -4533,6 +5216,7 @@
 "ckt": "32,34,36",
 "name": "K11 Make-up air unit, heat pump, 7.5 ton",
 "poles": 3,
+"rating": 60.0,
 "va": 13125.0,
 "elements": 1
 },
@@ -4541,6 +5225,7 @@
 "ckt": "37",
 "name": "K12 Ice machine",
 "poles": 1,
+"rating": 20.0,
 "va": 1440.0,
 "elements": 1
 },
@@ -4549,6 +5234,7 @@
 "ckt": "38",
 "name": "K13 Reach-in refrigerators (3), cord and plug",
 "poles": 1,
+"rating": 20.0,
 "va": 2160.0,
 "elements": 1
 },
@@ -4557,6 +5243,7 @@
 "ckt": "39,41,43",
 "name": "VRF heat pump 8.0 ton (roof)",
 "poles": 3,
+"rating": 70.0,
 "va": 14000.0,
 "elements": 1
 },
@@ -4565,6 +5252,7 @@
 "ckt": "40",
 "name": "Sign outlet (600.5(A))",
 "poles": 1,
+"rating": 20.0,
 "va": 1200.0,
 "elements": 1
 },
@@ -4573,97 +5261,26 @@
 "ckt": "42",
 "name": "Lighting controls, EMS, fire/smoke dampers",
 "poles": 1,
+"rating": 20.0,
 "va": 300.0,
 "elements": 1
-},
-{
-"panel": "LP-EM",
-"ckt": "14",
-"name": "Exit signs L1 - Block 35",
-"poles": 1,
-"va": 6.7,
-"elements": 3
-},
-{
-"panel": "LP-EM",
-"ckt": "15",
-"name": "Exit signs L1 - Block 37",
-"poles": 1,
-"va": 15.6,
-"elements": 7
-},
-{
-"panel": "LP-EM",
-"ckt": "16",
-"name": "Exit signs L1 - Block 43",
-"poles": 1,
-"va": 15.6,
-"elements": 7
-},
-{
-"panel": "LP-EM",
-"ckt": "17",
-"name": "Exit signs L2",
-"poles": 1,
-"va": 4.4,
-"elements": 2
-},
-{
-"panel": "LP-EM",
-"ckt": "18",
-"name": "Exit signs L3",
-"poles": 1,
-"va": 6.7,
-"elements": 3
-},
-{
-"panel": "LP-EM",
-"ckt": "19",
-"name": "Exit signs L4",
-"poles": 1,
-"va": 6.7,
-"elements": 3
-},
-{
-"panel": "LP-EM",
-"ckt": "20",
-"name": "Exit signs L5",
-"poles": 1,
-"va": 6.7,
-"elements": 3
-},
-{
-"panel": "LP-EM",
-"ckt": "21",
-"name": "Exit signs Parking",
-"poles": 1,
-"va": 6.7,
-"elements": 3
-},
-{
-"panel": "LP-EM",
-"ckt": "22",
-"name": "Exit signs R2",
-"poles": 1,
-"va": 6.7,
-"elements": 3
 }
 ],
 "panels": {
 "MSB": {
-"connected_va": 1294095.9
+"connected_va": 1292520.4
 },
 "MC-R": {
 "connected_va": 795162.1
 },
 "MC-C": {
-"connected_va": 224341.8
+"connected_va": 224027.1
 },
 "HDP": {
-"connected_va": 274601.6
+"connected_va": 273345.4
 },
 "LP-H": {
-"connected_va": 26604.7
+"connected_va": 25165.0
 },
 "MP-H": {
 "connected_va": 44452.0
@@ -4675,10 +5292,10 @@
 "connected_va": 21360.0
 },
 "ELI-1": {
-"connected_va": 3806.5
+"connected_va": 4174.4
 },
 "LP-EM": {
-"connected_va": 3806.5
+"connected_va": 4174.4
 },
 "U-202": {
 "connected_va": 38672.0
@@ -4744,13 +5361,13 @@
 "connected_va": 39740.0
 },
 "RP-105": {
-"connected_va": 13178.7
+"connected_va": 13148.8
 },
 "RP-108": {
-"connected_va": 19334.3
+"connected_va": 19287.1
 },
 "RP-109": {
-"connected_va": 11537.0
+"connected_va": 11514.6
 },
 "OP-301": {
 "connected_va": 20269.9
@@ -4762,7 +5379,7 @@
 "connected_va": 18923.8
 },
 "KP-101": {
-"connected_va": 122181.5
+"connected_va": 121972.2
 }
 }
 }
