@@ -185,6 +185,8 @@ for pn, v in sorted(VIEWS.items()):
 
 bad = sorted(problems)
 
+# calcs/reports.py ticks the QA-01 panel check only when the summary reads "Panels with a difference: 0." and
+# "Sheet-note differences: 0.": keep both phrases as they are.
 L = ["# QA-01 panel check: Revit model against CALC-01", "",
      "Portfolio study - not for construction.", "",
      "Each circuit in the Revit model (`revit/py/b6_qa.py`) is matched by panel and circuit name to the circuit list "
