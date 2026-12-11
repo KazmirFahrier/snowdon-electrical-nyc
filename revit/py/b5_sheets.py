@@ -96,6 +96,10 @@ def field(sch, name):
     return None
 
 
+def has_field(sch, name):
+    return any(sf.GetName(d) == name for sf in sch.Definition.GetSchedulableFields())
+
+
 t = tx("schedules")
 sl = ViewSchedule.CreateSheetList(d)
 sl.Name = "SNW Sheet Index"
@@ -109,10 +113,13 @@ sl.Definition.AddSortGroupField(ScheduleSortGroupField(f0.FieldId))
 
 lfs = ViewSchedule.CreateSchedule(d, ElementId(BuiltInCategory.OST_LightingFixtures))
 lfs.Name = "SNW Lighting Fixture Schedule"
+# lumens, efficacy and CCT print from their text copies (N/A for the exit sign) when the family has them (b2)
+LFIELD = {n: n + "Text" for n in ("SNW_Lumens", "SNW_Efficacy", "SNW_CCT") if has_field(lfs, n + "Text")}
 lf = {}
 for n in ("Type Mark", "Description", "SNW_Lumens", "SNW_InputWatts", "SNW_Efficacy", "SNW_CCT", "SNW_Mounting",
           "SNW_PhotometricFile", "Count"):
-    lf[n] = field(lfs, n)
+    lf[n] = field(lfs, LFIELD.get(n, n))
+RESULT["fixture_text_fields"] = sorted(LFIELD.values())
 hdr = {"Type Mark": "TYPE", "Description": "DESCRIPTION", "SNW_Lumens": "LUMENS", "SNW_InputWatts": "WATTS",
        "SNW_Efficacy": "LM/W", "SNW_CCT": "CCT (K)", "SNW_Mounting": "MOUNTING", "SNW_PhotometricFile": "IES FILE",
        "Count": "QTY"}
@@ -133,7 +140,7 @@ for n in ("Panel", "Circuit Number", "Type Mark", "SNW_DeviceNote", "Electrical 
     ef[n] = field(eqs, n)
 hdr = {"Type Mark": "CONN.", "SNW_DeviceNote": "EQUIPMENT / LOAD", "Electrical Data": "V / POLES / VA",
        "Panel": "PANEL", "Circuit Number": "CKT"}
-EW = {"Panel": 0.7, "Circuit Number": 0.8, "Type Mark": 0.55, "SNW_DeviceNote": 5.2, "Electrical Data": 1.75}
+EW = {"Panel": 0.7, "Circuit Number": 0.8, "Type Mark": 0.75, "SNW_DeviceNote": 5.2, "Electrical Data": 1.75}
 for n, f in ef.items():
     if f is not None:
         f.ColumnHeading = hdr[n]
@@ -170,6 +177,16 @@ TB = TB or FilteredElementCollector(d).OfClass(FamilySymbol).OfCategory(BuiltInC
 VIEWS = {v.Name.split()[0]: v for v in FilteredElementCollector(d).OfClass(View)
          if not v.IsTemplate and v.Name.startswith("E-")}
 SHEETS = {}
+
+
+def set_ident(sheet):
+    # title block identity, on every sheet including the panel schedule overflow sheets
+    for nm, val in (("Drawn By", "SNW"), ("Checked By", "QA-01"), ("Designed By", "SNW"), ("Approved By", "N/A")):
+        p = sheet.LookupParameter(nm)
+        if p is not None and not p.IsReadOnly:
+            p.Set(val)
+
+
 t = tx("sheets")
 if not TB.IsActive:
     TB.Activate()
@@ -177,10 +194,7 @@ for sh in S["sheets"]:
     s = ViewSheet.Create(d, TB.Id)
     s.SheetNumber = sh["number"]
     s.Name = sh["name"]
-    for nm, val in (("Drawn By", "SNW"), ("Checked By", "QA-01"), ("Designed By", "SNW"), ("Approved By", "N/A")):
-        p = s.LookupParameter(nm)
-        if p is not None and not p.IsReadOnly:
-            p.Set(val)
+    set_ident(s)
     SHEETS[sh["number"]] = s
 t.Commit()
 tb_inst = FilteredElementCollector(d, SHEETS["E-001"].Id).OfCategory(BuiltInCategory.OST_TitleBlocks).FirstElement()
@@ -356,6 +370,7 @@ for n in names:
             ns = ViewSheet.Create(d, TB.Id)
             ns.SheetNumber = num
             ns.Name = "PANEL SCHEDULES (%d)" % sheet_no
+            set_ident(ns)
             SHEETS[num] = ns
             text(ns, 1.8 + OX, 2.6 + OY, S["stamp"], "1/4")
             d.Delete(inst.Id)

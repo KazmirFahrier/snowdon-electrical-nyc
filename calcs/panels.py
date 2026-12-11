@@ -79,9 +79,8 @@ add_panel("ELI-1", "inverter", 3, FEED["ELI-1"]["ocpd"], 30, "HDP", "L1 - Block 
           aic=aic("ELI-1"), note="central lighting inverter, UL 924, 6 kVA, 90 min (BC 2702, NEC 700.12(C)); "
                                  "non-automatic input switch, input OCPD is the HDP 30 A Class J fuse", mcb=False)
 add_panel("LP-EM", "panelboard", 3, 30, 100, "ELI-1", "L1 - Block 37", LPEM_XY,
-          aic=10, note="emergency lighting panel on the inverter output (700.10 separation); fusible, 15 A Class J "
-                       "branch fuses, selectively coordinated with the 30 A Class J inverter output fuse and the "
-                       "HDP 30 A Class J inverter input fuse (700.32)", mcb=False)
+          aic=10, note="emergency lighting panel on inverter output (700.10); 15 A Class J fuses, selectively "
+                       "coordinated with the 30 A Class J inverter fuses (700.32)", mcb=False)
 for name in ("EL-1", "EL-2"):
     pass
 for u in D.UNITS:
@@ -276,8 +275,9 @@ for it in LT["exterior"]["items"]:
     assert all(s["mark"] in doors for s in it["sconces"]), "type K sconce at a door that is not an exterior exit"
     loads = [(s["level"], s["x"], s["y"], ENT_OFF, luminaire_va(it["type"])) for s in it["sconces"]]
     grps = em_groups(loads)
-    for k, g in enumerate(grps):
-        em_ckt(f"Exterior: {it['area']}" + (f" ({k + 1})" if len(grps) > 1 else ""), [loads[j] for j in g],
+    ent_name = f"Exterior: entrances and exit landings ({len(doors)} doors)"    # fits the schedule column (LTG-01
+    for k, g in enumerate(grps):                                                # keeps the full area text)
+        em_ckt(ent_name + (f" ({k + 1})" if len(grps) > 1 else ""), [loads[j] for j in g],
                [dict(src="ent", i=j) for j in g],
                "astronomical time switch + photocell; exit landings, BC 1008.3.2 item 5")
 # exit signs on LP-EM: one circuit per level, from the signs place.py models (lighting.json exit_signs)

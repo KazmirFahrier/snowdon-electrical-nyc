@@ -147,6 +147,48 @@ PANEL_POLES = {}
 for c in P["circuits"]:
     PANEL_POLES[c["panel"]] = PANEL_POLES.get(c["panel"], 0) + c["poles"]
 
+# E-601 note 1: a schedule total is the connected load at 100 % (a feeder carries the connected load of the panel it
+# feeds), so a panel whose total is above its main rating states its CALC-01 demand in its header notes. A feeder
+# circuit in place.json carries the demand of the panel it feeds; design.json has the service demand (MSB).
+_DP = os.path.join(DATA, "design.json")
+DES = json.load(open(_DP)) if os.path.exists(_DP) else {}
+PANEL_REC = {p["name"]: p for p in P.get("panels", [])}
+PANEL_CKTS = {}
+for c in P["circuits"]:
+    PANEL_CKTS.setdefault(c["panel"], []).append(c)
+DEMAND_NOTED = []
+
+
+def connected_va(name, seen=()):
+    tot = 0.0
+    for c in PANEL_CKTS.get(name, []):
+        sub = [k[6:] for k in c.get("keys", []) if k.startswith("panel:") and k[6:] not in seen]
+        tot += sum(connected_va(x, seen + (name,)) for x in sub) if c["kind"] == "feeder" and sub else c["va"]
+    return tot
+
+
+def demand_note(name):
+    """' CALC-01 DEMAND 25.4 KVA, 122 A (E-601 NOTE 1).' when the schedule total is above the main rating."""
+    try:
+        p = PANEL_REC.get(name)
+        if p is None or not p.get("mcb"):
+            return ""
+        k = 208.0 * (math.sqrt(3.0) if p["phases"] == 3 else 1.0)
+        if connected_va(name) / k <= p["mcb"]:
+            return ""
+        feed = [c for c in P["circuits"] if c["kind"] == "feeder" and "panel:" + name in c.get("keys", [])]
+        if feed:
+            va, a = float(feed[0]["va"]), float(feed[0]["va"]) / k
+        elif p["fed_from"] not in PANEL_REC and DES.get("service_va"):
+            va, a = float(DES["service_va"]), float(DES["service_a"])
+        else:
+            return ""
+        DEMAND_NOTED.append(name)
+        return " CALC-01 DEMAND %.1f KVA, %s A (E-601 NOTE 1)." % (va / 1000.0, "{:,.0f}".format(a))
+    except Exception as ex:
+        LOG("demand note", name, str(ex)[:160])
+        return ""
+
 
 def setp(el, name, value):
     p = el.LookupParameter(name)
@@ -253,9 +295,10 @@ for e in P["elements"]:
             for bip, val in ((BuiltInParameter.RBS_ELEC_MOUNTING, mounting),
                              (BuiltInParameter.RBS_ELEC_ENCLOSURE, "NEMA 3R" if pr["panel_name"] == "RP-H" else "NEMA 1"),
                              (BuiltInParameter.RBS_ELEC_PANEL_SCHEDULE_HEADER_NOTES_PARAM,
-                              ("%s. MAIN: %s%s." % ((pr.get("note") or pr["panel_name"]).upper(), mtype,
-                                                   (" %d A" % pr["mcb"]) if pr["mcb"] and mtype not in
-                                                   ("MLO", "INPUT SWITCH, NON-AUTOMATIC") else ""))[:250])):
+                              ("%s. MAIN: %s%s.%s" % ((pr.get("note") or pr["panel_name"]).upper(), mtype,
+                                                     (" %d A" % pr["mcb"]) if pr["mcb"] and mtype not in
+                                                     ("MLO", "INPUT SWITCH, NON-AUTOMATIC") else "",
+                                                     demand_note(pr["panel_name"])))[:250])):
                 q = inst.get_Parameter(bip)
                 if q is not None and not q.IsReadOnly:
                     q.Set(val)
@@ -272,5 +315,6 @@ RESULT["placed"] = len(placed)  # all keys on record
 RESULT["missing_symbols"] = missing_sym
 RESULT["errors"] = errors[:30]
 RESULT["n_errors"] = len(errors)
+RESULT["demand_notes"] = DEMAND_NOTED
 d.Save()
 LOG("saved")

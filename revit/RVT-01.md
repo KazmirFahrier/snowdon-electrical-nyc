@@ -11,8 +11,8 @@ Portfolio study - not for construction.
 | Links | Snowdon Towers sample architecture, structure, HVAC and plumbing, origin to origin |
 | Levels | 11 of the architectural model's 18 levels, copied into the electrical model (the five parapet levels and roofs R1 and R3 are left out) |
 | Elements placed by script | 1,318: 535 luminaires (36 exit signs, 83 retail track heads, 42 stair luminaires and the exterior lights included), 213 devices and connections, 51 lighting controls, 74 fire alarm devices, 38 panels and switchboards, plus 407 loads that appear only on panel schedules |
-| Circuits | 585 power circuits on 38 panels, created through the API; the panel schedules are Revit panel schedule views of those circuits. Each panel's mains type, main device rating, short-circuit rating, mounting, enclosure and schedule notes are written to its built-in parameters, and each breaker gets the smallest standard frame at or above its trip (fused switches on the MSB and HDP) |
-| Views | 16 floor plans, 6 drafting views (legend, one-line, feeder schedule, fire alarm riser, grounding riser, mounting heights), 3 schedules, 38 panel schedules |
+| Circuits | 585 power circuits and the CALC-01 spare on 38 panels, created through the API; the panel schedules are Revit panel schedule views of those circuits, on the SNW panel schedule templates (step 4). Each panel's mains type, main device rating, short-circuit rating, mounting, enclosure and schedule notes are written to its built-in parameters, and each breaker gets the smallest standard frame at or above its trip (fused switches on the MSB and HDP) |
+| Views | 17 floor plans, 6 drafting views (legend, one-line, feeder schedule, fire alarm riser, grounding riser, mounting heights), 3 schedules, 38 panel schedules |
 | Sheets | 24: E-001 to E-701 on a 30 x 42 title block, panel schedules on E-601 to E-610 |
 
 ## Families (`revit/families`)
@@ -25,7 +25,7 @@ CCT must match `TYPES` in `calcs/photometry.py`, which writes the LM-63 files.
 
 | Family | Category | Types | Notes |
 |---|---|---|---|
-| SNW Luminaire | Lighting Fixtures | A to L and X (12) | Length, width and depth drive the box or round body through locked reference planes. One 120 V connector; apparent load = input watts / 0.9. Each lighting type (all but exit sign X) points to its own LM-63 file (`lighting/ies/SNW-<type>.ies`, 11 files) with a 0.85 light loss factor and its CCT. Efficacy is a family formula. |
+| SNW Luminaire | Lighting Fixtures | A to L and X (12) | Length, width and depth drive the box or round body through locked reference planes. One 120 V connector; apparent load = input watts / 0.9, at a power factor of 1.0 so the panel totals add like CALC-01. Each lighting type (all but exit sign X) points to its own LM-63 file (`lighting/ies/SNW-<type>.ies`, 11 files) with a 0.85 light loss factor and its CCT. Efficacy is a family formula. The fixture schedule prints text copies of lumens, efficacy and CCT (`SNW_LumensText`, `SNW_EfficacyText`, `SNW_CCTText`), N/A for exit sign X. |
 | SNW Wiring Device | Electrical Fixtures | Duplex, GFCI, Controlled, Floor box | Symbolic plan symbols; instance load. |
 | SNW Lighting Control | Lighting Devices | Switch, Dimmer, LV station, Occupancy sensor | Plan symbols only. |
 | SNW Fire Alarm Device | Fire Alarm Devices | SD, HD, DD, WF, TS, FACP, ANN, BELL, SCO, CO, STA | Shape per type by visibility parameters. CO is the carbon monoxide detector with sounder base on the FACP (BC 915.1.2); STA is the amber CO visual appliance marked CARBON MONOXIDE (1 RCNY 915-01). |
@@ -37,8 +37,8 @@ CCT must match `TYPES` in `calcs/photometry.py`, which writes the LM-63 files.
 ## Shared parameters (`revit/SNW_SharedParameters.txt`, group "SNW Electrical")
 
 `SNW_Lumens`, `SNW_InputWatts`, `SNW_Efficacy`, `SNW_CCT`, `SNW_Mounting`, `SNW_PhotometricFile`, `SNW_Emergency`,
-`SNW_DeviceNote`. They make the lighting fixture schedule and the equipment connection schedule possible: plain
-family parameters cannot be scheduled.
+`SNW_LumensText`, `SNW_EfficacyText`, `SNW_CCTText`, `SNW_DeviceNote`. They make the lighting fixture schedule and
+the equipment connection schedule possible: plain family parameters cannot be scheduled.
 
 ## View templates and filters
 
@@ -71,9 +71,9 @@ queues it and prints the result.
 | 1 | `b1_project.py` | new project from the electrical template, levels, links, working plans |
 | 2 | `b2_families.py` | builds and loads the families and the shared parameter file |
 | 3 | `b3_place.py` | places the elements from `data/place.json` (written by `calcs/place.py`) |
-| 4 | `b4_circuits.py`, `b4_typemarks.py` | circuits and panel schedule views (two-pole EV circuits are moved in the EVP schedule until their phase pairs match the feeder basis in `data/design.json`); type marks and descriptions |
+| 4 | `b4_circuits.py`, `b4_typemarks.py` | circuits and panel schedule views on the SNW panel schedule templates (copies of the Revit defaults: switchboards with a row for every circuit, Main OCPD in place of MCB Rating and CON EDISON as the MSB supply; branch panels 13.75 in wide, with no MCB rating row on ELI-1 and LP-EM and 54 slots on KP-101; `template_errors` in the log lists any change that did not take); two-pole EV circuits are moved in the EVP schedule until their phase pairs match the feeder basis in `data/design.json`; the CALC-01 spares in their first free slots; type marks and descriptions |
 | 5 | `b5_underlay.py`, `b5_views.py`, `b5_sheets.py`, `b5_titleblock.py` | (5a) background views in the link; (5b) plans, tags, drafting views, view templates; (5c) sheets and schedules; (5d) title block, which needs the sheets of 5c |
-| 6 | `b6_coord.py`, `b6_qa.py`, `b6_export.py` | clash and NEC 110.26 checks (COORD-01), with a search for the nearest clear position of each clashing element (`calcs/nudges.py` keeps the moves in `data/nudges.json` for the layout scripts); circuit (load and rating) and panel export for the model-against-CALC-01 check (`qa/panel-check.md`); PDF set, DWG and images |
+| 6 | `b6_coord.py`, `b6_qa.py`, `b6_export.py` | clash and NEC 110.26 checks (COORD-01), with a search for the nearest clear position of each clashing element (`calcs/nudges.py` keeps the moves in `data/nudges.json` for the layout scripts); circuit (load, rating, circuit or spare), panel and panel schedule view export for the model-against-CALC-01 check (`qa/panel-check.md`); PDF set, DWG and images |
 | 7 | `b7_template.py` | RVT-01 template |
 
 `reopen.py` closes and reopens the model if a session has to be recovered. `revit/vm/rebuild.sh` reruns `b3_place.py`
