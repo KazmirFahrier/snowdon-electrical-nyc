@@ -91,7 +91,8 @@ cd calcs && python3 workbook.py && soffice --headless --convert-to pdf CALC-01.x
 
 `photometry.py` writes the LM-63 files in `lighting/ies`. `data/luminaires.json` (luminaire sizes and descriptions
 for the Revit family types and the fixture schedule) is kept by hand and must match `TYPES` in `photometry.py`.
-LibreOffice (`soffice`) calculates the workbook's formulas when it prints CALC-01.pdf.
+LibreOffice (`soffice`) calculates the workbook's formulas when it prints CALC-01.pdf; `workbook.py` also uses it,
+when it is on the PATH, to give each formula cell a number format sized to its result.
 
 The Revit steps are listed in `revit/RVT-01.md` (b1 to b7); `revit/vm/rebuild.sh` runs the model rebuild and the
 PDF export. After `b6_coord.py` and `b6_qa.py`, pull `data/coord.json` and `data/qa_panels.json` from the VM and run

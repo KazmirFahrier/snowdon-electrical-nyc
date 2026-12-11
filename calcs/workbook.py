@@ -9,9 +9,12 @@ Run: python3 calcs/workbook.py   -> calcs/CALC-01.xlsx (then soffice converts it
 """
 import json
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
@@ -612,3 +615,43 @@ for w in wb.worksheets:
     w.oddFooter.center.text = "CALC-01  &A  page &P of &N   " + NOTE
 wb.save(OUT)
 print("wrote", OUT)
+
+
+# Display formats for the formula cells. openpyxl writes formulas without their results, so the size of a result is
+# known only after a calculation: when LibreOffice is on the PATH, calculate a copy and give each formula cell still
+# in General a number format by the size of its result (2,290 rather than 2290.2410446778). Values, formulas and the
+# entered constants are unchanged.
+def size_format(v):
+    a = abs(v)
+    if a == 0 or abs(v - round(v)) < 1e-9 or a >= 1000:
+        return "#,##0"
+    if a >= 100:
+        return "#,##0.0"
+    if a >= 1:
+        return "0.00"
+    if a >= 0.01:
+        return "0.00#"
+    return "0.0000#"
+
+
+SOFFICE = shutil.which("soffice")
+if SOFFICE:
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run([SOFFICE, f"-env:UserInstallation=file://{tmp}/profile", "--headless", "--calc", "--convert-to",
+                        "xlsx", "--outdir", tmp, OUT], capture_output=True, timeout=600)
+        calc = os.path.join(tmp, os.path.basename(OUT))
+        if os.path.exists(calc):
+            vals = load_workbook(calc, data_only=True)
+            n = 0
+            for w in wb.worksheets:
+                vw = vals[w.title]
+                for row in w.iter_rows():
+                    for c in row:
+                        if not (isinstance(c.value, str) and c.value.startswith("=")) or c.number_format != "General":
+                            continue
+                        v = vw[c.coordinate].value
+                        if isinstance(v, (int, float)) and not isinstance(v, bool):
+                            c.number_format = size_format(v)
+                            n += 1
+            wb.save(OUT)
+            print("number formats set on", n, "formula cells")
