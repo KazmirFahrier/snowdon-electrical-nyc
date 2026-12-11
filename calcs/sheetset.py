@@ -270,7 +270,16 @@ for area, lst in AREAS.items():
             VIEWS.append(dict(name=f"{prefix}{SHEET_OF[area]}.{i + 1} {'LIGHTING' if kind == 'ltg' else 'POWER'} - {title}",
                               title=f"{'LIGHTING' if kind == 'ltg' else 'POWER'} PLAN - {title}", level=lvl, crop=cr,
                               scale=sc, kind=kind, sheet=f"{prefix}{SHEET_OF[area]}"))
-VIEWS.append(dict(name="E-301.1 FIRE ALARM - LEVEL 4", title="FIRE ALARM PLAN - LEVEL 4 (TYPICAL FOR LEVELS 2, 3 AND 5)",
+# mezzanine dining 200 (L2) and the cafe stair landing (M1) on E-102: the view sits on M1 and also shows the L2
+# elements ("also"), so the emergency luminaires of 200 and the stair-head luminaire and directional exit sign that
+# lighting note 3 lists are on a plan. View range (top, cut) in ft above M1 (el. 5.5 ft): the top at 18.5 ft stays
+# below L3 (18.83 ft); the underlay is the M1 view of b5_underlay.py, cut at 9.5 ft, through the L2 walls (8.08 ft).
+VIEWS.append(dict(name="E-102.4 LIGHTING - MEZZANINE DINING 200 AND CAFE STAIR LANDING",
+                  title="LIGHTING PLAN - MEZZANINE DINING 200 (L2) AND CAFE STAIR LANDING (M1)", level="M1",
+                  also=["L2"], range=[13.0, 12.5], crop=crop(-99.4, 18.8, -50.6, 41.7), scale=96, kind="ltg",
+                  sheet="E-102"))
+# levels 2, 3 and 5 differ from level 4 (units, lofts, offices), so the plan is not called typical: FA note 9
+VIEWS.append(dict(name="E-301.1 FIRE ALARM - LEVEL 4", title="FIRE ALARM PLAN - LEVEL 4",
                   level="L4", crop=crop(-110.4, -29.6, 70.6, 41.7, 2), scale=96, kind="fa", sheet="E-301"))
 VIEWS.append(dict(name="E-401.1 ELECTRICAL ROOM P05", title="ENLARGED PLAN - MAIN ELECTRICAL ROOM P05",
                   level="Parking", crop=[47.0, -31.5, 73.0, 6.0], scale=24, kind="room", sheet="E-401"))
@@ -303,6 +312,21 @@ for e in PLACE["elements"]:
         ZONES.append(dict(name=e["params"]["panel_name"], depth=ws, pts=[[round(a, 3), round(b, 3)] for a, b in pts],
                           label=f"{e['params']['panel_name']} WORKING SPACE {ft_in(ws)} DEEP x {w:.1f} FT WIDE x "
                                 f"{ft_in(max(6.5, ht))} HIGH"))
+
+# retail display track runs (lighting.json accent) for the lighting plans: the run line through its type E heads,
+# and the permanent current limiter (CL) of the run as a 0.8 ft square at its south (or west) end with its rating
+# below (Equation 4-9 TRK item 2). Model feet; b5_views.py draws them on the 'ltg' views of the level.
+TRACKS = []
+for _a in LT.get("accent", []):
+    for _r in _a["runs"]:
+        (_xa, _ya), (_xb, _yb) = sorted([(_r["x0"], _r["y0"]), (_r["x1"], _r["y1"])], key=lambda p: (p[1], p[0]))
+        _n = math.hypot(_xb - _xa, _yb - _ya)
+        _cx, _cy = _xa - 0.4 * (_xb - _xa) / _n, _ya - 0.4 * (_yb - _ya) / _n
+        TRACKS.append(dict(room=_a["number"], level=_a["level"], heads=_r["heads"], limiter_w=_r["limiter_w"],
+                           run=[_xa, _ya, _xb, _yb],
+                           box=[[round(_cx + dx_, 3), round(_cy + dy_, 3)]
+                                for dx_, dy_ in ((-0.4, -0.4), (0.4, -0.4), (0.4, 0.4), (-0.4, 0.4))],
+                           label=[round(_cx, 3), round(_cy - 0.7, 3), f"CL {_r['limiter_w']} W"]))
 
 # ------------------------------------------------------------------------------------------------ drafting views
 DRAFT = []
@@ -350,6 +374,19 @@ for Lm in LUMS:
 y = -1.8 * row
 lg["fills"].append([[0.0, y - 0.5], [3.0, y - 0.5], [3.0, y + 0.5], [0.0, y + 0.5]])
 T(lg, 4.5, y + 0.25, "EMERGENCY LUMINAIRE: NORMAL LUMINAIRE FED FROM LP-EM (ELI-1), SHOWN SHADED")
+# display track and its current limiter, drawn as on the lighting plans (TRACKS, b5_views.py)
+row += 1
+y = -1.8 * row
+L(lg, 0.0, y, 3.0, y, "med")
+C(lg, 0.75, y, ROUND["E"])
+C(lg, 2.25, y, ROUND["E"])
+T(lg, 4.5, y + 0.25, "DISPLAY TRACK WITH TYPE E HEADS (RETAIL "
+  + sheet_case(join([a["number"] for a in LT.get("accent", [])])) + "), ONE LINE PER RUN")
+row += 1
+y = -1.8 * row
+L(lg, 0.0, y, 1.1, y, "med")
+R(lg, 1.1, y - 0.4, 1.9, y + 0.4, "med")
+T(lg, 4.5, y + 0.25, "CL  PERMANENT CURRENT LIMITER ON EACH TRACK RUN, RATING IN W (TRK, EQ. 4-9 ITEM 2)")
 row += 2
 X2 = 34.0
 r2 = 0
@@ -753,6 +790,38 @@ for _n, (_w, _d, _ws, _h) in EQUIP_P05.items():
     WS_HT.setdefault(max(6.5, _h), []).append(_n)
 WS_HEIGHTS = ", ".join(f"{ft_in(h)} AT {join(ns).upper()}" for h, ns in sorted(WS_HT.items(), reverse=True))
 MON_TXT = monitoring_text()
+# lighting note 2: the rooms whose controls include daylight zones (lighting.py SPACES)
+DAYLIT = join(sorted({s["number"] for s in LT["spaces"] if "daylight" in s.get("controls", "")})).upper()
+# lighting note 5: the display track runs and their current limiters, as drawn on the plans (TRACKS)
+ACC = LT.get("accent", [])
+TRK_NOTE = ("5. RETAIL DISPLAY TRACK, TYPE E HEADS: " + "; ".join(
+    f"{a['number']}: {len(a['runs'])} RUN{'S' if len(a['runs']) > 1 else ''}, {a['count']} HEADS, CL "
+    + " + ".join(str(r["limiter_w"]) for r in a["runs"]) + " W" for a in ACC)
+    + ". EACH RUN ENDS IN A PERMANENT CURRENT LIMITER (CL), SO THE TRACK COUNTS AT THE CL RATINGS, "
+    f"{LTP['trk_w']:,.0f} W IN ALL (TRK, EQ. 4-9 ITEM 2; E-001 DESIGN CRITERIA 4). THE DISPLAY LIGHTING OF EACH STORE "
+    "IS ON ITS OWN CONTROL AT THE STORE'S LV STATION (C405.2.5).") if ACC and LTP["limiters"] else ""
+
+
+def fa_off_plan():
+    """E-301 note 9: the Level 4 plan is the only fire alarm plan; what it leaves out and where (devices.json)."""
+    def lv(name):
+        return re.sub(r"^L(\d+)$", r"LEVEL \1", name)
+    lofts = {}
+    for f in FA:
+        m = re.search(r"loft story, unit (\d+)", f["note"])
+        if f["kind"] == "SCO" and m:
+            lofts.setdefault(f["level"], []).append(m.group(1))
+    sco_lv = sorted({f["level"][1:] for f in FA if f["kind"] == "SCO" and f["level"] != "L4"})
+    co = sorted({m.group(1) for f in FA if f["kind"] == "CO" for m in [re.search(r"room (\d+)", f["note"])] if m})
+    return (f"9. THIS PLAN SHOWS LEVEL 4 ONLY. LEVELS {join(sco_lv)} HAVE OTHER UNIT LAYOUTS, AND NO OTHER LEVEL IS "
+            "DRAWN; THE RISER LISTS THE DEVICES ON EVERY LEVEL. ON THE OTHER LEVELS: FACP AND ANNUNCIATOR IN LOBBY "
+            f"106; SMOKE/CO ALARMS IN THE UNITS ON LEVELS {join(sco_lv)}, INCLUDING THE LOFT STORIES OF UNITS "
+            + ", ".join(f"{join(sorted(u))} ({lv(k)})" for k, u in sorted(lofts.items()))
+            + f"; CO DETECTORS WITH AMBER VISUAL APPLIANCES IN {join(co)} (NOTE 7); SMOKE DETECTORS IN ELECTRICAL "
+            "ROOM P05, UTILITY 107, ELEVATOR MACHINE ROOMS P02 AND P03 (ALSO HEAT DETECTORS), THE ELECTRICAL RISER "
+            "CLOSET OF EACH LEVEL AND EACH ELEVATOR LOBBY (NOTE 3); WATERFLOW AND TAMPER SWITCHES AT EACH FLOOR "
+            "CONTROL VALVE AND THE BELL AT THE FDC (NOTE 4); DUCT DETECTOR AT THE CORRIDOR MAKE-UP AIR UNIT ON R2."
+            ).upper()
 
 
 def num_range(nums):
@@ -826,9 +895,11 @@ CODES = ("CODE NOTES\n"
 NOTES = {
     "E-001": [(22.4, 28.2, CRIT, "3/32", 12.6), (22.4, 15.6, CODES, "3/32", 12.6)],
     "ltg": "LIGHTING NOTES\n1. LUMINAIRE TYPES, LUMENS, WATTS AND EFFICACY: SEE LIGHTING FIXTURE SCHEDULE ON E-601; IES FILES "
-           "SNW-<TYPE>.IES (RVT-01).\n2. CONTROLS PER NYCECC C405.2: OCCUPANCY / VACANCY SENSORS, TIME SWITCH, DAYLIGHT-"
-           "RESPONSIVE CONTROL IN PRIMARY AND SECONDARY SIDELIT ZONES, 0-10 V DIMMING. NETWORKED ROOM CONTROLLERS AT LV "
-           "STATIONS. DEMAND-RESPONSIVE CONTROL (C405.2.8): GENERAL LIGHTING IN THE OFFICES (301, 401, 501) AND RETAIL "
+           "SNW-<TYPE>.IES (RVT-01).\n2. CONTROLS PER NYCECC C405.2: OCCUPANCY / VACANCY SENSORS, TIME SWITCH, 0-10 V "
+           f"DIMMING, NETWORKED ROOM CONTROLLERS AT LV STATIONS. DAYLIGHT-RESPONSIVE CONTROL (C405.2.4) IN {DAYLIT} BY "
+           "THEIR ROOM CONTROLLERS. THE SIDELIT DAYLIGHT ZONES (C405.2.4.2), THEIR PHOTOSENSORS AND THE LUMINAIRES IN "
+           "EACH ZONE ARE NOT SHOWN ON THIS ISSUE: OPEN ITEM, TO BE DRAWN FROM THE WINDOW SIZES AND HEAD HEIGHTS BEFORE "
+           "FILING. DEMAND-RESPONSIVE CONTROL (C405.2.8): GENERAL LIGHTING IN THE OFFICES (301, 401, 501) AND RETAIL "
            "(105, 108, 109) DIMS TO 80 % OR LESS WITHIN 15 MIN ON A UTILITY DEMAND-RESPONSE SIGNAL.\n3. SHADED "
            f"LUMINAIRES ARE FED FROM LP-EM (CENTRAL INVERTER ELI-1): {em_text(True)}. "
            f"{exit_text(True)}, ON LP-EM (BC 1013.1, 1013.5). MINIMUM 1 FC AVERAGE, 0.1 FC AT ANY POINT ALONG THE EGRESS "
@@ -911,6 +982,9 @@ NOTES = {
              "A CONCRETE-ENCASED ELECTRODE.\n3. MOUNTING HEIGHTS ARE TYPICAL UNLESS NOTED ON PLANS; COORDINATE WITH "
              "CASEWORK AND ACCESSIBILITY REQUIREMENTS.",
 }
+if TRK_NOTE:
+    NOTES["ltg"] += "\n" + TRK_NOTE
+NOTES["E-301"] += "\n" + fa_off_plan()
 
 # ------------------------------------------------------------------------------------------------ sheets
 SHEETS = [
@@ -930,31 +1004,98 @@ SHEETS = [
     dict(number="E-601", name="SCHEDULES - LIGHTING FIXTURES, EQUIPMENT CONNECTIONS, PANELS"),
     dict(number="E-701", name="GROUNDING AND BONDING, TYPICAL MOUNTING HEIGHTS"),
 ]
-# viewport centers in sheet inches (drawing area about x 1.5-36, y 1.5-28.5 on the 42 x 30 title block)
+# Viewport centers in sheet inches. Drawing area inside the border of the 42 x 30 title block: x 1.252-35.502,
+# y 1.5-29.0 (BORDER). A plan viewport's box is its crop plus about 1.0 in left and bottom and 1.5 in right and top
+# (annotation crop and grid bubbles, measured on the exported set; VP_MARGIN). Plan views are placed so that the box
+# starts at x 1.56 or more: the title bubble, 0.25 in left of the box when Revit places the title, stays inside the
+# border. The street views of E-102 and E-202 sit side by side 0.33 in apart, at heights that line up their grids;
+# mezzanine view E-102.4 is under view 1, lined up with it.
+BORDER = (1.252, 1.5, 35.502, 29.0)
+VP_MARGIN = (1.007, 1.007, 1.507, 1.507)                  # left, bottom, right, top (in)
+VP_MARGIN_KEY = {"E-401.1": (1.529, 1.007, 1.508, 1.535)}
 LAYOUT = {
     "E-101.1": (18.5, 18.0), "E-201.1": (18.5, 18.0),
-    "E-102.1": (6.4, 19.0), "E-102.2": (15.6, 19.0), "E-102.3": (25.4, 19.0),
-    "E-202.1": (6.4, 19.0), "E-202.2": (15.6, 19.0), "E-202.3": (25.4, 19.0),
-    "E-103.1": (11.0, 16.5), "E-203.1": (11.0, 16.5),
-    "E-104.1": (10.5, 19.5), "E-104.2": (26.0, 19.5), "E-204.1": (10.5, 19.5), "E-204.2": (26.0, 19.5),
-    "E-301.1": (14.0, 21.5), "E-301.2": (9.0, 8.9),
-    "E-401.1": (8.5, 15.5),
+    "E-102.1": (7.05, 19.0), "E-102.2": (18.12, 19.11), "E-102.3": (29.51, 18.92), "E-102.4": (7.76, 8.4),
+    "E-202.1": (7.05, 19.0), "E-202.2": (18.12, 19.11), "E-202.3": (29.51, 18.92),
+    "E-103.1": (11.12, 16.5), "E-203.1": (11.12, 16.5),
+    "E-104.1": (10.67, 19.5), "E-104.2": (26.0, 19.5), "E-204.1": (10.67, 19.5), "E-204.2": (26.0, 19.5),
+    "E-301.1": (14.38, 21.5), "E-301.2": (9.0, 8.9),
+    "E-401.1": (9.58, 15.5),
     "E-501.1": (19.3, 18.0), "E-502.1": (18.0, 16.0),
-    "E-701.1": (9.5, 20.0), "E-701.2": (27.0, 20.0),
+    "E-701.1": (9.95, 20.0), "E-701.2": (27.0, 20.0),
     "E-001.2": (11.0, 9.0),
 }
-NOTE_POS = {"E-101": (1.8, 8.6, 16.0), "E-201": (1.8, 8.6, 16.0), "E-102": (1.8, 11.2, 16.0), "E-202": (1.8, 11.2, 16.0),
-            "E-103": (21.5, 26.0, 14.0), "E-203": (21.5, 26.0, 14.0), "E-104": (1.8, 11.6, 16.0),
-            "E-204": (1.8, 11.6, 16.0), "E-301": (19.5, 13.8, 16.0), "E-401": (17.5, 27.0, 18.0), "E-501": (19.0, 8.8, 16.0),
+# plan view titles: b5_sheets.py moves each title 0.26 in right (its bubble under the box) and 0.315 in down from
+# where Revit puts it, so a title of up to three lines sits below the box, clear of the grid lines, and shortens the
+# title line by the same 0.26 in so it ends at the box edge (sheet inches: dx, dy)
+LABELS = {v["name"].split()[0]: [0.26, -0.315] for v in VIEWS if v["name"].split()[0] in LAYOUT}
+# note blocks (x, top y, width); every block ends at x 35.2 or less, clear of the title block at 35.502
+NOTE_POS = {"E-101": (1.8, 8.6, 16.0), "E-201": (1.8, 8.6, 16.0), "E-102": (19.0, 11.4, 16.0), "E-202": (1.8, 11.2, 16.0),
+            "E-103": (21.5, 26.0, 13.6), "E-203": (21.5, 26.0, 13.6), "E-104": (1.8, 11.6, 16.0),
+            "E-204": (1.8, 11.6, 16.0), "E-301": (19.5, 13.8, 15.6), "E-401": (18.3, 27.0, 16.8), "E-501": (19.0, 8.8, 16.0),
             "E-701": (1.8, 11.0, 18.0)}
 
+
+def vp_ext(key):
+    """Estimated extent of a plan viewport in sheet inches (x0, y0, x1, y1): the box and, below it, the title
+    (0.95 in with the LABELS shift). None for a drafting view, whose size the view content sets."""
+    v = next((v for v in VIEWS if v["name"].split()[0] == key), None)
+    if v is None or key not in LAYOUT:
+        return None
+    ml, mb, mr, mt = VP_MARGIN_KEY.get(key, VP_MARGIN)
+    x0, y0, x1, y1 = v["crop"]
+    w = (x1 - x0) * 12.0 / v["scale"] + ml + mr
+    h = (y1 - y0) * 12.0 / v["scale"] + mb + mt
+    cx, cy = LAYOUT[key]
+    return cx - w / 2, cy - h / 2 - 0.95, cx + w / 2, cy + h / 2
+
+
+def note_ext(sheet):
+    """Estimated extent of the note block of a sheet: 3/32 in capitals average 0.074 in a character, lines 0.151 in
+    apart."""
+    kind = "ltg" if sheet.startswith("E-1") else "pwr" if sheet.startswith("E-2") else sheet
+    if sheet not in NOTE_POS or not isinstance(NOTES.get(kind), str):
+        return None
+    x, y, w = NOTE_POS[sheet]
+    lines = sum(max(1, math.ceil(len(p) * 0.074 / w)) for p in NOTES[kind].split("\n"))
+    return x, y - 0.151 * lines, x + w, y
+
+
+# layout check (printed, not fatal): plan viewports with their titles inside the border (a box 0.3 in or more from
+# the left border, room for Revit's own title bubble), viewports and note blocks on a sheet apart, note blocks clear
+# of the title block and of the stamp. b5_sheets.py checks the placed viewports again in Revit.
+LAYOUT_WARN = []
+_STAMP = (1.8, 2.3, 9.9, 2.65)
+_ext = {k: vp_ext(k) for k in LAYOUT}
+for _s in NOTE_POS:
+    _ext["notes " + _s] = note_ext(_s)
+for _k, _b in _ext.items():
+    if _b is None:
+        continue
+    if not (BORDER[0] + (0.3 if "." in _k else 0.0) <= _b[0] and _b[2] <= BORDER[2] - 0.3 * (" " in _k) - 0.05
+            and BORDER[1] + 0.05 <= _b[1] and _b[3] <= BORDER[3] - 0.05):
+        LAYOUT_WARN.append("%s %s outside the border" % (_k, [round(c, 2) for c in _b]))
+    if _b[0] < _STAMP[2] and _STAMP[0] < _b[2] and _b[1] < _STAMP[3] and _STAMP[1] < _b[3]:
+        LAYOUT_WARN.append("%s over the stamp" % _k)
+    for _j, _c in _ext.items():
+        if _c and _k < _j and _k.split()[-1].split(".")[0] == _j.split()[-1].split(".")[0] and \
+                _b[0] < _c[2] and _c[0] < _b[2] and _b[1] < _c[3] and _c[1] < _b[3]:
+            LAYOUT_WARN.append("%s and %s overlap" % (_k, _j))
+for _n, _l in NOTES.items():
+    for _p in (_l if isinstance(_l, list) else []):
+        if _p[0] + _p[4] > BORDER[2] - 0.3:
+            LAYOUT_WARN.append("note block %s ends at x %.2f" % (_n, _p[0] + _p[4]))
+for _w in LAYOUT_WARN:
+    print("LAYOUT WARNING:", _w, file=sys.stderr)
+
 OUT = dict(stamp=STAMP, views=VIEWS, zones=ZONES, drafting=DRAFT, sheets=SHEETS, layout=LAYOUT, notes=NOTES,
-           note_pos=NOTE_POS,
+           note_pos=NOTE_POS, labels=LABELS, border=BORDER, tracks=TRACKS,
            project=dict(name="SNOWDON TOWERS - ELECTRICAL", number="SNW-E-2026",
                         address="BROOKLYN, NY (ASSUMED SITE)", client="PORTFOLIO STUDY",
                         status=STAMP, issue="2026-12-11"))
 if __name__ == "__main__":
     json.dump(OUT, open(os.path.join(ROOT, "data", "sheetset.json"), "w"), indent=0)
-    print(len(VIEWS), "plan views,", len(DRAFT), "drafting views,", len(SHEETS), "sheets,", len(ZONES), "zones")
+    print(len(VIEWS), "plan views,", len(DRAFT), "drafting views,", len(SHEETS), "sheets,", len(ZONES), "zones,",
+          len(TRACKS), "track runs; layout check:", len(LAYOUT_WARN), "warnings")
     for v in DRAFT:
         print(v["name"], len(v["lines"]), "lines", len(v["arcs"]), "arcs", len(v["texts"]), "texts")

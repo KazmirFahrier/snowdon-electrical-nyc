@@ -14,7 +14,8 @@ lt = [t for t in FilteredElementCollector(d).OfClass(RevitLinkType) if "Architec
 path = ModelPathUtils.ConvertModelPathToUserVisiblePath(lt.GetExternalFileReference().GetAbsolutePath())
 RESULT["path"] = path
 RESULT["workshared"] = BasicFileInfo.Extract(path).IsWorkshared
-LEVELS = ARGS.get("levels") or ["Parking", "L1 - Block 35", "L1 - Block 37", "L1 - Block 43", "L4"]
+# M1 (el. 5.5 ft, cut at 9.5 ft) is the underlay of E-102.4: the cafe stair landing and the L2 walls of dining 200
+LEVELS = ARGS.get("levels") or ["Parking", "L1 - Block 35", "L1 - Block 37", "L1 - Block 43", "M1", "L4"]
 HIDE_MODEL = set()
 for n in ("OST_Entourage", "OST_Planting", "OST_Parking", "OST_Topography", "OST_Toposolid", "OST_Site", "OST_Roads",
           "OST_Hardscape", "OST_LightingFixtures", "OST_ElectricalFixtures", "OST_ElectricalEquipment",
