@@ -11,6 +11,8 @@ Fire alarm basis (2022 NYC Building Code, read December 2026):
     story: none. 907.2.1 Group A-2 (restaurant): occupant load under 300: none.
   * 907.2.11 smoke alarms in every dwelling unit (sleeping areas, each story), hardwired with battery
     backup, interconnected; 915 carbon monoxide alarms (combination smoke/CO units used, 915.5.3).
+    Photoelectric, listed to UL 217 (8th edition or later, required within 20 ft of a cooking appliance,
+    907.2.11.6) and UL 2034 (915.5.3); not less than 6 ft from a cooking appliance (907.2.11.3 item 3).
   * 915.1.2 and 1 RCNY 915-01: the building has a fire alarm system and contains A-2, B and M occupancies, so
     CO detectors with sounder bases, monitored at the FACP, go in the A-2 and M spaces over the enclosed garage
     (915-01(c)(3)), each with an amber visual appliance within 10 ft (915-01(g)).
@@ -95,8 +97,9 @@ for num in ("101", "102", "105", "108", "109"):
 
 
 def clear_of_cooktop(num, level, x, y, need=7.0):
-    """Photoelectric smoke alarms at least 6 ft (7 ft used) from a cooking appliance (907.2.11.3 item 3):
-    keep the point if it is clear, else take the nearest point in the room that is."""
+    """Photoelectric smoke alarms not less than 6 ft (7 ft used) from a cooking appliance (907.2.11.3 item 3):
+    keep the point if it is clear, else take the nearest point in the room that is. Alarms within 20 ft of a
+    cooking appliance must be listed to UL 217 8th edition or later (907.2.11.6); every unit alarm is."""
     import numpy as np
     import lighting as L
     loops = L.loops_xy(num)
@@ -128,11 +131,12 @@ def entry_door(num, level):
     return None
 
 
-# dwelling units: combination smoke/CO alarms, 120 V with battery, interconnected (not on the FACP)
+# dwelling units: photoelectric combination smoke/CO alarms listed to UL 217 (8th edition or later) and UL 2034,
+# 120 V with battery, interconnected (not on the FACP)
 for u in D.UNITS:
     num, lvl = u["number"], u["level"]
     x, y = clear_of_cooktop(num, lvl, ROOMS[num]["pt"][0], ROOMS[num]["pt"][1])
-    fa("SCO", lvl, x, y, f"smoke/CO alarm, unit {num} (907.2.11, 915)")
+    fa("SCO", lvl, x, y, f"photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit {num} (907.2.11.6, 915.5.3)")
     if num in D.LOFTS:
         # the loft is the unit's upper story: one alarm on that story (907.2.11.1 item 3), over the
         # corridor-side half of the unit (halfway from the entry door to the unit center)
@@ -140,7 +144,8 @@ for u in D.UNITS:
         door = entry_door(num, lvl)
         lx, ly = ((cx + door[0]) / 2, (cy + door[1]) / 2) if door else (cx, cy)
         lx, ly = clear_of_cooktop(num, lvl, lx, ly)
-        fa("SCO", LEVEL_ABOVE[lvl], lx, ly, f"smoke/CO alarm on the loft story, unit {num} (907.2.11.1 item 3)")
+        fa("SCO", LEVEL_ABOVE[lvl], lx, ly, f"photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, loft story, "
+                                            f"unit {num} (907.2.11.1 item 3)")
 
 # -----------------------------------------------------------------------------------------------
 # Power devices in the detailed areas

@@ -4,9 +4,12 @@ the numbers agree with CALC-01 and the drawings.  Run: python3 calcs/reports.py
 import json
 import os
 import sys
+from collections import Counter
 
 sys.path.insert(0, os.path.dirname(__file__))
 import design as D  # noqa: E402
+import nec  # noqa: E402
+import sheetset as SS  # noqa: E402  shared note texts (capacity, lighting power, emergency list, monitoring)
 from photometry import TYPES  # noqa: E402
 
 ROOT = D.ROOT
@@ -28,6 +31,76 @@ def write(path, lines):
     print("wrote", path)
 
 
+def unit_bus_text():
+    """Section 26 24 16 2.1: the usual unit-panel bus and the panels scheduled with another rating."""
+    bus = Counter(PAN[u["panel"]]["bus_a"] for u in S["units"])
+    std = bus.most_common(1)[0][0]
+    other = [f"{b} A for {SS.join(sorted(u['panel'] for u in S['units'] if PAN[u['panel']]['bus_a'] == b))}"
+             for b in sorted(bus) if b != std]
+    return f"copper bus {std} A" + (f" ({'; '.join(other)})" if other else "")
+
+
+def submittal_rows(sub_a=125):
+    """QA-01 bus and main-breaker rows for a submitted load center with a sub_a bus and main, checked panel by
+    panel against the unit schedules (408.30: bus not less than the 220.82 calculated load)."""
+    units = [(u["panel"], PAN[u["panel"]]["bus_a"], F[u["panel"]]) for u in S["units"]]
+    big = [(p, b, f) for p, b, f in units if b > sub_a]
+    mains = {}
+    for p, b, f in units:
+        mains.setdefault(f["ocpd"], []).append(p)
+    ok = len(mains.get(sub_a, []))
+    bus_act = "Revise and resubmit: copper bus specified" + "".join(
+        f"; {p} needs the {b} A bus with a {f['ocpd']} A main, since its {f['amps']:.1f} A calculated load is more "
+        f"than a {sub_a} A bus carries (408.30)" for p, b, f in big)
+    main_act = [f"Accept only for the {ok} units scheduled at {sub_a} A"] + [
+        f"furnish {a} A mains as scheduled at {SS.join(sorted(ps))} (resubmit if the product family has no {a} A main)"
+        for a, ps in sorted(mains.items()) if a < sub_a] + [
+        f"{a} A main at {SS.join(sorted(ps))} with the larger bus (bus row)" for a, ps in sorted(mains.items())
+        if a > sub_a]
+    res = (["bus material"] + [f"the {p} {b} A bus and {f['ocpd']} A main" for p, b, f in big]
+           + [f"the scheduled {a} A mains" for a in sorted(mains) if a < sub_a] + ["the space count"])
+    return ((f"2.1 {unit_bus_text()}", f"aluminum bus {sub_a} A", bus_act),
+            (f"2.1 main breaker {min(mains)}-{max(mains)} A as scheduled", f"main breaker {sub_a} A",
+             "; ".join(main_act)),
+            SS.join(res))
+
+
+def capacity_text():
+    """DOB Electrical Plan Review (NYC EC 110.2(B)(1)) is set by capacity under 110.2(C), not by the demand."""
+    c = SS.svc_capacity()
+    lim = c.get("limit_kva", 1000)
+    src = ", ".join(f"{s['name']} {s['kva']:.1f} kVA" for s in c["sources"])
+    t = (f"DOB Electrical Plan Review (NYC EC 110.2(B)(1)) is set by the capacity of the installation, not by the "
+         f"calculated demand. Under 110.2(C) the capacity is the sum of the service disconnect ratings at 208 V, the "
+         f"{c['main_a']} A main ({c['main_kva']:.1f} kVA) and the {c['fa_a']} A fire-alarm switch ({c['fa_kva']:.1f} "
+         f"kVA), plus the other sources at their maximum output rating ({src}): {c['total_kva']:.1f} kVA. ")
+    if c["plan_review"]:
+        return t + f"That is at or above {lim:,.0f} kVA, so the installation needs DOB Electrical Plan Review, and " \
+                   "230.42(E) and 230.64 apply."
+    a = SS.svc_trigger_a(c)
+    return t + (f"That is below {lim:,.0f} kVA by {c['margin_kva']:.1f} kVA, so no DOB Electrical Plan Review is needed "
+                f"and 230.42(E) and 230.64 do not apply. Only a larger service disconnect changes this: a main of about "
+                f"{a:,.0f} A or more (in practice a {nec.std_ocpd_at_least(a)} A main, 240.6(A)) would reach "
+                f"{lim:,.0f} kVA whatever the demand.")
+
+
+def vd_text():
+    """NYCECC C405.11 in SPEC-01: the limit, then only what CALC-01 checks (feeders, roof heat-pump and LP-EM
+    branch circuits where design.json and panels.json carry their drops)."""
+    roof, em = SS.vd_branches()
+    br = ["the roof heat-pump branch circuits"] * bool(roof) + ["the LP-EM branch circuits"] * bool(em)
+    t = ("Voltage drop: service, feeder and branch circuit together 5 % or less (NYCECC C405.11); the design budget is "
+         "3 % for service and feeders and 2 % for branch circuits. Checked: every feeder to its panel (E-502; CALC-01, "
+         "Feeders)" + (f", and {SS.join(br)} (CALC-01, Branch VD)" if br else ""))
+    if roof:
+        top = max(roof, key=lambda r: r["total"])
+        t += (f". Roof heat-pump totals {min(r['total'] for r in roof):.2f} to {top['total']:.2f} % (worst "
+              f"{top['name']})")
+    if em:
+        t += f"; LP-EM branch drops {min(r['branch'] for r in em):.2f} to {max(r['branch'] for r in em):.2f} %"
+    return t + "."
+
+
 def bod():
     L = []
     w = L.append
@@ -44,7 +117,8 @@ def bod():
       "medium voltage, telecom and security design, cost, DOB filing.\n")
     w("## 2. Codes and standards\n")
     for c in ["2025 NYC Electrical Code (NFPA 70-2020 with NYC amendments), in full effect December 21, 2025",
-              "2025 NYC Energy Conservation Code (commercial chapter C4; dwelling units meet C405.3.3)",
+              "2025 NYC Energy Conservation Code, commercial provisions (C401.2.1; the 2025 NYC ASHRAE 90.1 path, "
+              "C401.2.2, is not used; dwelling units meet C405.3.3)",
               "2022 NYC Building Code: 406.4.10 as amended by Local Law 55 of 2024 (EV), 907 (fire alarm), "
               "1008 (means-of-egress illumination), 2702 (emergency and standby power), 3002-3003 (elevators)",
               "NFPA 72 (fire alarm layout), NFPA 110/111 by reference from BC 2702.1",
@@ -60,26 +134,35 @@ def bod():
       f"jumper {MBJ:.0f} kcmil Cu (250.28(D)(1)). Arc energy reduction for fuses rated 1200 A and more (240.67): an "
       "active arc-flash mitigation system (240.67(B)(3)) set below the available arcing current trips the shunt-trip "
       "switch; the switchboard submittal documents the fuse location, arcing current and setting (240.67(A)), and the "
-      "system is performance tested at installation (240.67(C)). The demand stays under "
-      f"the 1,000 kVA threshold for DOB Electrical Plan Review with the EV load included (margin "
-      f"{1000 - S['service_va'] / 1000:.0f} kVA); the one-line still follows DOB's content list.\n")
+      f"system is performance tested at installation (240.67(C)). {capacity_text()} The one-line follows DOB's content "
+      "list either way.\n")
     w(f"Available fault current: {S['util_fault'] / 1000:.0f} kA symmetrical assumed at the service termination, the "
       "design value of Con Edison's 120/208 V network buses (EO-2080). Con Edison gives the actual value on written "
       f"request; it sets every interrupting rating, so it is stated on E-501. At the switchboard: "
       f"{S['msb_isc'] / 1000:.0f} kA.\n")
-    w("Metering: one meter per dwelling unit (NYCECC C405.6) in the residential meter center MC-R, one per commercial "
-      "tenant (Admin Code 28-311.2) in MC-C, CT metering for the house service in the switchboard (conductors larger "
-      "than 4/0, Blue Book), and the fire-alarm meter and fused switch ahead of the main switch, marked FIRE ALARM "
-      "in red (Blue Book; NEC 230.82(5)). That 30 A switch has Class J fuses rated 200 kA and is service equipment: "
-      "the neutral is brought to it, it has its own main bonding jumper (250.24(B), (C)) and a #8 Cu GEC tap to the "
-      "MSB grounding electrode conductor (250.64(D)(1)). Meters are in the cellar-level utility room, a common area "
-      "(Blue Book).\n")
+    l1 = [t for t in S["tenants"] if t["level"].startswith("L1")]
+    w(f"Metering: one Con Edison meter per dwelling unit in the residential meter center MC-R (NYCECC C405.6.1) and one "
+      f"Con Edison meter per commercial tenant in MC-C. NYCECC C405.6.2 requires a meter or sub-meter for each covered "
+      f"tenant space, with the terms as defined in Admin Code 28-311.2. No tenancy exceeds 5,000 ft2 (the largest is "
+      f"{max(t['area'] for t in S['tenants']):,.0f} ft2), so only the L1 multi-tenant floor "
+      f"({S['pv']['conditioned']['Level 1 Gross']:,.0f} ft2 gross, {len(l1)} tenancies) can be a covered tenant space; "
+      "Admin Code 28-311.3 accepts a separate, shared or whole-floor meter there, so the dedicated tenant meters comply "
+      "and go beyond the minimum. CT metering for the house service in the switchboard (conductors larger than 4/0, "
+      f"Blue Book), and the fire-alarm meter and {F['FACP']['ocpd']} A fused switch ahead of the main switch (NYC EC "
+      "760.41(A)(1); NEC 230.82(5)), painted red, locked on and marked FIRE ALARM CIRCUIT (NYC EC 760.41(D)(2), (E)). "
+      "That switch has Class J fuses rated 200 kA and is service equipment: the neutral is brought to it, it has its "
+      f"own main bonding jumper (250.24(B), (C)) and its own #{SS.FA_GEC} Cu grounding electrode conductor from its "
+      "neutral terminal to the grounding electrode system, not a tap to the MSB grounding electrode conductor (NYC EC "
+      "760.33(A); 250.64(D)(2)), in raceway, a ferrous raceway bonded at both ends (250.64(B), (E)). The fire-alarm "
+      f"branch circuit carries a #{F['FACP']['egc']} green insulated equipment grounding conductor (NYC EC 760.33(B)). "
+      "Meters are in the cellar-level utility room, a common area (Blue Book).\n")
     w("## 4. Load summary (NEC Article 220)\n")
     w("| Part | Method | Demand kVA |\n|---|---|---:|")
     w(f"| 21 dwelling units | 220.84, connected {S['du_connected_va'] / 1000:.1f} kVA x {S['f_220_84']} | "
       f"{S['du_demand_va'] / 1000:.1f} |")
     w(f"| Retail, office, restaurant tenants | Part III, 220.44, 220.56 | {S['tenant_demand_va'] / 1000:.1f} |")
-    w(f"| House, elevators, EV charging | Part III, 620.14, 430.24, 220.57 | {S['house_demand_va'] / 1000:.1f} |")
+    w(f"| House, elevators, EV charging | Part III, 620.14, 430.24, 220.14(A)/220.40, 625.42 | "
+      f"{S['house_demand_va'] / 1000:.1f} |")
     w(f"| **Service** | | **{S['service_va'] / 1000:.1f}** |")
     w("\nThe building is all electric (LL154): heat pumps, heat-pump water heaters, induction ranges, electric dryers "
       "and an all-electric kitchen. Unit feeders are sized by 220.82 (each unit about 21 to 27 kVA, 110 to 150 A).\n")
@@ -89,28 +172,39 @@ def bod():
         f = F[name]
         w(f"| {name} | {f['note']} | {f['ocpd']} | {f['sets']} x ({4 if f['neutral'] else 3}) {f['size']} + "
           f"{f['egc']} EGC, {f['conduit']} in EMT | {f['vd_total_feeder']} | {f['isc_a'] / 1000:.1f} |")
-    import nec
     sz = sorted({f["size"] for f in UF}, key=nec.SIZES.index)
     w(f"\nUnit feeders run from MC-R up an electrical riser closet stacked at the east end of the corridors; their "
       f"sizes are set by voltage drop ({sz[0]} to {sz[-1]} AWG Cu for {min(f['ocpd'] for f in UF)}-"
-      f"{max(f['ocpd'] for f in UF)} A). Voltage drop budget: service and feeders 3 %, branch circuits 2 %, within the "
-      "NYCECC C405.11 limit of 5 % combined; the roof heat-pump branch circuits are checked one by one in CALC-01.\n")
-    w(f"Selective coordination: the emergency system (700.32: {F['ELI-1']['ocpd']} A Class J fuses ahead of the "
-      "inverter, a 30 A Class J output fuse over 15 A Class J LP-EM branch fuses) and the two elevators (620.62: "
-      f"{S['elev_fuse']} A Class J time-delay fuses under the {F['HDP']['ocpd']} A Class L HDP fuses and the "
-      f"{S['service_ocpd']} A Class L service fuses) use fuse ratios of 2:1 or more (CALC-01, Coordination sheet).\n")
+      f"{max(f['ocpd'] for f in UF)} A). {vd_text()}\n")
+    w(f"Selective coordination. Emergency system (700.32): the ELI-1 input device is a non-automatic switch, so its "
+      f"overcurrent device is the {F['ELI-1']['ocpd']} A Class J fuse in HDP. The pairs are the {F['HDP']['ocpd']} A "
+      f"Class L HDP feeder fuses over the {F['ELI-1']['ocpd']} A Class J ELI-1 input fuse, the {F['ELI-1']['ocpd']} A "
+      f"Class J input fuse (normal operation) over the {SS.EM_BR} A Class J LP-EM branch fuses, and the {SS.ELI_OUT} A "
+      f"Class J ELI-1 output fuse over the {SS.EM_BR} A Class J LP-EM branch fuses. Elevators, two driving-machine "
+      f"disconnects on one source (620.62): {S['elev_fuse']} A Class J time-delay fuses under the {F['HDP']['ocpd']} A "
+      f"Class L HDP fuses and the {S['service_ocpd']} A Class L service fuses. All pairs use fuse ratios of 2:1 or more "
+      "(CALC-01, Coordination sheet).\n")
     w("## 6. EV charging (BC 406.4.10, LL55/2024)\n")
     ev_n = S["ev"]["evse"] + S["ev"]["capable"]
+    ev_bkr = max(c["a"] for c in PAN["EVP"]["circuits"] if c["kind"] == "ev")
+    ev_a = ev_bkr / 1.25                                  # largest continuous EVSE a breaker of that size supplies
     w(f"20 spaces: {S['ev']['evse']} Level 2 stations (20 %, the minimum) and {S['ev']['capable']} EV-capable spaces, "
-      f"so {ev_n} of 20 spaces ({ev_n * 5} %) can charge, above the 60 % minimum. Each has a 40 A 2-pole 208 V circuit "
-      f"capacity ({S['ev']['va_each']:.0f} VA per 220.57). Panel EVP serves all {ev_n}: the two-pole circuits split "
+      f"so {ev_n} of 20 spaces ({ev_n * 5} %) can charge, above the 60 % minimum. Each has a {ev_bkr} A 2-pole 208 V "
+      f"circuit. The load calculation carries {S['ev']['va_each']:,.0f} VA per space, a design allowance above the "
+      f"220.14(A) rating of the largest EVSE a {ev_bkr} A circuit can supply ({ev_a:.0f} A x 208 V = "
+      f"{ev_a * 208:,.0f} VA), brought into the feeder and service calculation by 220.40 and treated as continuous at "
+      f"125 % (625.41, 625.42). {S['ev']['va_each']:,.0f} VA is the EVSE minimum of the 2023 NEC, which the NYC EC "
+      f"(NFPA 70-2020) has not adopted. Panel EVP serves all {ev_n}: the two-pole circuits split "
       f"{'/'.join(map(str, S['evp']['pairs']))} over A-B, B-C and C-A, so the heaviest line carries {S['evp']['line_a']:.0f} A; "
       f"at 125 % (625.42) that is {S['evp']['load_a']:.0f} A, served by a {F['EVP']['ocpd']} A main and feeder on a "
       f"{PAN['EVP']['bus_a']} A bus. No load management is assumed in the service size; an EVEMS (625.42) would allow "
       "more spaces later without a service change. EV charging is its own energy-monitoring category (C405.14).\n")
     w("## 7. Emergency power: comparison and choice\n")
     w("Required emergency loads: means-of-egress illumination and exit signs (BC 1008.3, NEC 700). The fire alarm "
-      "system has its own batteries (NFPA 72). The building is not high-rise, so the elevators need no standby power "
+      "system has its own batteries: the FACP and the NAC and auxiliary power supplies carry 24 hours of supervisory "
+      "load followed by 15 minutes at full load, including the CO sounder bases, the amber CO visual appliances and "
+      "the FDC waterflow bell (NYC EC 760.41(C)(2); 760.121(B)). The building is not high-rise, so the elevators need "
+      "no standby power "
       "(BC 3002.4.1; BC 1009.2.1 applies only to high-rise buildings), and the Group B 2702.2.20 triggers are not met "
       "(floors under 15,000 ft2).\n")
     w("| Option | For | Against |\n|---|---|---|")
@@ -121,27 +215,33 @@ def bod():
       "uses room 107; about 6 kVA |")
     w("| Generator (700.12(D)) | could also carry elevators and the booster pump | transfer switches in a 2-hour "
       "room apart from the service (BC 2702.1.7.1-2), generator room or roof enclosure, 6-hour fuel on site (BC "
-      "2702.1.1) or a gas service; LL154 and air permits; far larger cost for 6 kW of required load |")
-    w("\n**Chosen: central lighting inverter ELI-1 (6 kVA, 90 min) in L1 utility room 107**, fed from HDP, serving "
-      "emergency panel LP-EM for the corridor, stair, lobby, garage, electrical room P05 (BC 1008.3.3), retail 108 "
-      "aisle (every third luminaire, BC 1008.3.1), exterior exit landing (BC 1008.3.2) and exit-sign luminaires; "
-      f"emergency load {sum(c['va'] for c in PAN['LP-EM']['circuits']) / 1000:.1f} kVA. LP-EM is fusible with 15 A "
-      "Class J branch fuses under the 30 A Class J inverter output fuse (700.32). Bulletin 2026-013 "
+      "2702.1.1) or a gas service; air permits; far larger cost for 6 kW of required load (emergency and standby "
+      "generators are excepted from LL154, Admin Code 28-506.1 exception 9) |")
+    w(f"\n**Chosen: central lighting inverter ELI-1 (6 kVA, 90 min) in L1 utility room 107**, fed from HDP through a "
+      f"non-automatic input switch ({F['ELI-1']['ocpd']} A Class J fuse in HDP), serving emergency panel LP-EM. LP-EM "
+      f"feeds the egress lighting for {SS.em_text()}; and the {SS.exit_text()} (BC 1013.1, 1013.5). Emergency load "
+      f"{sum(c['va'] for c in PAN['LP-EM']['circuits']) / 1000:.1f} kVA. LP-EM is fusible with {SS.EM_BR} A Class J "
+      f"branch fuses under the {SS.ELI_OUT} A Class J inverter output fuse (700.32). Bulletin 2026-013 "
       "(UPS for the fire alarm where there is no generator) is not needed because the FACP carries its own batteries.\n")
     w("## 8. Lighting and controls\n")
-    w(f"LED throughout. Interior lighting power {LT['tclp_w']} W against a space-by-space allowance of "
-      f"{LT['allowance_w']:.0f} W ({LT['pct_of_allowance']} %). Controls per NYCECC C405.2: occupant sensors, time "
+    p = SS.ltg_power()
+    trk = ("with a permanent current limiter on each store's track (Equation 4-9 item 2)" if p["limiters"] else
+           "taken at the specified head wattage (Equation 4-9)")
+    w(f"LED throughout. Lighting follows the 2025 NYCECC commercial provisions (C401.2.1); the 2025 NYC ASHRAE 90.1 "
+      f"path (C401.2.2) is not used. General lighting {p['general_w']:,.0f} W is {p['pct_general']:.1f} % of the "
+      f"{p['allowance_w']:,.0f} W space-by-space allowance (C405.3.2.2). Retail display track (type E heads): TRK "
+      f"{p['trk_w']:,.0f} W, {trk}; the additional retail display allowance is the lesser of TRK and Equation 4-10 "
+      f"({p['eq410_w']:,.0f} W), so {p['extra_used_w']:,.0f} W (C405.3.2.2.1). Total interior lighting power "
+      f"{p['tclp_w']:,.0f} W against {p['allowance_total_w']:,.0f} W ({p['pct_of_allowance']:.1f} %). "
+      "Controls per NYCECC C405.2: occupant sensors, time "
       "switches, daylight zones at the storefronts and office perimeters, bi-level garage and corridor luminaires, "
       "separate display controls, exterior astronomical time switch with setback. Demand-responsive control "
       "(C405.2.8): the office and retail general lighting (Group B and M, about 11,900 ft2, over the 10,000 ft2 "
       "exception) dims to 80 % or less within 15 minutes on a Con Edison demand-response signal through the building "
       "management system. Details in LTG-01.\n")
     w("## 9. Energy monitoring (C405.14) and PV (C405.15)\n")
-    w("The building is over 10,000 ft2 gross conditioned, so the house service is organized by end use: HVAC (RP-H, "
-      "MP-H heaters and fans), interior lighting (LP-H, LP-EM), exterior lighting (LP-H circuits via a submeter), plug "
-      "loads, service water heating (in units, metered with the units), EV charging (EVP) and building operations "
-      "(elevators, pumps). Each category has a revenue-grade submeter reporting to a data acquisition server with 36 "
-      "months of storage; meters and the DAS architecture appear on E-501.\n")
+    w(f"The building is over 10,000 ft2 gross conditioned, so C405.14 applies. {SS.monitoring_text()} Meters, CTs and "
+      "the DAS appear on E-501 (note 6).\n")
     pv = S["pv"]
     w(f"Renewable energy (C405.15). Without an exception, C405.15.1 would require 0.75 W/ft2 x "
       f"{pv['flra_ft2']:,} ft2 (the three largest floors) = {pv['required_kw']} kW DC on site. The roof is "
@@ -161,20 +261,32 @@ def bod():
       f"120 % of the {pv['panel_bus']} A HDP bus ({1.2 * pv['panel_bus']:,.0f} A, 705.12(B)(3)(2)). Con Edison "
       "interconnection under its SIR process; rapid shutdown per 690.12.\n")
     w("## 10. Fire alarm (design intent)\n")
+    ft = SS.SCO_FT
+    near = (f" Every alarm on a unit's cooktop story is within 20 ft of the cooktop ({min(ft):.0f} to {max(ft):.0f} "
+            "ft), so the UL 217 8th edition listing is required (907.2.11.6)." if SS.SCO_OK else "")
     w("NYC BC 907.2.9 (Group R-2, more than 16 units and units three or more stories up) governs: a fire alarm "
       "system without notification appliances reporting to a central station, smoke detectors in electrical, "
       "mechanical and telephone rooms, elevator machine rooms and elevator lobbies, plus waterflow and tamper "
       "supervision. No manual boxes in R-2 public areas (907.2 exception 2). The B, M and A-2 portions stay below their "
-      "907.2 triggers. Elevator-lobby detectors are at all 14 landings, each on its own level. Units have "
-      "interconnected combination smoke/CO alarms (907.2.11, 915) on unit circuits, one on each story of the two-story "
-      "units (204, 405, 406) and at least 6 ft from cooktops (907.2.11.3). Because the building has a fire alarm "
+      "907.2 triggers. Elevator-lobby detectors are at all 14 landings, each on its own level. Units have 120 V "
+      "photoelectric combination smoke/CO alarms listed to UL 217 (8th edition or later) and UL 2034 (BC 907.2.11.6, "
+      "915.5.3), with battery backup, interconnected within each unit (907.2.11, 915) on unit circuits, one on each "
+      f"story of the two-story units ({', '.join(sorted(D.LOFTS))}; 907.2.11.1 item 3), not less than 6 ft from "
+      f"cooktops (907.2.11.3 item 3, photoelectric).{near} Because the building has a fire alarm "
       "system and A-2, B and M occupancies, CO detectors with sounder bases monitored at the FACP are installed in the "
       "A-2 and M spaces over the enclosed garage (101, 102, 105, 108, 109), each with an amber visual appliance within "
       "10 ft marked CARBON MONOXIDE (BC 915.1.2, 1 RCNY 915-01). FACP and annunciator at the residential lobby. "
-      "Fire-alarm power tapped ahead of the main.\n")
+      "FACP power: a dedicated branch circuit from the fire-alarm meter and fused switch ahead of the service main "
+      "(NYC EC 760.41(A)(1)); the switch is painted red, locked on and marked FIRE ALARM CIRCUIT (NYC EC 760.41(D)(2), "
+      "(E)). Batteries in the FACP and the NAC and auxiliary power supplies are sized for 24 hours of supervisory load "
+      "followed by 15 minutes at full load, full load including the CO sounder bases, the amber CO visual appliances "
+      "and the FDC waterflow bell (NYC EC 760.41(C)(2); 760.121(B)).\n")
     w("## 11. Grounding\n")
     w(f"Grounding electrode system per 250.50: concrete-encased electrode (footing rebar, 250.52(A)(3)) and metal "
       f"underground water pipe within 5 ft of entry (250.52(A)(1)); GEC {S['gec']} Cu to the service neutral bar. "
+      f"The fire-alarm service disconnect has its own #{SS.FA_GEC} Cu GEC from its neutral terminal to the grounding "
+      "electrode system, not a tap to the MSB GEC (NYC EC 760.33(A); 250.64(D)(2)), in raceway, a ferrous raceway "
+      "bonded at both ends (250.64(B), (E)). "
       "Structural steel is bonded (250.104(C)), not used as an electrode: 250.52(A)(2) covers only steel in direct "
       f"contact with the earth for 10 ft or more. Main bonding jumpers: {MBJ:.0f} kcmil Cu in the MSB and one in the "
       "fire-alarm service disconnect; no neutral-to-ground bond downstream of the service. Bonding jumpers to the "
@@ -186,6 +298,24 @@ def bod():
       "heat-pump water heaters, realistic HRU (ERV) loads of about 0.25 kVA, and NYC-specific metering and fire-alarm "
       "taps.\n")
     write("specs/SPEC-01-basis-of-design.md", L)
+
+
+def track_text():
+    """Section 26 51 00 2.7: retail display track and its TRK basis (NYCECC C405.3.2.2, Equation 4-9)."""
+    acc = LT.get("accent", [])
+    p = SS.ltg_power()
+    if p["limiters"] and all(a.get("track_ft") for a in acc):
+        per = "; ".join(f"{a['number']}: {a['track_ft']:.0f} ft of track"
+                        + (f" in {len(a['runs'])} runs" if a.get("runs") else "")
+                        + f", {a['count']} heads ({a['watts']:,.0f} W), current limiter {a['limiter_w']:,.0f} W"
+                        for a in acc)
+        return (f"2.7 Retail display track for the type E heads: {per}. A permanent current limiter on the track of "
+                f"each store sets TRK at its rating (Equation 4-9 item 2), {p['trk_w']:,.0f} W in total; heads added "
+                "later stay within the limiter rating.")
+    stores = SS.join([f"{a['number']} ({a['count']})" for a in acc])
+    return (f"2.7 Retail display track for the type E heads in {stores}: TRK is the specified head wattage, "
+            f"{p['trk_w']:,.0f} W, and not less than 8 W per foot of installed track (Equation 4-9 item 1); track "
+            "lengths are confirmed at shop drawings and TRK rechecked.")
 
 
 def sections():
@@ -225,8 +355,8 @@ def sections():
         "1.3 Submittals: product data with bus rating, short-circuit rating, breaker types and trip curves; "
         "schedules matching E-601; series ratings are not accepted (fully rated equipment).\n",
         "## Part 2 Products\n",
-        f"2.1 Dwelling-unit panels (U-xxx): 120/208 V single-phase 3-wire, copper bus 125 A "
-        f"({PAN['U-405']['bus_a']} A bus for U-405), main breaker {min(f['ocpd'] for f in UF)}-{max(f['ocpd'] for f in UF)} A "
+        f"2.1 Dwelling-unit panels (U-xxx): 120/208 V single-phase 3-wire, {unit_bus_text()}, main breaker "
+        f"{min(f['ocpd'] for f in UF)}-{max(f['ocpd'] for f in UF)} A "
         "as scheduled, 30 circuits minimum, plug-on combination AFCI and dual-function breakers, 2-pole 30 A GFCI "
         "breaker for the dryer (210.8(A)(10)), short-circuit rating 10 kA minimum (fault current at the unit panels "
         f"{min(f['isc_a'] for f in UF) / 1000:.1f} to {max(f['isc_a'] for f in UF) / 1000:.1f} kA, CALC-01). Unit feeder "
@@ -239,8 +369,12 @@ def sections():
         f"2.4 House distribution switchboard HDP: fusible, Class J and L fuses, {PAN['HDP']['aic_ka']} kA, "
         f"{PAN['HDP']['bus_a']} A bus; {S['elev_fuse']} A Class J time-delay fuses for the elevator feeders (620.62); "
         f"PV backfed breaker at the far end of the bus (705.12(B)(3)(2)).",
-        "2.4.1 Emergency panel LP-EM: fusible, 15 A Class J branch fuses, fed through the 30 A Class J output fuse of "
-        "the central inverter ELI-1; selective coordination per 700.32 at a 2:1 fuse ratio.",
+        f"2.4.1 Emergency panel LP-EM: fusible, {SS.EM_BR} A Class J branch fuses, fed through the {SS.ELI_OUT} A Class J "
+        f"output fuse of the central inverter ELI-1. The ELI-1 input device is a non-automatic switch; its overcurrent "
+        f"device is the {F['ELI-1']['ocpd']} A Class J fuse in HDP. Selective coordination per 700.32, fuse ratio 2:1 "
+        f"or more: {F['HDP']['ocpd']} A Class L HDP feeder fuses over the {F['ELI-1']['ocpd']} A Class J ELI-1 input "
+        f"fuse; {F['ELI-1']['ocpd']} A Class J input fuse (normal operation) over the {SS.EM_BR} A Class J LP-EM branch "
+        f"fuses; {SS.ELI_OUT} A Class J output fuse over the {SS.EM_BR} A Class J LP-EM branch fuses.",
         f"2.4.2 Service switchboard MSB (reference; full Section 26 24 13 not part of this study): {S['msb_bus']} A "
         f"bus, 200 kA fully rated, {S['service_ocpd']} A fused bolted-pressure main switch with Class L fuses and shunt "
         "trip, active arc-flash mitigation relay set below the available arcing current (240.67(B)(3)), documented "
@@ -250,12 +384,15 @@ def sections():
         "labelled (110.24, 408.4).\n",
         "## Part 3 Execution\n",
         "3.1 Install with working space per 110.26 (36 in. at 208 V, condition 1; width 30 in. or the equipment "
-        "width; headroom 6.5 ft) and dedicated equipment space above.",
+        "width; height 6.5 ft or the equipment height, whichever is greater (110.26(A)(3))) and dedicated equipment "
+        "space above.",
         "3.2 Mount tops of operating handles no more than 6 ft 7 in. above the floor (240.24(A)).",
         "3.3 Balance phase loads within 10 %. Torque terminations to the manufacturer's values and record them.",
         "3.4 Arc-flash warning labels per 110.16.",
     ]
     write("specs/26-24-16-panelboards.md", s2)
+    lay_in = [k for k, t in TYPES.items() if t["mount"] == "recessed" and "2x" in t["desc"]]
+    pend = [k for k, t in TYPES.items() if t["mount"] == "pendant"]
     s3 = ["# Section 26 51 00 - Interior lighting\n", f"**{NOTE}.**\n", "## Part 1 General\n",
           "1.1 Summary: LED luminaires, drivers, emergency lighting on the central inverter, lighting controls.",
           "1.2 References: UL 1598, UL 8750, UL 924, IES LM-79/LM-80/TM-21, 2025 NYCECC C405.",
@@ -269,14 +406,18 @@ def sections():
     s3 += ["\n2.2 LED: L80 at 60,000 h minimum (TM-21), CRI 80 minimum (90 for retail accent type E), 5-year warranty.",
            "2.3 Drivers: 0-10 V dimming to 10 %, THD under 20 %, power factor 0.9 minimum.",
            "2.4 Dwelling-unit luminaires: high efficacy (45 lm/W luminaire minimum, C405.3.3).",
-           "2.5 Emergency: corridor, stair, lobby, garage and electrical room P05 luminaires, every third luminaire in "
-           "retail 108 and the exterior exit-landing sconces on the central inverter through UL 924 relays; exit signs "
-           "edge-lit LED, 2 W.",
+           f"2.5 Emergency: luminaires on the central inverter through UL 924 relays for {SS.em_text()}. "
+           f"{SS.exit_text()[0].upper()}{SS.exit_text()[1:]}, edge-lit LED, 2 W, on the central inverter (BC 1013.1, "
+           "1013.5).",
            "2.6 Demand response (NYCECC C405.2.8): networked lighting controls in the offices and retail accept a "
            "demand-response signal from the building management system and dim general lighting to 80 % or less "
-           "within 15 minutes (C405.2.8.1).\n",
+           "within 15 minutes (C405.2.8.1).",
+           track_text() + "\n",
            "## Part 3 Execution\n",
-           "3.1 Support luminaires independently of the ceiling grid (410.36(B)); pendants on aircraft cable.",
+           f"3.1 Lay-in luminaires (types {SS.join(lay_in)}): fasten to the ceiling grid with bolts, screws, rivets or "
+           "listed clips, the grid supported from the structure (410.36(B)); in addition, as a project requirement and "
+           "for seismic restraint where the building code requires it, two slack wires from each luminaire to the "
+           f"structure at opposite corners. Pendants (types {SS.join(pend)}) on aircraft cable from the structure.",
            "3.2 Aim and lock retail accent heads after the merchandise is in place.",
            "3.3 Functional testing per C408.3.1 using the LTG-01 checklist; report to the owner within 90 days of "
            "the certificate of occupancy."]
@@ -292,6 +433,10 @@ def qa():
     w("## 1. Issue checklist (applied before issue)\n")
     pc = os.path.join(ROOT, "qa", "panel-check.md")
     panels_ok = os.path.exists(pc) and "Panels with a difference: 0." in open(pc).read()
+    roof, em_vd = SS.vd_branches()
+    vd_br = ["roof heat-pump"] * bool(roof) + ["LP-EM"] * bool(em_vd)
+    lp = SS.ltg_power()
+    em = SS.em_coverage()
     items = [
         ("Every sheet carries the title block, sheet number, date and the note \"Portfolio study - not for "
          "construction\".", True),
@@ -300,13 +445,21 @@ def qa():
          "circuit is in the model with the same load (qa/panel-check.md). Their totals are connected load; the "
          "demand calculation is in CALC-01 (note on E-601).", panels_ok),
         ("Feeder sizes, breakers and fault-current ratings agree between E-501, E-502, E-601 and CALC-01.", True),
-        ("Voltage drop: service + feeder + branch 5 % or less (C405.11).", True),
+        ("Voltage drop, service + feeder + branch 5 % or less (C405.11): feeders on E-502 and in CALC-01" + (
+            f"; {SS.join(vd_br)} branch circuits in CALC-01 (Branch VD)" if vd_br else "")
+         + (f", worst roof heat-pump total {max(r['total'] for r in roof):.2f} %" if roof else "")
+         + ("" if em_vd else "; LP-EM branch circuits not yet checked") + ".",
+         bool(roof) and bool(em_vd) and all(r["total"] <= 5 for r in roof)),
         ("Working spaces drawn on E-401 per 110.26(A); 6 ft working space at the 2500 A MSB in place of a second "
          "entrance (110.26(C)(2)(b)); no foreign systems in the dedicated space (110.26(E), COORD-01). Open: the door "
          "to P05 must open out with panic hardware (110.26(C)(3)), RFI-01 to the architect.", False),
-        ("Interior LPD below the space-by-space allowance; dwelling-unit efficacy; controls per C405.2.", True),
-        ("Egress lighting on the emergency source with 1 fc average / 0.1 fc minimum / 40:1, checked in LTG-01 for the "
-         "corridors, lobby, garage, P05 and retail 108; exterior landings at every exit door.", True),
+        (f"Interior lighting power: general lighting {lp['pct_general']:.1f} % of the space-by-space allowance; with "
+         f"the retail display track (TRK {lp['trk_w']:,.0f} W) {lp['tclp_w']:,.0f} W = {lp['pct_of_allowance']:.1f} % "
+         "of the allowance (C405.3.2.2, C405.3.2.2.1); dwelling-unit efficacy; controls per C405.2.",
+         lp["pct_of_allowance"] <= 100),
+        (f"Egress lighting on the emergency source with 1 fc average / 0.1 fc minimum / 40:1, checked point by point "
+         f"in LTG-01 for {SS.join(em['checked'])}; stairs and exterior landings at the "
+         f"{len(em['doors'])} exterior exit doors on LP-EM.", em["ok"]),
         ("Fire alarm devices per BC 907.2.9 in every required room, elevator-lobby detectors at all 14 landings; "
          "smoke/CO alarms on every story of every unit; CO detectors per BC 915.1.2 over the garage.", True),
         ("EV: 4 stations and 12 EV-capable spaces with circuits on EVP.", True),
@@ -320,11 +473,12 @@ def qa():
     w("Item reviewed: an illustrative product data sheet for a 125 A, 120/240 V single-phase 3-wire main-breaker load "
       "center offered for the dwelling-unit panels (generic manufacturer data, not a specific product).\n")
     w("| Spec requirement (26 24 16) | Submitted | Action |\n|---|---|---|")
+    bus_row, main_row, result = submittal_rows()
     rows = [
         ("2.1 120/208 V single-phase 3-wire (two phases of a wye)", "120/240 V single-phase 3-wire, also listed for "
          "120/208 V 3-wire use", "Accept: listing covers 208 V; confirm on the label"),
-        ("2.1 copper bus 125 A", "aluminum bus 125 A", "Revise and resubmit: copper bus specified"),
-        ("2.1 main breaker", "main breaker 125 A", "Accept"),
+        bus_row,
+        main_row,
         ("2.1 30 circuits minimum", "24 spaces / 48 circuits with tandems", "Revise: tandems not allowed for AFCI/GFCI "
          "breakers; provide 30 full-size spaces"),
         ("2.1 short-circuit rating 10 kA minimum", "22 kA fully rated",
@@ -336,12 +490,11 @@ def qa():
     ]
     for a, b, c in rows:
         w(f"| {a} | {b} | {c} |")
-    w("\n**Result: Revise and resubmit** (bus material and space count).\n")
+    w(f"\n**Result: Revise and resubmit** ({result}).\n")
     w("## 3. Mock RFI and answer\n")
     u = F["U-504"]
     w(f"**RFI-001 (contractor):** The unit feeder for U-504 is shown as {u['size']} Cu for a {u['ocpd']} A breaker. "
       f"1 AWG would carry {u['ocpd']} A at 75 C. Can we use 1 AWG to save cost?\n")
-    import nec
     ze = lambda z: nec.R_STEEL[z] * 0.9 + nec.X_STEEL[z] * (1 - 0.81) ** 0.5
     vd1 = u["vd_pct"] * ze("1") / ze(u["size"])
     up = u["vd_total_feeder"] - u["vd_pct"]
