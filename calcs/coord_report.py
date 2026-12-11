@@ -81,7 +81,8 @@ w("The check runs inside Revit 2027 on the electrical model with the architectur
   "schedules are skipped. NEC 110.26 is checked with solids built by the script:")
 w("")
 w("- working space, 110.26(A), for the equipment in the main electrical room P05: 3 ft deep (6 ft at the MSB, "
-  "110.26(C)(2)(b)), the width of the equipment or 30 in, and 6.5 ft high or the equipment height if greater; tested "
+  "110.26(C)(2)(b)), the width of the equipment or 30 in, and from the floor to 6.5 ft or to the top of the equipment "
+  "if greater (the MSB, HDP, MC-R and MC-C tops include their 4 in housekeeping pads); tested "
   "against walls, doors, casework, columns, beams, ducts and pipes;")
 w("- dedicated electrical space, 110.26(E)(1)(a), for every panelboard, switchboard and the inverter in the building: "
   "the equipment footprint from the floor to 6 ft above the equipment or the structural ceiling, whichever is lower; "

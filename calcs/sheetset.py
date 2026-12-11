@@ -231,13 +231,15 @@ def monitoring_text():
     """NYCECC C405.14 energy monitoring in plain sentences: E-501 note 6 (upper case) and SPEC-01 section 9."""
     def name(k):
         return k if k == "HVAC" else k.lower().replace("ev ", "EV ")
-    cats = "; ".join(f"{name(k)} {sum(v.values()) / 1000:.1f} ({', '.join(f'{p} {x / 1000:.1f}' for p, x in v.items())})"
-                     for k, v in end_use_va().items() if v)
+    # whole VA per panel; each category total is the sum of the parts shown, so the two always agree
+    parts = {k: {p: int(round(x)) for p, x in v.items()} for k, v in end_use_va().items() if v}
+    cats = "; ".join(f"{name(k)} {sum(v.values()):,} ({', '.join(f'{p} {x:,}' for p, x in v.items())})"
+                     for k, v in parts.items())
     return (f"House energy monitoring (NYCECC C405.14) is by circuit: submeters with current sensors accurate to within "
             f"2 % (C405.14.3) on the {join(FEEDER_CT)} feeders, which each serve one end-use category, and multi-circuit "
             f"CT meters with a CT on each circuit of {join(BY_CKT)}, which serve more than one, so no category carries "
             f"load from another (C405.14.2 allows 5 %). The data acquisition system (DAS) in P05 totals each Table "
-            f"C405.14.2 category, in connected kVA: {cats}. Fans count as HVAC; the elevators, the elevator car, "
+            f"C405.14.2 category, in connected VA: {cats}. Fans count as HVAC; the elevators, the elevator car, "
             "machine-room and pit circuits, telecom, access control and the booster and sump pumps as building "
             "operations; the LP-EM entrance and exit-landing circuit as exterior lighting. Process load and electric "
             "water heating: none on the house service (the kitchen equipment and the water heaters are on the tenant and "
@@ -276,9 +278,10 @@ VIEWS.append(dict(name="E-401.1 ELECTRICAL ROOM P05", title="ENLARGED PLAN - MAI
                   level="Parking", crop=[47.0, -31.5, 73.0, 6.0], scale=24, kind="room", sheet="E-401"))
 
 # working space zones in P05 (NEC 110.26(A)): 120/208 V is 0-150 V to ground, so 3 ft for every condition;
-# width >= 30 in or the equipment width; height 6.5 ft or the equipment height, whichever is greater
-# (110.26(A)(3)); MSB gets the doubled 6 ft depth that allows one entrance (110.26(C)(2)(b)).
-# (width, depth, working-space depth, top of equipment) in ft; heights as b2_families EQUIP and b6_coord DEDIC
+# width >= 30 in or the equipment width; height from the floor to 6.5 ft or to the top of the equipment, whichever
+# is greater (110.26(A)(3)); MSB gets the doubled 6 ft depth that allows one entrance (110.26(C)(2)(b)).
+# (width, depth, working-space depth, height of the equipment itself) in ft; heights as b2_families EQUIP. The pad
+# under the floor-standing gear is added in ws_height() below, and b6_coord DEDIC adds the same pad.
 ZONES = []
 EQUIP_P05 = {"MSB": (12.0, 3.0, 6.0, 7.5), "HDP": (6.0, 2.0, 3.0, 7.5), "MC-R": (8.0, 1.0, 3.0, 7.0),
              "MC-C": (4.0, 1.0, 3.0, 7.0), "LP-H": (1.67, 0.5, 3.0, 6.5), "MP-H": (1.67, 0.5, 3.0, 6.5)}
@@ -288,6 +291,17 @@ def ft_in(ft):
     """Feet as a feet-inches label, e.g. 7.5 -> 7'-6"."""
     inch = int(round(ft * 12))
     return f"{inch // 12}'-{inch % 12}\""
+
+
+# MSB, HDP, MC-R and MC-C stand on 4 in housekeeping pads (E-401 note 6). 110.26(A)(3) measures the working-space
+# height from the floor, so the top of that equipment is its own height plus the pad.
+PAD_FT = 4 / 12.0
+ON_PAD = ("MSB", "HDP", "MC-R", "MC-C")
+
+
+def ws_height(name):
+    """Working-space height in ft: 6.5 ft or the top of the equipment above the floor, whichever is greater."""
+    return max(6.5, EQUIP_P05[name][3] + (PAD_FT if name in ON_PAD else 0.0))
 
 
 for e in PLACE["elements"]:
@@ -302,14 +316,21 @@ for e in PLACE["elements"]:
                (fx + ux * w / 2 + nx * ws, fy + uy * w / 2 + ny * ws), (fx - ux * w / 2 + nx * ws, fy - uy * w / 2 + ny * ws)]
         ZONES.append(dict(name=e["params"]["panel_name"], depth=ws, pts=[[round(a, 3), round(b, 3)] for a, b in pts],
                           label=f"{e['params']['panel_name']} WORKING SPACE {ft_in(ws)} DEEP x {w:.1f} FT WIDE x "
-                                f"{ft_in(max(6.5, ht))} HIGH"))
+                                f"{ft_in(ws_height(e['params']['panel_name']))} HIGH"))
 
 # ------------------------------------------------------------------------------------------------ drafting views
 DRAFT = []
 
 
-def dv(name, scale, title):
+NTS = "NOT TO SCALE"
+
+
+def dv(name, scale, title, scale_name=None):
+    """A drafting view. scale is the drawing scale its content is drawn for; scale_name, if given, is the text the
+    view title and the sheet Scale field show instead of that scale (b5_views sets it as the custom scale name)."""
     v = dict(name=name, scale=scale, title=title, lines=[], arcs=[], texts=[], fills=[])
+    if scale_name:
+        v["scale_name"] = scale_name
     DRAFT.append(v)
     return v
 
@@ -398,9 +419,9 @@ DEVS = [("DUP", "DUPLEX RECEPTACLE, 20 A 125 V, +18 IN AFF (TAMPER-RESISTANT IN 
         ("GFCI", "GFCI DUPLEX RECEPTACLE (210.8), +18 IN OR +44 IN ABOVE COUNTERS"),
         ("CR", "CONTROLLED RECEPTACLE, AUTOMATIC CONTROL PER NYCECC C405.13, MARKED (406.3(E))"),
         ("FB", "FLUSH FLOOR BOX WITH DUPLEX RECEPTACLE AND DATA"),
-        ("S", "WALL SWITCH, +48 IN AFF"),
-        ("SD", "DIMMER, 0-10 V, +48 IN AFF"),
-        ("LV", "LOW-VOLTAGE LIGHTING CONTROL STATION (NETWORKED ROOM CONTROLLER), +48 IN AFF"),
+        ("S", "WALL SWITCH, +46 IN AFF"),
+        ("SD", "DIMMER, 0-10 V, +46 IN AFF"),
+        ("LV", "LOW-VOLTAGE LIGHTING CONTROL STATION (NETWORKED ROOM CONTROLLER), +46 IN AFF"),
         ("OS", "CEILING OCCUPANCY SENSOR, DUAL TECHNOLOGY (C405.2.1)")]
 for k, txt in DEVS:
     y = -1.8 * (r2 + 1)
@@ -426,8 +447,8 @@ for kind, w, h, txt in EQ:
     r2 += 1
 T(lg, X2, -1.8 * (r2 + 1.5), "TAGS: FIXTURE TYPE (LETTER), PANEL-CIRCUIT (E.G. LP-H-12), PANEL NAME. AFF = ABOVE FINISHED FLOOR.")
 
-# ---- one-line diagram (12" = 1'-0", coordinates in sheet inches / 12)
-ol = dv("E-501.1 ONE-LINE DIAGRAM", 1, "ONE-LINE DIAGRAM")
+# ---- one-line diagram: a schematic, labeled NOT TO SCALE; drawn at view scale 1 with coordinates in sheet inches / 12
+ol = dv("E-501.1 ONE-LINE DIAGRAM", 1, "ONE-LINE DIAGRAM", scale_name=NTS)
 IN = 1 / 12.0
 
 
@@ -439,14 +460,52 @@ def ol_t(x, y, s, size="3/32", align="L", width=None):
     T(ol, x * IN, y * IN, s, size, align, width * IN if width else None)
 
 
+# Overcurrent devices sit in a gap of the vertical conductor from y - g to y + g (g = 0.18 or 0.2 in); the symbols
+# are defined in the ONE-LINE SYMBOLS legend below.
 def brk(x, y):
-    # breaker: arc bulging left across the vertical line
+    # circuit breaker: arc bulging left across the vertical line
     C(ol, x * IN, y * IN, 0.18 * IN, 0.5 * math.pi, 1.5 * math.pi, "med")
 
 
+def fuse(x, y, g=0.18):
+    # fuse: small box with the conductor through it
+    R(ol, (x - 0.06) * IN, (y - 0.14) * IN, (x + 0.06) * IN, (y + 0.14) * IN, "med")
+    ol_l(x, y - g, x, y + g, "thin")
+
+
+def fsw(x, y, g=0.18):
+    # fused switch: open blade hinged at the upper contact, over a fuse
+    ol_l(x, y + g, x - 0.13, y + 0.03)
+    R(ol, (x - 0.06) * IN, (y - 0.16) * IN, (x + 0.06) * IN, (y - 0.01) * IN, "med")
+    ol_l(x, y - g, x, y - 0.01, "thin")
+
+
 def meter(x, y):
+    # revenue meter or submeter (kWh), drawn on its conductor
     C(ol, x * IN, y * IN, 0.22 * IN, w="med")
-    ol_t(x - 0.08, y + 0.05, "M", "3/32")
+    ol_t(x, y + 0.05, "kWh", "1/16", "C")
+
+
+def ct(x, y):
+    # current transformer: small circle around the conductor
+    C(ol, x * IN, y * IN, 0.12 * IN)
+
+
+def motor(x, y):
+    # elevator driving machine (motor)
+    C(ol, x * IN, y * IN, 0.3 * IN, w="med")
+    ol_t(x, y + 0.075, "M", "3/32", "C")
+
+
+def wire(f):
+    """Phase conductor size for a short label: #4, 600 KCMIL, or 3 SETS 400 KCMIL."""
+    s = f"{f['size']} KCMIL" if f["size"].isdigit() and int(f["size"]) >= 250 else f"#{f['size']}"
+    return f"{f['sets']} SETS {s}" if f["sets"] > 1 else s
+
+
+def rating(n):
+    """Equipment short-circuit rating and the available fault current at it (CALC-01 fault sheet), for a label."""
+    return f"{PNL[n]['aic_ka']} kA, ISC {FEED[n]['isc_a'] / 1000:.1f} kA"
 
 
 def panel_box(x, y, name, sub=""):
@@ -472,15 +531,16 @@ ol_t(3.6, 20.9, "120/208 V, 3 PH, 4 W NETWORK SERVICE. AVAILABLE FAULT CURRENT 2
 ol_l(3.0, 20.15, 3.0, 19.0)
 ol_t(3.3, 19.5, f"SERVICE: {DES['service_sets']} SETS 4#{DES['service_size']} KCMIL CU, {int(DES['service_len'])} FT, "
                 f"VD {DES['service_vd']} %", "1/16", width=6.0)
+# service termination only: the house is metered on the HDP feeder (CTs in the MSB), the units and tenants in MC-R/MC-C
 R(ol, 2.4 * IN, 18.2 * IN, 3.6 * IN, 19.0 * IN)
-ol_t(3.0, 18.5, "CT CABINET / SERVICE END BOX", "1/16", "C", 2.2)
+ol_t(3.0, 18.72, "CON EDISON\nSERVICE END BOX", "1/16", "C", 1.1)
 ol_l(3.0, 18.2, 3.0, 16.8)
 # fire alarm tap ahead of the main
 ol_l(3.0, 17.7, 1.2, 17.7)
 ol_l(1.2, 17.7, 1.2, 16.6)
 meter(1.2, 16.4)
 ol_l(1.2, 16.18, 1.2, 15.6)
-brk(1.2, 15.4)
+fsw(1.2, 15.4, 0.2)
 ol_l(1.2, 15.2, 1.2, 13.4)
 panel_box(1.2, 13.1, "FACP", "LOBBY 106")
 FA_GEC = nec.gec_for(FEED["FACP"]["size"])          # Table 250.66 on the fire alarm service conductors
@@ -490,26 +550,33 @@ ol_t(0.2, 12.3, f"FIRE ALARM METER + {FEED['FACP']['ocpd']} A FUSED SWITCH, CLAS
                 f"ITS OWN #{FA_GEC} CU GEC FROM THE SWITCH NEUTRAL TERMINAL TO THE WATER PIPE ELECTRODE, NOT TO THE MSB "
                 "GEC (NYC EC 760.33(A); 250.64(D)(2)), IN RACEWAY (250.64(B), (E)). " + cond_txt(FEED["FACP"]) +
                 " (GREEN INSULATED EGC, 760.33(B)).", "1/16", width=3.4)
-brk(3.0, 16.6)
+fsw(3.0, 16.6, 0.2)
 ol_t(3.35, 16.95, f"MAIN {DES['service_ocpd']} A FUSED BOLTED-PRESSURE SWITCH, CLASS L FUSES, SHUNT TRIP. ARC ENERGY "
                   "REDUCTION 240.67(B)(3): ACTIVE ARC-FLASH MITIGATION RELAY TRIPS THE SWITCH. GFP NOT REQUIRED: "
                   "120 V TO GROUND (230.95)", "1/16", width=4.4)
 ol_l(3.0, 16.4, 3.0, 15.6)
-ol_l(1.8, 15.6, 33.6, 15.6, "thick")
+ol_l(1.8, 15.6, 22.6, 15.6, "thick")
 ol_t(7.2, 15.85, f"MSB  MAIN SWITCHBOARD, {DES['msb_bus']} A BUS, 120/208 V 3 PH 4 W, 200 kA FULLY RATED.  ISC = "
                  f"{DES['msb_isc'] / 1000:.1f} kA (POINT-TO-POINT, CALC-01).  MAIN BONDING JUMPER {MBJ_KCMIL} KCMIL CU "
-                 "(250.28(D)(1))", "3/32", width=24)
-# feeders from MSB
-TOPS = [("MC-R", 6.0), ("MC-C", 13.0), ("HDP", 24.0)]
+                 "(250.28(D)(1))", "3/32", width=15)
+# feeders from MSB: Class L fused switches. HDP is fed at the left end of its bus, opposite the PV breaker (K38).
+TOPS = [("MC-R", 6.0), ("MC-C", 13.0), ("HDP", 21.8)]
 for name, x in TOPS:
-    brk(x, 15.2)
+    fsw(x, 15.2)
     ol_l(x, 15.6, x, 15.38)
     ol_l(x, 15.02, x, 12.6)
     feeder_txt(x + 0.3, 14.6, name)
-# MC-R
+# house revenue meter: Con Edison CT meter, CTs in the MSB on the HDP feeder (conductors over 4/0 are CT-metered)
+HX0 = TOPS[-1][1]
+ct(HX0, 13.55)
+ol_l(HX0 + 0.12, 13.55, HX0 + 0.36, 13.55, "thin")
+meter(HX0 + 0.58, 13.55)
+ol_t(HX0 + 0.95, 13.75, "HOUSE METER: CON EDISON CT METER, CTS IN THE MSB ON THE HDP FEEDER (CON EDISON BLUE BOOK: "
+                        "CT METERING FOR CONDUCTORS LARGER THAN 4/0)", "1/16", width=3.6)
+# MC-R (label right of the feeder so the feeder does not cross it)
 ol_l(4.0, 12.6, 9.0, 12.6, "thick")
-ol_t(4.0, 12.85, f"MC-R RESIDENTIAL METER CENTER {PNL['MC-R']['bus_a']} A BUS, {FEED['MC-R']['ocpd']} A MAIN, "
-                f"{PNL['MC-R']['aic_ka']} kA, ISC {FEED['MC-R']['isc_a'] / 1000:.0f} kA", "1/16", width=8)
+ol_t(6.3, 12.95, f"MC-R RESIDENTIAL METER CENTER, {PNL['MC-R']['bus_a']} A BUS,\n{FEED['MC-R']['ocpd']} A MAIN, "
+                f"{PNL['MC-R']['aic_ka']} kA, ISC {FEED['MC-R']['isc_a'] / 1000:.0f} kA", "1/16", width=3.4)
 for i, x in enumerate((4.8, 6.2, 7.6)):
     ol_l(x, 12.6, x, 12.1)
     meter(x, 11.88)
@@ -537,13 +604,13 @@ for i, n in enumerate(TEN):
     ol_l(x, 11.66, x, 11.2)
     brk(x, 11.0)
     ol_l(x, 10.8, x, 9.9)
-    panel_box(x, 9.6, n, f"{FEED[n]['ocpd']} A, #{FEED[n]['size']}")
-# HDP
+    panel_box(x, 9.6, n, f"{FEED[n]['ocpd']} A, {wire(FEED[n])}\n{rating(n)}")
+# HDP: supply at the left end of the bus, PV backfed breaker at the right end (705.12(B)(3)(2))
 HX = 1.4
-ol_l(21.8, 12.6, 33.6, 12.6, "thick")
-ol_t(24.3, 12.85, f"HDP HOUSE DISTRIBUTION SWITCHBOARD (FUSIBLE) {PNL['HDP']['bus_a']} A BUS, FED BY A {FEED['HDP']['ocpd']} A "
-                  f"CLASS L FUSED SWITCH IN THE MSB, {PNL['HDP']['aic_ka']} kA, ISC {FEED['HDP']['isc_a'] / 1000:.0f} kA, "
-                  "CT-METERED HOUSE SERVICE", "1/16", width=9.0)
+ol_l(HX0, 12.6, 22.4 + (len(HB) - 1) * HX, 12.6, "thick")
+ol_t(HX0 + 0.3, 12.85, f"HDP HOUSE DISTRIBUTION SWITCHBOARD (FUSIBLE) {PNL['HDP']['bus_a']} A BUS, FED BY A "
+                       f"{FEED['HDP']['ocpd']} A CLASS L FUSED SWITCH IN THE MSB, {PNL['HDP']['aic_ka']} kA, ISC "
+                       f"{FEED['HDP']['isc_a'] / 1000:.0f} kA, CT-METERED HOUSE SERVICE", "1/16", width=9.0)
 pv = DES["pv"]
 for i, n in enumerate(HB):
     x = 22.4 + i * HX
@@ -556,42 +623,49 @@ for i, n in enumerate(HB):
         ol_t(x - 1.15, 11.45, "PV PRODUCTION\nMETER, HOURLY\nDATA TO DAS\n(C405.14.6)", "1/16", width=0.9)
         R(ol, (x - 0.55) * IN, 9.3 * IN, (x + 0.55) * IN, 9.9 * IN, "med")
         ol_t(x, 9.55, "PV INV", "3/32", "C")
-        ol_t(x, 9.0, f"{pv['ocpd']} A, {pv['inverter_kw']:.0f} kW", "1/16", "C", 1.5)
-        ol_t(29.6, 14.55, f"PV: {pv['ocpd']} A BACKFED BREAKER AT THE FAR END OF THE HDP BUS, LOAD SIDE OF THE HOUSE "
-                          f"METER (705.12(B)(3)(2): 1.25 x {pv['inverter_a']} A + {pv['panel_main']} A = "
-                          f"{1.25 * pv['inverter_a'] + pv['panel_main']:,.0f} A <= 1.2 x {pv['panel_bus']} A = "
-                          f"{1.2 * pv['panel_bus']:,.0f} A). {pv['inverter_kw']:.0f} kW 208 V INVERTER, {pv['modules']} x "
-                          f"{pv['module_w']} W = {pv['kwdc']} kW DC ON THE UPPER ROOFS, RAPID SHUTDOWN 690.12. VOLUNTARY: "
-                          f"NYCECC C405.15.1 EXC. 2 APPLIES ({pv['roof_obstructed_pct']:.0f} % OF THE ROOF IS GREEN ROOF "
-                          "OR TERRACE), SO C405.15.2 GOVERNS (E-001).", "1/16", width=4.0)
+        ol_t(x, 9.0, f"{pv['ocpd']} A, {pv['inverter_kw']:.0f} kW", "1/16", "C", 1.2)
+        ol_t(28.6, 15.0, f"PV: {pv['ocpd']} A BACKFED BREAKER AT THE END OF THE HDP BUS OPPOSITE THE "
+                         f"{FEED['HDP']['ocpd']} A SUPPLY, LOAD SIDE OF THE HOUSE METER (705.12(B)(3)(2): 1.25 x "
+                         f"{pv['inverter_a']} A + {pv['panel_main']} A = {1.25 * pv['inverter_a'] + pv['panel_main']:,.0f} A "
+                         f"<= 1.2 x {pv['panel_bus']} A = {1.2 * pv['panel_bus']:,.0f} A). PERMANENT LABEL AT THE BREAKER: "
+                         "WARNING: POWER SOURCE OUTPUT CONNECTION - DO NOT RELOCATE THIS OVERCURRENT DEVICE "
+                         f"(705.12(B)(3)(2), 110.21(B)). {pv['inverter_kw']:.0f} kW 208 V INVERTER, {pv['modules']} x "
+                         f"{pv['module_w']} W = {pv['kwdc']} kW DC ON THE UPPER ROOFS, RAPID SHUTDOWN 690.12. VOLUNTARY: "
+                         f"NYCECC C405.15.1 EXC. 2 APPLIES ({pv['roof_obstructed_pct']:.0f} % OF THE ROOF IS GREEN ROOF "
+                         "OR TERRACE), SO C405.15.2 GOVERNS (E-001).", "1/16", width=4.2)
         continue
-    brk(x, 12.2)
+    fsw(x, 12.2)                                    # HDP is fusible: Class J fused switches
     ol_l(x, 12.6, x, 12.38)
     ol_l(x, 12.02, x, 9.9)
     if n == "ELI-1":
-        pass                                        # metered by circuit on the inverter output, in LP-EM
+        # metered by circuit on the inverter output, in LP-EM; the input feeder label sits beside the input
+        # conductor, clear of the output conductor below the box
+        ol_t(x + 0.12, 10.65, f"INPUT {FEED[n]['ocpd']} A, {wire(FEED[n])}\n{rating(n)}", "1/16")
     elif one_category(n):
-        C(ol, x * IN, 11.3 * IN, 0.12 * IN)         # CT submeter on the feeder
+        ct(x, 11.3)                                 # CT submeter on the feeder
         ol_t(x + 0.2, 11.38, "CT", "1/16")
     else:
         ol_t(x + 0.12, 11.38, "CT ON EACH CKT", "1/16")
     if n.startswith("EL-"):
-        C(ol, x * IN, 9.6 * IN, 0.3 * IN, w="med")
-        ol_t(x, 9.55, "M", "3/32", "C")
-        ol_t(x, 9.0, f"ELEVATOR {n[-1]} DISC.\n{FEED[n]['ocpd']} A CLASS J, #{FEED[n]['size']}", "1/16", "C", 1.5)
+        motor(x, 9.6)
+        ol_t(x, 9.0, f"ELEVATOR {n[-1]} DISC.\n{FEED[n]['ocpd']} A CLASS J, {wire(FEED[n])}\nISC "
+                     f"{FEED[n]['isc_a'] / 1000:.1f} kA", "1/16", "C", 1.5)
+    elif n == "ELI-1":
+        panel_box(x, 9.6, n)
     else:
-        panel_box(x, 9.6, n, f"{FEED[n]['ocpd']} A, #{FEED[n]['size']}")
+        panel_box(x, 9.6, n, f"{FEED[n]['ocpd']} A, {wire(FEED[n])}\n{rating(n)}")
 # ELI-1 -> LP-EM: the inverter input device is a non-automatic switch, its OCPD is the Class J fuse in HDP
 ELI_OUT = PNL["ELI-1"]["circuits"][0]["a"]
+ELI_WIRE = PNL["ELI-1"]["circuits"][0]["wire"]
 EM_BR = max(c["a"] for c in PNL["LP-EM"]["circuits"])
 x = 22.4 + 6 * HX
 ol_l(x, 9.3, x, 8.2)
-brk(x, 8.0)
+fuse(x, 8.0, 0.2)
 ol_l(x, 7.8, x, 7.2)
-panel_box(x, 6.9, "LP-EM", "EGRESS LTG + EXIT SIGNS")
+panel_box(x, 6.9, "LP-EM", f"EGRESS LTG + EXIT SIGNS\n{PNL['LP-EM']['aic_ka']} kA")
 ol_t(x + 0.7, 7.05, "CT ON EACH CIRCUIT", "1/16")
-ol_t(x + 0.3, 8.25, f"{ELI_OUT} A CLASS J OUTPUT FUSE;\nLP-EM {EM_BR} A CLASS J BRANCH\nFUSES, 2:1 SELECTIVE (700.32)",
-     "1/16", width=2.4)
+ol_t(x + 0.3, 8.25, f"{ELI_OUT} A CLASS J OUTPUT FUSE, #{ELI_WIRE};\nLP-EM {EM_BR} A CLASS J BRANCH\nFUSES, 2:1 "
+                    "SELECTIVE (700.32)", "1/16", width=1.65)
 ol_t(x - 3.0, 7.6, "ELI-1: 6 kVA UL 924 CENTRAL\nLIGHTING INVERTER, 90 MIN\n(BC 1008.3, 2702.1.7.1).\nINPUT: NON-AUTOMATIC "
                    f"SWITCH;\nINPUT OCPD {FEED['ELI-1']['ocpd']} A CLASS J IN HDP", "1/16", width=2.6)
 # energy-monitoring data acquisition system (NYCECC C405.14; categories in E-501 note 6)
@@ -599,6 +673,31 @@ R(ol, 22.0 * IN, 7.55 * IN, 26.0 * IN, 8.35 * IN, "med")
 ol_t(22.1, 8.25, "DAS: ENERGY-MONITORING DATA ACQUISITION SYSTEM IN P05: HOURLY DATA, 36 MONTHS STORED, GRAPHICAL "
                  "REPORT (C405.14.4, C405.14.5). INPUTS: SUBMETERS MARKED CT, A CT ON EACH CIRCUIT OF "
                  f"{sheet_case(join(BY_CKT))} AND THE PV PRODUCTION METER. CATEGORIES: NOTE 6.", "1/16", width=3.8)
+# one-line symbol legend (the E-001 legend covers the plan symbols only)
+ol_t(10.0, 8.6, "ONE-LINE SYMBOLS", "3/32")
+for col, row, k, s in (
+        (0, 0, "brk", "CIRCUIT BREAKER (MC-R AND MC-C BRANCHES; PV BACKFED BREAKER)"),
+        (0, 1, "fsw", "FUSED SWITCH (MSB MAIN AND FEEDERS, HDP BRANCHES, FIRE ALARM SWITCH): CLASS L FUSES ABOVE "
+                      "600 A, CLASS J AT 600 A AND BELOW"),
+        (0, 2, "fuse", "FUSE, CLASS J (ELI-1 OUTPUT)"),
+        (1, 0, "kwh", "REVENUE METER OR SUBMETER (kWh)"),
+        (1, 1, "ct", "CURRENT TRANSFORMER (CT) FOR A METER OR SUBMETER"),
+        (1, 2, "mot", "ELEVATOR DRIVING MACHINE (MOTOR)")):
+    sx, sy = 10.2 + col * 5.6, 8.0 - row * 0.7
+    if k == "kwh":
+        ol_l(sx, sy + 0.32, sx, sy + 0.22)
+        meter(sx, sy)
+        ol_l(sx, sy - 0.22, sx, sy - 0.32)
+    elif k == "ct":
+        ol_l(sx, sy + 0.25, sx, sy - 0.25)
+        ct(sx, sy)
+    elif k == "mot":
+        motor(sx, sy)
+    else:
+        ol_l(sx, sy + 0.3, sx, sy + 0.18)
+        {"brk": brk, "fsw": fsw, "fuse": fuse}[k](sx, sy)
+        ol_l(sx, sy - 0.18, sx, sy - 0.3)
+    ol_t(sx + 0.45, sy + 0.1, s, "1/16", width=4.6)
 # grounding
 ol_t(0.2, 6.6, f"GROUNDING ELECTRODE SYSTEM AT THE MSB (250.50): CONCRETE-ENCASED ELECTRODE (250.52(A)(3)) AND METAL "
                f"UNDERGROUND WATER PIPE WITHIN 5 FT OF ENTRY (250.52(A)(1)). STRUCTURAL STEEL BONDED (250.104(C)). GEC "
@@ -663,8 +762,8 @@ for i, s in enumerate([
         "CUM VD AND ISC CARRY ON FROM THE ELI-1 INPUT FEEDER, AS WITH THE INVERTER IN BYPASS (THE WORST CASE)."]):
     T(fs, 0, (top - rh * (len(rows) + 1) - 0.3 - 0.25 * i) * IN, s, "3/32")
 
-# ---- fire alarm riser (12" = 1'-0")
-fr = dv("E-301.2 FIRE ALARM RISER", 1, "FIRE ALARM RISER DIAGRAM")
+# ---- fire alarm riser: a schematic, labeled NOT TO SCALE (view scale 1, coordinates in sheet inches / 12)
+fr = dv("E-301.2 FIRE ALARM RISER", 1, "FIRE ALARM RISER DIAGRAM", scale_name=NTS)
 LEVELS = ["Parking", "L1 - Block 35", "L1 - Block 37", "L1 - Block 43", "M1", "L2", "L3", "L4", "L5", "R2",
           "Green Roof Hardscape"]
 cnt = {lv: Counter(f["kind"] for f in FA if f["level"] == lv) for lv in LEVELS}
@@ -673,7 +772,7 @@ h = 1.0
 for i, lv in enumerate(reversed(ROWS)):
     y = i * h
     L(fr, 0, y * IN, 14 * IN, y * IN, "thin")
-    T(fr, 0.05 * IN, (y + 0.1) * IN, lv.upper(), "3/32")
+    T(fr, 0.05 * IN, (y + 0.22) * IN, lv.upper(), "3/32")      # sits on its floor line, baseline about 0.1 in above
     x = 3.2
     for k in ("SD", "HD", "CO", "STA", "DD", "WF", "TS", "SCO", "BELL", "ANN", "FACP"):
         n = cnt[lv].get(k, 0)
@@ -694,16 +793,18 @@ T(fr, 0, (len(ROWS) * h + 0.3) * IN, "ADDRESSABLE SIGNALING LINE CIRCUIT (CLASS 
                                      "AMBER CO VISUAL APPLIANCE WITHIN 10 FT (BC 915.1.2, 1 RCNY 915-01).",
   "1/16", width=14 * IN)
 
-# ---- grounding riser (12" = 1'-0")
-gr = dv("E-701.1 GROUNDING AND BONDING RISER", 1, "GROUNDING AND BONDING RISER")
+# ---- grounding riser: a schematic, labeled NOT TO SCALE (view scale 1, coordinates in sheet inches / 12).
+# Its notes are numbered R1-R6 under a RISER NOTES heading and keyed on the riser, apart from the sheet's GROUNDING NOTES.
+gr = dv("E-701.1 GROUNDING AND BONDING RISER", 1, "GROUNDING AND BONDING RISER", scale_name=NTS)
 R(gr, 0, 4.0 * IN, 3.0 * IN, 5.0 * IN, "med")
-T(gr, 0.2 * IN, 4.4 * IN, f"MSB NEUTRAL BAR + MBJ {MBJ_KCMIL} KCMIL", "1/16")
+T(gr, 0.2 * IN, 4.4 * IN, f"MSB NEUTRAL BAR + MBJ {MBJ_KCMIL} KCMIL\n(NOTES R1, R3)", "1/16")
 L(gr, 1.5 * IN, 4.0 * IN, 1.5 * IN, 2.0 * IN, "thick")
 L(gr, 0.3 * IN, 2.0 * IN, 6.9 * IN, 2.0 * IN, "thick")
 for i, (xx, s) in enumerate(((0.6, "CONCRETE-ENCASED\nELECTRODE (FOOTING\nREBAR, 20 FT), #4 CU\n(250.66(B))"),
-                             (3.4, f"STRUCTURAL STEEL,\nBONDED (250.104(C)),\nNOT AN ELECTRODE ON\nFOOTINGS, #{DES['gec']} CU"),
+                             (3.4, f"STRUCTURAL STEEL,\nBONDED (250.104(C)),\nNOT AN ELECTRODE ON\nFOOTINGS, #{DES['gec']} CU\n"
+                                   "(NOTE R2)"),
                              (6.2, f"METAL UNDERGROUND WATER\nPIPE, WITHIN 5 FT OF ENTRY\n(250.52(A)(1), 250.68(C)(1)),\n"
-                                   f"#{DES['gec']} CU FROM THE MSB"))):
+                                   f"#{DES['gec']} CU FROM THE MSB\n(NOTE R2)"))):
     L(gr, (xx + 0.5) * IN, 2.0 * IN, (xx + 0.5) * IN, 1.2 * IN, "med")
     T(gr, xx * IN, 1.0 * IN, s, "1/16", width=2.6 * IN)
 T(gr, 1.65 * IN, 3.7 * IN, f"GEC #{DES['gec']} CU, CONTINUOUS OR\nIRREVERSIBLE SPLICES (250.64(C))", "1/16", width=2.6 * IN)
@@ -711,7 +812,8 @@ T(gr, 1.65 * IN, 3.7 * IN, f"GEC #{DES['gec']} CU, CONTINUOUS OR\nIRREVERSIBLE S
 # (NYC EC 760.33(A); individual GEC, 250.64(D)(2))
 L(gr, 6.4 * IN, 1.2 * IN, 8.6 * IN, 1.2 * IN, "thick")
 R(gr, 6.6 * IN, 4.0 * IN, 9.6 * IN, 5.0 * IN, "med")
-T(gr, 6.75 * IN, 4.75 * IN, "FIRE ALARM SERVICE SWITCH:\nNEUTRAL BAR + MBJ (250.24(B), (C))", "1/16", width=2.8 * IN)
+T(gr, 6.75 * IN, 4.75 * IN, "FIRE ALARM SERVICE SWITCH:\nNEUTRAL BAR + MBJ (250.24(B), (C))\n(NOTE R6)", "1/16",
+  width=2.8 * IN)
 L(gr, 8.3 * IN, 4.0 * IN, 8.3 * IN, 1.2 * IN, "med")
 T(gr, 6.3 * IN, 3.7 * IN, f"#{FA_GEC} CU FA GEC IN\nRACEWAY (NYC EC\n760.33(A), 250.64(D)(2))", "1/16", width=1.9 * IN)
 for i, (s) in enumerate(("HDP, MC-R, MC-C: EGC IN EACH FEEDER; NO NEUTRAL-GROUND BOND DOWNSTREAM OF THE SERVICE (250.24(A)(5))",
@@ -722,16 +824,21 @@ for i, (s) in enumerate(("HDP, MC-R, MC-C: EGC IN EACH FEEDER; NO NEUTRAL-GROUND
                          "FIRE ALARM SERVICE DISCONNECT (230.82(5)): SERVICE EQUIPMENT, NEUTRAL BROUGHT IN, MAIN BONDING "
                          f"JUMPER IN THE SWITCH (250.24(B), (C)); ITS OWN #{FA_GEC} CU GEC (TABLE 250.66) FROM THE SWITCH "
                          "NEUTRAL TERMINAL TO THE METAL WATER PIPE ELECTRODE WITHIN 5 FT OF ENTRY (250.68(C)(1)), NOT TO "
-                         "THE MSB GEC (NYC EC 760.33(A); 250.64(D)(2)), CONTINUOUS (250.64(C)), IN RACEWAY WITH A FERROUS "
-                         "RACEWAY BONDED AT BOTH ENDS (250.64(B), (E)); "
+                         "THE MSB GEC (NYC EC 760.33(A); 250.64(D)(2)), CONTINUOUS (250.64(C)), IN RACEWAY (250.64(B)); "
+                         "A FERROUS RACEWAY IS BONDED AT BOTH ENDS (250.64(E)); "
                          f"#{FEED['FACP']['egc']} GREEN INSULATED EGC TO THE FACP (760.33(B), TABLE 250.122)")):
-    T(gr, 10.0 * IN, (5.0 - i * 0.55) * IN, f"{i + 1}. {s}", "1/16", width=6.5 * IN)
+    T(gr, 10.0 * IN, (5.0 - i * 0.55) * IN, f"R{i + 1}. {s}", "1/16", width=6.5 * IN)
+T(gr, 10.0 * IN, 5.35 * IN, "RISER NOTES", "3/32")
 
-# ---- typical mounting heights (12" = 1'-0")
-mh = dv("E-701.2 TYPICAL MOUNTING HEIGHTS", 1, "TYPICAL MOUNTING HEIGHTS (TO CENTERLINE, ABOVE FINISHED FLOOR)")
+# ---- typical mounting heights: a diagram, labeled NOT TO SCALE (view scale 1; heights drawn 1 in = 32 in).
+# Controls are set so their highest operable part is not over 48 in (ICC A117.1 309.3): a switch, dimmer or LV
+# station about 4 in tall at 46 in to its centerline, a thermostat about 5 in tall at 44 in. calcs/place.py sets the
+# model controls to match.
+mh = dv("E-701.2 TYPICAL MOUNTING HEIGHTS", 1, "TYPICAL MOUNTING HEIGHTS (TO CENTERLINE, ABOVE FINISHED FLOOR)",
+        scale_name=NTS)
 L(mh, 0, 0, 10 * IN, 0, "thick")
 T(mh, 0, -0.25 * IN, "FINISHED FLOOR", "1/16")
-HT = [("RECEPTACLE", 18), ("RECEPTACLE ABOVE COUNTER", 44), ("SWITCH / DIMMER / LV STATION", 48), ("THERMOSTAT (BY HVAC)", 48),
+HT = [("RECEPTACLE", 18), ("RECEPTACLE ABOVE COUNTER", 44), ("SWITCH / DIMMER / LV STATION", 46), ("THERMOSTAT (BY HVAC)", 44),
       ("FIRE ALARM ANNUNCIATOR", 60), ("PANELBOARD TOP CB HANDLE <= 6'-7\" (240.24(A))", 79), ("EXIT SIGN (BOTTOM >= 80 IN)", 90),
       ("WALL SCONCE (EXTERIOR)", 96)]
 for i, (s, inch) in enumerate(HT):
@@ -741,7 +848,13 @@ for i, (s, inch) in enumerate(HT):
     C(mh, xx * IN, y * IN, 0.06 * IN)
     T(mh, (xx + 0.08) * IN, (y + 0.1) * IN, f"{inch}\"", "1/16")
     T(mh, (xx - 0.05) * IN, (-0.5 - (i % 2) * 0.45) * IN, s, "1/16", width=1.6 * IN)
-T(mh, 0, 3.4 * IN, "ACCESSIBLE REACH 15-48 IN (ICC A117.1 308, NYC BC CHAPTER 11). VERTICAL SCALE 1 IN = 32 IN.", "1/16",
+# The reach rule covers occupant controls only: the annunciator (60 in) and the panelboard handle (79 in) in this
+# detail are not occupant controls. The wording makes the note wrap to 2 lines after "CHAPTER 11):" even if Revit's
+# text runs 1 % wider or narrower than measured.
+T(mh, 0, 3.55 * IN, "DIAGRAM NOT TO SCALE; HEIGHTS AS DIMENSIONED, TYPICAL UNLESS NOTED ON PLANS; COORDINATE WITH "
+                    "CASEWORK. ACCESSIBLE REACH FOR OCCUPANT CONTROLS (ICC A117.1 308, 309.3; NYC BC CHAPTER 11): "
+                    "OPERABLE PARTS 15 IN TO 48 IN, MEASURED TO THE OPERABLE PART, NOT THE CENTERLINE, SO SWITCHES, "
+                    "DIMMERS AND LV STATIONS ARE AT 46 IN AND THERMOSTATS AT 44 IN TO CENTERLINE.", "1/16",
   width=10 * IN)
 
 # ------------------------------------------------------------------------------------------------ sheet notes
@@ -762,8 +875,8 @@ SCO_OK = bool(SCO_FT) and None not in SCO_FT and max(SCO_FT) <= 20
 SCO_20 = (f" EVERY ALARM ON A UNIT'S COOKTOP STORY IS WITHIN 20 FT OF THE COOKTOP ({min(SCO_FT):.0f} TO "
           f"{max(SCO_FT):.0f} FT), SO THE UL 217 8TH EDITION LISTING IS REQUIRED (907.2.11.6)." if SCO_OK else "")
 WS_HT = {}
-for _n, (_w, _d, _ws, _h) in EQUIP_P05.items():
-    WS_HT.setdefault(max(6.5, _h), []).append(_n)
+for _n in EQUIP_P05:
+    WS_HT.setdefault(ws_height(_n), []).append(_n)
 WS_HEIGHTS = ", ".join(f"{ft_in(h)} AT {join(ns).upper()}" for h, ns in sorted(WS_HT.items(), reverse=True))
 MON_TXT = monitoring_text()
 
@@ -876,8 +989,9 @@ NOTES = {
              "SUPERVISORY FOLLOWED BY 15 MIN AT FULL LOAD (NYC EC 760.41(C)(2); 760.121(B)), FULL LOAD INCLUDING THE CO "
              "SOUNDER BASES, THE AMBER CO VISUAL APPLIANCES AND THE FDC WATERFLOW BELL.",
     "E-401": "ELECTRICAL ROOM NOTES (P05)\n1. WORKING SPACE (110.26(A)): 120/208 V EQUIPMENT IS 0-150 V TO GROUND, SO 3 FT "
-             "DEPTH FOR CONDITIONS 1, 2 AND 3; WIDTH THE GREATER OF 30 IN OR THE EQUIPMENT; HEIGHT 6.5 FT OR THE "
-             f"EQUIPMENT HEIGHT, WHICHEVER IS GREATER (110.26(A)(3)): {WS_HEIGHTS}. DASHED ZONES SHOW EACH WORKING "
+             "DEPTH FOR CONDITIONS 1, 2 AND 3; WIDTH THE GREATER OF 30 IN OR THE EQUIPMENT; HEIGHT FROM THE FLOOR TO "
+             "6.5 FT OR TO THE TOP OF THE EQUIPMENT ON ITS PAD, WHICHEVER IS GREATER (110.26(A)(3)): "
+             f"{WS_HEIGHTS}. DASHED ZONES SHOW EACH WORKING "
              "SPACE.\n2. LARGE EQUIPMENT (110.26(C)(2)): MSB IS 2500 A AND "
              "OVER 6 FT WIDE. A SINGLE ENTRANCE IS USED UNDER 110.26(C)(2)(b): THE WORKING SPACE IN FRONT OF THE MSB IS "
              "DOUBLED TO 6 FT, AND THE ENTRANCE IS NOT LESS THAN 3 FT FROM THE EQUIPMENT.\n3. PERSONNEL DOOR (110.26(C)(3)): "
@@ -885,7 +999,7 @@ NOTES = {
              "THE ROOM; IT MUST OPEN OUTWARD WITH LISTED PANIC HARDWARE (RFI-01, COORD-01).\n4. DEDICATED ELECTRICAL SPACE "
              "(110.26(E)): NO DUCTS, PIPES OR EQUIPMENT FOREIGN TO THE ELECTRICAL INSTALLATION FROM THE FLOOR TO 6 FT ABOVE "
              "THE EQUIPMENT OR TO THE STRUCTURAL CEILING; SEE COORD-01 FOR THE MODEL CHECK.\n5. ILLUMINATION OF WORKING "
-             "SPACES (110.26(D)) BY TYPE F LUMINAIRES; NOT CONTROLLED BY AUTOMATIC MEANS ONLY.\n6. MSB, MC-R AND MC-C ARE "
+             "SPACES (110.26(D)) BY TYPE F LUMINAIRES; NOT CONTROLLED BY AUTOMATIC MEANS ONLY.\n6. MSB, HDP, MC-R AND MC-C ARE "
              "FLOOR-STANDING ON 4 IN HOUSEKEEPING PADS; LP-H AND MP-H WALL-MOUNTED, TOP BREAKER HANDLE NOT OVER 6'-7\" "
              "(240.24(A)).",
     "E-501": ("ONE-LINE NOTES\n1. AVAILABLE FAULT CURRENT: 200 kA SYMMETRICAL AT THE SERVICE TERMINATION, CON EDISON EO-2080 "
@@ -905,7 +1019,7 @@ NOTES = {
              "SWITCH (240.67(B)(3)), PERFORMANCE TESTED AT INSTALLATION (240.67(C)).\n4. SURGE PROTECTIVE DEVICE TYPE 2 AT THE MSB (230.67 FOR DWELLING "
              "UNIT SERVICES).\n5. CONDUCTORS: COPPER, 75 C. EGC SIZES PER 250.122, INCREASED WITH UPSIZED PHASE "
              "CONDUCTORS.\n6. METERING: CON EDISON REVENUE METERS FOR {NU} UNITS (MC-R), {NT} TENANTS (MC-C) AND THE "
-             "HOUSE (CT METER, HDP). " + MON_TXT.upper()).replace(
+             "HOUSE (CT METER ON THE HDP FEEDER, CTS IN THE MSB). " + MON_TXT.upper()).replace(
                  "{EF}", str(DES["elev_fuse"])).replace("{HF}", str(FEED["HDP"]["ocpd"])).replace(
                  "{SF}", str(DES["service_ocpd"])).replace("{EI}", str(FEED["ELI-1"]["ocpd"])).replace(
                  "{EO}", str(ELI_OUT)).replace("{EB}", str(EM_BR)).replace("{NU}", str(len(DES["units"]))).replace(
@@ -921,8 +1035,7 @@ NOTES = {
                "3/32", 13.6)] + [(12.5, 28.2, n, "3/32", 7.8) for n in [fixture_note()] if n],
     "E-701": "GROUNDING NOTES\n1. ONE GROUNDING ELECTRODE SYSTEM FOR THE BUILDING (250.50, 250.58). NO SEPARATELY DERIVED "
              "SYSTEMS.\n2. TEST THE ELECTRODE SYSTEM AND REPORT THE RESISTANCE; A SUPPLEMENTAL ELECTRODE IS NOT REQUIRED FOR "
-             "A CONCRETE-ENCASED ELECTRODE.\n3. MOUNTING HEIGHTS ARE TYPICAL UNLESS NOTED ON PLANS; COORDINATE WITH "
-             "CASEWORK AND ACCESSIBILITY REQUIREMENTS.",
+             "A CONCRETE-ENCASED ELECTRODE.\nRISER NOTES R1-R6: SEE DETAIL 1. MOUNTING HEIGHT NOTES: SEE DETAIL 2.",
 }
 
 # ------------------------------------------------------------------------------------------------ sheets
@@ -943,7 +1056,8 @@ SHEETS = [
     dict(number="E-601", name="SCHEDULES - LIGHTING FIXTURES, EQUIPMENT CONNECTIONS, PANELS"),
     dict(number="E-701", name="GROUNDING AND BONDING, TYPICAL MOUNTING HEIGHTS"),
 ]
-# viewport centers in sheet inches (drawing area about x 1.5-36, y 1.5-28.5 on the 42 x 30 title block)
+# viewport centers in sheet inches. The drawing area inside the border is x 1.25-35.5, y 1.5-29.0 on the 42 x 30
+# title block; each viewport (its box is the view extents plus about 0.08 in) and its title must stay inside it.
 LAYOUT = {
     "E-101.1": (18.5, 18.0), "E-201.1": (18.5, 18.0),
     "E-102.1": (6.4, 19.0), "E-102.2": (15.6, 19.0), "E-102.3": (25.4, 19.0),
@@ -952,8 +1066,8 @@ LAYOUT = {
     "E-104.1": (10.5, 19.5), "E-104.2": (26.0, 19.5), "E-204.1": (10.5, 19.5), "E-204.2": (26.0, 19.5),
     "E-301.1": (14.0, 21.5), "E-301.2": (9.0, 8.9),
     "E-401.1": (8.5, 15.5),
-    "E-501.1": (19.3, 18.0), "E-502.1": (18.0, 16.0),
-    "E-701.1": (9.5, 20.0), "E-701.2": (27.0, 20.0),
+    "E-501.1": (18.5, 18.0), "E-502.1": (18.0, 16.0),
+    "E-701.1": (10.1, 20.0), "E-701.2": (27.0, 20.0),
     "E-001.2": (11.0, 9.0),
 }
 NOTE_POS = {"E-101": (1.8, 8.6, 16.0), "E-201": (1.8, 8.6, 16.0), "E-102": (1.8, 11.2, 16.0), "E-202": (1.8, 11.2, 16.0),
