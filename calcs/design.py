@@ -20,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARCH = json.load(open(os.path.join(ROOT, "data", "export_Architectural.json")))
 LEVEL_ELEV = {l["name"]: l["elev"] for l in ARCH["levels"]}
 ROOMS = {r["number"]: r for r in ARCH["rooms"]}
+LT = json.load(open(os.path.join(ROOT, "data", "lighting.json")))      # written by lighting.py, which runs first
 
 ASSUMPTIONS = [
     "Site relocated from Brownsville, PA to Brooklyn, NY (Zone 2 exterior lighting zone, R district with C overlay).",
@@ -227,7 +228,8 @@ for u in UNITS:
 
 
 # ----------------------------------------------------------------------------------------------
-# Commercial tenants (each separately metered: NYC Admin Code 28-311.2, NYCECC C405.6)
+# Commercial tenants, one Con Edison meter each. NYCECC C405.6.2: a meter or sub-meter for each covered tenant space
+# (terms as defined in Admin Code 28-311.2; under 28-311.3 a space with its own dedicated meter needs no sub-meter)
 # ----------------------------------------------------------------------------------------------
 VRF_KVA_PER_TON = 1.75       # VRF heat pump incl. indoor fan coils, heating-mode input (assumed)
 TENANTS = [
@@ -328,26 +330,61 @@ TENANT = [tenant_record(*t) for t in TENANTS]
 # House (owner) loads
 # ----------------------------------------------------------------------------------------------
 GARAGE_AREA = ROOMS["P01"]["area"]
-COMMON_ROOMS = [n for n, r in ROOMS.items() if r["name"] in ("Corridor", "Residential Lobby", "Stair", "Utility",
-                                                               "Storage", "Machine RM")]
-COMMON_AREA = sum(ROOMS[n]["area"] for n in COMMON_ROOMS if ROOMS[n]["name"] != "Stair")
-STAIR_AREA = sum(ROOMS[n]["area"] for n in COMMON_ROOMS if ROOMS[n]["name"] == "Stair") * 6  # 6 landings
+LED_PF = 0.9          # LED driver power factor, as in panels.py: luminaire VA = W / 0.9
+ELI_KVA = 6.0         # central lighting inverter ELI-1, maximum output kVA
+
+
+def n_on_em(s):
+    """Luminaires of a lighting.json space on LP-EM: every em_every-th one, as panels.py circuits them."""
+    every = s.get("em_every") or 0
+    return math.ceil(s["count"] / every) if every else 0
+
+
+def ext_on_em(it):
+    """Exterior lighting items fed from LP-EM: the exit-landing sconces (BC 1008.3.2 item 5)."""
+    return it.get("panel") == "LP-EM" or it["area"].startswith("Building entrances")
+
+
+# Lighting on LP-H: the luminaires of the house spaces that are not on LP-EM, and the exterior items not on LP-EM.
+# The egress lighting (garage, P05, lobby, corridors, stairs, exit landings) is on LP-EM, inside the ELI-1 input load,
+# so it is not counted again here.
+LPH_SPACES = [s for s in LT["spaces"] if s["panel"] == "LP-H" and s["count"] > n_on_em(s)]
+LPH_LTG_VA = sum(s["watts"] * (s["count"] - n_on_em(s)) / s["count"] for s in LPH_SPACES) / LED_PF
+LPH_EXT = [it for it in LT["exterior"]["items"] if not ext_on_em(it)]
+LPH_EXT_VA = sum(it["watts"] for it in LPH_EXT) / LED_PF
+# LP-EM luminaires, for the check that the ELI-1 allowance covers them with the garage at its Table 220.12 minimum
+EM_VA = {s["number"]: s["watts"] * n_on_em(s) / s["count"] / LED_PF for s in LT["spaces"] if n_on_em(s)}
+EM_VA.update({s["number"]: s["watts"] / LED_PF for s in LT["stairs"] if s["panel"] == "LP-EM"})
+EM_VA.update({it["area"]: it["watts"] / LED_PF for it in LT["exterior"]["items"] if ext_on_em(it)})
+GARAGE_MIN_VA = nec.UNIT_LOAD["parking garage"] * GARAGE_AREA          # Table 220.12, 125 % included
+EM_CHECK_VA = GARAGE_MIN_VA + 1.25 * sum(va for k, va in EM_VA.items() if k != "P01")
+# elevator auxiliary circuits on LP-H, one set per car (620.22(A), 620.23(A), 620.24(A))
+ELEV_CAR_VA = 1200        # car lights, fan and car-top receptacle
+ELEV_MR_REC_VA = 180 * 1  # machine-room duplex receptacle (620.23(C): at least one), 180 VA per yoke (220.14(I))
+ELEV_PIT_VA = 900         # pit lighting and receptacle
+MR_VA_EACH = 2400         # machine-room ductless cooling unit, 1 ton, 208 V 1-ph
 HOUSE = [
-    # tag, description, VA, kind ('ltg' continuous, 'motor', 'cont', 'noncont'), phases, notes
-    ("HL", "Common-area lighting: corridors, lobby, utility rooms", round(0.55 * COMMON_AREA * 1.25), "ltg", 3,
-     "design 0.55 W/ft2 x 1.25 (210.19, continuous)"),
-    ("SL", "Stair lighting (6 levels x 3 stairs)", round(0.5 * STAIR_AREA * 1.25), "ltg", 3, "design 0.5 W/ft2 x 1.25"),
-    ("GL", "Garage lighting", round(nec.UNIT_LOAD["parking garage"] * GARAGE_AREA), "ltg", 3,
-     "Table 220.12, 0.3 VA/ft2 (125 % included)"),
-    ("XL", "Exterior lighting: pocket park, green roof, facade, entrances", 2500, "ltg", 3,
-     "design load, LTG-01 (x 1.25)"),
-    ("ELI", "Central lighting inverter ELI-1 (egress lighting + exit signs), 6 kVA", 6000 * 1.25, "cont", 3,
-     "input at full output plus recharge, continuous"),
-    ("FA", "Fire alarm control panel and power supplies", 1200, "cont", 1, "tapped ahead of the main (230.82(5))"),
+    # tag, description, VA, kind ('motor', 'elev', 'cont' x 1.25, 'rec', 'heat'), phases, notes
+    ("HL", "House lighting on LP-H: " + ", ".join(f"{s['number']} {s['name']}" for s in LPH_SPACES),
+     round(LPH_LTG_VA), "cont", 3, "LTG-01 luminaires / 0.9 pf, x 1.25 (210.19, continuous); the egress lighting "
+                                   "(garage, P05, lobby, corridors, stairs) is on LP-EM, in ELI"),
+    ("XL", "Exterior lighting on LP-H: " + ", ".join(it["area"].split(" (")[0] for it in LPH_EXT),
+     round(LPH_EXT_VA), "cont", 3, "LTG-01 luminaires / 0.9 pf, x 1.25 (continuous); the exit-landing sconces are "
+                                   "on LP-EM, in ELI"),
+    ("ELI", f"Central lighting inverter ELI-1, {ELI_KVA:.0f} kVA: all LP-EM loads (egress lighting of the garage, "
+            "P05, lobby, corridors and stairs, exit-landing sconces, exit signs)", ELI_KVA * 1000 * 1.25, "cont", 3,
+     f"input at full output plus recharge, continuous; covers every LP-EM load, the garage general lighting taken "
+     f"at its Table 220.12 minimum: {GARAGE_MIN_VA:,.0f} VA + 1.25 x "
+     f"{sum(va for k, va in EM_VA.items() if k != 'P01'):,.0f} VA (other LP-EM luminaires) = {EM_CHECK_VA:,.0f} VA, "
+     "plus the exit signs at about 2 W each"),
+    ("FA", "Fire alarm control panel and power supplies", 1200, "cont", 1,
+     "tapped ahead of the main (230.82(5)): in the service total, not in the HDP feeder"),
     ("EL1", "Elevator 1, hydraulic, 30 hp (soft start)", round(88 * V * SQ3), "elev", 3, "Table 430.250: 88 A"),
     ("EL2", "Elevator 2, hydraulic, 30 hp (soft start)", round(88 * V * SQ3), "elev", 3, "Table 430.250: 88 A"),
-    ("ELA", "Elevator car lights and fans, machine-room and pit lighting and receptacles (6 circuits)", 2 * (1200 + 900 + 900),
-     "cont", 1, "620.22(A), 620.23(A), 620.24(A): separate circuits for each car, machine room and pit"),
+    ("ELA", "Elevator car lights and fans, machine-room receptacles, pit lighting and receptacles (6 circuits)",
+     2 * (ELEV_CAR_VA + ELEV_MR_REC_VA + ELEV_PIT_VA), "cont", 1,
+     "620.22(A), 620.24(A): separate circuits for each car and pit; 620.23(A): machine-room receptacle circuit "
+     "separate from the machine-room lighting (in HL), 180 VA per duplex yoke (220.14(I))"),
     ("BP", "Domestic water booster pump, duplex 2 x 7.5 hp (one standby)", round(24.2 * V * SQ3), "motor", 3,
      "Table 430.250: 24.2 A; lead pump only"),
     ("GEF", "Garage exhaust fans, 2 x 5 hp (CO/NO2 control)", round(2 * 16.7 * V * SQ3), "motor", 3,
@@ -358,13 +395,17 @@ HOUSE = [
      "assumed 1.75 kVA/ton"),
     ("CV", "Corridor make-up air ERV", 3000, "motor", 3, ""),
     ("UH", "Stair and vestibule electric unit heaters, 6 x 3 kW", 18000, "heat", 3, "220.51, 100 %"),
-    ("MR", "Elevator machine room ductless cooling, 2 x 1 ton", 2 * 2400, "motor", 1, "3003.1.4 venting"),
+    ("MR", "Elevator machine room ductless cooling, 2 x 1 ton", 2 * MR_VA_EACH, "motor", 1, "3003.1.4 venting"),
     ("HR", "House receptacles: garage, corridors, roof service (210.63)", 40 * 180, "rec", 3, "Table 220.44"),
     ("TEL", "Telecom / BDA / access control (2 circuits)", 3000, "cont", 1, "x 1.25; 2 x 1,500 VA (210.19(A)(1))"),
     ("BS", "Roof bandstand receptacles and event power", 6 * 180 + 3600, "rec", 3, "Table 220.44"),
 ]
+# EV: NYC EC 220.14(A) takes the load at the ampere rating of the equipment (32 A x 208 V = 6,656 VA), and 220.40
+# carries it into the feeder and service loads. Each space is taken at 7,200 VA instead, a conservative design
+# allowance equal to the NEC 2023 220.57 value (not adopted: the NYC EC is NFPA 70-2020).
 N_EVSE, N_EV_CAPABLE = 4, 12
-EVSE_VA = max(nec.EVSE_MIN_VA, 32 * 208.0)      # 220.57: 7,200 VA or nameplate (32 A x 208 V = 6,656 VA)
+EVSE_A = 32
+EVSE_VA = max(nec.EVSE_DESIGN_VA, EVSE_A * V)
 
 
 def house_demand():
@@ -394,7 +435,10 @@ def house_demand():
     ev = (N_EVSE + N_EV_CAPABLE) * EVSE_VA
     rows.append(dict(tag="EV", desc=f"EV charging: {N_EVSE} Level 2 stations + {N_EV_CAPABLE} EV-capable spaces "
                                     f"at {EVSE_VA:.0f} VA", va=round(ev), demand_va=round(ev * 1.25),
-                     note="220.57 at 125 % (continuous, 625.42; no load management assumed); BC 406.4.10 (LL55/2024)"))
+                     note=f"220.14(A) at the equipment rating ({EVSE_A} A x 208 V = {EVSE_A * V:,.0f} VA), into the "
+                          f"service by 220.40; {EVSE_VA:,.0f} VA per space used as a conservative design allowance "
+                          "(the NEC 2023 220.57 value, not adopted in NYC); at 125 % as a continuous load (625.41, "
+                          "625.42; 215.2(A)(1)(a), 230.42(A)(1)); no load management; BC 406.4.10 (LL55/2024)"))
     total += ev * 1.25
     return rows, total, elev_dem
 
@@ -446,7 +490,8 @@ TRE_OFF = max(0.0, (1.35 * 0.75 * FLRA - IRE_ON) * 15) if PV_EXC2 else 0.0      
 # ----------------------------------------------------------------------------------------------
 UTIL_FAULT = 200000.0
 # C405.11: service + feeder + branch <= 5 %. Design budget: branch circuits 2 %, so the service and feeder
-# chain to each panel is held to 3 %. Branch drops are checked for the longest circuits in the detailed areas.
+# chain to each panel is held to 3 %. Branch drops checked one by one: the roof heat-pump circuits
+# (unit_branch_circuits) and the LP-EM circuits (route lengths in panels.json), both in CALC-01 (Branch VD).
 BRANCH_VD = 2.0
 SERVICE_LEN = 25.0     # Con Ed service termination box (east wall of P05) to MSB
 
@@ -551,12 +596,13 @@ for t in TENANT:
     FEEDERS.append(feeder(t["panel"], t["demand_va"], t["feeder_ocpd"], L, i_up=MCC_ISC, up_name="MC-C",
                           minimum="4", upstream_vd=mcc_vd, note=f"{t['use']} tenant"))
 
-# House distribution panel HDP (house CT meter in the MSB)
-hdp_load = HOUSE_DEMAND
+# House distribution panel HDP (house CT meter in the MSB): the house demand less the fire alarm, which is tapped
+# ahead of the main and stays in the service total
+hdp_load = HOUSE_DEMAND - next(r["demand_va"] for r in HOUSE_ROWS if r["tag"] == "FA")
 hdp_ocpd = nec.std_ocpd_at_least(hdp_load / (SQ3 * V))
 FEEDERS.append(feeder("HDP", hdp_load, hdp_ocpd, 15, i_up=MSB_ISC, up_name="MSB", minimum="1/0",
                       sets=1 if hdp_ocpd <= 400 else math.ceil(hdp_ocpd / 380), upstream_vd=SVC_VD,
-                      note="house distribution panel, CT-metered house service"))
+                      note="house distribution panel, CT-metered house service (house demand less the FA tap)"))
 HDP_ISC = FEEDERS[-1]["isc_a"]
 hdp_vd = FEEDERS[-1]["vd_total_feeder"]
 
@@ -578,7 +624,9 @@ def ll_line_currents(n_ab, n_bc, n_ca, i_each):
 EVP_LINE_A = max(ll_line_currents(*EV_PAIRS, EVSE_VA / V))
 EVP_LOAD_A = 1.25 * EVP_LINE_A           # 625.42 continuous, on the heaviest line (215.3, 408.30)
 EVP_XY = (40.0, -22.0)
-house_lp = sum(r["demand_va"] for r in HOUSE_ROWS if r["tag"] in ("HL", "SL", "GL", "XL", "ELA", "HR", "TEL", "BS", "MR"))
+# LP-H: the house loads circuited on it, plus 25 % of its largest motor-compressor, MR-1 (430.24, 440.33)
+house_lp = (sum(r["demand_va"] for r in HOUSE_ROWS if r["tag"] in ("HL", "XL", "ELA", "HR", "TEL", "BS", "MR"))
+            + 0.25 * MR_VA_EACH)
 SUBS = [
     # 625.41 / 625.42 / 215.2(A)(1)(a): EV charging is continuous, so the feeder and its breaker carry 125 %
     ("EVP", ev_va * 1.25, EVP_XY, GARAGE_Z, "EV charging panel in the garage: 4 EVSE circuits + 12 EV-capable spaces"),
@@ -593,8 +641,9 @@ SUBS = [
      "roof panel for common-area heat pumps"),
     ("EL-1", round(88 * V * SQ3 * 1.25), (-95.0, 37.0), GARAGE_Z, "elevator 1 disconnect, 125 % FLA (620.13)"),
     ("EL-2", round(88 * V * SQ3 * 1.25), (-1.0, 31.0), GARAGE_Z, "elevator 2 disconnect, 125 % FLA (620.13)"),
-    ("ELI-1", 6000 * 1.25, ROOMS[EM_ROOM]["pt"][:2], LEVEL_ELEV["L1 - Block 37"],
-     "central lighting inverter input (in L1 utility room 107, BC 2702.1.7.1)"),
+    ("ELI-1", ELI_KVA * 1000 * 1.25, ROOMS[EM_ROOM]["pt"][:2], LEVEL_ELEV["L1 - Block 37"],
+     "central lighting inverter input (in L1 utility room 107, BC 2702.1.7.1); this fuse is the input OCPD, "
+     "non-automatic switch at the inverter"),
 ]
 ELEV_FUSE = nec.std_ocpd_at_least(1.75 * 88)
 for name, va, xy, z, note in SUBS:
@@ -619,9 +668,10 @@ for name, va, xy, z, note in SUBS:
     FEEDERS.append(feeder(name, va, max(ocpd, 30), L, i_up=HDP_ISC, up_name="HDP", minimum="6",
                           upstream_vd=hdp_vd, note=note))
 
-# Fire alarm tap ahead of the main
-FEEDERS.append(feeder("FACP", 1200 * 1.25, 30, 160, three_phase=False, i_up=MSB_ISC, up_name="Service (line side)",
-                      minimum="10", neutral=True, upstream_vd=0.0,
+# Fire alarm tap ahead of the main: 30 A fused switch, 2-pole at 208 V (a service disconnecting means)
+FA_DISC_A = 30
+FEEDERS.append(feeder("FACP", 1200 * 1.25, FA_DISC_A, 160, three_phase=False, i_up=MSB_ISC,
+                      up_name="Service (line side)", minimum="10", neutral=True, upstream_vd=0.0,
                       note="Con Ed fire-alarm meter and fused disconnect ahead of the main switch (230.82(5)); "
                            "FACP in the residential lobby 106"))
 
@@ -650,16 +700,34 @@ def aic_for(isc):
 EQUIP_AIC = {f["name"]: aic_for(f["isc_a"]) for f in FEEDERS if f.get("isc_a")}
 
 
+def svc_capacity():
+    """DOB Electrical Plan Review, NYC EC 110.2(B)(1): a new installation of equipment totaling 1000 kVA or larger,
+    the installation being the service equipment and the other sources. 110.2(C)(1): service capacity is the sum of
+    the maximum ampere ratings of each service disconnecting means at the operating voltage (the main switch, and the
+    fire-alarm switch ahead of it, 2-pole at 208 V); 110.2(C)(2): any other source at its maximum kVA output rating.
+    The calculated demand does not enter the test."""
+    main_kva = SVC_OCPD * V * SQ3 / 1000
+    fa_kva = FA_DISC_A * V / 1000
+    sources = [dict(name="PV inverter INV-1", kva=PV_INV_KW), dict(name="Central lighting inverter ELI-1", kva=ELI_KVA)]
+    total = main_kva + fa_kva + sum(s["kva"] for s in sources)
+    return dict(main_a=SVC_OCPD, main_kva=round(main_kva, 2), fa_a=FA_DISC_A, fa_kva=round(fa_kva, 2), sources=sources,
+                total_kva=round(total, 2), limit_kva=1000, margin_kva=round(1000 - total, 2), plan_review=total >= 1000,
+                basis="NYC EC 110.2(B)(1), (C)(1), (C)(2)")
+
+
+SVC_CAP = svc_capacity()
+
+
 def summary():
     s = dict(
         assumptions=ASSUMPTIONS,
         units=UNITS, tenants=TENANT, house=HOUSE_ROWS, feeders=FEEDERS,
         n_du=N_DU, du_connected_va=round(DU_CONNECTED), f_220_84=F_220_84, du_demand_va=round(DU_DEMAND),
-        tenant_demand_va=round(TENANT_DEMAND), house_demand_va=round(HOUSE_DEMAND),
+        tenant_demand_va=round(TENANT_DEMAND), house_demand_va=round(HOUSE_DEMAND), hdp_demand_va=round(hdp_load),
         service_va=round(SERVICE_VA), service_a=round(SERVICE_A, 1), service_ocpd=SVC_OCPD,
         service_sets=SVC_SETS, service_size=SVC_SIZE, service_vd=round(SVC_VD, 2), msb_isc=round(MSB_ISC),
         msb_bus=MSB_BUS, gec=GEC, util_fault=UTIL_FAULT, service_len=SERVICE_LEN,
-        dob_plan_review=SERVICE_VA >= 1_000_000,
+        dob_plan_review=SVC_CAP["plan_review"], svc_capacity=SVC_CAP,
         pv=dict(required_kw=round(PV_REQ_KW, 2), three_largest_ft2=round(THREE_LARGEST), flra_ft2=round(FLRA),
                 roof_green_ft2=round(ROOF_GREEN, 1), roof_terrace_ft2=round(ROOF_TERRACE, 1),
                 roof_upper_ft2=round(ROOF_UPPER, 1), roof_obstructed_pct=round(ROOF_OBSTRUCTED_PCT, 1),
@@ -696,6 +764,9 @@ if __name__ == "__main__":
         print(f"    {r['tag']:4} {r['demand_va'] / 1000:6.1f}  {r['desc']}")
     print(f"SERVICE {SERVICE_VA / 1000:.1f} kVA, {SERVICE_A:.0f} A -> {SVC_OCPD} A, {SVC_SETS} sets {SVC_SIZE} kcmil, "
           f"VD {SVC_VD:.2f} %, Isc at MSB {MSB_ISC:.0f} A, bus {MSB_BUS} A, GEC {GEC}")
+    print(f"110.2(C) capacity {SVC_CAP['total_kva']:.1f} kVA (main {SVC_CAP['main_kva']:.1f} + FA "
+          f"{SVC_CAP['fa_kva']:.2f} + sources {sum(s['kva'] for s in SVC_CAP['sources']):.1f}), margin "
+          f"{SVC_CAP['margin_kva']:.1f} kVA, plan review {SVC_CAP['plan_review']}; HDP load {hdp_load / 1000:.1f} kVA")
     print(f"PV required {PV_REQ_KW:.1f} kW DC -> {PV_MODULES} x {PV_MODULE_W} W = {PV_KWDC:.2f} kW; inverter "
           f"{PV_INV_A:.1f} A, breaker {PV_OCPD} A, 120 % rule {PV_120}")
     for f in FEEDERS:

@@ -68,7 +68,7 @@ C_NONMAG = {"14": 389, "12": 617, "10": 982, "8": 1559, "6": 2430, "4": 3826, "3
             "2": 6044, "1": 7493, "1/0": 9317, "2/0": 11424, "3/0": 13923, "4/0": 16673,
             "250": 18594, "300": 20868, "350": 22737, "400": 24297, "500": 26706, "600": 28033,
             "750": 29735}
-# Table 220.84(B), multifamily optional method, demand factor by number of dwelling units
+# Table 220.84, multifamily optional method, demand factor by number of dwelling units
 T220_84 = [(5, 0.45), (7, 0.44), (10, 0.43), (11, 0.42), (13, 0.41), (15, 0.40), (17, 0.39),
            (20, 0.38), (21, 0.37), (23, 0.36), (25, 0.35), (27, 0.34), (30, 0.33), (31, 0.32),
            (33, 0.31), (36, 0.30), (38, 0.29), (42, 0.28), (45, 0.27), (50, 0.26), (55, 0.25),
@@ -85,8 +85,10 @@ UNIT_LOAD = {"office": 1.3, "retail": 1.9, "restaurant": 1.5, "parking garage": 
 DWELLING_VA_FT2 = 3.0
 # 220.52: small-appliance (2 circuits minimum) and laundry branch circuits, 1500 VA each
 SMALL_APPL_VA, LAUNDRY_VA = 1500.0, 1500.0
-# 220.57: EVSE load, the larger of 7200 W or the nameplate rating
-EVSE_MIN_VA = 7200.0
+# EVSE design allowance per space. Not a code value here: the NYC EC (NFPA 70-2020) takes an EVSE outlet at the
+# equipment ampere rating (220.14(A) as amended, into feeders and services by 220.40). 7,200 VA is the NEC 2023 220.57
+# value, which NYC has not adopted, used as a conservative allowance.
+EVSE_DESIGN_VA = 7200.0
 # 220.44 / Table 220.44: non-dwelling receptacle loads, first 10 kVA at 100 %, remainder 50 %
 # Table 620.14: elevator feeder demand factors by number of elevators
 T620_14 = {1: 1.00, 2: 0.95, 3: 0.90, 4: 0.85, 5: 0.82}
