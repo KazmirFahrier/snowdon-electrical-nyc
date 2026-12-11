@@ -21,8 +21,8 @@ Energy code: 2025 NYCECC, space-by-space method (C405.3.2.2), one method for the
 | E | LED track head, retail accent, 25 deg | 1200 | 12 | 100 | track | 83 |
 | F | LED troffer 2x2, gasketed (kitchen, back of house) | 3400 | 26 | 131 | recessed | 29 |
 | G | LED surface wrap 4 ft, corridors and stairs, integral sensor (bi-level) | 2400 | 20 | 120 | surface | 72 |
-| H | LED decorative pendant, cafe and mezzanine | 2000 | 19 | 105 | pendant | 28 |
-| J | LED bollard, 42 in, pocket park | 900 | 11 | 82 | ground | 37 |
+| H | LED decorative pendant, cafe, mezzanine and residential lobby | 2000 | 19 | 105 | pendant | 28 |
+| J | LED bollard, 42 in, pocket park and green roof hardscape | 900 | 11 | 82 | ground | 37 |
 | K | LED wall sconce, exterior, full cutoff | 1800 | 16 | 112 | wall | 16 |
 | L | LED surface round, dwelling units, 0-10 V dimming | 1800 | 18 | 100 | surface | 55 |
 | X | LED exit sign, edge-lit, on central inverter | 0 | 2 | - | ceiling/wall | 36 |
@@ -92,12 +92,13 @@ Targets: open office 30-40 fc at 2.5 ft (IES RP-1), retail sales 30 fc ambient p
 | 106 Residential Lobby | 8 of 8 (all) | 6.41 | 2.32 | 3.7 | complies |
 | P01 Parking Garage | 30 of 30 (all) | 10.85 | 1.46 | 14.9 | complies |
 | P05 Utility | 7 of 7 (all) | 24.29 | 7.55 | 4.5 | complies |
+| 107 Utility | 4 of 4 (all) | 15.73 | 2.8 | 7.5 | complies |
 | 108 Commercial/Retail | 9 of 27 (every third) | 6.79 | 0.62 | 17.8 | complies |
 | 101 Café | 5 of 9 (every second) | 6.24 | 0.55 | 18.3 | complies |
 | 200 Mezzanine Dining | 6 of 11 (every second) | 7.1 | 0.49 | 29.5 | complies |
 | 101-ST Cafe stair to mezzanine 200 | 3 of 3 (all) | 10.71 | 7.2 | 2.2 | complies |
 
-The whole floor of each space is checked as the path of egress, on a grid 1 ft in from the walls, with the emergency luminaires alone and no interreflection credit; that is stricter than BC 1008.3.5, which applies along the egress path. Emergency luminaires: corridors, the residential lobby, all stairs and the garage, electrical room P05 (it holds the service disconnect, BC 1008.3.3 item 1), and every third luminaire in retail 108, whose occupant load of 77 (2,303 ft2 at 30 ft2 per person, Table 1004.1.3) is over the 74 allowed with one exit (Table 1006.2.1), so two exits and lit aisles are required (BC 1008.3.1). The garage layout was tightened from 13 to 30 luminaires so that the emergency check passes everywhere, including the path from P05 to stair S3.
+The whole floor of each space is checked as the path of egress, on a grid 1 ft in from the walls, with the emergency luminaires alone and no interreflection credit; that is stricter than BC 1008.3.5, which applies along the egress path. Emergency luminaires: corridors, the residential lobby, all stairs and the garage, the electrical rooms P05 (it holds the service disconnect) and 107 (it holds the central inverter ELI-1 and panel LP-EM), BC 1008.3.3 item 1, and every third luminaire in retail 108, whose occupant load of 77 (2,303 ft2 at 30 ft2 per person, Table 1004.1.3) is over the 74 allowed with one exit (Table 1006.2.1), so two exits and lit aisles are required (BC 1008.3.1). The garage layout was tightened from 13 to 30 luminaires so that the emergency check passes everywhere, including the path from P05 to stair S3.
 
 Cafe 101 carries its own 43 occupants and the 57 of mezzanine dining 200, which egresses through it (BC 1004.1.1.1.2; 15 ft2 net per person for tables and chairs, Table 1004.1.3): 100 in all, over the 74 allowed with one exit. Every second luminaire in 101 and 200 is therefore on the inverter, for the cafe aisles and the mezzanine path (BC 1008.3.1 items 1 and 3). The open stair from the cafe up to the mezzanine (101-ST) is the mezzanine's only way out. The cafe and mezzanine layouts leave it dark, so it has its own 3 type G luminaires on LP-EM, at the foot, over the middle of the flight and over the M1 landing. With no other light they give 10.71 fc average and 7.2 fc minimum on the treads and the landing (max/min 2.2): BC 1008.3.5 on emergency power, and at least 1 fc at the walking surface under normal power (BC 1008.2.1).
 
@@ -105,7 +106,7 @@ Stairs S1, S2, S3: one type G at every floor landing and every intermediate land
 
 Exit signs (BC 1013.1): 36 edge-lit LED signs on LP-EM, one circuit per level: 35 over the stair doors on every level and the exterior exit doors at street level, including 101D, and a directional sign at the head of the cafe stair on M1, where the exit is out of sight from the mezzanine.
 
-All of these are fed from the central lighting inverter ELI-1 (UL 924, 90 min) through emergency panel LP-EM: 4,177 VA on 26 circuits against the inverter's 6,000 VA (1,823 VA spare). Each LP-EM branch circuit is checked for voltage drop on a route estimate (home run to the nearest load, then a rectilinear tree through the rest; 120 V, copper in steel conduit): the worst is 1.97 % on #12, Lighting P01 Parking Garage (1), within the 2 % branch share of the C405.11 limit (5 % for feeders and branch circuits together). Bi-level sensors hold 50 % when unoccupied and go to full output on loss of normal power (UL 924 control relay, C405.2.1.5).
+All of these are fed from the central lighting inverter ELI-1 (UL 924, 90 min) through emergency panel LP-EM: 4,293 VA on 27 circuits against the inverter's 6,000 VA (1,707 VA spare). Each LP-EM branch circuit is checked for voltage drop on a route estimate (home run to the nearest load, then a rectilinear tree through the rest; 120 V, copper in steel conduit): the worst is 1.97 % on #12, Lighting P01 Parking Garage (1), within the 2 % branch share of the C405.11 limit (5 % for feeders and branch circuits together). Bi-level sensors hold 50 % when unoccupied and go to full output on loss of normal power (UL 924 control relay, C405.2.1.5).
 
 Open item, RFI to the architect: the cafe's design occupant load of 100 needs two exits (Table 1006.2.1), but the model shows one, door 101D. The kitchen door 102A cannot be the second (egress does not pass through kitchens, BC 1016.2 item 5), and the storefront to the covered dining 103 has no door. The emergency path and the exit signs will follow the second exit the architect provides.
 

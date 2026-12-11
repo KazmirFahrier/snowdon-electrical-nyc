@@ -21,8 +21,8 @@
 | E | LED track head, retail accent, 25 deg | 1200 | 12 | 3000 |
 | F | LED troffer 2x2, gasketed (kitchen, back of house) | 3400 | 26 | 4000 |
 | G | LED surface wrap 4 ft, corridors and stairs, integral sensor (bi-level) | 2400 | 20 | 3500 |
-| H | LED decorative pendant, cafe and mezzanine | 2000 | 19 | 2700 |
-| J | LED bollard, 42 in, pocket park | 900 | 11 | 3000 |
+| H | LED decorative pendant, cafe, mezzanine and residential lobby | 2000 | 19 | 2700 |
+| J | LED bollard, 42 in, pocket park and green roof hardscape | 900 | 11 | 3000 |
 | K | LED wall sconce, exterior, full cutoff | 1800 | 16 | 3000 |
 | L | LED surface round, dwelling units, 0-10 V dimming | 1800 | 18 | 3000 |
 | X | LED exit sign, edge-lit, on central inverter | 0 | 2 | - |
@@ -30,9 +30,9 @@
 2.2 LED: L80 at 60,000 h minimum (TM-21), CRI 80 minimum (90 for retail accent type E), 5-year warranty.
 2.3 Drivers: 0-10 V dimming to 10 %, THD under 20 %, power factor 0.9 minimum.
 2.4 Dwelling-unit luminaires: high efficacy (45 lm/W luminaire minimum, C405.3.3).
-2.5 Emergency: luminaires on the central inverter through UL 924 relays for corridors 201, 302, 402 and 502, residential lobby 106 and parking garage P01; every second luminaire in café 101, every second luminaire in mezzanine dining 200 and every third luminaire in retail 108 (BC 1008.3.1); stairs S1, S2 and S3 at all landings and the café stair to mezzanine 200 (BC 1008.3.1 item 3, 1008.3.2); electrical room P05 (BC 1008.3.3); the landings at the 16 exterior exit doors (BC 1008.3.2 item 5). Exit signs at the stair doors and the exterior exit doors, including café exit 101D, edge-lit LED, 2 W, on the central inverter (BC 1013.1, 1013.5).
+2.5 Emergency: luminaires on the central inverter through UL 924 relays for corridors 201, 302, 402 and 502, residential lobby 106 and parking garage P01; every second luminaire in café 101, every second luminaire in mezzanine dining 200 and every third luminaire in retail 108 (BC 1008.3.1); stairs S1, S2 and S3 at all landings and the café stair to mezzanine 200 (BC 1008.3.1 item 3, 1008.3.2); electrical room P05 and electrical room 107 (BC 1008.3.3); the landings at the 16 exterior exit doors (BC 1008.3.2 item 5). Exit signs at the stair doors and the exterior exit doors, including café exit 101D, edge-lit LED, 2 W, on the central inverter (BC 1013.1, 1013.5).
 2.6 Demand response (NYCECC C405.2.8): networked lighting controls in the offices and retail accept a demand-response signal from the building management system and dim general lighting to 80 % or less within 15 minutes (C405.2.8.1).
-2.7 Retail display track for the type E heads: 105: 79 ft of track in 2 runs, 25 heads (300 W), current limiter 400 W; 108: 120 ft of track in 2 runs, 39 heads (468 W), current limiter 550 W; 109: 56 ft of track in 1 runs, 19 heads (228 W), current limiter 300 W. A permanent current limiter on the track of each store sets TRK at its rating (Equation 4-9 item 2), 1,250 W in total; heads added later stay within the limiter rating.
+2.7 Retail display track for the type E heads: 105: 79 ft of track in 2 runs, 25 heads (300 W), current limiters 200 + 200 W; 108: 120 ft of track in 2 runs, 39 heads (468 W), current limiters 300 + 250 W; 109: 56 ft of track in 1 run, 19 heads (228 W), current limiter 300 W. Provide a permanent current limiter on each track run, rated as listed. TRK is the sum of the limiter ratings, 1,250 W in total (Equation 4-9 item 2). Heads added later stay within the limiter ratings.
 
 ## Part 3 Execution
 

@@ -599,7 +599,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_Emergency": 0
+"SNW_Emergency": 1
 }
 },
 {
@@ -613,7 +613,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_Emergency": 0
+"SNW_Emergency": 1
 }
 },
 {
@@ -627,7 +627,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_Emergency": 0
+"SNW_Emergency": 1
 }
 },
 {
@@ -641,7 +641,7 @@
 "off": 8.5,
 "rot": 0.0,
 "params": {
-"SNW_Emergency": 0
+"SNW_Emergency": 1
 }
 },
 {
@@ -4319,10 +4319,10 @@
 "cat": "luminaire",
 "family": "SNW Luminaire",
 "type": "Type G",
-"level": "L1 - Block 43",
+"level": "L1 - Block 37",
 "x": -44.56,
 "y": 41.25,
-"off": 8.0,
+"off": 11.458,
 "rot": 0.0,
 "params": {
 "SNW_Emergency": 1
@@ -4333,10 +4333,10 @@
 "cat": "luminaire",
 "family": "SNW Luminaire",
 "type": "Type G",
-"level": "L1 - Block 43",
+"level": "L1 - Block 37",
 "x": -44.56,
 "y": 21.21,
-"off": 12.04,
+"off": 15.498,
 "rot": 0.0,
 "params": {
 "SNW_Emergency": 1
@@ -6167,10 +6167,10 @@
 "cat": "luminaire",
 "family": "SNW Luminaire",
 "type": "Type X",
-"level": "L1 - Block 43",
+"level": "L1 - Block 37",
 "x": -46.062,
 "y": 44.719,
-"off": 7.5,
+"off": 10.958,
 "rot": 0.0,
 "params": {
 "SNW_Emergency": 1
@@ -7049,8 +7049,8 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 43",
-"x": 54.536,
-"y": 38.75,
+"x": 54.537,
+"y": 36.25,
 "off": 8.0,
 "rot": 4.7124,
 "params": {
@@ -7064,7 +7064,7 @@
 "type": "Type K",
 "level": "L1 - Block 35",
 "x": -65.026,
-"y": 40.0,
+"y": 36.25,
 "off": 8.0,
 "rot": 4.7124,
 "params": {
@@ -7077,7 +7077,7 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 37",
-"x": -22.917,
+"x": -25.417,
 "y": 36.302,
 "off": 8.0,
 "rot": 6.2832,
@@ -7091,7 +7091,7 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 37",
-"x": -17.75,
+"x": -15.25,
 "y": 36.302,
 "off": 8.0,
 "rot": 3.1416,
@@ -7106,7 +7106,7 @@
 "type": "Type K",
 "level": "L1 - Block 37",
 "x": 3.276,
-"y": 38.828,
+"y": 36.328,
 "off": 8.0,
 "rot": 4.7124,
 "params": {
@@ -7118,10 +7118,10 @@
 "cat": "luminaire",
 "family": "SNW Luminaire",
 "type": "Type K",
-"level": "L1 - Block 43",
-"x": -46.062,
+"level": "L1 - Block 37",
+"x": -43.562,
 "y": 44.719,
-"off": 8.0,
+"off": 11.458,
 "rot": 0.0,
 "params": {
 "SNW_Emergency": 1
@@ -7133,8 +7133,8 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 35",
-"x": -95.76,
-"y": 18.688,
+"x": -93.26,
+"y": 18.687,
 "off": 8.0,
 "rot": 3.1416,
 "params": {
@@ -7147,7 +7147,7 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 37",
-"x": -35.24,
+"x": -39.24,
 "y": -27.592,
 "off": 8.0,
 "rot": 0.0,
@@ -7161,7 +7161,7 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 37",
-"x": -8.333,
+"x": -12.583,
 "y": -28.724,
 "off": 8.0,
 "rot": 3.1416,
@@ -7175,7 +7175,7 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 37",
-"x": -17.375,
+"x": -14.875,
 "y": -28.724,
 "off": 8.0,
 "rot": 3.1416,
@@ -7189,7 +7189,7 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 37",
-"x": 0.707,
+"x": -1.793,
 "y": -28.724,
 "off": 8.0,
 "rot": 6.2832,
@@ -7203,7 +7203,7 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 43",
-"x": 61.126,
+"x": 57.126,
 "y": -26.922,
 "off": 8.0,
 "rot": 0.0,
@@ -7217,7 +7217,7 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 43",
-"x": 14.917,
+"x": 18.917,
 "y": -29.557,
 "off": 8.0,
 "rot": 0.0,
@@ -7231,7 +7231,7 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 43",
-"x": 33.25,
+"x": 29.25,
 "y": -29.557,
 "off": 8.0,
 "rot": 0.0,
@@ -7245,7 +7245,7 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 43",
-"x": 45.667,
+"x": 48.167,
 "y": -27.385,
 "off": 8.0,
 "rot": 0.0,
@@ -7260,7 +7260,7 @@
 "type": "Type K",
 "level": "L1 - Block 35",
 "x": -90.479,
-"y": 13.854,
+"y": 11.354,
 "off": 8.0,
 "rot": 1.5708,
 "params": {
@@ -8754,7 +8754,7 @@
 "off": 2.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "K6 Espresso machine: 5.6 kW, 35 A 1-pole",
+"SNW_DeviceNote": "K6 Espresso machine, 208 V 1-ph: 5.6 kW, 35 A 2-pole",
 "load_va": 5600.0,
 "volts": 208,
 "poles": 2,
@@ -9473,7 +9473,22 @@
 }
 },
 {
-"key": "dev:141",
+"key": "dev:140",
+"cat": "device",
+"family": "SNW Wiring Device",
+"type": "GFCI",
+"level": "L4",
+"x": -35.48,
+"y": -10.66,
+"off": 3.333,
+"rot": 0.0,
+"params": {
+"SNW_DeviceNote": "GFCI duplex receptacle, TR, bathroom, between the basins, horizontal, +40 in (210.8(A)(1), 210.11(C)(3), 210.52(D))",
+"load_va": 1500.0
+}
+},
+{
+"key": "dev:142",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -9488,7 +9503,7 @@
 }
 },
 {
-"key": "dev:142",
+"key": "dev:143",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -9503,7 +9518,7 @@
 }
 },
 {
-"key": "dev:143",
+"key": "dev:144",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -9518,7 +9533,7 @@
 }
 },
 {
-"key": "dev:144",
+"key": "dev:145",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -9533,7 +9548,7 @@
 }
 },
 {
-"key": "dev:145",
+"key": "dev:146",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -9548,37 +9563,7 @@
 }
 },
 {
-"key": "dev:146",
-"cat": "device",
-"family": "SNW Wiring Device",
-"type": "Duplex",
-"level": "L4",
-"x": -39.115,
-"y": 13.81,
-"off": 1.5,
-"rot": -1.5708,
-"params": {
-"SNW_DeviceNote": "duplex receptacle, AFCI/TR (210.12, 406.12)",
-"load_va": 180.0
-}
-},
-{
 "key": "dev:147",
-"cat": "device",
-"family": "SNW Wiring Device",
-"type": "Duplex",
-"level": "L4",
-"x": -31.67,
-"y": 9.26,
-"off": 1.5,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "duplex receptacle, AFCI/TR (210.12, 406.12)",
-"load_va": 180.0
-}
-},
-{
-"key": "dev:148",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -9590,6 +9575,21 @@
 "params": {
 "SNW_DeviceNote": "duplex receptacle, AFCI/TR (210.12, 406.12)",
 "load_va": 180.0
+}
+},
+{
+"key": "dev:148",
+"cat": "device",
+"family": "SNW Wiring Device",
+"type": "GFCI",
+"level": "L4",
+"x": -30.2,
+"y": 10.2,
+"off": 3.667,
+"rot": 1.5708,
+"params": {
+"SNW_DeviceNote": "GFCI duplex receptacle, TR, bathroom, +44 in (210.8(A)(1), 210.11(C)(3), 210.52(D))",
+"load_va": 1500.0
 }
 },
 {
@@ -9713,7 +9713,22 @@
 }
 },
 {
-"key": "dev:159",
+"key": "dev:158",
+"cat": "device",
+"family": "SNW Wiring Device",
+"type": "GFCI",
+"level": "L4",
+"x": -9.13,
+"y": -10.66,
+"off": 3.333,
+"rot": 0.0,
+"params": {
+"SNW_DeviceNote": "GFCI duplex receptacle, TR, bathroom, between the basins, horizontal, +40 in (210.8(A)(1), 210.11(C)(3), 210.52(D))",
+"load_va": 1500.0
+}
+},
+{
+"key": "dev:160",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -9728,7 +9743,7 @@
 }
 },
 {
-"key": "dev:160",
+"key": "dev:161",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -9743,7 +9758,7 @@
 }
 },
 {
-"key": "dev:161",
+"key": "dev:162",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -9758,37 +9773,7 @@
 }
 },
 {
-"key": "dev:162",
-"cat": "device",
-"family": "SNW Wiring Device",
-"type": "Duplex",
-"level": "L4",
-"x": -8.96,
-"y": 9.26,
-"off": 1.5,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "duplex receptacle, AFCI/TR (210.12, 406.12)",
-"load_va": 180.0
-}
-},
-{
 "key": "dev:163",
-"cat": "device",
-"family": "SNW Wiring Device",
-"type": "Duplex",
-"level": "L4",
-"x": -5.25,
-"y": 17.55,
-"off": 1.5,
-"rot": 1.5708,
-"params": {
-"SNW_DeviceNote": "duplex receptacle, AFCI/TR (210.12, 406.12)",
-"load_va": 180.0
-}
-},
-{
-"key": "dev:164",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -9803,7 +9788,7 @@
 }
 },
 {
-"key": "dev:165",
+"key": "dev:164",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -9818,7 +9803,7 @@
 }
 },
 {
-"key": "dev:166",
+"key": "dev:165",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -9833,7 +9818,7 @@
 }
 },
 {
-"key": "dev:167",
+"key": "dev:166",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -9845,6 +9830,21 @@
 "params": {
 "SNW_DeviceNote": "duplex receptacle, AFCI/TR (210.12, 406.12)",
 "load_va": 180.0
+}
+},
+{
+"key": "dev:167",
+"cat": "device",
+"family": "SNW Wiring Device",
+"type": "GFCI",
+"level": "L4",
+"x": -12.4,
+"y": 9.26,
+"off": 3.667,
+"rot": 0.0,
+"params": {
+"SNW_DeviceNote": "GFCI duplex receptacle, TR, bathroom, +44 in (210.8(A)(1), 210.11(C)(3), 210.52(D))",
+"load_va": 1500.0
 }
 },
 {
@@ -9998,7 +9998,22 @@
 }
 },
 {
-"key": "dev:180",
+"key": "dev:179",
+"cat": "device",
+"family": "SNW Wiring Device",
+"type": "GFCI",
+"level": "L4",
+"x": 17.85,
+"y": -10.66,
+"off": 3.333,
+"rot": 0.0,
+"params": {
+"SNW_DeviceNote": "GFCI duplex receptacle, TR, bathroom, between the basins, horizontal, +40 in (210.8(A)(1), 210.11(C)(3), 210.52(D))",
+"load_va": 1500.0
+}
+},
+{
+"key": "dev:181",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10013,7 +10028,7 @@
 }
 },
 {
-"key": "dev:181",
+"key": "dev:182",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10028,7 +10043,7 @@
 }
 },
 {
-"key": "dev:182",
+"key": "dev:183",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10043,7 +10058,7 @@
 }
 },
 {
-"key": "dev:183",
+"key": "dev:184",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10058,7 +10073,7 @@
 }
 },
 {
-"key": "dev:184",
+"key": "dev:185",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10073,7 +10088,7 @@
 }
 },
 {
-"key": "dev:185",
+"key": "dev:186",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10088,7 +10103,7 @@
 }
 },
 {
-"key": "dev:186",
+"key": "dev:187",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10103,7 +10118,7 @@
 }
 },
 {
-"key": "dev:187",
+"key": "dev:188",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10118,7 +10133,7 @@
 }
 },
 {
-"key": "dev:188",
+"key": "dev:189",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10133,7 +10148,7 @@
 }
 },
 {
-"key": "dev:189",
+"key": "dev:190",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10148,7 +10163,7 @@
 }
 },
 {
-"key": "dev:190",
+"key": "dev:191",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10166,30 +10181,15 @@
 "key": "dev:192",
 "cat": "device",
 "family": "SNW Wiring Device",
-"type": "Duplex",
+"type": "GFCI",
 "level": "L4",
-"x": 69.769,
-"y": -18.59,
-"off": 1.5,
-"rot": 1.7018,
+"x": 27.69,
+"y": 21.66,
+"off": 3.333,
+"rot": 3.1416,
 "params": {
-"SNW_DeviceNote": "duplex receptacle, AFCI/TR (210.12, 406.12)",
-"load_va": 180.0
-}
-},
-{
-"key": "dev:193",
-"cat": "device",
-"family": "SNW Wiring Device",
-"type": "Duplex",
-"level": "L4",
-"x": 68.201,
-"y": -6.68,
-"off": 1.5,
-"rot": 1.7018,
-"params": {
-"SNW_DeviceNote": "duplex receptacle, AFCI/TR (210.12, 406.12)",
-"load_va": 180.0
+"SNW_DeviceNote": "GFCI duplex receptacle, TR, bathroom, between the basins, horizontal, +40 in (210.8(A)(1), 210.11(C)(3), 210.52(D))",
+"load_va": 1500.0
 }
 },
 {
@@ -10198,10 +10198,10 @@
 "family": "SNW Wiring Device",
 "type": "Duplex",
 "level": "L4",
-"x": 62.08,
-"y": 2.24,
+"x": 69.769,
+"y": -18.59,
 "off": 1.5,
-"rot": 3.1416,
+"rot": 1.7018,
 "params": {
 "SNW_DeviceNote": "duplex receptacle, AFCI/TR (210.12, 406.12)",
 "load_va": 180.0
@@ -10298,7 +10298,22 @@
 }
 },
 {
-"key": "dev:202",
+"key": "dev:201",
+"cat": "device",
+"family": "SNW Wiring Device",
+"type": "GFCI",
+"level": "L4",
+"x": 57.98,
+"y": 0.8,
+"off": 3.667,
+"rot": -1.5708,
+"params": {
+"SNW_DeviceNote": "GFCI duplex receptacle, TR, bathroom, +44 in (210.8(A)(1), 210.11(C)(3), 210.52(D))",
+"load_va": 1500.0
+}
+},
+{
+"key": "dev:203",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10313,7 +10328,7 @@
 }
 },
 {
-"key": "dev:203",
+"key": "dev:204",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10328,7 +10343,7 @@
 }
 },
 {
-"key": "dev:204",
+"key": "dev:205",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10343,7 +10358,7 @@
 }
 },
 {
-"key": "dev:205",
+"key": "dev:206",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10358,7 +10373,7 @@
 }
 },
 {
-"key": "dev:206",
+"key": "dev:207",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10373,7 +10388,7 @@
 }
 },
 {
-"key": "dev:207",
+"key": "dev:208",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10388,37 +10403,7 @@
 }
 },
 {
-"key": "dev:208",
-"cat": "device",
-"family": "SNW Wiring Device",
-"type": "Duplex",
-"level": "L4",
-"x": 41.74,
-"y": 15.31,
-"off": 1.5,
-"rot": -1.5708,
-"params": {
-"SNW_DeviceNote": "duplex receptacle, AFCI/TR (210.12, 406.12)",
-"load_va": 180.0
-}
-},
-{
 "key": "dev:209",
-"cat": "device",
-"family": "SNW Wiring Device",
-"type": "Duplex",
-"level": "L4",
-"x": 47.69,
-"y": 9.26,
-"off": 1.5,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "duplex receptacle, AFCI/TR (210.12, 406.12)",
-"load_va": 180.0
-}
-},
-{
-"key": "dev:210",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10433,7 +10418,7 @@
 }
 },
 {
-"key": "dev:211",
+"key": "dev:210",
 "cat": "device",
 "family": "SNW Wiring Device",
 "type": "Duplex",
@@ -10445,6 +10430,21 @@
 "params": {
 "SNW_DeviceNote": "duplex receptacle, AFCI/TR (210.12, 406.12)",
 "load_va": 180.0
+}
+},
+{
+"key": "dev:211",
+"cat": "device",
+"family": "SNW Wiring Device",
+"type": "GFCI",
+"level": "L4",
+"x": 50.66,
+"y": 10.2,
+"off": 3.667,
+"rot": 1.5708,
+"params": {
+"SNW_DeviceNote": "GFCI duplex receptacle, TR, bathroom, +44 in (210.8(A)(1), 210.11(C)(3), 210.52(D))",
+"load_va": 1500.0
 }
 },
 {
@@ -11635,7 +11635,7 @@
 "level": "Parking",
 "x": 50.958,
 "y": 2.24,
-"off": 4.0,
+"off": 3.667,
 "rot": 3.1416,
 "params": {
 "SNW_DeviceNote": "manual switch (C405.2 exception 1: automatic shutoff could endanger safety)"
@@ -11649,7 +11649,7 @@
 "level": "Parking",
 "x": -90.427,
 "y": 39.125,
-"off": 4.0,
+"off": 3.667,
 "rot": 1.5708,
 "params": {
 "SNW_DeviceNote": "vacancy sensor: manual on, off within 15 min (C405.2.1.1); switch at the point of entry (NEC 620.23(B))"
@@ -11677,7 +11677,7 @@
 "level": "Parking",
 "x": -5.448,
 "y": 27.792,
-"off": 4.0,
+"off": 3.667,
 "rot": -1.5708,
 "params": {
 "SNW_DeviceNote": "vacancy sensor: manual on, off within 15 min (C405.2.1.1); switch at the point of entry (NEC 620.23(B))"
@@ -11705,7 +11705,7 @@
 "level": "Parking",
 "x": -5.448,
 "y": 34.417,
-"off": 4.0,
+"off": 3.667,
 "rot": -1.5708,
 "params": {
 "SNW_DeviceNote": "occupancy sensor"
@@ -11733,7 +11733,7 @@
 "level": "L1 - Block 37",
 "x": -5.812,
 "y": 19.219,
-"off": 4.0,
+"off": 3.667,
 "rot": 0.0,
 "params": {
 "SNW_DeviceNote": "occupancy sensor: manual on, off within 15 min (C405.2.1.1)"
@@ -11761,7 +11761,7 @@
 "level": "L1 - Block 37",
 "x": -12.354,
 "y": 14.177,
-"off": 4.0,
+"off": 3.667,
 "rot": -1.5708,
 "params": {
 "SNW_DeviceNote": "time switch, dimming (C405.2.2, C405.2.3)"
@@ -11775,7 +11775,7 @@
 "level": "L1 - Block 37",
 "x": -25.417,
 "y": 35.776,
-"off": 4.0,
+"off": 3.667,
 "rot": 3.1416,
 "params": {
 "SNW_DeviceNote": "occupancy sensor + time switch, daylight zone at storefront, accent on own control"
@@ -11803,7 +11803,7 @@
 "level": "L1 - Block 43",
 "x": 3.802,
 "y": 36.328,
-"off": 4.0,
+"off": 3.667,
 "rot": -1.5708,
 "params": {
 "SNW_DeviceNote": "occupancy sensor + time switch, daylight zone at storefront, accent on own control"
@@ -11831,7 +11831,7 @@
 "level": "L1 - Block 43",
 "x": 54.01,
 "y": 41.25,
-"off": 4.0,
+"off": 3.667,
 "rot": 1.5708,
 "params": {
 "SNW_DeviceNote": "occupancy sensor + time switch, daylight zone at storefront, accent on own control"
@@ -11859,7 +11859,7 @@
 "level": "L1 - Block 35",
 "x": -90.052,
 "y": 11.354,
-"off": 4.0,
+"off": 3.667,
 "rot": -1.5708,
 "params": {
 "SNW_DeviceNote": "time switch, dimming, daylight zone"
@@ -11873,7 +11873,7 @@
 "level": "L1 - Block 35",
 "x": -64.99,
 "y": 28.948,
-"off": 4.0,
+"off": 3.667,
 "rot": 0.0,
 "params": {
 "SNW_DeviceNote": "manual-on occupancy sensor"
@@ -11901,7 +11901,7 @@
 "level": "L2",
 "x": 47.604,
 "y": 9.312,
-"off": 4.0,
+"off": 3.667,
 "rot": 1.5708,
 "params": {
 "SNW_DeviceNote": "occupancy sensor, 50 % reduction (C405.2.1.4, C405.2.1.5)"
@@ -11929,7 +11929,7 @@
 "level": "L3",
 "x": 3.094,
 "y": 18.542,
-"off": 4.0,
+"off": 3.667,
 "rot": 1.5708,
 "params": {
 "SNW_DeviceNote": "occupancy sensor, 50 % reduction"
@@ -11957,7 +11957,7 @@
 "level": "L4",
 "x": 3.094,
 "y": 18.542,
-"off": 4.0,
+"off": 3.667,
 "rot": 1.5708,
 "params": {
 "SNW_DeviceNote": "occupancy sensor, 50 % reduction"
@@ -11985,7 +11985,7 @@
 "level": "L5",
 "x": 3.094,
 "y": 18.542,
-"off": 4.0,
+"off": 3.667,
 "rot": 1.5708,
 "params": {
 "SNW_DeviceNote": "occupancy sensor, 50 % reduction"
@@ -12013,7 +12013,7 @@
 "level": "L3",
 "x": -50.01,
 "y": 8.083,
-"off": 4.0,
+"off": 3.667,
 "rot": 1.5708,
 "params": {
 "SNW_DeviceNote": "occupancy zones <= 600 ft2, daylight zones, dimming"
@@ -12097,7 +12097,7 @@
 "level": "L4",
 "x": -50.01,
 "y": 7.898,
-"off": 4.0,
+"off": 3.667,
 "rot": 1.5708,
 "params": {
 "SNW_DeviceNote": "occupancy zones <= 600 ft2, daylight zones, dimming"
@@ -12167,7 +12167,7 @@
 "level": "L5",
 "x": -46.271,
 "y": 7.396,
-"off": 4.0,
+"off": 3.667,
 "rot": 1.5708,
 "params": {
 "SNW_DeviceNote": "occupancy zones <= 600 ft2, daylight zones, dimming"
@@ -12237,7 +12237,7 @@
 "level": "L4",
 "x": -36.875,
 "y": 2.24,
-"off": 4.0,
+"off": 3.667,
 "rot": 3.1416,
 "params": {
 "SNW_DeviceNote": "dimmer"
@@ -12251,7 +12251,7 @@
 "level": "L4",
 "x": -21.917,
 "y": 9.26,
-"off": 4.0,
+"off": 3.667,
 "rot": 0.0,
 "params": {
 "SNW_DeviceNote": "dimmer"
@@ -12265,7 +12265,7 @@
 "level": "L4",
 "x": -10.521,
 "y": 2.24,
-"off": 4.0,
+"off": 3.667,
 "rot": 3.1416,
 "params": {
 "SNW_DeviceNote": "dimmer"
@@ -12279,7 +12279,7 @@
 "level": "L4",
 "x": -5.25,
 "y": 17.963,
-"off": 4.0,
+"off": 3.667,
 "rot": 1.5708,
 "params": {
 "SNW_DeviceNote": "dimmer"
@@ -12293,7 +12293,7 @@
 "level": "L4",
 "x": 16.458,
 "y": 2.24,
-"off": 4.0,
+"off": 3.667,
 "rot": 3.1416,
 "params": {
 "SNW_DeviceNote": "dimmer"
@@ -12307,7 +12307,7 @@
 "level": "L4",
 "x": 28.068,
 "y": 9.26,
-"off": 4.0,
+"off": 3.667,
 "rot": 0.0,
 "params": {
 "SNW_DeviceNote": "dimmer"
@@ -12321,7 +12321,7 @@
 "level": "L4",
 "x": 50.823,
 "y": 2.24,
-"off": 4.0,
+"off": 3.667,
 "rot": 3.1416,
 "params": {
 "SNW_DeviceNote": "dimmer"
@@ -12335,7 +12335,7 @@
 "level": "L4",
 "x": 56.445,
 "y": 2.188,
-"off": 4.0,
+"off": 3.667,
 "rot": -1.5708,
 "params": {
 "SNW_DeviceNote": "dimmer"
@@ -12528,7 +12528,7 @@
 "mcb": 0,
 "aic_ka": 10,
 "distribution": "120/208 Wye",
-"note": "emergency lighting panel on the inverter output (700.10 separation); fusible, 15 A Class J branch fuses, selectively coordinated with the 30 A Class J inverter output fuse and the HDP 30 A Class J inverter input fuse (700.32)"
+"note": "emergency lighting panel on inverter output (700.10); 15 A Class J fuses, selectively coordinated with the 30 A Class J inverter fuses (700.32)"
 }
 },
 {
@@ -12575,10 +12575,10 @@
 "family": "SNW Panelboard 1PH",
 "type": "Standard",
 "level": "L2",
-"x": -5.344,
-"y": 10.26,
+"x": -19.76,
+"y": 14.5,
 "off": 0.0,
-"rot": 1.5708,
+"rot": -1.5708,
 "params": {
 "panel_name": "U-204",
 "mains": 125,
@@ -12708,7 +12708,7 @@
 "family": "SNW Panelboard 1PH",
 "type": "Standard",
 "level": "L3",
-"x": 40.24,
+"x": 55.0,
 "y": 9.26,
 "off": 0.0,
 "rot": 0.0,
@@ -12784,10 +12784,10 @@
 "family": "SNW Panelboard 1PH",
 "type": "Standard",
 "level": "L4",
-"x": -5.25,
-"y": 10.26,
+"x": -19.76,
+"y": 14.5,
 "off": 0.0,
-"rot": 1.5708,
+"rot": -1.5708,
 "params": {
 "panel_name": "U-406",
 "mains": 125,
@@ -12860,7 +12860,7 @@
 "family": "SNW Panelboard 1PH",
 "type": "Standard",
 "level": "L4",
-"x": 40.24,
+"x": 55.0,
 "y": 9.26,
 "off": 0.0,
 "rot": 0.0,
@@ -12917,10 +12917,10 @@
 "family": "SNW Panelboard 1PH",
 "type": "Standard",
 "level": "L5",
-"x": 40.24,
-"y": 9.26,
+"x": 51.385,
+"y": 2.0,
 "off": 0.0,
-"rot": 0.0,
+"rot": -1.5708,
 "params": {
 "panel_name": "U-507",
 "mains": 125,
@@ -13083,7 +13083,7 @@
 }
 },
 {
-"key": "load:LP-H:10",
+"key": "load:LP-H:9",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Junction box",
@@ -13102,7 +13102,7 @@
 }
 },
 {
-"key": "load:LP-H:11",
+"key": "load:LP-H:10",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Junction box",
@@ -13121,7 +13121,7 @@
 }
 },
 {
-"key": "load:LP-H:12",
+"key": "load:LP-H:11",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Junction box",
@@ -13140,7 +13140,7 @@
 }
 },
 {
-"key": "load:LP-H:13",
+"key": "load:LP-H:12",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Junction box",
@@ -13159,7 +13159,7 @@
 }
 },
 {
-"key": "load:LP-H:14",
+"key": "load:LP-H:13",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Junction box",
@@ -13178,7 +13178,7 @@
 }
 },
 {
-"key": "load:LP-H:15",
+"key": "load:LP-H:14",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Junction box",
@@ -13197,7 +13197,7 @@
 }
 },
 {
-"key": "load:LP-H:16",
+"key": "load:LP-H:15",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Junction box",
@@ -13216,7 +13216,7 @@
 }
 },
 {
-"key": "load:LP-H:17",
+"key": "load:LP-H:16",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Junction box",
@@ -13235,7 +13235,7 @@
 }
 },
 {
-"key": "load:LP-H:18",
+"key": "load:LP-H:17",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Equipment connection",
@@ -13254,7 +13254,7 @@
 }
 },
 {
-"key": "load:LP-H:19",
+"key": "load:LP-H:18",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Equipment connection",
@@ -13273,7 +13273,7 @@
 }
 },
 {
-"key": "load:LP-H:20",
+"key": "load:LP-H:19",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Allowance",
@@ -13292,7 +13292,7 @@
 }
 },
 {
-"key": "load:LP-H:21",
+"key": "load:LP-H:20",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Allowance",
@@ -13311,7 +13311,7 @@
 }
 },
 {
-"key": "load:LP-H:22",
+"key": "load:LP-H:21",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Allowance",
@@ -13330,7 +13330,7 @@
 }
 },
 {
-"key": "load:LP-H:23",
+"key": "load:LP-H:22",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Allowance",
@@ -13349,7 +13349,7 @@
 }
 },
 {
-"key": "load:LP-H:24",
+"key": "load:LP-H:23",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Allowance",
@@ -13368,7 +13368,7 @@
 }
 },
 {
-"key": "load:LP-H:25",
+"key": "load:LP-H:24",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Allowance",
@@ -13387,7 +13387,7 @@
 }
 },
 {
-"key": "load:LP-H:26",
+"key": "load:LP-H:25",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Allowance",
@@ -13406,7 +13406,7 @@
 }
 },
 {
-"key": "load:LP-H:27",
+"key": "load:LP-H:26",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Allowance",
@@ -14323,8 +14323,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L2",
-"x": -8.344,
-"y": 5.01,
+"x": -16.76,
+"y": 19.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -14342,8 +14342,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L2",
-"x": -8.344,
-"y": 6.51,
+"x": -16.76,
+"y": 18.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -14361,8 +14361,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L2",
-"x": -8.344,
-"y": 8.01,
+"x": -16.76,
+"y": 16.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -14380,8 +14380,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L2",
-"x": -8.344,
-"y": 9.51,
+"x": -16.76,
+"y": 15.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -14399,8 +14399,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L2",
-"x": -8.344,
-"y": 11.01,
+"x": -16.76,
+"y": 13.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -14418,8 +14418,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L2",
-"x": -8.344,
-"y": 12.51,
+"x": -16.76,
+"y": 12.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -14437,8 +14437,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L2",
-"x": -8.344,
-"y": 14.01,
+"x": -16.76,
+"y": 10.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -14456,8 +14456,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L2",
-"x": -8.344,
-"y": 15.51,
+"x": -16.76,
+"y": 9.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -14475,8 +14475,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L2",
-"x": -9.844,
-"y": 5.01,
+"x": -15.26,
+"y": 19.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -14494,8 +14494,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L2",
-"x": -9.844,
-"y": 6.51,
+"x": -15.26,
+"y": 18.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -14513,8 +14513,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L2",
-"x": -9.844,
-"y": 8.01,
+"x": -15.26,
+"y": 16.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -14532,8 +14532,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L2",
-"x": -9.844,
-"y": 9.51,
+"x": -15.26,
+"y": 15.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -14551,8 +14551,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L2",
-"x": -9.844,
-"y": 11.01,
+"x": -15.26,
+"y": 13.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -14570,8 +14570,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L2",
-"x": -9.844,
-"y": 12.51,
+"x": -15.26,
+"y": 12.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -14589,8 +14589,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L2",
-"x": -9.844,
-"y": 14.01,
+"x": -15.26,
+"y": 10.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -14608,8 +14608,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L2",
-"x": -9.844,
-"y": 15.51,
+"x": -15.26,
+"y": 9.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -14627,8 +14627,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "R2",
-"x": -5.344,
-"y": 10.26,
+"x": -19.76,
+"y": 14.5,
 "off": 0.0,
 "rot": 0.0,
 "params": {
@@ -14646,8 +14646,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L2",
-"x": -11.344,
-"y": 6.51,
+"x": -13.76,
+"y": 18.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -14665,8 +14665,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L2",
-"x": -11.344,
-"y": 8.01,
+"x": -13.76,
+"y": 16.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -16812,7 +16812,7 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L3",
-"x": 34.99,
+"x": 49.75,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -16831,7 +16831,7 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L3",
-"x": 36.49,
+"x": 51.25,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -16850,7 +16850,7 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L3",
-"x": 37.99,
+"x": 52.75,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -16869,7 +16869,7 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L3",
-"x": 39.49,
+"x": 54.25,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -16888,7 +16888,7 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L3",
-"x": 40.99,
+"x": 55.75,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -16907,7 +16907,7 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L3",
-"x": 42.49,
+"x": 57.25,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -16926,7 +16926,7 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L3",
-"x": 43.99,
+"x": 58.75,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -16945,7 +16945,7 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L3",
-"x": 45.49,
+"x": 60.25,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -16964,7 +16964,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L3",
-"x": 34.99,
+"x": 49.75,
 "y": 13.76,
 "off": 1.0,
 "rot": 0.0,
@@ -16983,7 +16983,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L3",
-"x": 36.49,
+"x": 51.25,
 "y": 13.76,
 "off": 1.0,
 "rot": 0.0,
@@ -17002,7 +17002,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L3",
-"x": 37.99,
+"x": 52.75,
 "y": 13.76,
 "off": 1.0,
 "rot": 0.0,
@@ -17021,7 +17021,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L3",
-"x": 39.49,
+"x": 54.25,
 "y": 13.76,
 "off": 1.0,
 "rot": 0.0,
@@ -17040,7 +17040,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L3",
-"x": 40.99,
+"x": 55.75,
 "y": 13.76,
 "off": 1.0,
 "rot": 0.0,
@@ -17059,7 +17059,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L3",
-"x": 42.49,
+"x": 57.25,
 "y": 13.76,
 "off": 1.0,
 "rot": 0.0,
@@ -17078,7 +17078,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L3",
-"x": 43.99,
+"x": 58.75,
 "y": 13.76,
 "off": 1.0,
 "rot": 0.0,
@@ -17097,7 +17097,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "R2",
-"x": 40.24,
+"x": 55.0,
 "y": 9.26,
 "off": 0.0,
 "rot": 0.0,
@@ -17116,7 +17116,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L3",
-"x": 34.99,
+"x": 49.75,
 "y": 15.26,
 "off": 1.0,
 "rot": 0.0,
@@ -17135,7 +17135,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L3",
-"x": 36.49,
+"x": 51.25,
 "y": 15.26,
 "off": 1.0,
 "rot": 0.0,
@@ -17206,32 +17206,13 @@
 }
 },
 {
-"key": "load:U-403:7",
-"cat": "load",
-"family": "SNW Load Connection",
-"type": "Allowance",
-"level": "L4",
-"x": -23.74,
-"y": -0.25,
-"off": 1.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "Bathroom receptacles",
-"Comments": "SCHEDULE LOAD",
-"load_va": 1500.0,
-"volts": 120,
-"poles": 1,
-"load_class": "Power"
-}
-},
-{
 "key": "load:U-403:8",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
 "x": -23.74,
-"y": 1.25,
+"y": -0.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -17250,7 +17231,7 @@
 "type": "Equipment connection",
 "level": "L4",
 "x": -23.74,
-"y": 2.75,
+"y": 1.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -17269,7 +17250,7 @@
 "type": "Equipment connection",
 "level": "L4",
 "x": -23.74,
-"y": 4.25,
+"y": 2.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -17288,7 +17269,7 @@
 "type": "Equipment connection",
 "level": "L4",
 "x": -23.74,
-"y": 5.75,
+"y": 4.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -17306,8 +17287,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -25.24,
-"y": -4.75,
+"x": -23.74,
+"y": 5.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -17326,7 +17307,7 @@
 "type": "Equipment connection",
 "level": "L4",
 "x": -25.24,
-"y": -3.25,
+"y": -4.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -17345,7 +17326,7 @@
 "type": "Equipment connection",
 "level": "L4",
 "x": -25.24,
-"y": -1.75,
+"y": -3.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -17383,7 +17364,7 @@
 "type": "Equipment connection",
 "level": "L4",
 "x": -25.24,
-"y": 1.25,
+"y": -0.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -17396,7 +17377,7 @@
 }
 },
 {
-"key": "load:U-404:4",
+"key": "load:U-404:3",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Allowance",
@@ -17415,7 +17396,7 @@
 }
 },
 {
-"key": "load:U-404:5",
+"key": "load:U-404:4",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Allowance",
@@ -17434,7 +17415,7 @@
 }
 },
 {
-"key": "load:U-404:6",
+"key": "load:U-404:5",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Allowance",
@@ -17456,18 +17437,18 @@
 "key": "load:U-404:7",
 "cat": "load",
 "family": "SNW Load Connection",
-"type": "Allowance",
+"type": "Equipment connection",
 "level": "L4",
 "x": -22.49,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Bathroom receptacles",
+"SNW_DeviceNote": "Electric range (induction)",
 "Comments": "SCHEDULE LOAD",
-"load_va": 1500.0,
-"volts": 120,
-"poles": 1,
+"load_va": 9600.0,
+"volts": 208,
+"poles": 2,
 "load_class": "Power"
 }
 },
@@ -17482,9 +17463,9 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Electric range (induction)",
+"SNW_DeviceNote": "Clothes dryer",
 "Comments": "SCHEDULE LOAD",
-"load_va": 9600.0,
+"load_va": 5000.0,
 "volts": 208,
 "poles": 2,
 "load_class": "Power"
@@ -17501,9 +17482,9 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Clothes dryer",
+"SNW_DeviceNote": "Heat-pump water heater",
 "Comments": "SCHEDULE LOAD",
-"load_va": 5000.0,
+"load_va": 4500.0,
 "volts": 208,
 "poles": 2,
 "load_class": "Power"
@@ -17520,11 +17501,11 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Heat-pump water heater",
+"SNW_DeviceNote": "Dishwasher",
 "Comments": "SCHEDULE LOAD",
-"load_va": 4500.0,
-"volts": 208,
-"poles": 2,
+"load_va": 1200.0,
+"volts": 120,
+"poles": 1,
 "load_class": "Power"
 }
 },
@@ -17539,9 +17520,9 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Dishwasher",
+"SNW_DeviceNote": "Food waste disposer",
 "Comments": "SCHEDULE LOAD",
-"load_va": 1200.0,
+"load_va": 1176.0,
 "volts": 120,
 "poles": 1,
 "load_class": "Power"
@@ -17558,9 +17539,9 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Food waste disposer",
+"SNW_DeviceNote": "Microwave and hood combination",
 "Comments": "SCHEDULE LOAD",
-"load_va": 1176.0,
+"load_va": 1500.0,
 "volts": 120,
 "poles": 1,
 "load_class": "Power"
@@ -17577,25 +17558,6 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Microwave and hood combination",
-"Comments": "SCHEDULE LOAD",
-"load_va": 1500.0,
-"volts": 120,
-"poles": 1,
-"load_class": "Power"
-}
-},
-{
-"key": "load:U-404:14",
-"cat": "load",
-"family": "SNW Load Connection",
-"type": "Equipment connection",
-"level": "L4",
-"x": -23.99,
-"y": 13.76,
-"off": 1.0,
-"rot": 0.0,
-"params": {
 "SNW_DeviceNote": "Refrigerator",
 "Comments": "SCHEDULE LOAD",
 "load_va": 800.0,
@@ -17605,7 +17567,7 @@
 }
 },
 {
-"key": "load:U-404:15",
+"key": "load:U-404:14",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Equipment connection",
@@ -17624,12 +17586,12 @@
 }
 },
 {
-"key": "load:U-404:16",
+"key": "load:U-404:15",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -20.99,
+"x": -22.49,
 "y": 13.76,
 "off": 1.0,
 "rot": 0.0,
@@ -17700,31 +17662,12 @@
 }
 },
 {
-"key": "load:U-405:7",
-"cat": "load",
-"family": "SNW Load Connection",
-"type": "Allowance",
-"level": "L4",
-"x": -5.71,
-"y": -0.76,
-"off": 1.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "Bathroom receptacles",
-"Comments": "SCHEDULE LOAD",
-"load_va": 1500.0,
-"volts": 120,
-"poles": 1,
-"load_class": "Power"
-}
-},
-{
 "key": "load:U-405:8",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -7.21,
+"x": -5.71,
 "y": -0.76,
 "off": 1.0,
 "rot": 0.0,
@@ -17743,7 +17686,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -8.71,
+"x": -7.21,
 "y": -0.76,
 "off": 1.0,
 "rot": 0.0,
@@ -17762,7 +17705,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -10.21,
+"x": -8.71,
 "y": -0.76,
 "off": 1.0,
 "rot": 0.0,
@@ -17781,7 +17724,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -11.71,
+"x": -10.21,
 "y": -0.76,
 "off": 1.0,
 "rot": 0.0,
@@ -17800,8 +17743,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -1.21,
-"y": -2.26,
+"x": -11.71,
+"y": -0.76,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -17819,7 +17762,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -2.71,
+"x": -1.21,
 "y": -2.26,
 "off": 1.0,
 "rot": 0.0,
@@ -17838,7 +17781,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -4.21,
+"x": -2.71,
 "y": -2.26,
 "off": 1.0,
 "rot": 0.0,
@@ -17876,7 +17819,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -7.21,
+"x": -5.71,
 "y": -2.26,
 "off": 1.0,
 "rot": 0.0,
@@ -17895,7 +17838,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -8.71,
+"x": -7.21,
 "y": -2.26,
 "off": 1.0,
 "rot": 0.0,
@@ -17914,8 +17857,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L4",
-"x": -8.25,
-"y": 5.01,
+"x": -16.76,
+"y": 19.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -17933,8 +17876,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L4",
-"x": -8.25,
-"y": 6.51,
+"x": -16.76,
+"y": 18.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -17952,31 +17895,12 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L4",
-"x": -8.25,
-"y": 8.01,
+"x": -16.76,
+"y": 16.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
 "SNW_DeviceNote": "Laundry (washer)",
-"Comments": "SCHEDULE LOAD",
-"load_va": 1500.0,
-"volts": 120,
-"poles": 1,
-"load_class": "Power"
-}
-},
-{
-"key": "load:U-406:7",
-"cat": "load",
-"family": "SNW Load Connection",
-"type": "Allowance",
-"level": "L4",
-"x": -8.25,
-"y": 9.51,
-"off": 1.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "Bathroom receptacles",
 "Comments": "SCHEDULE LOAD",
 "load_va": 1500.0,
 "volts": 120,
@@ -17990,8 +17914,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -8.25,
-"y": 11.01,
+"x": -16.76,
+"y": 15.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18009,8 +17933,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -8.25,
-"y": 12.51,
+"x": -16.76,
+"y": 13.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18028,8 +17952,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -8.25,
-"y": 14.01,
+"x": -16.76,
+"y": 12.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18047,8 +17971,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -8.25,
-"y": 15.51,
+"x": -16.76,
+"y": 10.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18066,8 +17990,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -9.75,
-"y": 5.01,
+"x": -16.76,
+"y": 9.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18085,8 +18009,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -9.75,
-"y": 6.51,
+"x": -15.26,
+"y": 19.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18104,8 +18028,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -9.75,
-"y": 8.01,
+"x": -15.26,
+"y": 18.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18123,8 +18047,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "R2",
-"x": -5.25,
-"y": 10.26,
+"x": -19.76,
+"y": 14.5,
 "off": 0.0,
 "rot": 0.0,
 "params": {
@@ -18142,8 +18066,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -9.75,
-"y": 11.01,
+"x": -15.26,
+"y": 15.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18161,8 +18085,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": -9.75,
-"y": 12.51,
+"x": -15.26,
+"y": 13.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18232,32 +18156,13 @@
 }
 },
 {
-"key": "load:U-407:7",
-"cat": "load",
-"family": "SNW Load Connection",
-"type": "Allowance",
-"level": "L4",
-"x": 7.073,
-"y": 1.25,
-"off": 1.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "Bathroom receptacles",
-"Comments": "SCHEDULE LOAD",
-"load_va": 1500.0,
-"volts": 120,
-"poles": 1,
-"load_class": "Power"
-}
-},
-{
 "key": "load:U-407:8",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
 "x": 7.073,
-"y": -0.25,
+"y": 1.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18276,7 +18181,7 @@
 "type": "Equipment connection",
 "level": "L4",
 "x": 7.073,
-"y": -1.75,
+"y": -0.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18295,7 +18200,7 @@
 "type": "Equipment connection",
 "level": "L4",
 "x": 7.073,
-"y": -3.25,
+"y": -1.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18314,7 +18219,7 @@
 "type": "Equipment connection",
 "level": "L4",
 "x": 7.073,
-"y": -4.75,
+"y": -3.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18332,8 +18237,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 8.573,
-"y": 5.75,
+"x": 7.073,
+"y": -4.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18352,7 +18257,7 @@
 "type": "Equipment connection",
 "level": "L4",
 "x": 8.573,
-"y": 4.25,
+"y": 5.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18371,7 +18276,7 @@
 "type": "Equipment connection",
 "level": "L4",
 "x": 8.573,
-"y": 2.75,
+"y": 4.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18409,7 +18314,7 @@
 "type": "Equipment connection",
 "level": "L4",
 "x": 8.573,
-"y": -0.25,
+"y": 1.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18479,31 +18384,12 @@
 }
 },
 {
-"key": "load:U-408:7",
-"cat": "load",
-"family": "SNW Load Connection",
-"type": "Allowance",
-"level": "L4",
-"x": 9.68,
-"y": 12.26,
-"off": 1.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "Bathroom receptacles",
-"Comments": "SCHEDULE LOAD",
-"load_va": 1500.0,
-"volts": 120,
-"poles": 1,
-"load_class": "Power"
-}
-},
-{
 "key": "load:U-408:8",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 11.18,
+"x": 9.68,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -18522,7 +18408,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 12.68,
+"x": 11.18,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -18541,7 +18427,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 14.18,
+"x": 12.68,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -18560,7 +18446,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 15.68,
+"x": 14.18,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -18579,8 +18465,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 5.18,
-"y": 13.76,
+"x": 15.68,
+"y": 12.26,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18598,7 +18484,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 6.68,
+"x": 5.18,
 "y": 13.76,
 "off": 1.0,
 "rot": 0.0,
@@ -18617,7 +18503,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 8.18,
+"x": 6.68,
 "y": 13.76,
 "off": 1.0,
 "rot": 0.0,
@@ -18655,7 +18541,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 11.18,
+"x": 9.68,
 "y": 13.76,
 "off": 1.0,
 "rot": 0.0,
@@ -18726,31 +18612,12 @@
 }
 },
 {
-"key": "load:U-409:7",
-"cat": "load",
-"family": "SNW Load Connection",
-"type": "Allowance",
-"level": "L4",
-"x": 43.5,
-"y": -23.885,
-"off": 1.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "Bathroom receptacles",
-"Comments": "SCHEDULE LOAD",
-"load_va": 1500.0,
-"volts": 120,
-"poles": 1,
-"load_class": "Power"
-}
-},
-{
 "key": "load:U-409:8",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 42.0,
+"x": 43.5,
 "y": -23.885,
 "off": 1.0,
 "rot": 0.0,
@@ -18769,7 +18636,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 40.5,
+"x": 42.0,
 "y": -23.885,
 "off": 1.0,
 "rot": 0.0,
@@ -18788,7 +18655,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 39.0,
+"x": 40.5,
 "y": -23.885,
 "off": 1.0,
 "rot": 0.0,
@@ -18807,7 +18674,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 37.5,
+"x": 39.0,
 "y": -23.885,
 "off": 1.0,
 "rot": 0.0,
@@ -18826,8 +18693,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 48.0,
-"y": -25.385,
+"x": 37.5,
+"y": -23.885,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -18845,7 +18712,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 46.5,
+"x": 48.0,
 "y": -25.385,
 "off": 1.0,
 "rot": 0.0,
@@ -18864,7 +18731,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 45.0,
+"x": 46.5,
 "y": -25.385,
 "off": 1.0,
 "rot": 0.0,
@@ -18902,7 +18769,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 42.0,
+"x": 43.5,
 "y": -25.385,
 "off": 1.0,
 "rot": 0.0,
@@ -18921,7 +18788,7 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L4",
-"x": 34.99,
+"x": 49.75,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -18940,7 +18807,7 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L4",
-"x": 36.49,
+"x": 51.25,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -18959,7 +18826,7 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L4",
-"x": 37.99,
+"x": 52.75,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -18973,31 +18840,12 @@
 }
 },
 {
-"key": "load:U-410:7",
-"cat": "load",
-"family": "SNW Load Connection",
-"type": "Allowance",
-"level": "L4",
-"x": 39.49,
-"y": 12.26,
-"off": 1.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "Bathroom receptacles",
-"Comments": "SCHEDULE LOAD",
-"load_va": 1500.0,
-"volts": 120,
-"poles": 1,
-"load_class": "Power"
-}
-},
-{
 "key": "load:U-410:8",
 "cat": "load",
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 40.99,
+"x": 54.25,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -19016,7 +18864,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 42.49,
+"x": 55.75,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -19035,7 +18883,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 43.99,
+"x": 57.25,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -19054,7 +18902,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 45.49,
+"x": 58.75,
 "y": 12.26,
 "off": 1.0,
 "rot": 0.0,
@@ -19073,8 +18921,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 34.99,
-"y": 13.76,
+"x": 60.25,
+"y": 12.26,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -19092,7 +18940,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 36.49,
+"x": 49.75,
 "y": 13.76,
 "off": 1.0,
 "rot": 0.0,
@@ -19111,7 +18959,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 37.99,
+"x": 51.25,
 "y": 13.76,
 "off": 1.0,
 "rot": 0.0,
@@ -19130,7 +18978,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "R2",
-"x": 40.24,
+"x": 55.0,
 "y": 9.26,
 "off": 0.0,
 "rot": 0.0,
@@ -19149,7 +18997,7 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L4",
-"x": 40.99,
+"x": 54.25,
 "y": 13.76,
 "off": 1.0,
 "rot": 0.0,
@@ -19871,8 +19719,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L5",
-"x": 34.99,
-"y": 12.26,
+"x": 54.385,
+"y": 7.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -19890,8 +19738,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L5",
-"x": 36.49,
-"y": 12.26,
+"x": 54.385,
+"y": 5.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -19909,8 +19757,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L5",
-"x": 37.99,
-"y": 12.26,
+"x": 54.385,
+"y": 4.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -19928,8 +19776,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L5",
-"x": 39.49,
-"y": 12.26,
+"x": 54.385,
+"y": 2.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -19947,8 +19795,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L5",
-"x": 40.99,
-"y": 12.26,
+"x": 54.385,
+"y": 1.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -19966,8 +19814,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L5",
-"x": 42.49,
-"y": 12.26,
+"x": 54.385,
+"y": -0.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -19985,8 +19833,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L5",
-"x": 43.99,
-"y": 12.26,
+"x": 54.385,
+"y": -1.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -20004,8 +19852,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L5",
-"x": 45.49,
-"y": 12.26,
+"x": 54.385,
+"y": -3.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -20023,8 +19871,8 @@
 "family": "SNW Load Connection",
 "type": "Allowance",
 "level": "L5",
-"x": 34.99,
-"y": 13.76,
+"x": 55.885,
+"y": 7.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -20042,8 +19890,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L5",
-"x": 36.49,
-"y": 13.76,
+"x": 55.885,
+"y": 5.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -20061,8 +19909,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L5",
-"x": 37.99,
-"y": 13.76,
+"x": 55.885,
+"y": 4.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -20080,8 +19928,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L5",
-"x": 39.49,
-"y": 13.76,
+"x": 55.885,
+"y": 2.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -20099,8 +19947,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L5",
-"x": 40.99,
-"y": 13.76,
+"x": 55.885,
+"y": 1.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -20118,8 +19966,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L5",
-"x": 42.49,
-"y": 13.76,
+"x": 55.885,
+"y": -0.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -20137,8 +19985,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L5",
-"x": 43.99,
-"y": 13.76,
+"x": 55.885,
+"y": -1.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -20156,8 +20004,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L5",
-"x": 45.49,
-"y": 13.76,
+"x": 55.885,
+"y": -3.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -20175,8 +20023,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "R2",
-"x": 40.24,
-"y": 9.26,
+"x": 51.385,
+"y": 2.0,
 "off": 0.0,
 "rot": 0.0,
 "params": {
@@ -20194,8 +20042,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L5",
-"x": 36.49,
-"y": 15.26,
+"x": 57.385,
+"y": 5.75,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -20213,8 +20061,8 @@
 "family": "SNW Load Connection",
 "type": "Equipment connection",
 "level": "L5",
-"x": 37.99,
-"y": 15.26,
+"x": 57.385,
+"y": 4.25,
 "off": 1.0,
 "rot": 0.0,
 "params": {
@@ -20446,7 +20294,7 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Receptacles (1) - typical-floor reference",
+"SNW_DeviceNote": "Controlled receptacles (C405.13) 301 (1)",
 "Comments": "SCHEDULE LOAD",
 "load_va": 1080.0,
 "volts": 120,
@@ -20465,7 +20313,7 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Receptacles (2) - typical-floor reference",
+"SNW_DeviceNote": "Controlled receptacles (C405.13) 301 (2)",
 "Comments": "SCHEDULE LOAD",
 "load_va": 1080.0,
 "volts": 120,
@@ -20484,7 +20332,7 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Receptacles (3) - typical-floor reference",
+"SNW_DeviceNote": "Controlled receptacles (C405.13) 301 (3)",
 "Comments": "SCHEDULE LOAD",
 "load_va": 1080.0,
 "volts": 120,
@@ -20503,7 +20351,7 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Receptacles (4) - typical-floor reference",
+"SNW_DeviceNote": "Receptacles 301 (1)",
 "Comments": "SCHEDULE LOAD",
 "load_va": 1080.0,
 "volts": 120,
@@ -20522,7 +20370,7 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Receptacles (5) - typical-floor reference",
+"SNW_DeviceNote": "Receptacles 301 (2)",
 "Comments": "SCHEDULE LOAD",
 "load_va": 1080.0,
 "volts": 120,
@@ -20636,7 +20484,7 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Receptacles (1) - typical-floor reference",
+"SNW_DeviceNote": "Controlled receptacles (C405.13) 501 (1)",
 "Comments": "SCHEDULE LOAD",
 "load_va": 1080.0,
 "volts": 120,
@@ -20655,7 +20503,7 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Receptacles (2) - typical-floor reference",
+"SNW_DeviceNote": "Controlled receptacles (C405.13) 501 (2)",
 "Comments": "SCHEDULE LOAD",
 "load_va": 1080.0,
 "volts": 120,
@@ -20674,7 +20522,7 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Receptacles (3) - typical-floor reference",
+"SNW_DeviceNote": "Controlled receptacles (C405.13) 501 (3)",
 "Comments": "SCHEDULE LOAD",
 "load_va": 1080.0,
 "volts": 120,
@@ -20693,7 +20541,7 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Receptacles (4) - typical-floor reference",
+"SNW_DeviceNote": "Receptacles 501 (1)",
 "Comments": "SCHEDULE LOAD",
 "load_va": 1080.0,
 "volts": 120,
@@ -20712,7 +20560,7 @@
 "off": 1.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "Receptacles (5) - typical-floor reference",
+"SNW_DeviceNote": "Receptacles 501 (2)",
 "Comments": "SCHEDULE LOAD",
 "load_va": 540.0,
 "volts": 120,
@@ -20832,7 +20680,7 @@
 "panel": "MSB",
 "n": 2,
 "desc": "Feeder HDP",
-"va": 311583,
+"va": 311438,
 "poles": 3,
 "a": 1000,
 "volts": 208,
@@ -20883,7 +20731,7 @@
 "volts": 208,
 "kind": "feeder",
 "prot": "",
-"note": "1/0 Cu, 157 ft",
+"note": "2/0 Cu, 174 ft",
 "keys": [
 "panel:U-204"
 ]
@@ -20988,7 +20836,7 @@
 "volts": 208,
 "kind": "feeder",
 "prot": "",
-"note": "1 Cu, 119 ft",
+"note": "1 Cu, 111 ft",
 "keys": [
 "panel:U-309"
 ]
@@ -21048,7 +20896,7 @@
 "volts": 208,
 "kind": "feeder",
 "prot": "",
-"note": "2/0 Cu, 181 ft",
+"note": "3/0 Cu, 198 ft",
 "keys": [
 "panel:U-406"
 ]
@@ -21108,7 +20956,7 @@
 "volts": 208,
 "kind": "feeder",
 "prot": "",
-"note": "1 Cu, 132 ft",
+"note": "1 Cu, 124 ft",
 "keys": [
 "panel:U-410"
 ]
@@ -21153,7 +21001,7 @@
 "volts": 208,
 "kind": "feeder",
 "prot": "",
-"note": "1/0 Cu, 145 ft",
+"note": "1/0 Cu, 132 ft",
 "keys": [
 "panel:U-507"
 ]
@@ -21282,7 +21130,7 @@
 "panel": "HDP",
 "n": 1,
 "desc": "Panel LP-H",
-"va": 27069,
+"va": 26924,
 "poles": 3,
 "a": 80,
 "volts": 208,
@@ -21433,24 +21281,6 @@
 {
 "panel": "LP-H",
 "n": 3,
-"desc": "Lighting 107 Utility",
-"va": 116,
-"poles": 1,
-"a": 20,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "occupancy sensor: manual on, off within 15 min (C405.2.1.1)",
-"keys": [
-"ltg:107:0",
-"ltg:107:1",
-"ltg:107:2",
-"ltg:107:3"
-]
-},
-{
-"panel": "LP-H",
-"n": 4,
 "desc": "Exterior: Pocket park 104 (plaza)",
 "va": 147,
 "poles": 1,
@@ -21476,7 +21306,7 @@
 },
 {
 "panel": "LP-H",
-"n": 5,
+"n": 4,
 "desc": "Exterior: Green roof hardscape R100 (plaza)",
 "va": 306,
 "poles": 1,
@@ -21515,7 +21345,7 @@
 },
 {
 "panel": "LP-H",
-"n": 6,
+"n": 5,
 "desc": "Exterior: Outdoor covered dining 103",
 "va": 156,
 "poles": 1,
@@ -21539,7 +21369,7 @@
 },
 {
 "panel": "LP-H",
-"n": 7,
+"n": 6,
 "desc": "Exterior: Bandstand R101 (canopy)",
 "va": 156,
 "poles": 1,
@@ -21563,7 +21393,7 @@
 },
 {
 "panel": "LP-H",
-"n": 8,
+"n": 7,
 "desc": "GFCI receptacles P01 (1)",
 "va": 1080,
 "poles": 1,
@@ -21583,7 +21413,7 @@
 },
 {
 "panel": "LP-H",
-"n": 9,
+"n": 8,
 "desc": "GFCI receptacles P01 (2)",
 "va": 900,
 "poles": 1,
@@ -21602,8 +21432,23 @@
 },
 {
 "panel": "LP-H",
-"n": 10,
+"n": 9,
 "desc": "Telecom room: equipment racks, BDA head end",
+"va": 1500,
+"poles": 1,
+"a": 20,
+"volts": 120,
+"kind": "other",
+"prot": "",
+"note": "continuous",
+"keys": [
+"load:LP-H:9"
+]
+},
+{
+"panel": "LP-H",
+"n": 10,
+"desc": "Access control and intercom power supplies",
 "va": 1500,
 "poles": 1,
 "a": 20,
@@ -21618,21 +21463,6 @@
 {
 "panel": "LP-H",
 "n": 11,
-"desc": "Access control and intercom power supplies",
-"va": 1500,
-"poles": 1,
-"a": 20,
-"volts": 120,
-"kind": "other",
-"prot": "",
-"note": "continuous",
-"keys": [
-"load:LP-H:11"
-]
-},
-{
-"panel": "LP-H",
-"n": 12,
 "desc": "Elevator 1 car lights, fan and car-top receptacle",
 "va": 1200,
 "poles": 1,
@@ -21642,12 +21472,12 @@
 "prot": "",
 "note": "620.22(A); lockable disconnect in machine room P02 (620.53); GFCI receptacle device, lighting not on its load side (620.6)",
 "keys": [
-"load:LP-H:12"
+"load:LP-H:11"
 ]
 },
 {
 "panel": "LP-H",
-"n": 13,
+"n": 12,
 "desc": "Elevator 1 machine room P02 GFCI receptacle",
 "va": 180,
 "poles": 1,
@@ -21657,12 +21487,12 @@
 "prot": "",
 "note": "620.23(A): separate from the machine-room lighting, no other loads; 620.23(C); GFCI 620.6",
 "keys": [
-"load:LP-H:13"
+"load:LP-H:12"
 ]
 },
 {
 "panel": "LP-H",
-"n": 14,
+"n": 13,
 "desc": "Elevator 1 pit lighting and receptacle",
 "va": 900,
 "poles": 1,
@@ -21672,12 +21502,12 @@
 "prot": "",
 "note": "620.24(A); GFCI receptacle, light switch at the pit ladder (620.24(B))",
 "keys": [
-"load:LP-H:14"
+"load:LP-H:13"
 ]
 },
 {
 "panel": "LP-H",
-"n": 15,
+"n": 14,
 "desc": "Elevator 2 car lights, fan and car-top receptacle",
 "va": 1200,
 "poles": 1,
@@ -21687,12 +21517,12 @@
 "prot": "",
 "note": "620.22(A); lockable disconnect in machine room P03 (620.53); GFCI receptacle device, lighting not on its load side (620.6)",
 "keys": [
-"load:LP-H:15"
+"load:LP-H:14"
 ]
 },
 {
 "panel": "LP-H",
-"n": 16,
+"n": 15,
 "desc": "Elevator 2 machine room P03 GFCI receptacle",
 "va": 180,
 "poles": 1,
@@ -21702,12 +21532,12 @@
 "prot": "",
 "note": "620.23(A): separate from the machine-room lighting, no other loads; 620.23(C); GFCI 620.6",
 "keys": [
-"load:LP-H:16"
+"load:LP-H:15"
 ]
 },
 {
 "panel": "LP-H",
-"n": 17,
+"n": 16,
 "desc": "Elevator 2 pit lighting and receptacle",
 "va": 900,
 "poles": 1,
@@ -21717,13 +21547,28 @@
 "prot": "",
 "note": "620.24(A); GFCI receptacle, light switch at the pit ladder (620.24(B))",
 "keys": [
+"load:LP-H:16"
+]
+},
+{
+"panel": "LP-H",
+"n": 17,
+"desc": "Elevator machine room ductless cooling MR-1",
+"va": 2400,
+"poles": 2,
+"a": 20,
+"volts": 208,
+"kind": "hvac",
+"prot": "",
+"note": "",
+"keys": [
 "load:LP-H:17"
 ]
 },
 {
 "panel": "LP-H",
 "n": 18,
-"desc": "Elevator machine room ductless cooling MR-1",
+"desc": "Elevator machine room ductless cooling MR-2",
 "va": 2400,
 "poles": 2,
 "a": 20,
@@ -21738,12 +21583,12 @@
 {
 "panel": "LP-H",
 "n": 19,
-"desc": "Elevator machine room ductless cooling MR-2",
-"va": 2400,
-"poles": 2,
+"desc": "House receptacles: corridors and roof service (1)",
+"va": 1080,
+"poles": 1,
 "a": 20,
-"volts": 208,
-"kind": "hvac",
+"volts": 120,
+"kind": "rec",
 "prot": "",
 "note": "",
 "keys": [
@@ -21753,7 +21598,7 @@
 {
 "panel": "LP-H",
 "n": 20,
-"desc": "House receptacles: corridors and roof service (1)",
+"desc": "House receptacles: corridors and roof service (2)",
 "va": 1080,
 "poles": 1,
 "a": 20,
@@ -21768,7 +21613,7 @@
 {
 "panel": "LP-H",
 "n": 21,
-"desc": "House receptacles: corridors and roof service (2)",
+"desc": "House receptacles: corridors and roof service (3)",
 "va": 1080,
 "poles": 1,
 "a": 20,
@@ -21783,7 +21628,7 @@
 {
 "panel": "LP-H",
 "n": 22,
-"desc": "House receptacles: corridors and roof service (3)",
+"desc": "House receptacles: corridors and roof service (4)",
 "va": 1080,
 "poles": 1,
 "a": 20,
@@ -21798,8 +21643,8 @@
 {
 "panel": "LP-H",
 "n": 23,
-"desc": "House receptacles: corridors and roof service (4)",
-"va": 1080,
+"desc": "House receptacles: corridors and roof service (5)",
+"va": 900,
 "poles": 1,
 "a": 20,
 "volts": 120,
@@ -21813,14 +21658,14 @@
 {
 "panel": "LP-H",
 "n": 24,
-"desc": "House receptacles: corridors and roof service (5)",
-"va": 900,
+"desc": "Roof bandstand receptacles (1)",
+"va": 540,
 "poles": 1,
 "a": 20,
 "volts": 120,
 "kind": "rec",
-"prot": "",
-"note": "",
+"prot": "GFCI",
+"note": "210.8(B)(3); weather-resistant, in-use covers (406.9(B))",
 "keys": [
 "load:LP-H:24"
 ]
@@ -21828,7 +21673,7 @@
 {
 "panel": "LP-H",
 "n": 25,
-"desc": "Roof bandstand receptacles (1)",
+"desc": "Roof bandstand receptacles (2)",
 "va": 540,
 "poles": 1,
 "a": 20,
@@ -21843,21 +21688,6 @@
 {
 "panel": "LP-H",
 "n": 26,
-"desc": "Roof bandstand receptacles (2)",
-"va": 540,
-"poles": 1,
-"a": 20,
-"volts": 120,
-"kind": "rec",
-"prot": "GFCI",
-"note": "210.8(B)(3); weather-resistant, in-use covers (406.9(B))",
-"keys": [
-"load:LP-H:26"
-]
-},
-{
-"panel": "LP-H",
-"n": 27,
 "desc": "Roof bandstand event power",
 "va": 3600,
 "poles": 2,
@@ -21867,7 +21697,7 @@
 "prot": "GFCI",
 "note": "2-pole GFCI breaker, 210.8(B)(3); in-use cover (406.9(B))",
 "keys": [
-"load:LP-H:27"
+"load:LP-H:26"
 ]
 },
 {
@@ -22380,6 +22210,33 @@
 {
 "panel": "LP-EM",
 "n": 1,
+"desc": "Stair S3 lighting, all landings",
+"va": 289,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "egress lighting, bi-level sensors",
+"keys": [
+"stair:S3:Parking:0",
+"stair:S3:Parking:1",
+"stair:S3:L1 - Block 43:0",
+"stair:S3:L1 - Block 43:1",
+"stair:S3:L2:0",
+"stair:S3:L2:1",
+"stair:S3:L3:0",
+"stair:S3:L3:1",
+"stair:S3:L4:0",
+"stair:S3:L4:1",
+"stair:S3:L5:0",
+"stair:S3:L5:1",
+"stair:S3:R2:0"
+]
+},
+{
+"panel": "LP-EM",
+"n": 2,
 "desc": "Lighting P01 Parking Garage (2)",
 "va": 633,
 "poles": 1,
@@ -22408,297 +22265,8 @@
 },
 {
 "panel": "LP-EM",
-"n": 2,
-"desc": "Lighting P05 Utility",
-"va": 202,
-"poles": 1,
-"a": 15,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "egress lighting, UL 924 relay",
-"keys": [
-"ltg:P05:0",
-"ltg:P05:1",
-"ltg:P05:2",
-"ltg:P05:3",
-"ltg:P05:4",
-"ltg:P05:5",
-"ltg:P05:6"
-]
-},
-{
-"panel": "LP-EM",
 "n": 3,
-"desc": "Lighting 106 Residential Lobby",
-"va": 169,
-"poles": 1,
-"a": 15,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "egress lighting, UL 924 relay",
-"keys": [
-"ltg:106:0",
-"ltg:106:1",
-"ltg:106:2",
-"ltg:106:3",
-"ltg:106:4",
-"ltg:106:5",
-"ltg:106:6",
-"ltg:106:7"
-]
-},
-{
-"panel": "LP-EM",
-"n": 4,
-"desc": "Lighting 108 Commercial/Retail (egress)",
-"va": 340,
-"poles": 1,
-"a": 15,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "egress lighting, UL 924 relay",
-"keys": [
-"ltg:108:0",
-"ltg:108:3",
-"ltg:108:6",
-"ltg:108:9",
-"ltg:108:12",
-"ltg:108:15",
-"ltg:108:18",
-"ltg:108:21",
-"ltg:108:24"
-]
-},
-{
-"panel": "LP-EM",
-"n": 5,
-"desc": "Lighting 101 Caf\u00e9 (egress)",
-"va": 106,
-"poles": 1,
-"a": 15,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "egress lighting, UL 924 relay",
-"keys": [
-"ltg:101:0",
-"ltg:101:2",
-"ltg:101:4",
-"ltg:101:6",
-"ltg:101:8"
-]
-},
-{
-"panel": "LP-EM",
-"n": 6,
-"desc": "Lighting 200 Mezzanine Dining (egress)",
-"va": 127,
-"poles": 1,
-"a": 15,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "egress lighting, UL 924 relay",
-"keys": [
-"ltg:200:0",
-"ltg:200:2",
-"ltg:200:4",
-"ltg:200:6",
-"ltg:200:8",
-"ltg:200:10"
-]
-},
-{
-"panel": "LP-EM",
-"n": 7,
-"desc": "Lighting 201 Corridor",
-"va": 178,
-"poles": 1,
-"a": 15,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "egress lighting, UL 924 relay",
-"keys": [
-"ltg:201:0",
-"ltg:201:1",
-"ltg:201:2",
-"ltg:201:3",
-"ltg:201:4",
-"ltg:201:5",
-"ltg:201:6",
-"ltg:201:7"
-]
-},
-{
-"panel": "LP-EM",
-"n": 8,
-"desc": "Lighting 302 Corridor",
-"va": 133,
-"poles": 1,
-"a": 15,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "egress lighting, UL 924 relay",
-"keys": [
-"ltg:302:0",
-"ltg:302:1",
-"ltg:302:2",
-"ltg:302:3",
-"ltg:302:4",
-"ltg:302:5"
-]
-},
-{
-"panel": "LP-EM",
-"n": 9,
-"desc": "Lighting 402 Corridor",
-"va": 178,
-"poles": 1,
-"a": 15,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "egress lighting, UL 924 relay",
-"keys": [
-"ltg:402:0",
-"ltg:402:1",
-"ltg:402:2",
-"ltg:402:3",
-"ltg:402:4",
-"ltg:402:5",
-"ltg:402:6",
-"ltg:402:7"
-]
-},
-{
-"panel": "LP-EM",
-"n": 10,
-"desc": "Lighting 502 Corridor",
-"va": 178,
-"poles": 1,
-"a": 15,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "egress lighting, UL 924 relay",
-"keys": [
-"ltg:502:0",
-"ltg:502:1",
-"ltg:502:2",
-"ltg:502:3",
-"ltg:502:4",
-"ltg:502:5",
-"ltg:502:6",
-"ltg:502:7"
-]
-},
-{
-"panel": "LP-EM",
-"n": 11,
-"desc": "Stair S1 lighting, all landings",
-"va": 289,
-"poles": 1,
-"a": 15,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "egress lighting, bi-level sensors",
-"keys": [
-"stair:S1:Parking:0",
-"stair:S1:Parking:1",
-"stair:S1:L1 - Block 35:0",
-"stair:S1:L1 - Block 35:1",
-"stair:S1:L2:0",
-"stair:S1:L2:1",
-"stair:S1:L3:0",
-"stair:S1:L3:1",
-"stair:S1:L4:0",
-"stair:S1:L4:1",
-"stair:S1:L5:0",
-"stair:S1:L5:1",
-"stair:S1:R2:0"
-]
-},
-{
-"panel": "LP-EM",
-"n": 12,
-"desc": "Stair S2 lighting, all landings",
-"va": 289,
-"poles": 1,
-"a": 15,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "egress lighting, bi-level sensors",
-"keys": [
-"stair:S2:Parking:0",
-"stair:S2:Parking:1",
-"stair:S2:L1 - Block 43:0",
-"stair:S2:L1 - Block 43:1",
-"stair:S2:L2:0",
-"stair:S2:L2:1",
-"stair:S2:L3:0",
-"stair:S2:L3:1",
-"stair:S2:L4:0",
-"stair:S2:L4:1",
-"stair:S2:L5:0",
-"stair:S2:L5:1",
-"stair:S2:R2:0"
-]
-},
-{
-"panel": "LP-EM",
-"n": 13,
-"desc": "Stair S3 lighting, all landings",
-"va": 289,
-"poles": 1,
-"a": 15,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "egress lighting, bi-level sensors",
-"keys": [
-"stair:S3:Parking:0",
-"stair:S3:Parking:1",
-"stair:S3:L1 - Block 43:0",
-"stair:S3:L1 - Block 43:1",
-"stair:S3:L2:0",
-"stair:S3:L2:1",
-"stair:S3:L3:0",
-"stair:S3:L3:1",
-"stair:S3:L4:0",
-"stair:S3:L4:1",
-"stair:S3:L5:0",
-"stair:S3:L5:1",
-"stair:S3:R2:0"
-]
-},
-{
-"panel": "LP-EM",
-"n": 14,
-"desc": "Stair 101-ST lighting, all landings",
-"va": 67,
-"poles": 1,
-"a": 15,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "egress lighting, bi-level sensors",
-"keys": [
-"stair:101-ST:L1 - Block 35:0",
-"stair:101-ST:L1 - Block 35:1",
-"stair:101-ST:M1:0"
-]
-},
-{
-"panel": "LP-EM",
-"n": 15,
-"desc": "Exterior: Building entrances and exit landings (16 doors, 64 ft of door width)",
+"desc": "Exterior: entrances and exit landings (16 doors)",
 "va": 284,
 "poles": 1,
 "a": 15,
@@ -22727,46 +22295,209 @@
 },
 {
 "panel": "LP-EM",
-"n": 16,
-"desc": "Exit signs L1 - Block 35",
-"va": 9,
+"n": 4,
+"desc": "Lighting 108 Commercial/Retail (egress)",
+"va": 340,
 "poles": 1,
 "a": 15,
 "volts": 120,
 "kind": "ltg",
 "prot": "",
-"note": "4 edge-lit LED signs",
+"note": "egress lighting, UL 924 relay",
 "keys": [
-"exit:1",
-"exit:11",
-"exit:23",
-"exit:34"
+"ltg:108:0",
+"ltg:108:3",
+"ltg:108:6",
+"ltg:108:9",
+"ltg:108:12",
+"ltg:108:15",
+"ltg:108:18",
+"ltg:108:21",
+"ltg:108:24"
 ]
 },
 {
 "panel": "LP-EM",
-"n": 17,
-"desc": "Exit signs L1 - Block 37",
-"va": 16,
+"n": 5,
+"desc": "Stair S1 lighting, all landings",
+"va": 289,
 "poles": 1,
 "a": 15,
 "volts": 120,
 "kind": "ltg",
 "prot": "",
-"note": "7 edge-lit LED signs",
+"note": "egress lighting, bi-level sensors",
 "keys": [
-"exit:12",
-"exit:13",
-"exit:14",
-"exit:25",
-"exit:26",
-"exit:27",
-"exit:28"
+"stair:S1:Parking:0",
+"stair:S1:Parking:1",
+"stair:S1:L1 - Block 35:0",
+"stair:S1:L1 - Block 35:1",
+"stair:S1:L2:0",
+"stair:S1:L2:1",
+"stair:S1:L3:0",
+"stair:S1:L3:1",
+"stair:S1:L4:0",
+"stair:S1:L4:1",
+"stair:S1:L5:0",
+"stair:S1:L5:1",
+"stair:S1:R2:0"
 ]
 },
 {
 "panel": "LP-EM",
-"n": 18,
+"n": 6,
+"desc": "Lighting 402 Corridor",
+"va": 178,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "egress lighting, UL 924 relay",
+"keys": [
+"ltg:402:0",
+"ltg:402:1",
+"ltg:402:2",
+"ltg:402:3",
+"ltg:402:4",
+"ltg:402:5",
+"ltg:402:6",
+"ltg:402:7"
+]
+},
+{
+"panel": "LP-EM",
+"n": 7,
+"desc": "Lighting 106 Residential Lobby",
+"va": 169,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "egress lighting, UL 924 relay",
+"keys": [
+"ltg:106:0",
+"ltg:106:1",
+"ltg:106:2",
+"ltg:106:3",
+"ltg:106:4",
+"ltg:106:5",
+"ltg:106:6",
+"ltg:106:7"
+]
+},
+{
+"panel": "LP-EM",
+"n": 8,
+"desc": "Lighting P05 Utility",
+"va": 202,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "egress lighting, UL 924 relay",
+"keys": [
+"ltg:P05:0",
+"ltg:P05:1",
+"ltg:P05:2",
+"ltg:P05:3",
+"ltg:P05:4",
+"ltg:P05:5",
+"ltg:P05:6"
+]
+},
+{
+"panel": "LP-EM",
+"n": 9,
+"desc": "Lighting 302 Corridor",
+"va": 133,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "egress lighting, UL 924 relay",
+"keys": [
+"ltg:302:0",
+"ltg:302:1",
+"ltg:302:2",
+"ltg:302:3",
+"ltg:302:4",
+"ltg:302:5"
+]
+},
+{
+"panel": "LP-EM",
+"n": 10,
+"desc": "Stair S2 lighting, all landings",
+"va": 289,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "egress lighting, bi-level sensors",
+"keys": [
+"stair:S2:Parking:0",
+"stair:S2:Parking:1",
+"stair:S2:L1 - Block 43:0",
+"stair:S2:L1 - Block 43:1",
+"stair:S2:L2:0",
+"stair:S2:L2:1",
+"stair:S2:L3:0",
+"stair:S2:L3:1",
+"stair:S2:L4:0",
+"stair:S2:L4:1",
+"stair:S2:L5:0",
+"stair:S2:L5:1",
+"stair:S2:R2:0"
+]
+},
+{
+"panel": "LP-EM",
+"n": 11,
+"desc": "Lighting 201 Corridor",
+"va": 178,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "egress lighting, UL 924 relay",
+"keys": [
+"ltg:201:0",
+"ltg:201:1",
+"ltg:201:2",
+"ltg:201:3",
+"ltg:201:4",
+"ltg:201:5",
+"ltg:201:6",
+"ltg:201:7"
+]
+},
+{
+"panel": "LP-EM",
+"n": 12,
+"desc": "Lighting 107 Utility",
+"va": 116,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "egress lighting, UL 924 relay",
+"keys": [
+"ltg:107:0",
+"ltg:107:1",
+"ltg:107:2",
+"ltg:107:3"
+]
+},
+{
+"panel": "LP-EM",
+"n": 13,
 "desc": "Exit signs L1 - Block 43",
 "va": 16,
 "poles": 1,
@@ -22787,23 +22518,85 @@
 },
 {
 "panel": "LP-EM",
-"n": 19,
-"desc": "Exit signs L2",
-"va": 4,
+"n": 14,
+"desc": "Lighting 200 Mezzanine Dining (egress)",
+"va": 127,
 "poles": 1,
 "a": 15,
 "volts": 120,
 "kind": "ltg",
 "prot": "",
-"note": "2 edge-lit LED signs",
+"note": "egress lighting, UL 924 relay",
 "keys": [
-"exit:6",
-"exit:16"
+"ltg:200:0",
+"ltg:200:2",
+"ltg:200:4",
+"ltg:200:6",
+"ltg:200:8",
+"ltg:200:10"
 ]
 },
 {
 "panel": "LP-EM",
-"n": 20,
+"n": 15,
+"desc": "Stair 101-ST lighting, all landings",
+"va": 67,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "egress lighting, bi-level sensors",
+"keys": [
+"stair:101-ST:L1 - Block 35:0",
+"stair:101-ST:L1 - Block 35:1",
+"stair:101-ST:M1:0"
+]
+},
+{
+"panel": "LP-EM",
+"n": 16,
+"desc": "Lighting 502 Corridor",
+"va": 178,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "egress lighting, UL 924 relay",
+"keys": [
+"ltg:502:0",
+"ltg:502:1",
+"ltg:502:2",
+"ltg:502:3",
+"ltg:502:4",
+"ltg:502:5",
+"ltg:502:6",
+"ltg:502:7"
+]
+},
+{
+"panel": "LP-EM",
+"n": 17,
+"desc": "Lighting 101 Caf\u00e9 (egress)",
+"va": 106,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "egress lighting, UL 924 relay",
+"keys": [
+"ltg:101:0",
+"ltg:101:2",
+"ltg:101:4",
+"ltg:101:6",
+"ltg:101:8"
+]
+},
+{
+"panel": "LP-EM",
+"n": 18,
 "desc": "Exit signs L3",
 "va": 7,
 "poles": 1,
@@ -22820,7 +22613,7 @@
 },
 {
 "panel": "LP-EM",
-"n": 21,
+"n": 19,
 "desc": "Exit signs L4",
 "va": 7,
 "poles": 1,
@@ -22837,7 +22630,79 @@
 },
 {
 "panel": "LP-EM",
+"n": 20,
+"desc": "Exit signs R2",
+"va": 7,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "3 edge-lit LED signs",
+"keys": [
+"exit:15",
+"exit:20",
+"exit:24"
+]
+},
+{
+"panel": "LP-EM",
+"n": 21,
+"desc": "Exit signs L2",
+"va": 4,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "2 edge-lit LED signs",
+"keys": [
+"exit:6",
+"exit:16"
+]
+},
+{
+"panel": "LP-EM",
 "n": 22,
+"desc": "Exit signs L1 - Block 37",
+"va": 16,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "7 edge-lit LED signs",
+"keys": [
+"exit:12",
+"exit:13",
+"exit:14",
+"exit:25",
+"exit:26",
+"exit:27",
+"exit:28"
+]
+},
+{
+"panel": "LP-EM",
+"n": 23,
+"desc": "Exit signs L1 - Block 35",
+"va": 9,
+"poles": 1,
+"a": 15,
+"volts": 120,
+"kind": "ltg",
+"prot": "",
+"note": "4 edge-lit LED signs",
+"keys": [
+"exit:1",
+"exit:11",
+"exit:23",
+"exit:34"
+]
+},
+{
+"panel": "LP-EM",
+"n": 24,
 "desc": "Exit signs L5",
 "va": 7,
 "poles": 1,
@@ -22854,22 +22719,7 @@
 },
 {
 "panel": "LP-EM",
-"n": 23,
-"desc": "Exit signs M1",
-"va": 2,
-"poles": 1,
-"a": 15,
-"volts": 120,
-"kind": "ltg",
-"prot": "",
-"note": "1 edge-lit LED signs",
-"keys": [
-"exit:35"
-]
-},
-{
-"panel": "LP-EM",
-"n": 24,
+"n": 25,
 "desc": "Exit signs Parking",
 "va": 7,
 "poles": 1,
@@ -22886,19 +22736,17 @@
 },
 {
 "panel": "LP-EM",
-"n": 25,
-"desc": "Exit signs R2",
-"va": 7,
+"n": 26,
+"desc": "Exit signs M1",
+"va": 2,
 "poles": 1,
 "a": 15,
 "volts": 120,
 "kind": "ltg",
 "prot": "",
-"note": "3 edge-lit LED signs",
+"note": "1 edge-lit LED signs",
 "keys": [
-"exit:15",
-"exit:20",
-"exit:24"
+"exit:35"
 ]
 },
 {
@@ -23706,7 +23554,7 @@
 "volts": 208,
 "kind": "hvac",
 "prot": "",
-"note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 154 ft, VD 1.3 %; upsized for voltage drop, EGC increased (250.122(B))",
+"note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 171 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B))",
 "keys": [
 "load:U-204:16"
 ]
@@ -25656,7 +25504,7 @@
 "volts": 208,
 "kind": "hvac",
 "prot": "",
-"note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 94 ft, VD 1.9 %; upsized for voltage drop, EGC increased (250.122(B))",
+"note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 86 ft, VD 1.8 %; upsized for voltage drop, EGC increased (250.122(B))",
 "keys": [
 "load:U-309:15"
 ]
@@ -25822,7 +25670,7 @@
 "prot": "GFCI",
 "note": "210.11(C)(3)",
 "keys": [
-"load:U-403:7"
+"dev:140"
 ]
 },
 {
@@ -26011,7 +25859,7 @@
 {
 "panel": "U-404",
 "n": 2,
-"desc": "Receptacles 404 (1)",
+"desc": "Receptacles 404",
 "va": 1080,
 "poles": 1,
 "a": 20,
@@ -26020,34 +25868,33 @@
 "prot": "AFCI",
 "note": "",
 "keys": [
-"dev:141",
 "dev:142",
 "dev:143",
 "dev:144",
 "dev:145",
-"dev:146"
+"dev:146",
+"dev:147"
 ]
 },
 {
 "panel": "U-404",
 "n": 3,
-"desc": "Receptacles 404 (2)",
-"va": 360,
+"desc": "Kitchen countertop SA 1",
+"va": 1500,
 "poles": 1,
 "a": 20,
 "volts": 120,
 "kind": "rec",
-"prot": "AFCI",
-"note": "",
+"prot": "GFCI/AFCI",
+"note": "210.11(C)(1), 210.8(A)(6)",
 "keys": [
-"dev:147",
-"dev:148"
+"load:U-404:3"
 ]
 },
 {
 "panel": "U-404",
 "n": 4,
-"desc": "Kitchen countertop SA 1",
+"desc": "Kitchen countertop SA 2",
 "va": 1500,
 "poles": 1,
 "a": 20,
@@ -26062,21 +25909,6 @@
 {
 "panel": "U-404",
 "n": 5,
-"desc": "Kitchen countertop SA 2",
-"va": 1500,
-"poles": 1,
-"a": 20,
-"volts": 120,
-"kind": "rec",
-"prot": "GFCI/AFCI",
-"note": "210.11(C)(1), 210.8(A)(6)",
-"keys": [
-"load:U-404:5"
-]
-},
-{
-"panel": "U-404",
-"n": 6,
 "desc": "Laundry (washer)",
 "va": 1500,
 "poles": 1,
@@ -26086,12 +25918,12 @@
 "prot": "GFCI/AFCI",
 "note": "210.11(C)(2), 210.8(A)(10)",
 "keys": [
-"load:U-404:6"
+"load:U-404:5"
 ]
 },
 {
 "panel": "U-404",
-"n": 7,
+"n": 6,
 "desc": "Bathroom receptacles",
 "va": 1500,
 "poles": 1,
@@ -26101,12 +25933,12 @@
 "prot": "GFCI",
 "note": "210.11(C)(3)",
 "keys": [
-"load:U-404:7"
+"dev:148"
 ]
 },
 {
 "panel": "U-404",
-"n": 8,
+"n": 7,
 "desc": "Electric range (induction)",
 "va": 9600,
 "poles": 2,
@@ -26116,12 +25948,12 @@
 "prot": "",
 "note": "",
 "keys": [
-"load:U-404:8"
+"load:U-404:7"
 ]
 },
 {
 "panel": "U-404",
-"n": 9,
+"n": 8,
 "desc": "Clothes dryer",
 "va": 5000,
 "poles": 2,
@@ -26131,12 +25963,12 @@
 "prot": "GFCI",
 "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)",
 "keys": [
-"load:U-404:9"
+"load:U-404:8"
 ]
 },
 {
 "panel": "U-404",
-"n": 10,
+"n": 9,
 "desc": "Heat-pump water heater",
 "va": 4500,
 "poles": 2,
@@ -26146,12 +25978,12 @@
 "prot": "",
 "note": "422.13: 125 %",
 "keys": [
-"load:U-404:10"
+"load:U-404:9"
 ]
 },
 {
 "panel": "U-404",
-"n": 11,
+"n": 10,
 "desc": "Dishwasher",
 "va": 1200,
 "poles": 1,
@@ -26161,12 +25993,12 @@
 "prot": "GFCI",
 "note": "GFCI 210.8(D)",
 "keys": [
-"load:U-404:11"
+"load:U-404:10"
 ]
 },
 {
 "panel": "U-404",
-"n": 12,
+"n": 11,
 "desc": "Food waste disposer",
 "va": 1176,
 "poles": 1,
@@ -26176,12 +26008,12 @@
 "prot": "GFCI",
 "note": "Table 430.248: 9.8 A",
 "keys": [
-"load:U-404:12"
+"load:U-404:11"
 ]
 },
 {
 "panel": "U-404",
-"n": 13,
+"n": 12,
 "desc": "Microwave and hood combination",
 "va": 1500,
 "poles": 1,
@@ -26191,12 +26023,12 @@
 "prot": "",
 "note": "",
 "keys": [
-"load:U-404:13"
+"load:U-404:12"
 ]
 },
 {
 "panel": "U-404",
-"n": 14,
+"n": 13,
 "desc": "Refrigerator",
 "va": 800,
 "poles": 1,
@@ -26206,12 +26038,12 @@
 "prot": "AFCI",
 "note": "220.82(B)(3)(a): on a specific circuit",
 "keys": [
-"load:U-404:14"
+"load:U-404:13"
 ]
 },
 {
 "panel": "U-404",
-"n": 15,
+"n": 14,
 "desc": "Heat pump outdoor unit, 1.5 ton (roof)",
 "va": 3000,
 "poles": 2,
@@ -26221,12 +26053,12 @@
 "prot": "",
 "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 145 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B))",
 "keys": [
-"load:U-404:15"
+"load:U-404:14"
 ]
 },
 {
 "panel": "U-404",
-"n": 16,
+"n": 15,
 "desc": "Heat pump air handler",
 "va": 600,
 "poles": 2,
@@ -26236,12 +26068,12 @@
 "prot": "",
 "note": "",
 "keys": [
-"load:U-404:16"
+"load:U-404:15"
 ]
 },
 {
 "panel": "U-404",
-"n": 17,
+"n": 16,
 "desc": "Smoke/CO alarms, ERV",
 "va": 300,
 "poles": 1,
@@ -26381,7 +26213,7 @@
 "prot": "GFCI",
 "note": "210.11(C)(3)",
 "keys": [
-"load:U-405:7"
+"dev:158"
 ]
 },
 {
@@ -26578,19 +26410,19 @@
 "prot": "AFCI",
 "note": "",
 "keys": [
-"dev:159",
 "dev:160",
 "dev:161",
 "dev:162",
 "dev:163",
-"dev:164"
+"dev:164",
+"dev:165"
 ]
 },
 {
 "panel": "U-406",
 "n": 3,
 "desc": "Receptacles 406 (2)",
-"va": 540,
+"va": 180,
 "poles": 1,
 "a": 20,
 "volts": 120,
@@ -26598,9 +26430,7 @@
 "prot": "AFCI",
 "note": "",
 "keys": [
-"dev:165",
-"dev:166",
-"dev:167"
+"dev:166"
 ]
 },
 {
@@ -26660,7 +26490,7 @@
 "prot": "GFCI",
 "note": "210.11(C)(3)",
 "keys": [
-"load:U-406:7"
+"dev:167"
 ]
 },
 {
@@ -26778,7 +26608,7 @@
 "volts": 208,
 "kind": "hvac",
 "prot": "",
-"note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 130 ft, VD 1.8 %; upsized for voltage drop, EGC increased (250.122(B))",
+"note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 147 ft, VD 2.0 %; upsized for voltage drop, EGC increased (250.122(B))",
 "keys": [
 "load:U-406:15"
 ]
@@ -26947,7 +26777,7 @@
 "prot": "GFCI",
 "note": "210.11(C)(3)",
 "keys": [
-"load:U-407:7"
+"dev:179"
 ]
 },
 {
@@ -27150,12 +26980,12 @@
 "prot": "AFCI",
 "note": "",
 "keys": [
-"dev:180",
 "dev:181",
 "dev:182",
 "dev:183",
 "dev:184",
-"dev:185"
+"dev:185",
+"dev:186"
 ]
 },
 {
@@ -27170,11 +27000,11 @@
 "prot": "AFCI",
 "note": "",
 "keys": [
-"dev:186",
 "dev:187",
 "dev:188",
 "dev:189",
-"dev:190"
+"dev:190",
+"dev:191"
 ]
 },
 {
@@ -27234,7 +27064,7 @@
 "prot": "GFCI",
 "note": "210.11(C)(3)",
 "keys": [
-"load:U-408:7"
+"dev:192"
 ]
 },
 {
@@ -27431,19 +27261,19 @@
 "prot": "AFCI",
 "note": "",
 "keys": [
-"dev:192",
-"dev:193",
 "dev:194",
 "dev:195",
 "dev:196",
-"dev:197"
+"dev:197",
+"dev:198",
+"dev:199"
 ]
 },
 {
 "panel": "U-409",
 "n": 3,
 "desc": "Receptacles 409 (2)",
-"va": 540,
+"va": 180,
 "poles": 1,
 "a": 20,
 "volts": 120,
@@ -27451,8 +27281,6 @@
 "prot": "AFCI",
 "note": "",
 "keys": [
-"dev:198",
-"dev:199",
 "dev:200"
 ]
 },
@@ -27513,7 +27341,7 @@
 "prot": "GFCI",
 "note": "210.11(C)(3)",
 "keys": [
-"load:U-409:7"
+"dev:201"
 ]
 },
 {
@@ -27712,19 +27540,19 @@
 "prot": "AFCI",
 "note": "",
 "keys": [
-"dev:202",
 "dev:203",
 "dev:204",
 "dev:205",
 "dev:206",
-"dev:207"
+"dev:207",
+"dev:208"
 ]
 },
 {
 "panel": "U-410",
 "n": 3,
 "desc": "Receptacles 410 (2)",
-"va": 720,
+"va": 360,
 "poles": 1,
 "a": 20,
 "volts": 120,
@@ -27732,10 +27560,8 @@
 "prot": "AFCI",
 "note": "",
 "keys": [
-"dev:208",
 "dev:209",
-"dev:210",
-"dev:211"
+"dev:210"
 ]
 },
 {
@@ -27795,7 +27621,7 @@
 "prot": "GFCI",
 "note": "210.11(C)(3)",
 "keys": [
-"load:U-410:7"
+"dev:211"
 ]
 },
 {
@@ -27913,7 +27739,7 @@
 "volts": 208,
 "kind": "hvac",
 "prot": "",
-"note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 81 ft, VD 1.7 %; upsized for voltage drop, EGC increased (250.122(B))",
+"note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 73 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B))",
 "keys": [
 "load:U-410:15"
 ]
@@ -28753,7 +28579,7 @@
 "volts": 208,
 "kind": "hvac",
 "prot": "",
-"note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 67 ft, VD 1.7 %",
+"note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 54 ft, VD 1.4 %",
 "keys": [
 "load:U-507:16"
 ]
@@ -29358,7 +29184,7 @@
 {
 "panel": "OP-301",
 "n": 3,
-"desc": "Receptacles (1) - typical-floor reference",
+"desc": "Controlled receptacles (C405.13) 301 (1)",
 "va": 1080,
 "poles": 1,
 "a": 20,
@@ -29373,7 +29199,7 @@
 {
 "panel": "OP-301",
 "n": 4,
-"desc": "Receptacles (2) - typical-floor reference",
+"desc": "Controlled receptacles (C405.13) 301 (2)",
 "va": 1080,
 "poles": 1,
 "a": 20,
@@ -29388,7 +29214,7 @@
 {
 "panel": "OP-301",
 "n": 5,
-"desc": "Receptacles (3) - typical-floor reference",
+"desc": "Controlled receptacles (C405.13) 301 (3)",
 "va": 1080,
 "poles": 1,
 "a": 20,
@@ -29403,7 +29229,7 @@
 {
 "panel": "OP-301",
 "n": 6,
-"desc": "Receptacles (4) - typical-floor reference",
+"desc": "Receptacles 301 (1)",
 "va": 1080,
 "poles": 1,
 "a": 20,
@@ -29418,7 +29244,7 @@
 {
 "panel": "OP-301",
 "n": 7,
-"desc": "Receptacles (5) - typical-floor reference",
+"desc": "Receptacles 301 (2)",
 "va": 1080,
 "poles": 1,
 "a": 20,
@@ -29725,7 +29551,7 @@
 {
 "panel": "OP-501",
 "n": 3,
-"desc": "Receptacles (1) - typical-floor reference",
+"desc": "Controlled receptacles (C405.13) 501 (1)",
 "va": 1080,
 "poles": 1,
 "a": 20,
@@ -29740,7 +29566,7 @@
 {
 "panel": "OP-501",
 "n": 4,
-"desc": "Receptacles (2) - typical-floor reference",
+"desc": "Controlled receptacles (C405.13) 501 (2)",
 "va": 1080,
 "poles": 1,
 "a": 20,
@@ -29755,7 +29581,7 @@
 {
 "panel": "OP-501",
 "n": 5,
-"desc": "Receptacles (3) - typical-floor reference",
+"desc": "Controlled receptacles (C405.13) 501 (3)",
 "va": 1080,
 "poles": 1,
 "a": 20,
@@ -29770,7 +29596,7 @@
 {
 "panel": "OP-501",
 "n": 6,
-"desc": "Receptacles (4) - typical-floor reference",
+"desc": "Receptacles 501 (1)",
 "va": 1080,
 "poles": 1,
 "a": 20,
@@ -29785,7 +29611,7 @@
 {
 "panel": "OP-501",
 "n": 7,
-"desc": "Receptacles (5) - typical-floor reference",
+"desc": "Receptacles 501 (2)",
 "va": 540,
 "poles": 1,
 "a": 20,
@@ -30031,7 +29857,7 @@
 {
 "panel": "KP-101",
 "n": 12,
-"desc": "K6 Espresso machine",
+"desc": "K6 Espresso machine, 208 V 1-ph",
 "va": 5600,
 "poles": 2,
 "a": 35,
@@ -30202,7 +30028,8 @@
 "mains": 2500,
 "mcb": 2500,
 "aic_ka": 200,
-"family": "switchboard"
+"family": "switchboard",
+"room": "P05"
 },
 {
 "name": "MC-R",
@@ -30211,7 +30038,8 @@
 "mains": 1200,
 "mcb": 800,
 "aic_ka": 200,
-"family": "meter_center"
+"family": "meter_center",
+"room": "P05"
 },
 {
 "name": "MC-C",
@@ -30220,7 +30048,8 @@
 "mains": 800,
 "mcb": 700,
 "aic_ka": 100,
-"family": "meter_center"
+"family": "meter_center",
+"room": "P05"
 },
 {
 "name": "HDP",
@@ -30229,7 +30058,8 @@
 "mains": 1200,
 "mcb": 1000,
 "aic_ka": 200,
-"family": "distribution"
+"family": "distribution",
+"room": "P05"
 },
 {
 "name": "LP-H",
@@ -30238,7 +30068,8 @@
 "mains": 100,
 "mcb": 80,
 "aic_ka": 10,
-"family": "panelboard"
+"family": "panelboard",
+"room": "P05"
 },
 {
 "name": "MP-H",
@@ -30247,7 +30078,8 @@
 "mains": 150,
 "mcb": 150,
 "aic_ka": 22,
-"family": "panelboard"
+"family": "panelboard",
+"room": "P05"
 },
 {
 "name": "EVP",
@@ -30256,7 +30088,8 @@
 "mains": 600,
 "mcb": 450,
 "aic_ka": 42,
-"family": "panelboard"
+"family": "panelboard",
+"room": "P01"
 },
 {
 "name": "RP-H",
@@ -30265,7 +30098,8 @@
 "mains": 100,
 "mcb": 70,
 "aic_ka": 10,
-"family": "panelboard"
+"family": "panelboard",
+"room": null
 },
 {
 "name": "ELI-1",
@@ -30274,7 +30108,8 @@
 "mains": 30,
 "mcb": 30,
 "aic_ka": 10,
-"family": "inverter"
+"family": "inverter",
+"room": "107"
 },
 {
 "name": "LP-EM",
@@ -30283,7 +30118,8 @@
 "mains": 100,
 "mcb": 30,
 "aic_ka": 10,
-"family": "panelboard"
+"family": "panelboard",
+"room": "107"
 },
 {
 "name": "U-202",
@@ -30292,7 +30128,8 @@
 "mains": 125,
 "mcb": 125,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "202"
 },
 {
 "name": "U-203",
@@ -30301,7 +30138,8 @@
 "mains": 125,
 "mcb": 110,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "203"
 },
 {
 "name": "U-204",
@@ -30310,7 +30148,8 @@
 "mains": 125,
 "mcb": 125,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "204"
 },
 {
 "name": "U-205",
@@ -30319,7 +30158,8 @@
 "mains": 125,
 "mcb": 125,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "205"
 },
 {
 "name": "U-303",
@@ -30328,7 +30168,8 @@
 "mains": 125,
 "mcb": 125,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "303"
 },
 {
 "name": "U-304",
@@ -30337,7 +30178,8 @@
 "mains": 125,
 "mcb": 110,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "304"
 },
 {
 "name": "U-306",
@@ -30346,7 +30188,8 @@
 "mains": 125,
 "mcb": 125,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "306"
 },
 {
 "name": "U-307",
@@ -30355,7 +30198,8 @@
 "mains": 125,
 "mcb": 125,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "307"
 },
 {
 "name": "U-308",
@@ -30364,7 +30208,8 @@
 "mains": 125,
 "mcb": 110,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "308"
 },
 {
 "name": "U-309",
@@ -30373,7 +30218,8 @@
 "mains": 125,
 "mcb": 125,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "309"
 },
 {
 "name": "U-403",
@@ -30382,7 +30228,8 @@
 "mains": 125,
 "mcb": 125,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "403"
 },
 {
 "name": "U-404",
@@ -30391,7 +30238,8 @@
 "mains": 125,
 "mcb": 110,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "404"
 },
 {
 "name": "U-405",
@@ -30400,7 +30248,8 @@
 "mains": 225,
 "mcb": 150,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "405"
 },
 {
 "name": "U-406",
@@ -30409,7 +30258,8 @@
 "mains": 125,
 "mcb": 125,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "406"
 },
 {
 "name": "U-407",
@@ -30418,7 +30268,8 @@
 "mains": 125,
 "mcb": 125,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "407"
 },
 {
 "name": "U-408",
@@ -30427,7 +30278,8 @@
 "mains": 125,
 "mcb": 125,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "408"
 },
 {
 "name": "U-409",
@@ -30436,7 +30288,8 @@
 "mains": 125,
 "mcb": 110,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "409"
 },
 {
 "name": "U-410",
@@ -30445,7 +30298,8 @@
 "mains": 125,
 "mcb": 125,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "410"
 },
 {
 "name": "U-504",
@@ -30454,7 +30308,8 @@
 "mains": 125,
 "mcb": 110,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "504"
 },
 {
 "name": "U-506",
@@ -30463,7 +30318,8 @@
 "mains": 125,
 "mcb": 125,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "506"
 },
 {
 "name": "U-507",
@@ -30472,7 +30328,8 @@
 "mains": 125,
 "mcb": 125,
 "aic_ka": 10,
-"family": "unit_panel"
+"family": "unit_panel",
+"room": "507"
 },
 {
 "name": "RP-105",
@@ -30481,7 +30338,8 @@
 "mains": 100,
 "mcb": 50,
 "aic_ka": 10,
-"family": "panelboard"
+"family": "panelboard",
+"room": "105"
 },
 {
 "name": "RP-108",
@@ -30490,7 +30348,8 @@
 "mains": 100,
 "mcb": 80,
 "aic_ka": 10,
-"family": "panelboard"
+"family": "panelboard",
+"room": "108"
 },
 {
 "name": "RP-109",
@@ -30499,7 +30358,8 @@
 "mains": 100,
 "mcb": 45,
 "aic_ka": 10,
-"family": "panelboard"
+"family": "panelboard",
+"room": "109"
 },
 {
 "name": "OP-301",
@@ -30508,7 +30368,8 @@
 "mains": 100,
 "mcb": 80,
 "aic_ka": 10,
-"family": "panelboard"
+"family": "panelboard",
+"room": "301"
 },
 {
 "name": "OP-401",
@@ -30517,7 +30378,8 @@
 "mains": 100,
 "mcb": 70,
 "aic_ka": 10,
-"family": "panelboard"
+"family": "panelboard",
+"room": "401"
 },
 {
 "name": "OP-501",
@@ -30526,7 +30388,8 @@
 "mains": 100,
 "mcb": 70,
 "aic_ka": 10,
-"family": "panelboard"
+"family": "panelboard",
+"room": "501"
 },
 {
 "name": "KP-101",
@@ -30535,7 +30398,8 @@
 "mains": 400,
 "mcb": 300,
 "aic_ka": 14,
-"family": "panelboard"
+"family": "panelboard",
+"room": "101"
 }
 ]
 }

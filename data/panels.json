@@ -49,7 +49,7 @@
     },
     {
      "desc": "Feeder HDP",
-     "va": 311583,
+     "va": 311438,
      "poles": 3,
      "a": 1000,
      "kind": "feeder",
@@ -64,7 +64,7 @@
      "volts": 208
     }
    ],
-   "connected_va": 823596,
+   "connected_va": 823451,
    "n_circuits": 3
   },
   {
@@ -127,7 +127,7 @@
       }
      ],
      "prot": "",
-     "note": "1/0 Cu, 157 ft",
+     "note": "2/0 Cu, 174 ft",
      "volts": 208
     },
     {
@@ -239,7 +239,7 @@
       }
      ],
      "prot": "",
-     "note": "1 Cu, 119 ft",
+     "note": "1 Cu, 111 ft",
      "volts": 208
     },
     {
@@ -303,7 +303,7 @@
       }
      ],
      "prot": "",
-     "note": "2/0 Cu, 181 ft",
+     "note": "3/0 Cu, 198 ft",
      "volts": 208
     },
     {
@@ -367,7 +367,7 @@
       }
      ],
      "prot": "",
-     "note": "1 Cu, 132 ft",
+     "note": "1 Cu, 124 ft",
      "volts": 208
     },
     {
@@ -415,7 +415,7 @@
       }
      ],
      "prot": "",
-     "note": "1/0 Cu, 145 ft",
+     "note": "1/0 Cu, 132 ft",
      "volts": 208
     }
    ],
@@ -586,7 +586,7 @@
     },
     {
      "desc": "Panel LP-H",
-     "va": 27069,
+     "va": 26924,
      "poles": 3,
      "a": 80,
      "kind": "feeder",
@@ -692,7 +692,7 @@
      "volts": 208
     }
    ],
-   "connected_va": 312232,
+   "connected_va": 312087,
    "n_circuits": 8
   },
   {
@@ -769,38 +769,6 @@
      ],
      "prot": "",
      "note": "occupancy sensor",
-     "volts": 120
-    },
-    {
-     "desc": "Lighting 107 Utility",
-     "va": 116,
-     "poles": 1,
-     "a": 20,
-     "kind": "ltg",
-     "elems": [
-      {
-       "src": "ltg",
-       "space": "107",
-       "i": 0
-      },
-      {
-       "src": "ltg",
-       "space": "107",
-       "i": 1
-      },
-      {
-       "src": "ltg",
-       "space": "107",
-       "i": 2
-      },
-      {
-       "src": "ltg",
-       "space": "107",
-       "i": 3
-      }
-     ],
-     "prot": "",
-     "note": "occupancy sensor: manual on, off within 15 min (C405.2.1.1)",
      "volts": 120
     },
     {
@@ -1114,8 +1082,8 @@
      "volts": 208
     }
    ],
-   "connected_va": 25266,
-   "n_circuits": 28
+   "connected_va": 25150,
+   "n_circuits": 27
   },
   {
    "name": "MP-H",
@@ -1664,7 +1632,7 @@
    "y": 26.8,
    "rot": 0.0,
    "aic_ka": 10,
-   "note": "emergency lighting panel on the inverter output (700.10 separation); fusible, 15 A Class J branch fuses, selectively coordinated with the 30 A Class J inverter output fuse and the HDP 30 A Class J inverter input fuse (700.32)",
+   "note": "emergency lighting panel on inverter output (700.10); 15 A Class J fuses, selectively coordinated with the 30 A Class J inverter fuses (700.32)",
    "mcb": false,
    "circuits": [
     {
@@ -1758,766 +1726,6 @@
      "amp_ft": 645.1,
      "wire": "12",
      "vd_pct": 1.97
-    },
-    {
-     "desc": "Lighting P01 Parking Garage (2)",
-     "va": 633,
-     "poles": 1,
-     "a": 15,
-     "kind": "ltg",
-     "elems": [
-      {
-       "src": "ltg",
-       "space": "P01",
-       "i": 15
-      },
-      {
-       "src": "ltg",
-       "space": "P01",
-       "i": 16
-      },
-      {
-       "src": "ltg",
-       "space": "P01",
-       "i": 17
-      },
-      {
-       "src": "ltg",
-       "space": "P01",
-       "i": 18
-      },
-      {
-       "src": "ltg",
-       "space": "P01",
-       "i": 19
-      },
-      {
-       "src": "ltg",
-       "space": "P01",
-       "i": 20
-      },
-      {
-       "src": "ltg",
-       "space": "P01",
-       "i": 21
-      },
-      {
-       "src": "ltg",
-       "space": "P01",
-       "i": 22
-      },
-      {
-       "src": "ltg",
-       "space": "P01",
-       "i": 23
-      },
-      {
-       "src": "ltg",
-       "space": "P01",
-       "i": 24
-      },
-      {
-       "src": "ltg",
-       "space": "P01",
-       "i": 25
-      },
-      {
-       "src": "ltg",
-       "space": "P01",
-       "i": 26
-      },
-      {
-       "src": "ltg",
-       "space": "P01",
-       "i": 27
-      },
-      {
-       "src": "ltg",
-       "space": "P01",
-       "i": 28
-      },
-      {
-       "src": "ltg",
-       "space": "P01",
-       "i": 29
-      }
-     ],
-     "prot": "",
-     "note": "egress lighting, UL 924 relay",
-     "volts": 120,
-     "run_ft": 162,
-     "cable_ft": 289,
-     "amp_ft": 453.2,
-     "wire": "12",
-     "vd_pct": 1.38
-    },
-    {
-     "desc": "Lighting P05 Utility",
-     "va": 202,
-     "poles": 1,
-     "a": 15,
-     "kind": "ltg",
-     "elems": [
-      {
-       "src": "ltg",
-       "space": "P05",
-       "i": 0
-      },
-      {
-       "src": "ltg",
-       "space": "P05",
-       "i": 1
-      },
-      {
-       "src": "ltg",
-       "space": "P05",
-       "i": 2
-      },
-      {
-       "src": "ltg",
-       "space": "P05",
-       "i": 3
-      },
-      {
-       "src": "ltg",
-       "space": "P05",
-       "i": 4
-      },
-      {
-       "src": "ltg",
-       "space": "P05",
-       "i": 5
-      },
-      {
-       "src": "ltg",
-       "space": "P05",
-       "i": 6
-      }
-     ],
-     "prot": "",
-     "note": "egress lighting, UL 924 relay",
-     "volts": 120,
-     "run_ft": 114,
-     "cable_ft": 133,
-     "amp_ft": 169.9,
-     "wire": "12",
-     "vd_pct": 0.52
-    },
-    {
-     "desc": "Lighting 106 Residential Lobby",
-     "va": 169,
-     "poles": 1,
-     "a": 15,
-     "kind": "ltg",
-     "elems": [
-      {
-       "src": "ltg",
-       "space": "106",
-       "i": 0
-      },
-      {
-       "src": "ltg",
-       "space": "106",
-       "i": 1
-      },
-      {
-       "src": "ltg",
-       "space": "106",
-       "i": 2
-      },
-      {
-       "src": "ltg",
-       "space": "106",
-       "i": 3
-      },
-      {
-       "src": "ltg",
-       "space": "106",
-       "i": 4
-      },
-      {
-       "src": "ltg",
-       "space": "106",
-       "i": 5
-      },
-      {
-       "src": "ltg",
-       "space": "106",
-       "i": 6
-      },
-      {
-       "src": "ltg",
-       "space": "106",
-       "i": 7
-      }
-     ],
-     "prot": "",
-     "note": "egress lighting, UL 924 relay",
-     "volts": 120,
-     "run_ft": 91,
-     "cable_ft": 91,
-     "amp_ft": 80.4,
-     "wire": "12",
-     "vd_pct": 0.25
-    },
-    {
-     "desc": "Lighting 108 Commercial/Retail (egress)",
-     "va": 340,
-     "poles": 1,
-     "a": 15,
-     "kind": "ltg",
-     "elems": [
-      {
-       "src": "ltg",
-       "space": "108",
-       "i": 0
-      },
-      {
-       "src": "ltg",
-       "space": "108",
-       "i": 3
-      },
-      {
-       "src": "ltg",
-       "space": "108",
-       "i": 6
-      },
-      {
-       "src": "ltg",
-       "space": "108",
-       "i": 9
-      },
-      {
-       "src": "ltg",
-       "space": "108",
-       "i": 12
-      },
-      {
-       "src": "ltg",
-       "space": "108",
-       "i": 15
-      },
-      {
-       "src": "ltg",
-       "space": "108",
-       "i": 18
-      },
-      {
-       "src": "ltg",
-       "space": "108",
-       "i": 21
-      },
-      {
-       "src": "ltg",
-       "space": "108",
-       "i": 24
-      }
-     ],
-     "prot": "",
-     "note": "egress lighting, UL 924 relay",
-     "volts": 120,
-     "run_ft": 93,
-     "cable_ft": 138,
-     "amp_ft": 125.2,
-     "wire": "12",
-     "vd_pct": 0.38
-    },
-    {
-     "desc": "Lighting 101 Caf\u00e9 (egress)",
-     "va": 106,
-     "poles": 1,
-     "a": 15,
-     "kind": "ltg",
-     "elems": [
-      {
-       "src": "ltg",
-       "space": "101",
-       "i": 0
-      },
-      {
-       "src": "ltg",
-       "space": "101",
-       "i": 2
-      },
-      {
-       "src": "ltg",
-       "space": "101",
-       "i": 4
-      },
-      {
-       "src": "ltg",
-       "space": "101",
-       "i": 6
-      },
-      {
-       "src": "ltg",
-       "space": "101",
-       "i": 8
-      }
-     ],
-     "prot": "",
-     "note": "egress lighting, UL 924 relay",
-     "volts": 120,
-     "run_ft": 108,
-     "cable_ft": 118,
-     "amp_ft": 82.7,
-     "wire": "12",
-     "vd_pct": 0.25
-    },
-    {
-     "desc": "Lighting 200 Mezzanine Dining (egress)",
-     "va": 127,
-     "poles": 1,
-     "a": 15,
-     "kind": "ltg",
-     "elems": [
-      {
-       "src": "ltg",
-       "space": "200",
-       "i": 0
-      },
-      {
-       "src": "ltg",
-       "space": "200",
-       "i": 2
-      },
-      {
-       "src": "ltg",
-       "space": "200",
-       "i": 4
-      },
-      {
-       "src": "ltg",
-       "space": "200",
-       "i": 6
-      },
-      {
-       "src": "ltg",
-       "space": "200",
-       "i": 8
-      },
-      {
-       "src": "ltg",
-       "space": "200",
-       "i": 10
-      }
-     ],
-     "prot": "",
-     "note": "egress lighting, UL 924 relay",
-     "volts": 120,
-     "run_ft": 130,
-     "cable_ft": 146,
-     "amp_ft": 105.7,
-     "wire": "12",
-     "vd_pct": 0.32
-    },
-    {
-     "desc": "Lighting 201 Corridor",
-     "va": 178,
-     "poles": 1,
-     "a": 15,
-     "kind": "ltg",
-     "elems": [
-      {
-       "src": "ltg",
-       "space": "201",
-       "i": 0
-      },
-      {
-       "src": "ltg",
-       "space": "201",
-       "i": 1
-      },
-      {
-       "src": "ltg",
-       "space": "201",
-       "i": 2
-      },
-      {
-       "src": "ltg",
-       "space": "201",
-       "i": 3
-      },
-      {
-       "src": "ltg",
-       "space": "201",
-       "i": 4
-      },
-      {
-       "src": "ltg",
-       "space": "201",
-       "i": 5
-      },
-      {
-       "src": "ltg",
-       "space": "201",
-       "i": 6
-      },
-      {
-       "src": "ltg",
-       "space": "201",
-       "i": 7
-      }
-     ],
-     "prot": "",
-     "note": "egress lighting, UL 924 relay",
-     "volts": 120,
-     "run_ft": 88,
-     "cable_ft": 117,
-     "amp_ft": 78.7,
-     "wire": "12",
-     "vd_pct": 0.24
-    },
-    {
-     "desc": "Lighting 302 Corridor",
-     "va": 133,
-     "poles": 1,
-     "a": 15,
-     "kind": "ltg",
-     "elems": [
-      {
-       "src": "ltg",
-       "space": "302",
-       "i": 0
-      },
-      {
-       "src": "ltg",
-       "space": "302",
-       "i": 1
-      },
-      {
-       "src": "ltg",
-       "space": "302",
-       "i": 2
-      },
-      {
-       "src": "ltg",
-       "space": "302",
-       "i": 3
-      },
-      {
-       "src": "ltg",
-       "space": "302",
-       "i": 4
-      },
-      {
-       "src": "ltg",
-       "space": "302",
-       "i": 5
-      }
-     ],
-     "prot": "",
-     "note": "egress lighting, UL 924 relay",
-     "volts": 120,
-     "run_ft": 103,
-     "cable_ft": 127,
-     "amp_ft": 72.0,
-     "wire": "12",
-     "vd_pct": 0.22
-    },
-    {
-     "desc": "Lighting 402 Corridor",
-     "va": 178,
-     "poles": 1,
-     "a": 15,
-     "kind": "ltg",
-     "elems": [
-      {
-       "src": "ltg",
-       "space": "402",
-       "i": 0
-      },
-      {
-       "src": "ltg",
-       "space": "402",
-       "i": 1
-      },
-      {
-       "src": "ltg",
-       "space": "402",
-       "i": 2
-      },
-      {
-       "src": "ltg",
-       "space": "402",
-       "i": 3
-      },
-      {
-       "src": "ltg",
-       "space": "402",
-       "i": 4
-      },
-      {
-       "src": "ltg",
-       "space": "402",
-       "i": 5
-      },
-      {
-       "src": "ltg",
-       "space": "402",
-       "i": 6
-      },
-      {
-       "src": "ltg",
-       "space": "402",
-       "i": 7
-      }
-     ],
-     "prot": "",
-     "note": "egress lighting, UL 924 relay",
-     "volts": 120,
-     "run_ft": 112,
-     "cable_ft": 144,
-     "amp_ft": 110.6,
-     "wire": "12",
-     "vd_pct": 0.34
-    },
-    {
-     "desc": "Lighting 502 Corridor",
-     "va": 178,
-     "poles": 1,
-     "a": 15,
-     "kind": "ltg",
-     "elems": [
-      {
-       "src": "ltg",
-       "space": "502",
-       "i": 0
-      },
-      {
-       "src": "ltg",
-       "space": "502",
-       "i": 1
-      },
-      {
-       "src": "ltg",
-       "space": "502",
-       "i": 2
-      },
-      {
-       "src": "ltg",
-       "space": "502",
-       "i": 3
-      },
-      {
-       "src": "ltg",
-       "space": "502",
-       "i": 4
-      },
-      {
-       "src": "ltg",
-       "space": "502",
-       "i": 5
-      },
-      {
-       "src": "ltg",
-       "space": "502",
-       "i": 6
-      },
-      {
-       "src": "ltg",
-       "space": "502",
-       "i": 7
-      }
-     ],
-     "prot": "",
-     "note": "egress lighting, UL 924 relay",
-     "volts": 120,
-     "run_ft": 130,
-     "cable_ft": 165,
-     "amp_ft": 140.1,
-     "wire": "12",
-     "vd_pct": 0.43
-    },
-    {
-     "desc": "Stair S1 lighting, all landings",
-     "va": 289,
-     "poles": 1,
-     "a": 15,
-     "kind": "ltg",
-     "elems": [
-      {
-       "src": "stair",
-       "stair": "S1",
-       "level": "Parking",
-       "i": 0
-      },
-      {
-       "src": "stair",
-       "stair": "S1",
-       "level": "Parking",
-       "i": 1
-      },
-      {
-       "src": "stair",
-       "stair": "S1",
-       "level": "L1 - Block 35",
-       "i": 0
-      },
-      {
-       "src": "stair",
-       "stair": "S1",
-       "level": "L1 - Block 35",
-       "i": 1
-      },
-      {
-       "src": "stair",
-       "stair": "S1",
-       "level": "L2",
-       "i": 0
-      },
-      {
-       "src": "stair",
-       "stair": "S1",
-       "level": "L2",
-       "i": 1
-      },
-      {
-       "src": "stair",
-       "stair": "S1",
-       "level": "L3",
-       "i": 0
-      },
-      {
-       "src": "stair",
-       "stair": "S1",
-       "level": "L3",
-       "i": 1
-      },
-      {
-       "src": "stair",
-       "stair": "S1",
-       "level": "L4",
-       "i": 0
-      },
-      {
-       "src": "stair",
-       "stair": "S1",
-       "level": "L4",
-       "i": 1
-      },
-      {
-       "src": "stair",
-       "stair": "S1",
-       "level": "L5",
-       "i": 0
-      },
-      {
-       "src": "stair",
-       "stair": "S1",
-       "level": "L5",
-       "i": 1
-      },
-      {
-       "src": "stair",
-       "stair": "S1",
-       "level": "R2",
-       "i": 0
-      }
-     ],
-     "prot": "",
-     "note": "egress lighting, bi-level sensors",
-     "volts": 120,
-     "run_ft": 209,
-     "cable_ft": 285,
-     "amp_ft": 380.6,
-     "wire": "12",
-     "vd_pct": 1.16
-    },
-    {
-     "desc": "Stair S2 lighting, all landings",
-     "va": 289,
-     "poles": 1,
-     "a": 15,
-     "kind": "ltg",
-     "elems": [
-      {
-       "src": "stair",
-       "stair": "S2",
-       "level": "Parking",
-       "i": 0
-      },
-      {
-       "src": "stair",
-       "stair": "S2",
-       "level": "Parking",
-       "i": 1
-      },
-      {
-       "src": "stair",
-       "stair": "S2",
-       "level": "L1 - Block 43",
-       "i": 0
-      },
-      {
-       "src": "stair",
-       "stair": "S2",
-       "level": "L1 - Block 43",
-       "i": 1
-      },
-      {
-       "src": "stair",
-       "stair": "S2",
-       "level": "L2",
-       "i": 0
-      },
-      {
-       "src": "stair",
-       "stair": "S2",
-       "level": "L2",
-       "i": 1
-      },
-      {
-       "src": "stair",
-       "stair": "S2",
-       "level": "L3",
-       "i": 0
-      },
-      {
-       "src": "stair",
-       "stair": "S2",
-       "level": "L3",
-       "i": 1
-      },
-      {
-       "src": "stair",
-       "stair": "S2",
-       "level": "L4",
-       "i": 0
-      },
-      {
-       "src": "stair",
-       "stair": "S2",
-       "level": "L4",
-       "i": 1
-      },
-      {
-       "src": "stair",
-       "stair": "S2",
-       "level": "L5",
-       "i": 0
-      },
-      {
-       "src": "stair",
-       "stair": "S2",
-       "level": "L5",
-       "i": 1
-      },
-      {
-       "src": "stair",
-       "stair": "S2",
-       "level": "R2",
-       "i": 0
-      }
-     ],
-     "prot": "",
-     "note": "egress lighting, bi-level sensors",
-     "volts": 120,
-     "run_ft": 138,
-     "cable_ft": 222,
-     "amp_ft": 199.1,
-     "wire": "12",
-     "vd_pct": 0.61
     },
     {
      "desc": "Stair S3 lighting, all landings",
@@ -2615,42 +1823,99 @@
      "vd_pct": 0.65
     },
     {
-     "desc": "Stair 101-ST lighting, all landings",
-     "va": 67,
+     "desc": "Lighting P01 Parking Garage (2)",
+     "va": 633,
      "poles": 1,
      "a": 15,
      "kind": "ltg",
      "elems": [
       {
-       "src": "stair",
-       "stair": "101-ST",
-       "level": "L1 - Block 35",
-       "i": 0
+       "src": "ltg",
+       "space": "P01",
+       "i": 15
       },
       {
-       "src": "stair",
-       "stair": "101-ST",
-       "level": "L1 - Block 35",
-       "i": 1
+       "src": "ltg",
+       "space": "P01",
+       "i": 16
       },
       {
-       "src": "stair",
-       "stair": "101-ST",
-       "level": "M1",
-       "i": 0
+       "src": "ltg",
+       "space": "P01",
+       "i": 17
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 18
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 19
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 20
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 21
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 22
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 23
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 24
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 25
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 26
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 27
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 28
+      },
+      {
+       "src": "ltg",
+       "space": "P01",
+       "i": 29
       }
      ],
      "prot": "",
-     "note": "egress lighting, bi-level sensors",
+     "note": "egress lighting, UL 924 relay",
      "volts": 120,
-     "run_ft": 82,
-     "cable_ft": 94,
-     "amp_ft": 38.5,
+     "run_ft": 162,
+     "cable_ft": 289,
+     "amp_ft": 453.2,
      "wire": "12",
-     "vd_pct": 0.12
+     "vd_pct": 1.38
     },
     {
-     "desc": "Exterior: Building entrances and exit landings (16 doors, 64 ft of door width)",
+     "desc": "Exterior: entrances and exit landings (16 doors)",
      "va": 284,
      "poles": 1,
      "a": 15,
@@ -2724,89 +1989,570 @@
      "prot": "",
      "note": "astronomical time switch + photocell; exit landings, BC 1008.3.2 item 5",
      "volts": 120,
-     "run_ft": 191,
-     "cable_ft": 396,
-     "amp_ft": 206.6,
+     "run_ft": 177,
+     "cable_ft": 389,
+     "amp_ft": 186.9,
      "wire": "12",
-     "vd_pct": 0.63
+     "vd_pct": 0.57
     },
     {
-     "desc": "Exit signs L1 - Block 35",
-     "va": 9,
+     "desc": "Lighting 108 Commercial/Retail (egress)",
+     "va": 340,
      "poles": 1,
      "a": 15,
      "kind": "ltg",
      "elems": [
       {
-       "src": "exit",
-       "i": 1
+       "src": "ltg",
+       "space": "108",
+       "i": 0
       },
       {
-       "src": "exit",
-       "i": 11
+       "src": "ltg",
+       "space": "108",
+       "i": 3
       },
       {
-       "src": "exit",
-       "i": 23
+       "src": "ltg",
+       "space": "108",
+       "i": 6
       },
       {
-       "src": "exit",
-       "i": 34
-      }
-     ],
-     "prot": "",
-     "note": "4 edge-lit LED signs",
-     "volts": 120,
-     "run_ft": 156,
-     "cable_ft": 156,
-     "amp_ft": 9.8,
-     "wire": "12",
-     "vd_pct": 0.03
-    },
-    {
-     "desc": "Exit signs L1 - Block 37",
-     "va": 16,
-     "poles": 1,
-     "a": 15,
-     "kind": "ltg",
-     "elems": [
+       "src": "ltg",
+       "space": "108",
+       "i": 9
+      },
       {
-       "src": "exit",
+       "src": "ltg",
+       "space": "108",
        "i": 12
       },
       {
-       "src": "exit",
-       "i": 13
+       "src": "ltg",
+       "space": "108",
+       "i": 15
       },
       {
-       "src": "exit",
-       "i": 14
+       "src": "ltg",
+       "space": "108",
+       "i": 18
       },
       {
-       "src": "exit",
-       "i": 25
+       "src": "ltg",
+       "space": "108",
+       "i": 21
       },
       {
-       "src": "exit",
-       "i": 26
-      },
-      {
-       "src": "exit",
-       "i": 27
-      },
-      {
-       "src": "exit",
-       "i": 28
+       "src": "ltg",
+       "space": "108",
+       "i": 24
       }
      ],
      "prot": "",
-     "note": "7 edge-lit LED signs",
+     "note": "egress lighting, UL 924 relay",
      "volts": 120,
-     "run_ft": 124,
-     "cable_ft": 148,
-     "amp_ft": 10.1,
+     "run_ft": 93,
+     "cable_ft": 138,
+     "amp_ft": 125.2,
      "wire": "12",
-     "vd_pct": 0.03
+     "vd_pct": 0.38
+    },
+    {
+     "desc": "Stair S1 lighting, all landings",
+     "va": 289,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "Parking",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "Parking",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L1 - Block 35",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L1 - Block 35",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L2",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L2",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L3",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L3",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L4",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L4",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L5",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "L5",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S1",
+       "level": "R2",
+       "i": 0
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, bi-level sensors",
+     "volts": 120,
+     "run_ft": 209,
+     "cable_ft": 285,
+     "amp_ft": 380.6,
+     "wire": "12",
+     "vd_pct": 1.16
+    },
+    {
+     "desc": "Lighting 402 Corridor",
+     "va": 178,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "402",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "402",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "402",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "402",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "402",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "402",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "402",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "402",
+       "i": 7
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120,
+     "run_ft": 112,
+     "cable_ft": 144,
+     "amp_ft": 110.6,
+     "wire": "12",
+     "vd_pct": 0.34
+    },
+    {
+     "desc": "Lighting 106 Residential Lobby",
+     "va": 169,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "106",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "106",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "106",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "106",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "106",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "106",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "106",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "106",
+       "i": 7
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120,
+     "run_ft": 91,
+     "cable_ft": 91,
+     "amp_ft": 80.4,
+     "wire": "12",
+     "vd_pct": 0.25
+    },
+    {
+     "desc": "Lighting P05 Utility",
+     "va": 202,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "P05",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "P05",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "P05",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "P05",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "P05",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "P05",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "P05",
+       "i": 6
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120,
+     "run_ft": 114,
+     "cable_ft": 133,
+     "amp_ft": 169.9,
+     "wire": "12",
+     "vd_pct": 0.52
+    },
+    {
+     "desc": "Lighting 302 Corridor",
+     "va": 133,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "302",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "302",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "302",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "302",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "302",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "302",
+       "i": 5
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120,
+     "run_ft": 103,
+     "cable_ft": 127,
+     "amp_ft": 72.0,
+     "wire": "12",
+     "vd_pct": 0.22
+    },
+    {
+     "desc": "Stair S2 lighting, all landings",
+     "va": 289,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "Parking",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "Parking",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L1 - Block 43",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L1 - Block 43",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L2",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L2",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L3",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L3",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L4",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L4",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L5",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "L5",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "S2",
+       "level": "R2",
+       "i": 0
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, bi-level sensors",
+     "volts": 120,
+     "run_ft": 138,
+     "cable_ft": 222,
+     "amp_ft": 199.1,
+     "wire": "12",
+     "vd_pct": 0.61
+    },
+    {
+     "desc": "Lighting 201 Corridor",
+     "va": 178,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "201",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "201",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "201",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "201",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "201",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "201",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "201",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "201",
+       "i": 7
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120,
+     "run_ft": 88,
+     "cable_ft": 117,
+     "amp_ft": 78.7,
+     "wire": "12",
+     "vd_pct": 0.24
+    },
+    {
+     "desc": "Lighting 107 Utility",
+     "va": 116,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "107",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "107",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "107",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "107",
+       "i": 3
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120,
+     "run_ft": 36,
+     "cable_ft": 36,
+     "amp_ft": 21.9,
+     "wire": "12",
+     "vd_pct": 0.07
     },
     {
      "desc": "Exit signs L1 - Block 43",
@@ -2854,29 +2600,185 @@
      "vd_pct": 0.05
     },
     {
-     "desc": "Exit signs L2",
-     "va": 4,
+     "desc": "Lighting 200 Mezzanine Dining (egress)",
+     "va": 127,
      "poles": 1,
      "a": 15,
      "kind": "ltg",
      "elems": [
       {
-       "src": "exit",
+       "src": "ltg",
+       "space": "200",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "200",
        "i": 6
       },
       {
-       "src": "exit",
-       "i": 16
+       "src": "ltg",
+       "space": "200",
+       "i": 8
+      },
+      {
+       "src": "ltg",
+       "space": "200",
+       "i": 10
       }
      ],
      "prot": "",
-     "note": "2 edge-lit LED signs",
+     "note": "egress lighting, UL 924 relay",
      "volts": 120,
-     "run_ft": 173,
-     "cable_ft": 173,
-     "amp_ft": 4.5,
+     "run_ft": 130,
+     "cable_ft": 146,
+     "amp_ft": 105.7,
      "wire": "12",
-     "vd_pct": 0.01
+     "vd_pct": 0.32
+    },
+    {
+     "desc": "Stair 101-ST lighting, all landings",
+     "va": 67,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "stair",
+       "stair": "101-ST",
+       "level": "L1 - Block 35",
+       "i": 0
+      },
+      {
+       "src": "stair",
+       "stair": "101-ST",
+       "level": "L1 - Block 35",
+       "i": 1
+      },
+      {
+       "src": "stair",
+       "stair": "101-ST",
+       "level": "M1",
+       "i": 0
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, bi-level sensors",
+     "volts": 120,
+     "run_ft": 82,
+     "cable_ft": 94,
+     "amp_ft": 38.5,
+     "wire": "12",
+     "vd_pct": 0.12
+    },
+    {
+     "desc": "Lighting 502 Corridor",
+     "va": 178,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "502",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "502",
+       "i": 1
+      },
+      {
+       "src": "ltg",
+       "space": "502",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "502",
+       "i": 3
+      },
+      {
+       "src": "ltg",
+       "space": "502",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "502",
+       "i": 5
+      },
+      {
+       "src": "ltg",
+       "space": "502",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "502",
+       "i": 7
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120,
+     "run_ft": 130,
+     "cable_ft": 165,
+     "amp_ft": 140.1,
+     "wire": "12",
+     "vd_pct": 0.43
+    },
+    {
+     "desc": "Lighting 101 Caf\u00e9 (egress)",
+     "va": 106,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 0
+      },
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 2
+      },
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 4
+      },
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 6
+      },
+      {
+       "src": "ltg",
+       "space": "101",
+       "i": 8
+      }
+     ],
+     "prot": "",
+     "note": "egress lighting, UL 924 relay",
+     "volts": 120,
+     "run_ft": 108,
+     "cable_ft": 118,
+     "amp_ft": 82.7,
+     "wire": "12",
+     "vd_pct": 0.25
     },
     {
      "desc": "Exit signs L3",
@@ -2937,6 +2839,138 @@
      "vd_pct": 0.02
     },
     {
+     "desc": "Exit signs R2",
+     "va": 7,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "exit",
+       "i": 15
+      },
+      {
+       "src": "exit",
+       "i": 20
+      },
+      {
+       "src": "exit",
+       "i": 24
+      }
+     ],
+     "prot": "",
+     "note": "3 edge-lit LED signs",
+     "volts": 120,
+     "run_ft": 224,
+     "cable_ft": 284,
+     "amp_ft": 8.6,
+     "wire": "12",
+     "vd_pct": 0.03
+    },
+    {
+     "desc": "Exit signs L2",
+     "va": 4,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "exit",
+       "i": 6
+      },
+      {
+       "src": "exit",
+       "i": 16
+      }
+     ],
+     "prot": "",
+     "note": "2 edge-lit LED signs",
+     "volts": 120,
+     "run_ft": 173,
+     "cable_ft": 173,
+     "amp_ft": 4.5,
+     "wire": "12",
+     "vd_pct": 0.01
+    },
+    {
+     "desc": "Exit signs L1 - Block 37",
+     "va": 16,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "exit",
+       "i": 12
+      },
+      {
+       "src": "exit",
+       "i": 13
+      },
+      {
+       "src": "exit",
+       "i": 14
+      },
+      {
+       "src": "exit",
+       "i": 25
+      },
+      {
+       "src": "exit",
+       "i": 26
+      },
+      {
+       "src": "exit",
+       "i": 27
+      },
+      {
+       "src": "exit",
+       "i": 28
+      }
+     ],
+     "prot": "",
+     "note": "7 edge-lit LED signs",
+     "volts": 120,
+     "run_ft": 124,
+     "cable_ft": 148,
+     "amp_ft": 10.1,
+     "wire": "12",
+     "vd_pct": 0.03
+    },
+    {
+     "desc": "Exit signs L1 - Block 35",
+     "va": 9,
+     "poles": 1,
+     "a": 15,
+     "kind": "ltg",
+     "elems": [
+      {
+       "src": "exit",
+       "i": 1
+      },
+      {
+       "src": "exit",
+       "i": 11
+      },
+      {
+       "src": "exit",
+       "i": 23
+      },
+      {
+       "src": "exit",
+       "i": 34
+      }
+     ],
+     "prot": "",
+     "note": "4 edge-lit LED signs",
+     "volts": 120,
+     "run_ft": 156,
+     "cable_ft": 156,
+     "amp_ft": 9.8,
+     "wire": "12",
+     "vd_pct": 0.03
+    },
+    {
      "desc": "Exit signs L5",
      "va": 7,
      "poles": 1,
@@ -2964,27 +2998,6 @@
      "amp_ft": 7.9,
      "wire": "12",
      "vd_pct": 0.02
-    },
-    {
-     "desc": "Exit signs M1",
-     "va": 2,
-     "poles": 1,
-     "a": 15,
-     "kind": "ltg",
-     "elems": [
-      {
-       "src": "exit",
-       "i": 35
-      }
-     ],
-     "prot": "",
-     "note": "1 edge-lit LED signs",
-     "volts": 120,
-     "run_ft": 86,
-     "cable_ft": 86,
-     "amp_ft": 1.6,
-     "wire": "12",
-     "vd_pct": 0.0
     },
     {
      "desc": "Exit signs Parking",
@@ -3016,37 +3029,34 @@
      "vd_pct": 0.03
     },
     {
-     "desc": "Exit signs R2",
-     "va": 7,
+     "desc": "Exit signs M1",
+     "va": 2,
      "poles": 1,
      "a": 15,
      "kind": "ltg",
      "elems": [
       {
        "src": "exit",
-       "i": 15
-      },
-      {
-       "src": "exit",
-       "i": 20
-      },
-      {
-       "src": "exit",
-       "i": 24
+       "i": 35
       }
      ],
      "prot": "",
-     "note": "3 edge-lit LED signs",
+     "note": "1 edge-lit LED signs",
      "volts": 120,
-     "run_ft": 224,
-     "cable_ft": 284,
-     "amp_ft": 8.6,
+     "run_ft": 86,
+     "cable_ft": 86,
+     "amp_ft": 1.6,
      "wire": "12",
-     "vd_pct": 0.03
+     "vd_pct": 0.0
     }
    ],
-   "connected_va": 4177,
-   "n_circuits": 26
+   "phase_va": {
+    "A": 1429,
+    "B": 1459,
+    "C": 1405
+   },
+   "connected_va": 4293,
+   "n_circuits": 27
   },
   {
    "name": "U-202",
@@ -3501,8 +3511,8 @@
    "bus_a": 125,
    "fed_from": "MC-R",
    "level": "L2",
-   "x": -6.06,
-   "y": 10.26,
+   "x": -18.76,
+   "y": 14.5,
    "rot": 0.0,
    "aic_ka": 10,
    "note": "unit 204",
@@ -3692,7 +3702,7 @@
      "kind": "hvac",
      "elems": [],
      "prot": "",
-     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 154 ft, VD 1.3 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 171 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B))",
      "volts": 208
     },
     {
@@ -5075,8 +5085,8 @@
    "bus_a": 125,
    "fed_from": "MC-R",
    "level": "L3",
-   "x": 42.74,
-   "y": 9.71,
+   "x": 55.0,
+   "y": 10.26,
    "rot": 0.0,
    "aic_ka": 10,
    "note": "unit 309",
@@ -5255,7 +5265,7 @@
      "kind": "hvac",
      "elems": [],
      "prot": "",
-     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 94 ft, VD 1.9 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 86 ft, VD 1.8 %; upsized for voltage drop, EGC increased (250.122(B))",
      "volts": 208
     },
     {
@@ -5467,7 +5477,12 @@
      "poles": 1,
      "a": 20,
      "kind": "rec",
-     "elems": [],
+     "elems": [
+      {
+       "src": "dev",
+       "i": 140
+      }
+     ],
      "prot": "GFCI",
      "note": "210.11(C)(3)",
      "volts": 120
@@ -5656,16 +5671,12 @@
      "volts": 120
     },
     {
-     "desc": "Receptacles 404 (1)",
+     "desc": "Receptacles 404",
      "va": 1080,
      "poles": 1,
      "a": 20,
      "kind": "rec",
      "elems": [
-      {
-       "src": "dev",
-       "i": 141
-      },
       {
        "src": "dev",
        "i": 142
@@ -5685,26 +5696,10 @@
       {
        "src": "dev",
        "i": 146
-      }
-     ],
-     "prot": "AFCI",
-     "note": "",
-     "volts": 120
-    },
-    {
-     "desc": "Receptacles 404 (2)",
-     "va": 360,
-     "poles": 1,
-     "a": 20,
-     "kind": "rec",
-     "elems": [
-      {
-       "src": "dev",
-       "i": 147
       },
       {
        "src": "dev",
-       "i": 148
+       "i": 147
       }
      ],
      "prot": "AFCI",
@@ -5750,7 +5745,12 @@
      "poles": 1,
      "a": 20,
      "kind": "rec",
-     "elems": [],
+     "elems": [
+      {
+       "src": "dev",
+       "i": 148
+      }
+     ],
      "prot": "GFCI",
      "note": "210.11(C)(3)",
      "volts": 120
@@ -5871,8 +5871,8 @@
      "volts": 120
     }
    ],
-   "connected_va": 35216,
-   "n_circuits": 18
+   "connected_va": 34856,
+   "n_circuits": 17
   },
   {
    "name": "U-405",
@@ -6038,7 +6038,12 @@
      "poles": 1,
      "a": 20,
      "kind": "rec",
-     "elems": [],
+     "elems": [
+      {
+       "src": "dev",
+       "i": 158
+      }
+     ],
      "prot": "GFCI",
      "note": "210.11(C)(3)",
      "volts": 120
@@ -6165,8 +6170,8 @@
    "bus_a": 125,
    "fed_from": "MC-R",
    "level": "L4",
-   "x": -5.98,
-   "y": 10.26,
+   "x": -18.76,
+   "y": 14.5,
    "rot": 0.0,
    "aic_ka": 10,
    "note": "unit 406",
@@ -6225,10 +6230,6 @@
      "elems": [
       {
        "src": "dev",
-       "i": 159
-      },
-      {
-       "src": "dev",
        "i": 160
       },
       {
@@ -6246,6 +6247,10 @@
       {
        "src": "dev",
        "i": 164
+      },
+      {
+       "src": "dev",
+       "i": 165
       }
      ],
      "prot": "AFCI",
@@ -6254,22 +6259,14 @@
     },
     {
      "desc": "Receptacles 406 (2)",
-     "va": 540,
+     "va": 180,
      "poles": 1,
      "a": 20,
      "kind": "rec",
      "elems": [
       {
        "src": "dev",
-       "i": 165
-      },
-      {
-       "src": "dev",
        "i": 166
-      },
-      {
-       "src": "dev",
-       "i": 167
       }
      ],
      "prot": "AFCI",
@@ -6315,7 +6312,12 @@
      "poles": 1,
      "a": 20,
      "kind": "rec",
-     "elems": [],
+     "elems": [
+      {
+       "src": "dev",
+       "i": 167
+      }
+     ],
      "prot": "GFCI",
      "note": "210.11(C)(3)",
      "volts": 120
@@ -6405,7 +6407,7 @@
      "kind": "hvac",
      "elems": [],
      "prot": "",
-     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 130 ft, VD 1.8 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 147 ft, VD 2.0 %; upsized for voltage drop, EGC increased (250.122(B))",
      "volts": 208
     },
     {
@@ -6431,7 +6433,7 @@
      "volts": 120
     }
    ],
-   "connected_va": 36376,
+   "connected_va": 36016,
    "n_circuits": 18
   },
   {
@@ -6631,7 +6633,12 @@
      "poles": 1,
      "a": 20,
      "kind": "rec",
-     "elems": [],
+     "elems": [
+      {
+       "src": "dev",
+       "i": 179
+      }
+     ],
      "prot": "GFCI",
      "note": "210.11(C)(3)",
      "volts": 120
@@ -6853,10 +6860,6 @@
      "elems": [
       {
        "src": "dev",
-       "i": 180
-      },
-      {
-       "src": "dev",
        "i": 181
       },
       {
@@ -6874,6 +6877,10 @@
       {
        "src": "dev",
        "i": 185
+      },
+      {
+       "src": "dev",
+       "i": 186
       }
      ],
      "prot": "AFCI",
@@ -6889,10 +6896,6 @@
      "elems": [
       {
        "src": "dev",
-       "i": 186
-      },
-      {
-       "src": "dev",
        "i": 187
       },
       {
@@ -6906,6 +6909,10 @@
       {
        "src": "dev",
        "i": 190
+      },
+      {
+       "src": "dev",
+       "i": 191
       }
      ],
      "prot": "AFCI",
@@ -6951,7 +6958,12 @@
      "poles": 1,
      "a": 20,
      "kind": "rec",
-     "elems": [],
+     "elems": [
+      {
+       "src": "dev",
+       "i": 192
+      }
+     ],
      "prot": "GFCI",
      "note": "210.11(C)(3)",
      "volts": 120
@@ -7143,14 +7155,6 @@
      "elems": [
       {
        "src": "dev",
-       "i": 192
-      },
-      {
-       "src": "dev",
-       "i": 193
-      },
-      {
-       "src": "dev",
        "i": 194
       },
       {
@@ -7164,6 +7168,14 @@
       {
        "src": "dev",
        "i": 197
+      },
+      {
+       "src": "dev",
+       "i": 198
+      },
+      {
+       "src": "dev",
+       "i": 199
       }
      ],
      "prot": "AFCI",
@@ -7172,19 +7184,11 @@
     },
     {
      "desc": "Receptacles 409 (2)",
-     "va": 540,
+     "va": 180,
      "poles": 1,
      "a": 20,
      "kind": "rec",
      "elems": [
-      {
-       "src": "dev",
-       "i": 198
-      },
-      {
-       "src": "dev",
-       "i": 199
-      },
       {
        "src": "dev",
        "i": 200
@@ -7233,7 +7237,12 @@
      "poles": 1,
      "a": 20,
      "kind": "rec",
-     "elems": [],
+     "elems": [
+      {
+       "src": "dev",
+       "i": 201
+      }
+     ],
      "prot": "GFCI",
      "note": "210.11(C)(3)",
      "volts": 120
@@ -7354,7 +7363,7 @@
      "volts": 120
     }
    ],
-   "connected_va": 35376,
+   "connected_va": 35016,
    "n_circuits": 18
   },
   {
@@ -7365,8 +7374,8 @@
    "bus_a": 125,
    "fed_from": "MC-R",
    "level": "L4",
-   "x": 42.74,
-   "y": 9.71,
+   "x": 55.0,
+   "y": 10.26,
    "rot": 0.0,
    "aic_ka": 10,
    "note": "unit 410",
@@ -7435,10 +7444,6 @@
      "elems": [
       {
        "src": "dev",
-       "i": 202
-      },
-      {
-       "src": "dev",
        "i": 203
       },
       {
@@ -7456,6 +7461,10 @@
       {
        "src": "dev",
        "i": 207
+      },
+      {
+       "src": "dev",
+       "i": 208
       }
      ],
      "prot": "AFCI",
@@ -7464,15 +7473,11 @@
     },
     {
      "desc": "Receptacles 410 (2)",
-     "va": 720,
+     "va": 360,
      "poles": 1,
      "a": 20,
      "kind": "rec",
      "elems": [
-      {
-       "src": "dev",
-       "i": 208
-      },
       {
        "src": "dev",
        "i": 209
@@ -7480,10 +7485,6 @@
       {
        "src": "dev",
        "i": 210
-      },
-      {
-       "src": "dev",
-       "i": 211
       }
      ],
      "prot": "AFCI",
@@ -7529,7 +7530,12 @@
      "poles": 1,
      "a": 20,
      "kind": "rec",
-     "elems": [],
+     "elems": [
+      {
+       "src": "dev",
+       "i": 211
+      }
+     ],
      "prot": "GFCI",
      "note": "210.11(C)(3)",
      "volts": 120
@@ -7619,7 +7625,7 @@
      "kind": "hvac",
      "elems": [],
      "prot": "",
-     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 81 ft, VD 1.7 %; upsized for voltage drop, EGC increased (250.122(B))",
+     "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 73 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B))",
      "volts": 208
     },
     {
@@ -7650,7 +7656,7 @@
      "volts": 120
     }
    ],
-   "connected_va": 36596,
+   "connected_va": 36236,
    "n_circuits": 18
   },
   {
@@ -8106,8 +8112,8 @@
    "bus_a": 125,
    "fed_from": "MC-R",
    "level": "L5",
-   "x": 42.74,
-   "y": 9.71,
+   "x": 52.38,
+   "y": 2.0,
    "rot": 0.0,
    "aic_ka": 10,
    "note": "unit 507",
@@ -8297,7 +8303,7 @@
      "kind": "hvac",
      "elems": [],
      "prot": "",
-     "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 67 ft, VD 1.7 %",
+     "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 54 ft, VD 1.4 %",
      "volts": 208
     },
     {
@@ -9620,7 +9626,7 @@
      "volts": 120
     },
     {
-     "desc": "Receptacles (1) - typical-floor reference",
+     "desc": "Controlled receptacles (C405.13) 301 (1)",
      "va": 1080,
      "poles": 1,
      "a": 20,
@@ -9631,7 +9637,7 @@
      "volts": 120
     },
     {
-     "desc": "Receptacles (2) - typical-floor reference",
+     "desc": "Controlled receptacles (C405.13) 301 (2)",
      "va": 1080,
      "poles": 1,
      "a": 20,
@@ -9642,7 +9648,7 @@
      "volts": 120
     },
     {
-     "desc": "Receptacles (3) - typical-floor reference",
+     "desc": "Controlled receptacles (C405.13) 301 (3)",
      "va": 1080,
      "poles": 1,
      "a": 20,
@@ -9653,7 +9659,7 @@
      "volts": 120
     },
     {
-     "desc": "Receptacles (4) - typical-floor reference",
+     "desc": "Receptacles 301 (1)",
      "va": 1080,
      "poles": 1,
      "a": 20,
@@ -9664,7 +9670,7 @@
      "volts": 120
     },
     {
-     "desc": "Receptacles (5) - typical-floor reference",
+     "desc": "Receptacles 301 (2)",
      "va": 1080,
      "poles": 1,
      "a": 20,
@@ -10247,7 +10253,7 @@
      "volts": 120
     },
     {
-     "desc": "Receptacles (1) - typical-floor reference",
+     "desc": "Controlled receptacles (C405.13) 501 (1)",
      "va": 1080,
      "poles": 1,
      "a": 20,
@@ -10258,7 +10264,7 @@
      "volts": 120
     },
     {
-     "desc": "Receptacles (2) - typical-floor reference",
+     "desc": "Controlled receptacles (C405.13) 501 (2)",
      "va": 1080,
      "poles": 1,
      "a": 20,
@@ -10269,7 +10275,7 @@
      "volts": 120
     },
     {
-     "desc": "Receptacles (3) - typical-floor reference",
+     "desc": "Controlled receptacles (C405.13) 501 (3)",
      "va": 1080,
      "poles": 1,
      "a": 20,
@@ -10280,7 +10286,7 @@
      "volts": 120
     },
     {
-     "desc": "Receptacles (4) - typical-floor reference",
+     "desc": "Receptacles 501 (1)",
      "va": 1080,
      "poles": 1,
      "a": 20,
@@ -10291,7 +10297,7 @@
      "volts": 120
     },
     {
-     "desc": "Receptacles (5) - typical-floor reference",
+     "desc": "Receptacles 501 (2)",
      "va": 540,
      "poles": 1,
      "a": 20,
@@ -10690,7 +10696,7 @@
      "volts": 208
     },
     {
-     "desc": "K6 Espresso machine",
+     "desc": "K6 Espresso machine, 208 V 1-ph",
      "va": 5600,
      "poles": 2,
      "a": 35,
