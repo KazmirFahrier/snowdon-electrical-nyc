@@ -1,5 +1,6 @@
 # Build step 4: power circuits from data/place.json (one ElectricalSystem per circuit, connected to its panel),
-# circuit names and ratings, then a panel schedule view for every panel.  Writes RESULT with failures.
+# circuit names and ratings, then a panel schedule view for every panel on the SNW panel schedule templates, the EVP
+# phase pairs and the spares.  Writes RESULT with failures.
 import clr
 clr.AddReference("RevitAPI")
 import os
@@ -7,8 +8,8 @@ import json
 import sys
 import System
 from System.Collections.Generic import List
-from Autodesk.Revit.DB import (Transaction, FilteredElementCollector, ElementId, BuiltInParameter, UnitUtils,
-                               UnitTypeId, IFailuresPreprocessor, FailureProcessingResult, FailureSeverity,
+from Autodesk.Revit.DB import (Transaction, SubTransaction, FilteredElementCollector, ElementId, BuiltInParameter,
+                               UnitUtils, UnitTypeId, IFailuresPreprocessor, FailureProcessingResult, FailureSeverity,
                                SectionType)
 from Autodesk.Revit.DB.Electrical import (ElectricalSystem, ElectricalSystemType, PanelScheduleView,
                                           PanelScheduleTemplate)
@@ -118,15 +119,305 @@ LOG("circuits made", made, "failed", len(fails))
 
 # panel schedules
 sched = []
+PSV = {}
 t = tx("panel schedules")
 for name, p in ({} if PAIRS_ONLY else PANEL).items():
     try:
         v = PanelScheduleView.CreateInstanceView(d, p.Id)
         v.Name = "PS - " + name
         sched.append(name)
+        PSV[name] = v
     except Exception as ex:
         fails.append((name, "panel schedule", str(ex)[:200]))
 t.Commit()
+
+# Panel schedule templates (E-601 to E-610): copies of the Revit default templates, named SNW ..., applied to the views.
+#  - SNW Switchboard: a row for every circuit of the largest switchboard (MC-R has 21 feeders; the default shows 20),
+#    and the main device row labelled "Main OCPD:" (the MSB and HDP mains are fused switches, not breakers);
+#    "- Service": Supply From reads CON EDISON on the switchboard the utility feeds (MSB).
+#  - SNW Branch Panel: descriptions 3.5 in and phase loads 0.625 in, 13.75 in in all (12 in by default), so the
+#    descriptions and loads print in full; "- No Main": no MCB rating row on the panels without a main breaker
+#    (ELI-1, LP-EM); "- <n> Slots": the panel's own slot count where it is above the template's (KP-101, 54).
+# Each change is made in its own sub-transaction and checked; a change that fails is rolled back and listed in
+# RESULT["template_errors"]. A view whose template could not be made keeps the Revit default.
+TPL_ERR = []
+TPL_USED = {}
+IN_FT = 1.0 / 12.0
+W_FROM = [0.5, 3.0, 0.5, 0.5] + [0.5] * 6 + [0.5, 0.5, 3.0, 0.5]     # default branch template body, inches
+W_TO = [0.5, 3.5, 0.5, 0.5] + [0.625] * 6 + [0.5, 0.5, 3.5, 0.5]     # 13.75 in
+PANEL_REC = {p["name"]: p for p in P.get("panels", [])}
+NO_MAIN = {e["params"]["panel_name"] for e in P["elements"] if e["cat"] == "panel" and not e["params"].get("mcb")}
+NCKT = {}
+for c in P["circuits"]:
+    NCKT[c["panel"]] = NCKT.get(c["panel"], 0) + 1
+
+
+def end_tx(t, commit):
+    if t.HasStarted() and not t.HasEnded():
+        if commit:
+            t.Commit()
+        else:
+            t.RollBack()
+
+
+def pid(sec, r, c):
+    try:
+        return sec.GetCellParamId(r, c).Value
+    except Exception:
+        return None
+
+
+def norm(txt):
+    return (txt or "").strip().rstrip(":").strip().lower()
+
+
+def labeled_cell(sec, bip, label):
+    """(row, col, label row, label col): the one cell showing parameter bip with the text label on its left."""
+    want = ElementId(bip).Value
+    hits = {}
+    for r in range(sec.FirstRowNumber, sec.LastRowNumber + 1):
+        for c in range(sec.FirstColumnNumber, sec.LastColumnNumber + 1):
+            if pid(sec, r, c) != want:
+                continue
+            for lc in range(c - 1, sec.FirstColumnNumber - 1, -1):
+                p_ = pid(sec, r, lc)
+                if p_ == want:
+                    continue                                    # the same value, merged across cells
+                txt = sec.GetCellText(r, lc) or ""
+                if txt.strip() or p_ not in (None, -1):
+                    if norm(txt) == norm(label):
+                        hits.setdefault((r, lc), (r, c, r, lc))
+                    break
+    if len(hits) != 1:
+        raise Exception("%d header cells with %s next to '%s'" % (len(hits), bip, label))
+    return list(hits.values())[0]
+
+
+def expect(got, want, what):
+    if (got or "").strip() != want:
+        raise Exception("%s reads '%s' after the change, expected '%s'" % (what, got, want))
+
+
+def edit_rows(n):
+    # rows (switchboard) or slots (branch panel) in the circuit table
+    def f(td):
+        if td.NumberOfSlots < n:
+            td.UpdateCircuitTableForTemplate(td.PhaseLoadType, n, td.PhasesAsCurrents)
+
+        def check(t2):
+            if t2.NumberOfSlots < n:
+                raise Exception("%d slots after the change, %d wanted" % (t2.NumberOfSlots, n))
+        return check
+    return f
+
+
+def edit_main_label(td):
+    hs = td.GetSectionData(SectionType.Header)
+    r, c, lr, lc = labeled_cell(hs, BuiltInParameter.RBS_ELEC_PANEL_MCB_RATING_PARAM, "MCB Rating")
+    hs.SetCellText(lr, lc, "Main OCPD:")
+    return lambda t2: expect(t2.GetSectionData(SectionType.Header).GetCellText(lr, lc), "Main OCPD:", "label")
+
+
+def edit_supply(td):
+    hs = td.GetSectionData(SectionType.Header)
+    r, c, lr, lc = labeled_cell(hs, BuiltInParameter.RBS_ELEC_PANEL_SUPPLY_FROM_PARAM, "Supply From")
+    hs.SetCellText(r, c, "CON EDISON")
+    return lambda t2: expect(t2.GetSectionData(SectionType.Header).GetCellText(r, c), "CON EDISON", "Supply From")
+
+
+def edit_no_main(td):
+    hs = td.GetSectionData(SectionType.Header)
+    r, c, lr, lc = labeled_cell(hs, BuiltInParameter.RBS_ELEC_PANEL_MCB_RATING_PARAM, "MCB Rating")
+    hs.ClearCell(r, c)
+    hs.ClearCell(lr, lc)
+
+    def check(t2):
+        h2 = t2.GetSectionData(SectionType.Header)
+        expect(h2.GetCellText(lr, lc), "", "MCB Rating label")
+        if pid(h2, r, c) == ElementId(BuiltInParameter.RBS_ELEC_PANEL_MCB_RATING_PARAM).Value:
+            raise Exception("MCB rating value cell still set")
+    return check
+
+
+def close(a, b, tol):
+    return len(a) == len(b) and all(abs(x - y) <= tol for x, y in zip(a, b))
+
+
+def edit_widen(td):
+    body = td.GetSectionData(SectionType.Body)
+    cols = list(range(body.FirstColumnNumber, body.LastColumnNumber + 1))
+    now = [body.GetColumnWidth(c) / IN_FT for c in cols]
+    if not (close(now, W_FROM, 0.02) or close(now, W_TO, 0.02)):
+        raise Exception("body columns %s in, expected %s" % ([round(x, 3) for x in now], W_FROM))
+    old, total = td.Width, sum(W_TO) * IN_FT
+    full = []                                   # other sections that span the table: scaled to the new width
+    for st in (SectionType.Header, SectionType.Summary, SectionType.Footer):
+        sec = td.GetSectionData(st)
+        if sec is not None and sec.NumberOfColumns > 0:
+            cs = list(range(sec.FirstColumnNumber, sec.LastColumnNumber + 1))
+            ws = [sec.GetColumnWidth(c) for c in cs]
+            if abs(sum(ws) - old) <= 0.01 * old:
+                full.append((st, cs, ws))
+    td.Width = total
+    for _ in range(3):                          # Revit may rebalance a section after each column change
+        for c, w in zip(cols, W_TO):
+            body.SetColumnWidth(c, w * IN_FT)
+        for st, cs, ws in full:
+            sec = td.GetSectionData(st)
+            for c, w in zip(cs, ws):
+                sec.SetColumnWidth(c, w * total / sum(ws))
+        if close([body.GetColumnWidth(c) / IN_FT for c in cols], W_TO, 0.005):
+            break
+
+    def check(t2):
+        b2 = t2.GetSectionData(SectionType.Body)
+        got = [b2.GetColumnWidth(c) / IN_FT for c in cols]
+        if abs(t2.Width / IN_FT - sum(W_TO)) > 0.05 or not close(got, W_TO, 0.02):
+            raise Exception("width %.3f in, body %s after the change" % (t2.Width / IN_FT, [round(x, 3) for x in got]))
+        for st, cs, ws in full:
+            sec = t2.GetSectionData(st)
+            s_ = sum(sec.GetColumnWidth(c) for c in cs) / IN_FT
+            if abs(s_ - sum(W_TO)) > 0.1:
+                raise Exception("%s section %.3f in wide after the change" % (st, s_))
+    return check
+
+
+def apply_edit(tpl, what, fn):
+    st = SubTransaction(d)
+    st.Start()
+    try:
+        td = tpl.GetTableData()
+        check = fn(td)
+        tpl.SetTableData(td)
+        if check is not None:
+            check(tpl.GetTableData())
+        st.Commit()
+        return True
+    except Exception as ex:
+        if st.HasStarted() and not st.HasEnded():
+            st.RollBack()
+        TPL_ERR.append((tpl.Name, what, str(ex)[:200]))
+        return False
+
+
+def base_template(v):
+    t0 = d.GetElement(v.GetTemplate())
+    if t0 is None or not t0.Name.startswith("SNW"):
+        return t0
+    for x in FilteredElementCollector(d).OfClass(PanelScheduleTemplate):
+        if x.IsDefault and x.HasSameType(t0) and not x.Name.startswith("SNW"):
+            return x
+    return None
+
+
+def tpl_name(kind, service, no_main, slots):
+    return ("SNW " + kind + (" - Service" if service else "") + (" - No Main" if no_main else "")
+            + (" - %d Slots" % slots if slots else ""))
+
+
+def make_template(name, base, kind, service, no_main, slots):
+    edits = []
+    if kind == "Switchboard":
+        edits.append(("rows %d" % SW_ROWS, edit_rows(SW_ROWS)))
+    elif slots:
+        edits.append(("slots %d" % slots, edit_rows(slots)))
+    if no_main:
+        edits.append(("no main", edit_no_main))
+    elif kind == "Switchboard":
+        edits.append(("main label", edit_main_label))
+    if service:
+        edits.append(("supply from", edit_supply))
+    if kind == "Branch Panel":
+        edits.append(("widen", edit_widen))
+    t = tx("template " + name)
+    try:
+        tpl = next((x for x in FilteredElementCollector(d).OfClass(PanelScheduleTemplate) if x.Name == name), None)
+        if tpl is None:
+            tpl = PanelScheduleTemplate.Create(d, base.GetPanelScheduleType(), base.GetTableData().PanelConfiguration,
+                                               name)
+            if tpl.Name != name:
+                tpl.Name = name
+        elif not tpl.HasSameType(base):
+            raise Exception("exists with another schedule type")
+        tpl.SetTableData(base.GetTableData())          # start again from the Revit default on every run
+        done = [w for w, fn in edits if apply_edit(tpl, w, fn)]
+        end_tx(t, True)
+        if not tpl.IsValidObject:
+            raise Exception("not kept after commit")
+        LOG("template", name, "edits", done)
+        return tpl, done
+    except Exception as ex:
+        end_tx(t, False)
+        TPL_ERR.append((name, "create", str(ex)[:200]))
+        return None, []
+
+
+SW_ROWS = 0
+WIDE = set()
+t_apply = None
+if not PAIRS_ONLY:
+    try:
+        spec, want = {}, {}
+        for name, v in PSV.items():
+            base = base_template(v)
+            if base is None:
+                TPL_ERR.append((name, "base template", "none"))
+                continue
+            if base.IsSwitchboardSchedule:
+                kind = "Switchboard"
+            elif base.IsBranchPanelSchedule:
+                kind = "Branch Panel"
+            else:
+                continue
+            rec = PANEL_REC.get(name, {})
+            service = kind == "Switchboard" and bool(rec) and rec.get("fed_from") not in PANEL_REC
+            no_main = name in NO_MAIN
+            slots = 0
+            btd = base.GetTableData()
+            mx = PANEL[name].get_Parameter(BuiltInParameter.RBS_ELEC_MAX_POLE_BREAKERS)
+            if kind == "Branch Panel" and mx is not None and not btd.ShowSlotFromDeviceInsteadOfTemplate:
+                slots = mx.AsInteger() if mx.AsInteger() > btd.NumberOfSlots else 0
+            if kind == "Switchboard":
+                SW_ROWS = max(SW_ROWS, btd.NumberOfSlots, NCKT.get(name, 0))
+            prefs = []
+            for o in ((service, no_main, slots), (service, no_main, 0), (service, False, slots),
+                      (False, no_main, slots), (False, False, 0)):
+                if tpl_name(kind, *o) not in prefs:
+                    prefs.append(tpl_name(kind, *o))
+            want[name] = prefs
+            spec.setdefault(prefs[0], (base, kind, service, no_main, slots))
+        tpl_made = {}
+        for tn, (base, kind, service, no_main, slots) in sorted(spec.items()):
+            tpl, done = make_template(tn, base, kind, service, no_main, slots)
+            if tpl is not None:
+                tpl_made[tn] = tpl
+                if "widen" in done:
+                    WIDE.add(tn)
+        t_apply = tx("apply panel schedule templates")
+        for name, prefs in sorted(want.items()):
+            for tn in prefs:
+                if tn not in tpl_made:
+                    continue
+                try:
+                    PSV[name].GenerateInstanceFromTemplate(tpl_made[tn].Id)
+                    TPL_USED[name] = tn
+                    break
+                except Exception as ex:
+                    TPL_ERR.append((name, "apply " + tn, str(ex)[:200]))
+        t_apply.Commit()
+        for name, tn in sorted(TPL_USED.items()):            # a widened template gives 13.75 in schedules
+            if tn in WIDE:
+                w = PSV[name].GetTableData().Width / IN_FT
+                if abs(w - sum(W_TO)) > 0.05:
+                    TPL_ERR.append((name, "schedule width", "%.2f in" % w))
+    except Exception as ex:
+        TPL_ERR.append(("templates", "", str(ex)[:300]))
+        if t_apply is not None:
+            end_tx(t_apply, True)                             # keep the templates applied so far
+RESULT["schedule_templates"] = TPL_USED
+RESULT["template_errors"] = TPL_ERR[:40]
+LOG("templates used", len(TPL_USED), "errors", len(TPL_ERR))
+
 
 # Phase pairs of two-pole circuits. Revit fills slots in order, so the 16 two-pole EVSE circuits on EVP land 6/4/6 over
 # A-B, B-C, C-A; the feeder is sized on the design split (design.json evp pairs, 6/5/5: heaviest line 330 A x 1.25,
@@ -231,32 +522,83 @@ if evp:
                 fails.append(("EVP", "phase pairs", str(ex)[:200]))
     t.Commit()
 
-# spares from the circuit list, in the first empty slots
-spares = {}
+# spares from the circuit list (CALC-01): each in the first free slots that take its poles, then its poles and rating
+# set as designed and checked; a spare that cannot be placed is rolled back and counted in "failed"
+SPARES = {}
 for c in P["circuits"]:
     if c["kind"] == "spare":
-        spares[c["panel"]] = spares.get(c["panel"], 0) + 1
+        SPARES.setdefault(c["panel"], []).append(c)
+
+
+def add_spare(v, cell, used, c):
+    poles = int(c["poles"])
+    span = next(([n + 2 * k for k in range(poles)] for n in sorted(cell)
+                 if all(n + 2 * k in cell and n + 2 * k not in used for k in range(poles))), None)
+    if span is None:
+        raise Exception("no %d free slots" % poles)
+    sp = None
+    for r, col in cell[span[0]]:                       # the first cell of the slot that takes a spare
+        try:
+            v.AddSpare(r, col)
+        except Exception:
+            continue
+        d.Regenerate()
+        sp = v.GetCircuitByCell(r, col)
+        break
+    if sp is None:
+        raise Exception("no cell of slot %d takes a spare" % span[0])
+    if sp.PolesNumber != poles:
+        pp = sp.get_Parameter(BuiltInParameter.RBS_ELEC_NUMBER_OF_POLES)
+        if pp is None or pp.IsReadOnly:
+            pp = sp.LookupParameter("Number of Poles")
+        pp.Set(poles)
+    sp.get_Parameter(BuiltInParameter.RBS_ELEC_CIRCUIT_RATING_PARAM).Set(
+        UnitUtils.ConvertToInternalUnits(float(c["a"]), UnitTypeId.Amperes))
+    try:
+        sizes = FUSE_SW if c["panel"] in FUSED else BKR_FRAME
+        sp.get_Parameter(BuiltInParameter.RBS_ELEC_CIRCUIT_FRAME_PARAM).Set(
+            UnitUtils.ConvertToInternalUnits(float(next(f for f in sizes if f >= float(c["a"]))), UnitTypeId.Amperes))
+    except Exception:
+        pass                                           # the frame is not shown for spares
+    d.Regenerate()
+    if sp.PolesNumber != poles or sp.StartSlot != span[0]:
+        raise Exception("spare on slot %d with %d poles, design slot %d with %d poles"
+                        % (sp.StartSlot, sp.PolesNumber, span[0], poles))
+    used.update(span)
+    return span
+
+
 t = tx("spares")
 for v in FilteredElementCollector(d).OfClass(PanelScheduleView):
     if v.IsTemplate:
         continue
     name = v.Name.replace("PS - ", "")
-    n = 0 if PAIRS_ONLY else spares.get(name, 0)
-    if not n:
+    want = [] if PAIRS_ONLY else SPARES.get(name, [])
+    if not want:
         continue
-    body = v.GetTableData().GetSectionData(SectionType.Body)
-    added = 0
-    for r in range(body.NumberOfRows):
-        for col in range(body.NumberOfColumns):
-            if added >= n:
-                break
-            try:
-                if v.GetCircuitIdByCell(r, col) == ElementId.InvalidElementId and v.IsSpaceOrSpare is not None:
-                    v.AddSpare(r, col)
-                    added += 1
-            except Exception:
-                pass
-    LOG("spares", name, added, "of", n)
+    added = []
+    try:
+        pid_ = v.GetPanel()
+        mx = d.GetElement(pid_).get_Parameter(BuiltInParameter.RBS_ELEC_MAX_POLE_BREAKERS)
+        cell = slot_cells(v, mx.AsInteger() if mx is not None else 84)
+        used = set()
+        for s in FilteredElementCollector(d).OfClass(ElectricalSystem):
+            if s.BaseEquipment is not None and s.BaseEquipment.Id == pid_:
+                used.update(s.StartSlot + 2 * k for k in range(s.PolesNumber))
+    except Exception as ex:
+        fails.append((name, "spares", str(ex)[:200]))
+        continue
+    for c in want:
+        st = SubTransaction(d)
+        st.Start()
+        try:
+            added.append(add_spare(v, cell, used, c))
+            st.Commit()
+        except Exception as ex:
+            if st.HasStarted() and not st.HasEnded():
+                st.RollBack()
+            fails.append((name, "spare %dP %s A" % (int(c["poles"]), c["a"]), str(ex)[:200]))
+    LOG("spares", name, len(added), "of", len(want), "slots", added)
 t.Commit()
 d.Save()
 

@@ -15,6 +15,7 @@ from collections import Counter
 sys.path.insert(0, os.path.dirname(__file__))
 import design as D  # noqa: E402
 import nec  # noqa: E402
+import nycecc  # noqa: E402
 
 ROOT = D.ROOT
 DES = json.load(open(os.path.join(ROOT, "data", "design.json")))
@@ -760,9 +761,89 @@ def num_range(nums):
     return f"{nums[0]}-{nums[-1]}" if len(n) > 2 and n == list(range(n[0], n[-1] + 1)) else join(nums).upper()
 
 
+LEVEL_ORDER = ("Parking", "L1 - Block 35", "L1 - Block 37", "L1 - Block 43", "M1", "L2", "L3", "L4", "L5", "R2",
+               "Green Roof Hardscape")
+EXT_PLACE = {"park": "POCKET PARK 104", "canopy": "COVERED DINING 103", "roof": "GREEN ROOF R100",
+             "band": "BANDSTAND R101", "ent": "ENTRANCES"}
+
+
+def off_plan_luminaires():
+    """Luminaires that no lighting plan shows. b5_views.py shows a plan's own level only (the 'not on' filters) and
+    crops it, so a luminaire is on a plan when a lighting view has its level and its point is inside the crop."""
+    views = [v for v in VIEWS if v["kind"] == "ltg"]
+    lums = [e for e in PLACE["elements"] if e["cat"] == "luminaire"]
+    off = [e for e in lums if not any(v["level"] == e["level"] and v["crop"][0] <= e["x"] <= v["crop"][2]
+                                      and v["crop"][1] <= e["y"] <= v["crop"][3] for v in views)]
+    return views, lums, off
+
+
+def off_plan_text(off, views):
+    """'L2 27 (MEZZANINE DINING 200 H 11, ...); ...': the luminaires no plan shows, by level, room and type."""
+    rooms = {s["number"]: s["name"] for s in LT["spaces"]}
+    stair_name = {s["number"]: s["name"].split(" to ")[0] for s in LT["stairs"]}      # 'Stair', 'Cafe stair'
+    rank = {"ltg": 0, "trk": 1, "unit_ltg": 2, "stair": 3, "exit": 4, "ext": 5}
+    lv_of = {}
+    for e in off:
+        k = e["key"].split(":")
+        if k[0] == "stair":
+            place, one = "STAIR", "STAIR"
+        elif k[0] == "ltg":
+            place = one = f"{rooms.get(k[1], 'ROOM')} {k[1]}"
+        elif k[0] == "exit":
+            place, one = "EXIT SIGNS", "EXIT SIGN"
+        elif k[0] == "ext":
+            place = EXT_PLACE.get(k[1], "EXTERIOR")
+            one = "ENTRANCE" if k[1] == "ent" else place
+        elif k[0] == "trk":
+            place = one = f"TRACK {k[1]}"
+        else:
+            place = one = f"UNIT {k[1]}" if k[0] == "unit_ltg" else k[0]
+        sort = (rank.get(k[0], 9), k[1] if k[0] in ("ltg", "trk", "unit_ltg") else place)
+        rec = lv_of.setdefault(e["level"], {}).setdefault(sort, [place, one, Counter(), set()])
+        rec[2][e["type"].replace("Type ", "")] += 1
+        if k[0] == "stair":
+            rec[3].add(k[1])
+    out = []
+    for lvl in sorted(lv_of, key=lambda x: (LEVEL_ORDER.index(x) if x in LEVEL_ORDER else 99, x)):
+        items = []
+        for _, (place, one, cnt, ids) in sorted(lv_of[lvl].items()):
+            if place == "STAIR":
+                place = ("STAIRS " + join(sorted(ids)) if len(ids) > 1 else
+                         f"{stair_name.get(min(ids), 'Stair')} {min(ids)}")
+            elif sum(cnt.values()) == 1:
+                place = one
+            items.append(f"{place} " + ", ".join(f"{t} {n}" for t, n in sorted(cnt.items())))
+        label = lvl + (", OUTSIDE ITS PLAN VIEW" if any(v["level"] == lvl for v in views) else "")
+        out.append(f"{label}: {sum(sum(r[2].values()) for r in lv_of[lvl].values())} ({', '.join(items)})")
+    return sheet_case("; ".join(out))
+
+
+def track_text():
+    """The retail display track behind TRK on E-001: runs, heads and the current limiter on each run (LTG-01)."""
+    acc = [a for a in LT.get("accent", []) if a.get("runs")]
+    if not acc or not LTP["limiters"]:
+        return ""
+    per = []
+    for a in acc:
+        n = len(a["runs"])
+        s = "S" if n > 1 else ""
+        ft = " + ".join(f"{r['length_ft']:.1f}" for r in a["runs"])
+        lim = " + ".join(str(r["limiter_w"]) for r in a["runs"])
+        per.append(f"{a['number']}: {a['count']} HEADS, {n} RUN{s} ({ft} FT), LIMITER{s} {lim} W")
+    item1 = sum(max(a["watts"], nycecc.TRK_MIN_W_PER_FT * a["track_ft"]) for a in acc)
+    return (f"TYPE E HEADS MOUNT ON 120 V DISPLAY TRACK IN RETAIL {join([a['number'] for a in acc]).upper()}. FURNISH "
+            "AND INSTALL A PERMANENT CURRENT LIMITER ON EACH TRACK RUN, RATED AS LISTED: " + "; ".join(per)
+            + f". THE DISPLAY TRACK POWER ON E-001 (TRK) IS THE SUM OF THE LIMITER RATINGS, {LTP['trk_w']:,.0f} W "
+            f"(NYCECC EQ. 4-9, TRK ITEM 2). WITHOUT THE LIMITERS IT WOULD BE AT LEAST "
+            f"{nycecc.TRK_MIN_W_PER_FT:.0f} W PER FT OF TRACK, {item1:,.0f} W (ITEM 1). "
+            "SEE SPECIFICATION 26 51 00, 2.7.")
+
+
 def fixture_note():
-    """E-601: the fixture schedule counts modeled luminaires (QTY); name what the plans do not show (LTG-01)."""
-    shown = Counter(e["type"].replace("Type ", "") for e in PLACE["elements"] if e["cat"] == "luminaire")
+    """E-601 notes beside the fixture schedule. QTY counts every modeled luminaire: say how many the lighting plans
+    show and list the rest; the track and current limiters behind TRK; design luminaires not modeled (LTG-01)."""
+    views, lums, off = off_plan_luminaires()
+    modeled = Counter(e["type"].replace("Type ", "") for e in lums)
     design = Counter()
     for grp in ("spaces", "stairs", "accent", "units"):
         for s in LT.get(grp, []):
@@ -771,21 +852,79 @@ def fixture_note():
         design[i["type"]] += i["count"]
     short = []
     for t in sorted(design):
-        if design[t] > shown[t]:
+        if design[t] > modeled[t]:
             where = [f"{s['number']}: {s['count']}" for g in ("stairs", "accent") for s in LT.get(g, []) if s["type"] == t]
-            short.append(f"TYPE {t} {design[t] - shown[t]}" + (f" ({', '.join(where)})" if where else "")
-                         + (f", DESIGN TOTAL {design[t]}" if shown[t] else ""))
-    modeled = sorted({e["key"].split(":")[1] for e in PLACE["elements"] if e["key"].startswith("unit_ltg:")})
-    other = [u for u in DES["units"] if u["number"] not in modeled]
-    parts = []
-    if other and modeled:
-        lv = sorted({u["level"] for u in DES["units"] if u["number"] in modeled})
-        parts.append(f"TYPE L IS SHOWN IN UNITS {num_range(modeled)} ({', '.join(lv)}); THE OTHER {len(other)} DWELLING "
+            short.append(f"TYPE {t} {design[t] - modeled[t]}" + (f" ({', '.join(where)})" if where else "")
+                         + (f", DESIGN TOTAL {design[t]}" if modeled[t] else ""))
+    sheets = sorted({v["sheet"] for v in views})
+    qty = (f"QTY = ALL {len(lums)} LUMINAIRES IN THE MODEL. THE LIGHTING PLANS ({sheets[0]} TO {sheets[-1]}) SHOW "
+           f"{len(lums) - len(off)} OF THEM.")
+    if off:
+        qty += (f" THE OTHER {len(off)} ARE ON LEVELS OR IN AREAS WITHOUT A LIGHTING PLAN; LTG-01 LISTS THEM. "
+                f"BY LEVEL (ROOM, TYPE AND COUNT): {off_plan_text(off, views)}.")
+    parts = [qty]
+    units = sorted({e["key"].split(":")[1] for e in lums if e["key"].startswith("unit_ltg:")})
+    other = [u for u in DES["units"] if u["number"] not in units]
+    if other and units:
+        lv = sorted({u["level"] for u in DES["units"] if u["number"] in units})
+        parts.append(f"TYPE L IS SHOWN IN UNITS {num_range(units)} ({', '.join(lv)}); THE OTHER {len(other)} DWELLING "
                      "UNITS FOLLOW THE TYPICAL LAYOUTS IN LTG-01, THEIR LIGHTING CARRIED AS ALLOWANCE LOADS ON THE UNIT "
                      "PANEL SCHEDULES.")
+    trk = track_text()
+    if trk:
+        parts.append(trk)
     if short:
-        parts.append(f"NOT SHOWN ON THE PLANS, CARRIED AS ALLOWANCE LOADS (LTG-01): {'; '.join(short)}.")
-    return "LIGHTING FIXTURE SCHEDULE NOTE: QTY = LUMINAIRES SHOWN ON THE PLANS. " + " ".join(parts) if parts else ""
+        parts.append(f"IN THE DESIGN BUT NOT MODELED, CARRIED AS ALLOWANCE LOADS (LTG-01): {'; '.join(short)}.")
+    return "LIGHTING FIXTURE SCHEDULE NOTES\n" + "\n".join(f"{i}. {p}" for i, p in enumerate(parts, 1))
+
+
+def over_main():
+    """Panels whose Revit schedule total is above their main rating: [(panel, connected A, main A)]. The schedule
+    total is the connected load at 100 %, with a feeder carrying the connected load of the panel it feeds, as Revit
+    adds it. E-601 note 1 names these panels; calcs/qa_panels.py checks the list against the model totals."""
+    def conn(n):
+        return sum(sum(conn(e["name"]) for e in c["elems"] if e.get("src") == "panel")
+                   if c["kind"] == "feeder" and any(e.get("src") == "panel" for e in c["elems"]) else c["va"]
+                   for c in PNL[n]["circuits"])
+    out = []
+    for n, p in PNL.items():
+        amps = conn(n) / (208 * (math.sqrt(3) if p["phases"] == 3 else 1))
+        if amps > p["mains_a"]:
+            out.append((n, amps, p["mains_a"]))
+    return out
+
+
+def demand_a(n):
+    """CALC-01 demand current of a panel: its feeder, or the service for the panel the utility feeds."""
+    if n in FEED:
+        return FEED[n]["amps"]
+    return DES["service_a"] if PNL[n]["fed_from"] not in PNL else None
+
+
+def word_join(xs, word):
+    xs = [str(x) for x in xs]
+    return xs[0] if len(xs) < 2 else ", ".join(xs[:-1]) + f" {word} " + xs[-1]
+
+
+def over_main_text():
+    """E-601 note 1: the panels whose connected totals are above their mains, and their CALC-01 demand."""
+    lead = "THEIR TOTALS, INCLUDING TOTAL EST. DEMAND, ARE CONNECTED LOAD AT 100 % (NO DEMAND FACTORS IN THE MODEL)"
+    over = [o for o in over_main() if demand_a(o[0]) is not None]
+    if not over:
+        return lead + ". THE DEMAND LOADS ARE IN CALC-01."
+    units = [o for o in over if o[0].startswith("U-")]
+    rest = [o for o in over if not o[0].startswith("U-")]
+    all_units = bool(units) and len(units) == len(DES["units"])
+    names = [o[0] for o in rest] + ([f"ALL {len(units)} UNIT PANELS (U-xxx)"] if all_units else [o[0] for o in units])
+    dem = [f"{n} {demand_a(n):,.0f} A ON {m:,} A" for n, _, m in rest]
+    if units:
+        ua = [demand_a(n) for n, _, _ in units]
+        dem.append(f"UNIT PANELS {min(ua):.0f} TO {max(ua):.0f} A, EACH ON ITS "
+                   f"{word_join(sorted({m for _, _, m in units}), 'OR')} A MAIN")
+    ok = all(demand_a(n) <= m for n, _, m in over)
+    return (f"{lead}, SO THE TOTALS OF {word_join(names, 'AND')} ARE ABOVE THEIR MAIN RATINGS ON PAPER. "
+            + ("THEIR CALC-01 DEMAND IS WITHIN EACH MAIN AND IS ALSO GIVEN IN THEIR SCHEDULE NOTES: " if ok else
+               "THEIR CALC-01 DEMAND IS GIVEN IN THEIR SCHEDULE NOTES: ") + "; ".join(dem) + ".")
 CRIT = (f"DESIGN CRITERIA\n"
         f"1. UTILITY: CON EDISON 120/208 V, 3 PH, 4 W NETWORK. AVAILABLE FAULT CURRENT 200 kA SYM (CON EDISON EO-2080 "
         f"DESIGN VALUE; ACTUAL VALUE BY WRITTEN REQUEST AT FILING).\n"
@@ -899,11 +1038,12 @@ NOTES = {
                  "{NT}", str(len(DES["tenants"]))),
     # fixture schedule note beside the fixture schedule, left of the panel schedules (b5_sheets)
     "E-601": [(21.4, 7.4, "PANEL SCHEDULE NOTES\n1. PANEL SCHEDULES (E-601 TO E-610) ARE REVIT PANEL SCHEDULE VIEWS OF "
-               "THE MODEL CIRCUITS. THEIR TOTALS ARE CONNECTED LOAD AT 100 % (NO DEMAND FACTORS IN THE MODEL), SO THE MSB "
-               "AND MC-R TOTALS EXCEED THEIR RATINGS ON PAPER.\n2. SERVICE AND FEEDER SIZES USE THE DEMAND LOADS IN "
-               "CALC-01: NEC 220.84 FOR THE 21 DWELLING UNITS, 220.56 FOR THE RESTAURANT KITCHEN, 25 % OF THE LARGEST "
-               "MOTOR (430.24), EV CHARGING AT 125 % (625.42). SERVICE DEMAND {SVC}.\n3. UNIT PANELS U-xxx: 120/208 V "
-               "1-PHASE 3-WIRE FROM THE NETWORK SERVICE; APPLIANCE LOADS PER UNIT ON THEIR OWN SCHEDULES.".replace(
+               "THE MODEL CIRCUITS. {OVER}\n2. SERVICE AND FEEDER SIZES USE THE DEMAND LOADS IN CALC-01: NEC 220.82 "
+               "FOR EACH DWELLING UNIT FEEDER, 220.84 FOR THE {NDU} UNITS ON MC-R AND IN THE SERVICE, 220.56 FOR THE "
+               "RESTAURANT KITCHEN, 25 % OF THE LARGEST MOTOR (430.24), EV CHARGING AT 125 % (625.42). SERVICE DEMAND "
+               "{SVC}.\n3. UNIT PANELS U-xxx: 120/208 V 1-PHASE 3-WIRE FROM THE NETWORK SERVICE; APPLIANCE LOADS PER "
+               "UNIT ON THEIR OWN SCHEDULES.".replace("{OVER}", over_main_text()).replace(
+                   "{NDU}", str(DES["n_du"])).replace(
                    "{SVC}", f"{D.SERVICE_VA / 1000:.0f} KVA, {D.SERVICE_A:,.0f} A ON THE {D.SVC_OCPD:,} A MAIN"),
                "3/32", 13.6)] + [(12.5, 28.2, n, "3/32", 7.8) for n in [fixture_note()] if n],
     "E-701": "GROUNDING NOTES\n1. ONE GROUNDING ELECTRODE SYSTEM FOR THE BUILDING (250.50, 250.58). NO SEPARATELY DERIVED "

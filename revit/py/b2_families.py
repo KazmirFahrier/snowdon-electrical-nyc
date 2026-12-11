@@ -65,7 +65,10 @@ SHARED = [("SNW_Lumens", SpecTypeId.Number, "Initial luminaire lumens (absolute 
           ("SNW_Mounting", SpecTypeId.String.Text, "Mounting"),
           ("SNW_PhotometricFile", SpecTypeId.String.Text, "LM-63 file name"),
           ("SNW_Emergency", SpecTypeId.Boolean.YesNo, "On the central lighting inverter (UL 924)"),
-          ("SNW_DeviceNote", SpecTypeId.String.Text, "Device note / code basis")]
+          ("SNW_LumensText", SpecTypeId.String.Text, "Lumens as scheduled (N/A for the exit sign)"),
+          ("SNW_EfficacyText", SpecTypeId.String.Text, "Efficacy as scheduled, lm/W (N/A for the exit sign)"),
+          ("SNW_CCTText", SpecTypeId.String.Text, "CCT as scheduled, K (N/A for the exit sign)"),
+          ("SNW_DeviceNote", SpecTypeId.String.Text, "Device note / code basis")]      # DeviceNote stays last
 SDEF = {}
 for name, spec, desc in SHARED:
     dfn = GRP.Definitions.get_Item(name)
@@ -237,7 +240,7 @@ if want("SNW Luminaire"):
     pLoad = fm.AddParameter("SNW Apparent Load", GroupTypeId.ElectricalLoads, SpecTypeId.ApparentPower, False)
     pVolt = fm.AddParameter("SNW Voltage", GroupTypeId.ElectricalLoads, SpecTypeId.ElectricalPotential, False)
     sp = {}
-    for name, spec, desc in SHARED[:7]:
+    for name, spec, desc in SHARED[:-1]:         # all but SNW_DeviceNote
         sp[name] = fm.AddParameter(SDEF[name], GroupTypeId.LightPhotometrics if name != "SNW_Emergency"
                                    else GroupTypeId.ElectricalLighting, name == "SNW_Emergency")
     fm.Set(pL, 4.0)
@@ -298,7 +301,9 @@ if want("SNW Luminaire"):
         _p = fm.AddParameter("Show Round " + _tag, GroupTypeId.Visibility, SpecTypeId.Boolean.YesNo, False)
         fm.AssociateElementParameterToFamilyParameter(_c.get_Parameter(BuiltInParameter.IS_VISIBLE_PARAM), _p)
         rnd[_tag] = _p
-    add_connector(fd, ext, 1, 120, load_param=pLoad, volt_param=pVolt, lc_name="Lighting", pf=0.9)
+    # the connector's apparent load is input watts / 0.9 (the CALC-01 basis); its power factor stays 1.0 so the panel
+    # schedule totals are plain sums of the circuit loads, as in CALC-01 (at 0.9 Revit adds them as phasors)
+    add_connector(fd, ext, 1, 120, load_param=pLoad, volt_param=pVolt, lc_name="Lighting", pf=1.0)
     fm.SetFormula(sp["SNW_Efficacy"], "if(SNW_InputWatts > 0, round(SNW_Lumens / SNW_InputWatts * 10) / 10, 0)")
     t.Commit()
     # types
@@ -322,6 +327,12 @@ if want("SNW Luminaire"):
         fm.Set(sp["SNW_CCT"], float(L["cct"]))
         fm.Set(sp["SNW_Mounting"], L["mount"])
         fm.Set(sp["SNW_PhotometricFile"], L["ies"] or "none (exit sign)")
+        # E-601 schedules these text copies: N/A where the value is zero (exit sign); efficacy rounded half up to
+        # 0.1 lm/W like the SNW_Efficacy formula, without a trailing .0
+        eff = "%.1f" % (math.floor(float(L["lm"]) / float(L["w"]) * 10.0 + 0.5) / 10.0) if L["lm"] and L["w"] else ""
+        fm.Set(sp["SNW_LumensText"], "%d" % L["lm"] if L["lm"] else "N/A")
+        fm.Set(sp["SNW_EfficacyText"], (eff[:-2] if eff.endswith(".0") else eff) or "N/A")
+        fm.Set(sp["SNW_CCTText"], "%d" % L["cct"] if L["cct"] else "N/A")
         if tm is not None:
             fm.Set(tm, L["tag"])
         if ds is not None:
