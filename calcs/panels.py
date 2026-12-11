@@ -72,8 +72,8 @@ f = FEED["RP-H"]
 add_panel("RP-H", "panelboard", 3, f["ocpd"], 100, "HDP", "R2", (50.0, 10.0), aic=aic("RP-H"),
           note="roof panel, common-area heat pumps")
 em_xy = D.ROOMS[D.EM_ROOM]["pt"][:2]
-# east wall of utility 107: the north wall carries the domestic water piping and ducts (COORD-01)
-ELI_XY, LPEM_XY = (8.0, 32.0), (8.0, 26.8)
+# east wall of utility 107 (design.py: the LP-EM feeder is routed between these points)
+ELI_XY, LPEM_XY = D.ELI_XY, D.LPEM_XY
 # input: a non-automatic switch at the inverter; the input overcurrent device is the 30 A Class J fuse in HDP
 add_panel("ELI-1", "inverter", 3, FEED["ELI-1"]["ocpd"], 30, "HDP", "L1 - Block 37", ELI_XY,
           aic=aic("ELI-1"), note="central lighting inverter, UL 924, 6 kVA, 90 min (BC 2702, NEC 700.12(C)); "
@@ -120,14 +120,13 @@ for name, idx_kind in (("EL-1", "P02"), ("EL-2", "P03")):
     ckt("HDP", f"Elevator {name[-1]} hydraulic pump, 30 hp, via fused disconnect", 88 * 208 * math.sqrt(3), 3,
         f["ocpd"], "motor", [dict(src="dev", i=i)],
         note=f"{f['size']} Cu, 430.22; {f['ocpd']} A Class J time-delay (430.52); 620.51; 620.62 selective")
-# inverter output feeder in room 107: #10 Cu on the 30 A Class J output fuse (240.4(D)); its route length feeds the
-# LP-EM voltage-drop check in CALC-01 (Branch VD)
-ckt("ELI-1", "Emergency lighting panel LP-EM (inverter output)", D.ELI_KVA * 1000, 3, 30, "feeder",
+# inverter output feeder in room 107, the LP-EM feeder of design.py (E-502, CALC-01 Feeders): #10 Cu on the 30 A
+# Class J output fuse (240.4(D)); its route length feeds the LP-EM voltage-drop check in CALC-01 (Branch VD)
+f = FEED["LP-EM"]
+ckt("ELI-1", "Emergency lighting panel LP-EM (inverter output)", f["load_va"], 3, f["ocpd"], "feeder",
     [dict(src="panel", name="LP-EM")],
-    note="#10 Cu; 30 A Class J output fuse; 2:1 over the LP-EM 15 A Class J (700.32)")
-z_em = D.LEVEL_ELEV["L1 - Block 37"]
-PANELS["ELI-1"]["circuits"][-1].update(
-    wire="10", run_ft=round(D.route_len(ELI_XY, z_em, LPEM_XY, z_em, via_riser=False)))
+    note=f"#{f['size']} Cu; {f['ocpd']} A Class J output fuse; 2:1 over the LP-EM 15 A Class J (700.32)")
+PANELS["ELI-1"]["circuits"][-1].update(wire=f["size"], run_ft=f["length"])
 
 # ------------------------------------------------------------------------------------------------
 # Lighting circuits from the modeled luminaires

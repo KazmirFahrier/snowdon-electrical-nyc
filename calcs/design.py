@@ -171,6 +171,9 @@ def unit_branch_circuits(u):
 # ----------------------------------------------------------------------------------------------
 MAIN_ROOM = "P05"                     # Utility room at the parking level: service, meters, house panels
 EM_ROOM = "107"                       # L1 utility room: central lighting inverter and emergency panel
+# ELI-1 and LP-EM on the east wall of utility 107 (the north wall carries the domestic water piping and ducts,
+# COORD-01). panels.py places them here; the LP-EM feeder below is routed between them.
+ELI_XY, LPEM_XY = (8.0, 32.0), (8.0, 26.8)
 RISER_XY = (53.0, 4.0)                # electrical riser closet stacked at the east end of the corridors
 MSB_XY = (60.0, -26.5)                # main switchboard along the south wall of P05
 CEIL_DROP = 15.0                      # ft added for drops and terminations
@@ -508,7 +511,9 @@ def size_service():
 
 def feeder(name, load_va, ocpd, length, three_phase=True, i_up=None, up_name="", minimum="8",
            neutral=True, branch_vd=BRANCH_VD, upstream_vd=0.0, egc_ocpd=None, sets=1, note="", vd_amps=None,
-           min_size=None, load_a=None):
+           min_size=None, load_a=None, upstream_raw=None):
+    """upstream_vd: the source's printed (rounded) total, used to size the conductors. upstream_raw: the source's
+    unrounded total, used only for the printed total (E-502 CUM VD), so it matches CALC-01 Feeders column Q."""
     amps = load_va / (SQ3 * V) if three_phase else load_va / V
     if vd_amps:
         amps = vd_amps
@@ -542,10 +547,13 @@ def feeder(name, load_va, ocpd, length, three_phase=True, i_up=None, up_name="",
         if not three_phase:
             # line-to-line fault on a 1-phase 3-wire feeder from a 3-phase source: start at 0.87 x 3-ph
             f_isc, f = nec.ptp_fault(i_up * 0.866, length, size, V, False, sets)
+    # printed total: this drop added to the unrounded upstream total, then rounded once, as CALC-01 does (Feeders,
+    # column Q). The sizing check above keeps the rounded upstream total, so no conductor size changes.
+    tot = (upstream_vd if upstream_raw is None else upstream_raw) + vd
     return dict(name=name, from_=up_name, load_va=round(load_va), amps=round(amps, 1), load_a=round(load_a, 1),
                 ocpd=ocpd, sets=sets,
                 size=size, base_size=base, egc=egc, neutral=neutral, conduit=conduit, fill_in2=round(area, 3),
-                length=round(length), vd_pct=round(vd, 2), vd_total_feeder=round(upstream_vd + vd, 2),
+                length=round(length), vd_pct=round(vd, 2), vd_total_feeder=round(tot, 2), vd_total_raw=tot,
                 isc_a=round(f_isc) if f_isc else None, phase="3" if three_phase else "1", note=note)
 
 
@@ -573,13 +581,14 @@ FEEDERS.append(feeder("MC-R", mcr_load, mcr_ocpd, 20, i_up=MSB_ISC, up_name="MSB
                       sets=mcr_sets, upstream_vd=SVC_VD,
                       note="220.84 demand of all units; meter center bus in P05"))
 MCR_ISC = FEEDERS[-1]["isc_a"]
-mcr_vd = FEEDERS[-1]["vd_total_feeder"]
+mcr_vd, mcr_raw = FEEDERS[-1]["vd_total_feeder"], FEEDERS[-1]["vd_total_raw"]
 
 for u in UNITS:
     z = level_z(u["level"])
     L = route_len((63.0, -20.0), GARAGE_Z, u["panel_xy"], z)
     f = feeder(u["panel"], u["demand_va"], u["feeder_ocpd"], L, three_phase=False, i_up=MCR_ISC, up_name="MC-R",
-               minimum="3", upstream_vd=mcr_vd, note=f"unit {u['number']}, 120/208 V 1-ph 3-wire from 2 phases")
+               minimum="3", upstream_vd=mcr_vd, upstream_raw=mcr_raw,
+               note=f"unit {u['number']}, 120/208 V 1-ph 3-wire from 2 phases")
     FEEDERS.append(f)
     u["feeder"] = f["name"]
 
@@ -590,12 +599,12 @@ FEEDERS.append(feeder("MC-C", mcc_load, mcc_ocpd, 20, i_up=MSB_ISC, up_name="MSB
                       sets=1 if mcc_ocpd <= 400 else math.ceil(mcc_ocpd / 380), upstream_vd=SVC_VD,
                       note="tenant meter center in P05"))
 MCC_ISC = FEEDERS[-1]["isc_a"]
-mcc_vd = FEEDERS[-1]["vd_total_feeder"]
+mcc_vd, mcc_raw = FEEDERS[-1]["vd_total_feeder"], FEEDERS[-1]["vd_total_raw"]
 for t in TENANT:
     z = level_z(t["level"])
     L = route_len((65.0, -20.0), GARAGE_Z, t["panel_xy"], z)
     FEEDERS.append(feeder(t["panel"], t["demand_va"], t["feeder_ocpd"], L, i_up=MCC_ISC, up_name="MC-C",
-                          minimum="4", upstream_vd=mcc_vd, note=f"{t['use']} tenant"))
+                          minimum="4", upstream_vd=mcc_vd, upstream_raw=mcc_raw, note=f"{t['use']} tenant"))
 
 # House distribution panel HDP (house CT meter in the MSB): the house demand less the fire alarm, which is tapped
 # ahead of the main and stays in the service total
@@ -605,7 +614,7 @@ FEEDERS.append(feeder("HDP", hdp_load, hdp_ocpd, 15, i_up=MSB_ISC, up_name="MSB"
                       sets=1 if hdp_ocpd <= 400 else math.ceil(hdp_ocpd / 380), upstream_vd=SVC_VD,
                       note="house distribution panel, CT-metered house service (house demand less the FA tap)"))
 HDP_ISC = FEEDERS[-1]["isc_a"]
-hdp_vd = FEEDERS[-1]["vd_total_feeder"]
+hdp_vd, hdp_raw = FEEDERS[-1]["vd_total_feeder"], FEEDERS[-1]["vd_total_raw"]
 
 # house sub-feeders
 ev_va = (N_EVSE + N_EV_CAPABLE) * EVSE_VA
@@ -652,8 +661,9 @@ for name, va, xy, z, note in SUBS:
     if name.startswith("EL-"):
         # 430.22 conductors at 125 % FLA (110 A). HDP is fusible: Table 430.52 time-delay fuse 175 % x 88 A = 154 A,
         # next standard size 175 A (430.52(C)(1) Exception 1), Class J
-        f = feeder(name, 88 * V * SQ3, ELEV_FUSE, L, i_up=HDP_ISC, up_name="HDP", upstream_vd=hdp_vd, note=note,
-                   min_size=nec.wire_for_ampacity(88 * 1.25, "3"), neutral=False, vd_amps=88.0)
+        f = feeder(name, 88 * V * SQ3, ELEV_FUSE, L, i_up=HDP_ISC, up_name="HDP", upstream_vd=hdp_vd,
+                   upstream_raw=hdp_raw, note=note, min_size=nec.wire_for_ampacity(88 * 1.25, "3"), neutral=False,
+                   vd_amps=88.0)
         f["note"] = (note + f"; conductors 430.22 (125 % x 88 A = 110 A), {ELEV_FUSE} A Class J time-delay fuses "
                      "(Table 430.52, 175 % FLA, next size up)")
         FEEDERS.append(f)
@@ -661,18 +671,37 @@ for name, va, xy, z, note in SUBS:
     if name == "EVP":
         ocpd = nec.std_ocpd_at_least(EVP_LOAD_A)
         FEEDERS.append(feeder(name, va, ocpd, L, i_up=HDP_ISC, up_name="HDP", minimum="6", upstream_vd=hdp_vd,
+                              upstream_raw=hdp_raw,
                               note=note + f"; heaviest line {EVP_LINE_A:.0f} A x 1.25 = {EVP_LOAD_A:.0f} A "
                               f"({EV_PAIRS[0]}/{EV_PAIRS[1]}/{EV_PAIRS[2]} two-pole circuits on A-B/B-C/C-A)",
                               load_a=EVP_LOAD_A, vd_amps=EVP_LINE_A))
         continue
     ocpd = nec.std_ocpd_at_least(va / (SQ3 * V))
     FEEDERS.append(feeder(name, va, max(ocpd, 30), L, i_up=HDP_ISC, up_name="HDP", minimum="6",
-                          upstream_vd=hdp_vd, note=note))
+                          upstream_vd=hdp_vd, upstream_raw=hdp_raw, note=note))
 
-# Fire alarm tap ahead of the main: 30 A fused switch, 2-pole at 208 V (a service disconnecting means)
+# ELI-1 output feeder to LP-EM, both in utility 107. It runs from the inverter, an emergency source, to the LP-EM
+# branch fuses, so it is a feeder. Its load is the inverter's full output, the most the inverter can deliver. Its
+# voltage drop and fault current are taken through the inverter in bypass, from the ELI-1 input feeder: the worst
+# case.
+ELI_OUT_A = 30         # ELI-1 output fuse, Class J: 2:1 over the 15 A Class J LP-EM branch fuses (700.32)
+_eli = next(f for f in FEEDERS if f["name"] == "ELI-1")
+_z_em = LEVEL_ELEV["L1 - Block 37"]
+FEEDERS.append(feeder("LP-EM", ELI_KVA * 1000, ELI_OUT_A, route_len(ELI_XY, _z_em, LPEM_XY, _z_em, via_riser=False),
+                      i_up=_eli["isc_a"], up_name="ELI-1", minimum="10", upstream_vd=_eli["vd_total_feeder"],
+                      upstream_raw=_eli["vd_total_raw"],
+                      # CALC-01 Feeders prints each note on one line, and the longest note sets the page scale. Keep
+                      # this one no longer than the EL-1 and EL-2 notes. The 2:1 fuse ratio is on the Coordination
+                      # sheet.
+                      note=f"emergency lighting panel on the ELI-1 output (700.10); full {ELI_KVA:.0f} kVA inverter "
+                           f"output; {ELI_OUT_A} A Class J output fuse (700.32); VD and fault current via the bypass"))
+
+# Fire alarm tap ahead of the main: 30 A fused switch, 2-pole at 208 V (a service disconnecting means). It is tapped
+# at the CT cabinet, at the end of the service conductors (E-501), so its drop starts at the service drop, and its
+# fault current at the MSB value.
 FA_DISC_A = 30
 FEEDERS.append(feeder("FACP", 1200 * 1.25, FA_DISC_A, 160, three_phase=False, i_up=MSB_ISC,
-                      up_name="Service (line side)", minimum="10", neutral=True, upstream_vd=0.0,
+                      up_name="Service (line side)", minimum="10", neutral=True, upstream_vd=SVC_VD,
                       note="Con Ed fire-alarm meter and fused disconnect ahead of the main switch (230.82(5)); "
                            "FACP in the residential lobby 106"))
 
