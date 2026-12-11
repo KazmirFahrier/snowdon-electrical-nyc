@@ -1,0 +1,2525 @@
+{
+ "fire_alarm": [
+  {
+   "kind": "FACP",
+   "level": "L1 - Block 37",
+   "x": -2.78,
+   "y": -20.92,
+   "note": "fire alarm control panel, central-station reporting (907.2.9)",
+   "z": null
+  },
+  {
+   "kind": "ANN",
+   "level": "L1 - Block 37",
+   "x": -2.78,
+   "y": -24.92,
+   "note": "remote annunciator at the lobby entrance",
+   "z": null
+  },
+  {
+   "kind": "SD",
+   "level": "Parking",
+   "x": 60.21,
+   "y": -20.67,
+   "note": "smoke detector, electrical/meter room (907.2.9 item 1/3)",
+   "z": null
+  },
+  {
+   "kind": "SD",
+   "level": "Parking",
+   "x": -95.49,
+   "y": 36.74,
+   "note": "smoke detector, elevator 1 machine room (907.2.9 item 1/3)",
+   "z": null
+  },
+  {
+   "kind": "HD",
+   "level": "Parking",
+   "x": -92.99,
+   "y": 36.74,
+   "note": "heat detector, machine room (sprinklered), ASME A17.1 2.8.3",
+   "z": null
+  },
+  {
+   "kind": "SD",
+   "level": "Parking",
+   "x": -0.34,
+   "y": 31.09,
+   "note": "smoke detector, elevator 2 machine room (907.2.9 item 1/3)",
+   "z": null
+  },
+  {
+   "kind": "HD",
+   "level": "Parking",
+   "x": 2.16,
+   "y": 31.09,
+   "note": "heat detector, machine room (sprinklered), ASME A17.1 2.8.3",
+   "z": null
+  },
+  {
+   "kind": "SD",
+   "level": "L1 - Block 37",
+   "x": -8.53,
+   "y": 30.98,
+   "note": "smoke detector, L1 utility room: central inverter (907.2.9 item 1/3)",
+   "z": null
+  },
+  {
+   "kind": "SD",
+   "level": "L2",
+   "x": 53.0,
+   "y": 6.0,
+   "note": "smoke detector, electrical riser closet (907.2.9 item 1)",
+   "z": null
+  },
+  {
+   "kind": "SD",
+   "level": "L3",
+   "x": 53.0,
+   "y": 6.0,
+   "note": "smoke detector, electrical riser closet (907.2.9 item 1)",
+   "z": null
+  },
+  {
+   "kind": "SD",
+   "level": "L4",
+   "x": 53.0,
+   "y": 6.0,
+   "note": "smoke detector, electrical riser closet (907.2.9 item 1)",
+   "z": null
+  },
+  {
+   "kind": "SD",
+   "level": "L5",
+   "x": 53.0,
+   "y": 6.0,
+   "note": "smoke detector, electrical riser closet (907.2.9 item 1)",
+   "z": null
+  },
+  {
+   "kind": "SD",
+   "level": "Parking",
+   "x": -95.46,
+   "y": 30.62,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "z": -16.9167
+  },
+  {
+   "kind": "SD",
+   "level": "L3",
+   "x": -95.46,
+   "y": 30.62,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "z": 18.8333
+  },
+  {
+   "kind": "SD",
+   "level": "L4",
+   "x": -95.46,
+   "y": 30.62,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "z": 32.1667
+  },
+  {
+   "kind": "SD",
+   "level": "L5",
+   "x": -95.46,
+   "y": 30.62,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "z": 45.5
+  },
+  {
+   "kind": "SD",
+   "level": "Parking",
+   "x": -95.46,
+   "y": 30.62,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "z": -5.9167
+  },
+  {
+   "kind": "SD",
+   "level": "L5",
+   "x": -95.46,
+   "y": 30.62,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "z": 59.6667
+  },
+  {
+   "kind": "SD",
+   "level": "Parking",
+   "x": -1.08,
+   "y": 23.96,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "z": -16.9167
+  },
+  {
+   "kind": "SD",
+   "level": "L3",
+   "x": -1.08,
+   "y": 24.29,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "z": 18.8333
+  },
+  {
+   "kind": "SD",
+   "level": "L4",
+   "x": -1.08,
+   "y": 24.29,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "z": 32.1667
+  },
+  {
+   "kind": "SD",
+   "level": "L5",
+   "x": -1.08,
+   "y": 24.29,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "z": 45.5
+  },
+  {
+   "kind": "SD",
+   "level": "L2",
+   "x": -1.08,
+   "y": 24.29,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "z": 8.0833
+  },
+  {
+   "kind": "SD",
+   "level": "L5",
+   "x": -1.08,
+   "y": 24.29,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "z": 59.6667
+  },
+  {
+   "kind": "SD",
+   "level": "L1 - Block 37",
+   "x": -0.92,
+   "y": 24.29,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "z": -3.4583
+  },
+  {
+   "kind": "SD",
+   "level": "L1 - Block 37",
+   "x": -95.46,
+   "y": 30.62,
+   "note": "smoke detector, elevator lobby, recall (907.2.9 item 3)",
+   "z": 5.5
+  },
+  {
+   "kind": "WF",
+   "level": "Parking",
+   "x": 44.33,
+   "y": -0.37,
+   "note": "waterflow switch, floor control valve (903.4)",
+   "z": null
+  },
+  {
+   "kind": "TS",
+   "level": "Parking",
+   "x": 44.33,
+   "y": 1.63,
+   "note": "valve tamper switch (903.4)",
+   "z": null
+  },
+  {
+   "kind": "WF",
+   "level": "L1 - Block 37",
+   "x": 44.33,
+   "y": -0.37,
+   "note": "waterflow switch, floor control valve (903.4)",
+   "z": null
+  },
+  {
+   "kind": "TS",
+   "level": "L1 - Block 37",
+   "x": 44.33,
+   "y": 1.63,
+   "note": "valve tamper switch (903.4)",
+   "z": null
+  },
+  {
+   "kind": "WF",
+   "level": "L2",
+   "x": 44.33,
+   "y": -0.37,
+   "note": "waterflow switch, floor control valve (903.4)",
+   "z": null
+  },
+  {
+   "kind": "TS",
+   "level": "L2",
+   "x": 44.33,
+   "y": 1.63,
+   "note": "valve tamper switch (903.4)",
+   "z": null
+  },
+  {
+   "kind": "WF",
+   "level": "L3",
+   "x": 44.33,
+   "y": -0.37,
+   "note": "waterflow switch, floor control valve (903.4)",
+   "z": null
+  },
+  {
+   "kind": "TS",
+   "level": "L3",
+   "x": 44.33,
+   "y": 1.63,
+   "note": "valve tamper switch (903.4)",
+   "z": null
+  },
+  {
+   "kind": "WF",
+   "level": "L4",
+   "x": 44.33,
+   "y": -0.37,
+   "note": "waterflow switch, floor control valve (903.4)",
+   "z": null
+  },
+  {
+   "kind": "TS",
+   "level": "L4",
+   "x": 44.33,
+   "y": 1.63,
+   "note": "valve tamper switch (903.4)",
+   "z": null
+  },
+  {
+   "kind": "WF",
+   "level": "L5",
+   "x": 44.33,
+   "y": -0.37,
+   "note": "waterflow switch, floor control valve (903.4)",
+   "z": null
+  },
+  {
+   "kind": "TS",
+   "level": "L5",
+   "x": 44.33,
+   "y": 1.63,
+   "note": "valve tamper switch (903.4)",
+   "z": null
+  },
+  {
+   "kind": "BELL",
+   "level": "L1 - Block 43",
+   "x": 66.0,
+   "y": -30.0,
+   "note": "exterior waterflow alarm at the FDC (903.4.2)",
+   "z": null
+  },
+  {
+   "kind": "DD",
+   "level": "R2",
+   "x": 50.0,
+   "y": 14.0,
+   "note": "duct smoke detector, corridor make-up air unit > 2,000 cfm (MC 606.2.1)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L2",
+   "x": -38.06,
+   "y": -18.75,
+   "note": "smoke/CO alarm, unit 202 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L2",
+   "x": -31.32,
+   "y": 33.57,
+   "note": "smoke/CO alarm, unit 203 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L2",
+   "x": -8.15,
+   "y": 33.96,
+   "note": "smoke/CO alarm, unit 204 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L2",
+   "x": -4.15,
+   "y": 37.96,
+   "note": "smoke/CO alarm at the loft, unit 204 (907.2.11.1 item 3)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L2",
+   "x": 22.95,
+   "y": 33.96,
+   "note": "smoke/CO alarm, unit 205 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L3",
+   "x": -34.57,
+   "y": -19.19,
+   "note": "smoke/CO alarm, unit 303 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L3",
+   "x": -34.52,
+   "y": 34.1,
+   "note": "smoke/CO alarm, unit 304 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L3",
+   "x": 21.22,
+   "y": -19.91,
+   "note": "smoke/CO alarm, unit 306 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L3",
+   "x": 21.29,
+   "y": 34.1,
+   "note": "smoke/CO alarm, unit 307 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L3",
+   "x": 59.95,
+   "y": -13.67,
+   "note": "smoke/CO alarm, unit 308 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L3",
+   "x": 53.65,
+   "y": 34.1,
+   "note": "smoke/CO alarm, unit 309 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L4",
+   "x": -34.57,
+   "y": -19.19,
+   "note": "smoke/CO alarm, unit 403 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L4",
+   "x": -34.52,
+   "y": 34.1,
+   "note": "smoke/CO alarm, unit 404 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L4",
+   "x": -8.1,
+   "y": -19.75,
+   "note": "smoke/CO alarm, unit 405 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L4",
+   "x": -4.1,
+   "y": -15.75,
+   "note": "smoke/CO alarm at the loft, unit 405 (907.2.11.1 item 3)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L4",
+   "x": -8.02,
+   "y": 33.66,
+   "note": "smoke/CO alarm, unit 406 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L4",
+   "x": -4.02,
+   "y": 37.66,
+   "note": "smoke/CO alarm at the loft, unit 406 (907.2.11.1 item 3)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L4",
+   "x": 21.41,
+   "y": -20.17,
+   "note": "smoke/CO alarm, unit 407 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L4",
+   "x": 21.29,
+   "y": 34.1,
+   "note": "smoke/CO alarm, unit 408 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L4",
+   "x": 59.96,
+   "y": -19.42,
+   "note": "smoke/CO alarm, unit 409 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L4",
+   "x": 53.65,
+   "y": 34.1,
+   "note": "smoke/CO alarm, unit 410 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L5",
+   "x": -31.43,
+   "y": 33.66,
+   "note": "smoke/CO alarm, unit 504 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L5",
+   "x": 21.82,
+   "y": 33.66,
+   "note": "smoke/CO alarm, unit 506 (907.2.11, 908.7)",
+   "z": null
+  },
+  {
+   "kind": "SCO",
+   "level": "L5",
+   "x": 51.78,
+   "y": 33.66,
+   "note": "smoke/CO alarm, unit 507 (907.2.11, 908.7)",
+   "z": null
+  }
+ ],
+ "power": [
+  {
+   "kind": "EVSE",
+   "level": "Parking",
+   "x": 29.83,
+   "y": -22.04,
+   "circuit": "EVP",
+   "note": "Level 2 EVSE 32 A (40 A 2-pole circuit), space P10",
+   "room": "P01"
+  },
+  {
+   "kind": "EVSE",
+   "level": "Parking",
+   "x": 18.33,
+   "y": -22.04,
+   "circuit": "EVP",
+   "note": "Level 2 EVSE 32 A (40 A 2-pole circuit), space P09",
+   "room": "P01"
+  },
+  {
+   "kind": "EVSE",
+   "level": "Parking",
+   "x": 9.33,
+   "y": -22.04,
+   "circuit": "EVP",
+   "note": "Level 2 EVSE 32 A (40 A 2-pole circuit), space P08",
+   "room": "P01"
+  },
+  {
+   "kind": "EVSE",
+   "level": "Parking",
+   "x": -2.0,
+   "y": -22.04,
+   "circuit": "EVP",
+   "note": "Level 2 EVSE 32 A (40 A 2-pole circuit), space P07",
+   "room": "P01"
+  },
+  {
+   "kind": "EVCAP",
+   "level": "Parking",
+   "x": -11.0,
+   "y": -22.04,
+   "circuit": "EVP",
+   "note": "EV-capable: 40 A circuit capacity, raceway and junction box, space P06",
+   "room": "P01"
+  },
+  {
+   "kind": "EVCAP",
+   "level": "Parking",
+   "x": 29.83,
+   "y": 35.46,
+   "circuit": "EVP",
+   "note": "EV-capable: 40 A circuit capacity, raceway and junction box, space P11",
+   "room": "P01"
+  },
+  {
+   "kind": "EVCAP",
+   "level": "Parking",
+   "x": -25.83,
+   "y": -22.04,
+   "circuit": "EVP",
+   "note": "EV-capable: 40 A circuit capacity, raceway and junction box, space P05",
+   "room": "P01"
+  },
+  {
+   "kind": "EVCAP",
+   "level": "Parking",
+   "x": 18.17,
+   "y": 35.46,
+   "circuit": "EVP",
+   "note": "EV-capable: 40 A circuit capacity, raceway and junction box, space P12",
+   "room": "P01"
+  },
+  {
+   "kind": "EVCAP",
+   "level": "Parking",
+   "x": 9.17,
+   "y": 35.46,
+   "circuit": "EVP",
+   "note": "EV-capable: 40 A circuit capacity, raceway and junction box, space P13",
+   "room": "P01"
+  },
+  {
+   "kind": "EVCAP",
+   "level": "Parking",
+   "x": -34.83,
+   "y": -22.04,
+   "circuit": "EVP",
+   "note": "EV-capable: 40 A circuit capacity, raceway and junction box, space P04",
+   "room": "P01"
+  },
+  {
+   "kind": "EVCAP",
+   "level": "Parking",
+   "x": -43.83,
+   "y": -22.04,
+   "circuit": "EVP",
+   "note": "EV-capable: 40 A circuit capacity, raceway and junction box, space P03",
+   "room": "P01"
+  },
+  {
+   "kind": "EVCAP",
+   "level": "Parking",
+   "x": -12.65,
+   "y": 35.46,
+   "circuit": "EVP",
+   "note": "EV-capable: 40 A circuit capacity, raceway and junction box, space P14",
+   "room": "P01"
+  },
+  {
+   "kind": "EVCAP",
+   "level": "Parking",
+   "x": -25.83,
+   "y": 35.46,
+   "circuit": "EVP",
+   "note": "EV-capable: 40 A circuit capacity, raceway and junction box, space P15",
+   "room": "P01"
+  },
+  {
+   "kind": "EVCAP",
+   "level": "Parking",
+   "x": -34.83,
+   "y": 35.46,
+   "circuit": "EVP",
+   "note": "EV-capable: 40 A circuit capacity, raceway and junction box, space P16",
+   "room": "P01"
+  },
+  {
+   "kind": "EVCAP",
+   "level": "Parking",
+   "x": -55.17,
+   "y": -22.04,
+   "circuit": "EVP",
+   "note": "EV-capable: 40 A circuit capacity, raceway and junction box, space P02",
+   "room": "P01"
+  },
+  {
+   "kind": "EVCAP",
+   "level": "Parking",
+   "x": -55.42,
+   "y": 35.46,
+   "circuit": "EVP",
+   "note": "EV-capable: 40 A circuit capacity, raceway and junction box, space P17",
+   "room": "P01"
+  },
+  {
+   "kind": "GFCI",
+   "level": "Parking",
+   "x": -108.5,
+   "y": -6.79,
+   "circuit": "LP-H",
+   "note": "GFCI duplex, garage (210.8(B))",
+   "room": "P01"
+  },
+  {
+   "kind": "GFCI",
+   "level": "Parking",
+   "x": -79.96,
+   "y": -27.25,
+   "circuit": "LP-H",
+   "note": "GFCI duplex, garage (210.8(B))",
+   "room": "P01"
+  },
+  {
+   "kind": "GFCI",
+   "level": "Parking",
+   "x": -29.96,
+   "y": -26.25,
+   "circuit": "LP-H",
+   "note": "GFCI duplex, garage (210.8(B))",
+   "room": "P01"
+  },
+  {
+   "kind": "GFCI",
+   "level": "Parking",
+   "x": 17.78,
+   "y": -28.51,
+   "circuit": "LP-H",
+   "note": "GFCI duplex, garage (210.8(B))",
+   "room": "P01"
+  },
+  {
+   "kind": "GFCI",
+   "level": "Parking",
+   "x": 39.25,
+   "y": -1.89,
+   "circuit": "LP-H",
+   "note": "GFCI duplex, garage (210.8(B))",
+   "room": "P01"
+  },
+  {
+   "kind": "GFCI",
+   "level": "Parking",
+   "x": 62.39,
+   "y": 22.57,
+   "circuit": "LP-H",
+   "note": "GFCI duplex, garage (210.8(B))",
+   "room": "P01"
+  },
+  {
+   "kind": "GFCI",
+   "level": "Parking",
+   "x": 29.2,
+   "y": 39.75,
+   "circuit": "LP-H",
+   "note": "GFCI duplex, garage (210.8(B))",
+   "room": "P01"
+  },
+  {
+   "kind": "GFCI",
+   "level": "Parking",
+   "x": 1.74,
+   "y": 17.21,
+   "circuit": "LP-H",
+   "note": "GFCI duplex, garage (210.8(B))",
+   "room": "P01"
+  },
+  {
+   "kind": "GFCI",
+   "level": "Parking",
+   "x": -26.14,
+   "y": 39.75,
+   "circuit": "LP-H",
+   "note": "GFCI duplex, garage (210.8(B))",
+   "room": "P01"
+  },
+  {
+   "kind": "GFCI",
+   "level": "Parking",
+   "x": -51.25,
+   "y": 21.55,
+   "circuit": "LP-H",
+   "note": "GFCI duplex, garage (210.8(B))",
+   "room": "P01"
+  },
+  {
+   "kind": "GFCI",
+   "level": "Parking",
+   "x": -81.05,
+   "y": 39.75,
+   "circuit": "LP-H",
+   "note": "GFCI duplex, garage (210.8(B))",
+   "room": "P01"
+  },
+  {
+   "kind": "MOTOR",
+   "level": "Parking",
+   "x": -108.0,
+   "y": 0.0,
+   "circuit": "MP-H",
+   "note": "garage exhaust fan EF-1, 5 hp, with disconnect",
+   "room": "P01"
+  },
+  {
+   "kind": "MOTOR",
+   "level": "Parking",
+   "x": 64.0,
+   "y": 38.0,
+   "circuit": "MP-H",
+   "note": "garage exhaust fan EF-2, 5 hp, with disconnect",
+   "room": "P01"
+  },
+  {
+   "kind": "MOTOR",
+   "level": "Parking",
+   "x": 48.0,
+   "y": -26.0,
+   "circuit": "MP-H",
+   "note": "domestic water booster pump set, 2 x 7.5 hp, with disconnects",
+   "room": "P01"
+  },
+  {
+   "kind": "MOTOR",
+   "level": "Parking",
+   "x": -60.0,
+   "y": -26.0,
+   "circuit": "MP-H",
+   "note": "duplex sump/ejector pumps, 2 x 2 hp, with control panel",
+   "room": "P01"
+  },
+  {
+   "kind": "DISC",
+   "level": "Parking",
+   "x": -95.0,
+   "y": 38.5,
+   "circuit": "HDP",
+   "note": "elevator 1 fused disconnect, shunt-trip not used (hydraulic)",
+   "room": "P02"
+  },
+  {
+   "kind": "DISC",
+   "level": "Parking",
+   "x": -1.0,
+   "y": 31.5,
+   "circuit": "HDP",
+   "note": "elevator 2 fused disconnect",
+   "room": "P03"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 37",
+   "x": -23.23,
+   "y": 34.78,
+   "circuit": "RP-105",
+   "note": "duplex receptacle",
+   "room": "105"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 37",
+   "x": -30.71,
+   "y": 29.25,
+   "circuit": "RP-105",
+   "note": "duplex receptacle",
+   "room": "105"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 37",
+   "x": -37.72,
+   "y": 19.27,
+   "circuit": "RP-105",
+   "note": "duplex receptacle",
+   "room": "105"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 37",
+   "x": -48.03,
+   "y": 13.62,
+   "circuit": "RP-105",
+   "note": "duplex receptacle",
+   "room": "105"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 37",
+   "x": -48.03,
+   "y": -1.38,
+   "circuit": "RP-105",
+   "note": "duplex receptacle",
+   "room": "105"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 37",
+   "x": -48.03,
+   "y": -16.38,
+   "circuit": "RP-105",
+   "note": "duplex receptacle",
+   "room": "105"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 37",
+   "x": -42.02,
+   "y": -26.62,
+   "circuit": "RP-105",
+   "note": "duplex receptacle",
+   "room": "105"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 37",
+   "x": -27.02,
+   "y": -26.62,
+   "circuit": "RP-105",
+   "note": "duplex receptacle",
+   "room": "105"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 37",
+   "x": -21.74,
+   "y": -17.27,
+   "circuit": "RP-105",
+   "note": "duplex receptacle",
+   "room": "105"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 37",
+   "x": -21.74,
+   "y": -2.27,
+   "circuit": "RP-105",
+   "note": "duplex receptacle",
+   "room": "105"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 37",
+   "x": -21.74,
+   "y": 12.73,
+   "circuit": "RP-105",
+   "note": "duplex receptacle",
+   "room": "105"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 37",
+   "x": -21.74,
+   "y": 27.73,
+   "circuit": "RP-105",
+   "note": "duplex receptacle",
+   "room": "105"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 39.76,
+   "y": 33.89,
+   "circuit": "RP-108",
+   "note": "duplex receptacle",
+   "room": "108"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 25.64,
+   "y": 33.26,
+   "circuit": "RP-108",
+   "note": "duplex receptacle",
+   "room": "108"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 15.14,
+   "y": 40.7,
+   "circuit": "RP-108",
+   "note": "duplex receptacle",
+   "room": "108"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 3.91,
+   "y": 37.29,
+   "circuit": "RP-108",
+   "note": "duplex receptacle",
+   "room": "108"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 10.43,
+   "y": 26.81,
+   "circuit": "RP-108",
+   "note": "duplex receptacle",
+   "room": "108"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 7.69,
+   "y": 10.79,
+   "circuit": "RP-108",
+   "note": "duplex receptacle",
+   "room": "108"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 5.07,
+   "y": 0.41,
+   "circuit": "RP-108",
+   "note": "duplex receptacle",
+   "room": "108"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 5.07,
+   "y": -14.59,
+   "circuit": "RP-108",
+   "note": "duplex receptacle",
+   "room": "108"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 7.68,
+   "y": -29.42,
+   "circuit": "RP-108",
+   "note": "duplex receptacle",
+   "room": "108"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 20.5,
+   "y": -28.93,
+   "circuit": "RP-108",
+   "note": "duplex receptacle",
+   "room": "108"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 30.68,
+   "y": -27.09,
+   "circuit": "RP-108",
+   "note": "duplex receptacle",
+   "room": "108"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 38.99,
+   "y": -25.93,
+   "circuit": "RP-108",
+   "note": "duplex receptacle",
+   "room": "108"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 38.99,
+   "y": -10.93,
+   "circuit": "RP-108",
+   "note": "duplex receptacle",
+   "room": "108"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 39.76,
+   "y": 4.07,
+   "circuit": "RP-108",
+   "note": "duplex receptacle",
+   "room": "108"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 39.25,
+   "y": 19.07,
+   "circuit": "RP-108",
+   "note": "duplex receptacle",
+   "room": "108"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 68.6,
+   "y": -17.4,
+   "circuit": "RP-109",
+   "note": "duplex receptacle",
+   "room": "109"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 66.64,
+   "y": -2.51,
+   "circuit": "RP-109",
+   "note": "duplex receptacle",
+   "room": "109"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 65.71,
+   "y": 4.56,
+   "circuit": "RP-109",
+   "note": "duplex receptacle",
+   "room": "109"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 62.63,
+   "y": 19.57,
+   "circuit": "RP-109",
+   "note": "duplex receptacle",
+   "room": "109"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 61.79,
+   "y": 34.32,
+   "circuit": "RP-109",
+   "note": "duplex receptacle",
+   "room": "109"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 53.01,
+   "y": 40.83,
+   "circuit": "RP-109",
+   "note": "duplex receptacle",
+   "room": "109"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 50.67,
+   "y": 31.91,
+   "circuit": "RP-109",
+   "note": "duplex receptacle",
+   "room": "109"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 42.74,
+   "y": 24.49,
+   "circuit": "RP-109",
+   "note": "duplex receptacle",
+   "room": "109"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 42.74,
+   "y": 9.49,
+   "circuit": "RP-109",
+   "note": "duplex receptacle",
+   "room": "109"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 52.38,
+   "y": 4.14,
+   "circuit": "RP-109",
+   "note": "duplex receptacle",
+   "room": "109"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 52.38,
+   "y": -10.86,
+   "circuit": "RP-109",
+   "note": "duplex receptacle",
+   "room": "109"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 52.38,
+   "y": -25.86,
+   "circuit": "RP-109",
+   "note": "duplex receptacle",
+   "room": "109"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 43",
+   "x": 64.43,
+   "y": -24.0,
+   "circuit": "RP-109",
+   "note": "duplex receptacle",
+   "room": "109"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 35",
+   "x": -87.42,
+   "y": 20.29,
+   "circuit": "KP-101",
+   "note": "duplex receptacle, dining",
+   "room": "101"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 35",
+   "x": -87.35,
+   "y": 17.89,
+   "circuit": "KP-101",
+   "note": "duplex receptacle, dining",
+   "room": "101"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 35",
+   "x": -89.26,
+   "y": 10.5,
+   "circuit": "KP-101",
+   "note": "duplex receptacle, dining",
+   "room": "101"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 35",
+   "x": -77.26,
+   "y": 10.5,
+   "circuit": "KP-101",
+   "note": "duplex receptacle, dining",
+   "room": "101"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 35",
+   "x": -65.26,
+   "y": 10.5,
+   "circuit": "KP-101",
+   "note": "duplex receptacle, dining",
+   "room": "101"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 35",
+   "x": -53.26,
+   "y": 10.5,
+   "circuit": "KP-101",
+   "note": "duplex receptacle, dining",
+   "room": "101"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 35",
+   "x": -51.6,
+   "y": 18.85,
+   "circuit": "KP-101",
+   "note": "duplex receptacle, dining",
+   "room": "101"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 35",
+   "x": -51.6,
+   "y": 30.85,
+   "circuit": "KP-101",
+   "note": "duplex receptacle, dining",
+   "room": "101"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 35",
+   "x": -53.2,
+   "y": 32.14,
+   "circuit": "KP-101",
+   "note": "duplex receptacle, dining",
+   "room": "101"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 35",
+   "x": -55.6,
+   "y": 22.89,
+   "circuit": "KP-101",
+   "note": "duplex receptacle, dining",
+   "room": "101"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 35",
+   "x": -56.32,
+   "y": 32.18,
+   "circuit": "KP-101",
+   "note": "duplex receptacle, dining",
+   "room": "101"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 35",
+   "x": -56.56,
+   "y": 22.42,
+   "circuit": "KP-101",
+   "note": "duplex receptacle, dining",
+   "room": "101"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 35",
+   "x": -66.55,
+   "y": 21.96,
+   "circuit": "KP-101",
+   "note": "duplex receptacle, dining",
+   "room": "101"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 35",
+   "x": -69.11,
+   "y": 27.27,
+   "circuit": "KP-101",
+   "note": "duplex receptacle, dining",
+   "room": "101"
+  },
+  {
+   "kind": "DUP",
+   "level": "L1 - Block 35",
+   "x": -79.88,
+   "y": 24.04,
+   "circuit": "KP-101",
+   "note": "duplex receptacle, dining",
+   "room": "101"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L1 - Block 35",
+   "x": -94.29,
+   "y": 39.7,
+   "circuit": "KP-101",
+   "note": "K1 Combination oven, 10-pan: 11.0 kW, 50 A 3-pole",
+   "room": "102"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L1 - Block 35",
+   "x": -97.07,
+   "y": 41.48,
+   "circuit": "KP-101",
+   "note": "K2 Induction range, 4 hob with oven: 14.0 kW, 50 A 3-pole",
+   "room": "102"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L1 - Block 35",
+   "x": -97.07,
+   "y": 36.48,
+   "circuit": "KP-101",
+   "note": "K3 Fryer, 50 lb: 14.0 kW, 50 A 3-pole",
+   "room": "102"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L1 - Block 35",
+   "x": -95.91,
+   "y": 36.65,
+   "circuit": "KP-101",
+   "note": "K4 Griddle, 36 in: 10.8 kW, 40 A 3-pole",
+   "room": "102"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L1 - Block 35",
+   "x": -90.91,
+   "y": 36.65,
+   "circuit": "KP-101",
+   "note": "K5 Dishwasher, high-temp door type with booster: 18.5 kW, 70 A 3-pole",
+   "room": "102"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L1 - Block 35",
+   "x": -88.1,
+   "y": 30.45,
+   "circuit": "KP-101",
+   "note": "K6 Espresso machine: 5.6 kW, 35 A 1-pole",
+   "room": "102"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L1 - Block 35",
+   "x": -89.87,
+   "y": 27.45,
+   "circuit": "KP-101",
+   "note": "K7 Heat-pump water heater, commercial, 6 kW backup: 6.0 kW, 25 A 3-pole",
+   "room": "102"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L1 - Block 35",
+   "x": -84.87,
+   "y": 27.45,
+   "circuit": "KP-101",
+   "note": "K8 Walk-in cooler condensing unit, 1.5 hp, 208 V 1-ph: 2.5 kVA, 20 A 2-pole",
+   "room": "102"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L1 - Block 35",
+   "x": -79.87,
+   "y": 27.45,
+   "circuit": "KP-101",
+   "note": "K9 Walk-in cooler evaporator: 0.4 kVA, 15 A 1-pole",
+   "room": "102"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L1 - Block 35",
+   "x": -74.87,
+   "y": 27.45,
+   "circuit": "KP-101",
+   "note": "K10 Kitchen hood exhaust fan, 2 hp, 208 V 3-ph: 2.7 kVA, 15 A 3-pole",
+   "room": "102"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L1 - Block 35",
+   "x": -72.52,
+   "y": 26.1,
+   "circuit": "KP-101",
+   "note": "K11 Make-up air unit, heat pump, 7.5 ton: 13.1 kVA, 60 A 3-pole",
+   "room": "102"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L1 - Block 35",
+   "x": -68.37,
+   "y": 30.95,
+   "circuit": "KP-101",
+   "note": "K12 Ice machine: 1.4 kVA, 20 A 1-pole",
+   "room": "102"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L1 - Block 35",
+   "x": -67.55,
+   "y": 31.13,
+   "circuit": "KP-101",
+   "note": "K13 Reach-in refrigerators (3), cord and plug: 2.2 kVA, 20 A 1-pole",
+   "room": "102"
+  },
+  {
+   "kind": "GFCI",
+   "level": "L1 - Block 35",
+   "x": -95.79,
+   "y": 40.7,
+   "circuit": "KP-101",
+   "note": "GFCI duplex, kitchen (210.8(B)(2))",
+   "room": "102"
+  },
+  {
+   "kind": "GFCI",
+   "level": "L1 - Block 35",
+   "x": -93.41,
+   "y": 35.65,
+   "circuit": "KP-101",
+   "note": "GFCI duplex, kitchen (210.8(B)(2))",
+   "room": "102"
+  },
+  {
+   "kind": "GFCI",
+   "level": "L1 - Block 35",
+   "x": -86.37,
+   "y": 26.45,
+   "circuit": "KP-101",
+   "note": "GFCI duplex, kitchen (210.8(B)(2))",
+   "room": "102"
+  },
+  {
+   "kind": "GFCI",
+   "level": "L1 - Block 35",
+   "x": -71.52,
+   "y": 25.6,
+   "circuit": "KP-101",
+   "note": "GFCI duplex, kitchen (210.8(B)(2))",
+   "room": "102"
+  },
+  {
+   "kind": "GFCI",
+   "level": "L1 - Block 35",
+   "x": -66.55,
+   "y": 37.16,
+   "circuit": "KP-101",
+   "note": "GFCI duplex, kitchen (210.8(B)(2))",
+   "room": "102"
+  },
+  {
+   "kind": "GFCI",
+   "level": "L1 - Block 35",
+   "x": -77.02,
+   "y": 40.7,
+   "circuit": "KP-101",
+   "note": "GFCI duplex, kitchen (210.8(B)(2))",
+   "room": "102"
+  },
+  {
+   "kind": "CDUP",
+   "level": "L4",
+   "x": -77.0,
+   "y": 40.7,
+   "circuit": "OP-401",
+   "note": "controlled duplex receptacle (C405.13, marked)",
+   "room": "401"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -89.0,
+   "y": 40.7,
+   "circuit": "OP-401",
+   "note": "duplex receptacle",
+   "room": "401"
+  },
+  {
+   "kind": "CDUP",
+   "level": "L4",
+   "x": -89.1,
+   "y": 29.25,
+   "circuit": "OP-401",
+   "note": "controlled duplex receptacle (C405.13, marked)",
+   "room": "401"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -97.8,
+   "y": 23.95,
+   "circuit": "OP-401",
+   "note": "duplex receptacle",
+   "room": "401"
+  },
+  {
+   "kind": "CDUP",
+   "level": "L4",
+   "x": -103.3,
+   "y": 17.45,
+   "circuit": "OP-401",
+   "note": "controlled duplex receptacle (C405.13, marked)",
+   "room": "401"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -109.45,
+   "y": 13.59,
+   "circuit": "OP-401",
+   "note": "duplex receptacle",
+   "room": "401"
+  },
+  {
+   "kind": "CDUP",
+   "level": "L4",
+   "x": -108.5,
+   "y": 1.59,
+   "circuit": "OP-401",
+   "note": "controlled duplex receptacle (C405.13, marked)",
+   "room": "401"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -103.27,
+   "y": -2.95,
+   "circuit": "OP-401",
+   "note": "duplex receptacle",
+   "room": "401"
+  },
+  {
+   "kind": "CDUP",
+   "level": "L4",
+   "x": -94.31,
+   "y": -6.73,
+   "circuit": "OP-401",
+   "note": "controlled duplex receptacle (C405.13, marked)",
+   "room": "401"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -86.5,
+   "y": 2.79,
+   "circuit": "OP-401",
+   "note": "duplex receptacle",
+   "room": "401"
+  },
+  {
+   "kind": "CDUP",
+   "level": "L4",
+   "x": -79.79,
+   "y": -3.76,
+   "circuit": "OP-401",
+   "note": "controlled duplex receptacle (C405.13, marked)",
+   "room": "401"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -71.84,
+   "y": -4.84,
+   "circuit": "OP-401",
+   "note": "duplex receptacle",
+   "room": "401"
+  },
+  {
+   "kind": "CDUP",
+   "level": "L4",
+   "x": -63.02,
+   "y": 1.98,
+   "circuit": "OP-401",
+   "note": "controlled duplex receptacle (C405.13, marked)",
+   "room": "401"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -56.31,
+   "y": -4.57,
+   "circuit": "OP-401",
+   "note": "duplex receptacle",
+   "room": "401"
+  },
+  {
+   "kind": "CDUP",
+   "level": "L4",
+   "x": -51.01,
+   "y": -1.44,
+   "circuit": "OP-401",
+   "note": "controlled duplex receptacle (C405.13, marked)",
+   "room": "401"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -51.01,
+   "y": 10.56,
+   "circuit": "OP-401",
+   "note": "duplex receptacle",
+   "room": "401"
+  },
+  {
+   "kind": "CDUP",
+   "level": "L4",
+   "x": -51.01,
+   "y": 22.56,
+   "circuit": "OP-401",
+   "note": "controlled duplex receptacle (C405.13, marked)",
+   "room": "401"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -51.01,
+   "y": 34.56,
+   "circuit": "OP-401",
+   "note": "duplex receptacle",
+   "room": "401"
+  },
+  {
+   "kind": "CDUP",
+   "level": "L4",
+   "x": -54.87,
+   "y": 40.7,
+   "circuit": "OP-401",
+   "note": "controlled duplex receptacle (C405.13, marked)",
+   "room": "401"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -66.87,
+   "y": 40.7,
+   "circuit": "OP-401",
+   "note": "duplex receptacle",
+   "room": "401"
+  },
+  {
+   "kind": "FBOX",
+   "level": "L4",
+   "x": -80.23,
+   "y": 16.7,
+   "circuit": "OP-401",
+   "note": "floor box: 1 standard + 1 controlled duplex, data",
+   "room": "401"
+  },
+  {
+   "kind": "FBOX",
+   "level": "L4",
+   "x": -60.08,
+   "y": 16.7,
+   "circuit": "OP-401",
+   "note": "floor box: 1 standard + 1 controlled duplex, data",
+   "room": "401"
+  },
+  {
+   "kind": "FBOX",
+   "level": "L4",
+   "x": -80.23,
+   "y": 33.36,
+   "circuit": "OP-401",
+   "note": "floor box: 1 standard + 1 controlled duplex, data",
+   "room": "401"
+  },
+  {
+   "kind": "FBOX",
+   "level": "L4",
+   "x": -60.08,
+   "y": 33.36,
+   "circuit": "OP-401",
+   "note": "floor box: 1 standard + 1 controlled duplex, data",
+   "room": "401"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -21.74,
+   "y": -5.96,
+   "circuit": "U-403",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "403"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -25.79,
+   "y": 1.24,
+   "circuit": "U-403",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "403"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -37.79,
+   "y": 1.24,
+   "circuit": "U-403",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "403"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -48.03,
+   "y": -0.21,
+   "circuit": "U-403",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "403"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -48.03,
+   "y": -14.03,
+   "circuit": "U-403",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "403"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -48.03,
+   "y": -26.03,
+   "circuit": "U-403",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "403"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -36.26,
+   "y": -26.62,
+   "circuit": "U-403",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "403"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -24.26,
+   "y": -26.62,
+   "circuit": "U-403",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "403"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -21.74,
+   "y": -17.55,
+   "circuit": "U-403",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "403"
+  },
+  {
+   "kind": "PANEL",
+   "level": "L4",
+   "x": -20.77,
+   "y": 0.5,
+   "circuit": "U-403",
+   "note": "unit panel U-403, 125 A",
+   "room": "403"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -21.74,
+   "y": 26.21,
+   "circuit": "U-404",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "404"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -21.74,
+   "y": 38.21,
+   "circuit": "U-404",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "404"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -31.0,
+   "y": 40.7,
+   "circuit": "U-404",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "404"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -38.12,
+   "y": 37.81,
+   "circuit": "U-404",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "404"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -38.12,
+   "y": 25.81,
+   "circuit": "U-404",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "404"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -38.12,
+   "y": 13.81,
+   "circuit": "U-404",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "404"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -31.67,
+   "y": 10.26,
+   "circuit": "U-404",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "404"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -21.74,
+   "y": 10.33,
+   "circuit": "U-404",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "404"
+  },
+  {
+   "kind": "PANEL",
+   "level": "L4",
+   "x": -21.74,
+   "y": 9.71,
+   "circuit": "U-404",
+   "note": "unit panel U-404, 125 A",
+   "room": "404"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -18.76,
+   "y": -4.5,
+   "circuit": "U-405",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "405"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -18.76,
+   "y": -18.0,
+   "circuit": "U-405",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "405"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -15.79,
+   "y": -28.56,
+   "circuit": "U-405",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "405"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -3.79,
+   "y": -28.56,
+   "circuit": "U-405",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "405"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 2.09,
+   "y": -23.43,
+   "circuit": "U-405",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "405"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 2.09,
+   "y": -11.43,
+   "circuit": "U-405",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "405"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 2.09,
+   "y": 0.57,
+   "circuit": "U-405",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "405"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -8.49,
+   "y": 1.24,
+   "circuit": "U-405",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "405"
+  },
+  {
+   "kind": "PANEL",
+   "level": "L4",
+   "x": -5.46,
+   "y": 1.24,
+   "circuit": "U-405",
+   "note": "unit panel U-405, 225 A",
+   "room": "405"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -18.76,
+   "y": 34.46,
+   "circuit": "U-406",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "406"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -18.76,
+   "y": 22.46,
+   "circuit": "U-406",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "406"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -18.76,
+   "y": 10.46,
+   "circuit": "U-406",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "406"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -8.96,
+   "y": 10.26,
+   "circuit": "U-406",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "406"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -6.25,
+   "y": 17.55,
+   "circuit": "U-406",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "406"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -5.01,
+   "y": 29.22,
+   "circuit": "U-406",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "406"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 2.09,
+   "y": 32.11,
+   "circuit": "U-406",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "406"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -1.07,
+   "y": 40.7,
+   "circuit": "U-406",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "406"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": -13.07,
+   "y": 40.7,
+   "circuit": "U-406",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "406"
+  },
+  {
+   "kind": "PANEL",
+   "level": "L4",
+   "x": -5.98,
+   "y": 10.26,
+   "circuit": "U-406",
+   "note": "unit panel U-406, 125 A",
+   "room": "406"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 5.07,
+   "y": -4.5,
+   "circuit": "U-407",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "407"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 5.07,
+   "y": -16.5,
+   "circuit": "U-407",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "407"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 5.58,
+   "y": -28.5,
+   "circuit": "U-407",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "407"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 16.54,
+   "y": -28.52,
+   "circuit": "U-407",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "407"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 28.54,
+   "y": -28.52,
+   "circuit": "U-407",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "407"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 39.49,
+   "y": -16.77,
+   "circuit": "U-407",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "407"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 39.49,
+   "y": -4.77,
+   "circuit": "U-407",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "407"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 35.5,
+   "y": 1.24,
+   "circuit": "U-407",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "407"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 23.5,
+   "y": 0.5,
+   "circuit": "U-407",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "407"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 11.5,
+   "y": 1.24,
+   "circuit": "U-407",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "407"
+  },
+  {
+   "kind": "PANEL",
+   "level": "L4",
+   "x": 4.1,
+   "y": 0.5,
+   "circuit": "U-407",
+   "note": "unit panel U-407, 125 A",
+   "room": "407"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 5.07,
+   "y": 34.46,
+   "circuit": "U-408",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "408"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 5.43,
+   "y": 24.71,
+   "circuit": "U-408",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "408"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 10.43,
+   "y": 15.71,
+   "circuit": "U-408",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "408"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 15.24,
+   "y": 10.26,
+   "circuit": "U-408",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "408"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 27.24,
+   "y": 10.26,
+   "circuit": "U-408",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "408"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 39.24,
+   "y": 10.26,
+   "circuit": "U-408",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "408"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 39.25,
+   "y": 19.74,
+   "circuit": "U-408",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "408"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 39.76,
+   "y": 31.74,
+   "circuit": "U-408",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "408"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 36.97,
+   "y": 40.7,
+   "circuit": "U-408",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "408"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 24.97,
+   "y": 40.7,
+   "circuit": "U-408",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "408"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 12.97,
+   "y": 40.7,
+   "circuit": "U-408",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "408"
+  },
+  {
+   "kind": "PANEL",
+   "level": "L4",
+   "x": 10.43,
+   "y": 9.46,
+   "circuit": "U-408",
+   "note": "unit panel U-408, 125 A",
+   "room": "408"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 68.78,
+   "y": -18.72,
+   "circuit": "U-409",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "409"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 67.21,
+   "y": -6.81,
+   "circuit": "U-409",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "409"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 62.08,
+   "y": 1.24,
+   "circuit": "U-409",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "409"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 52.38,
+   "y": 0.94,
+   "circuit": "U-409",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "409"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 52.38,
+   "y": -11.06,
+   "circuit": "U-409",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "409"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 49.21,
+   "y": -21.89,
+   "circuit": "U-409",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "409"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 42.75,
+   "y": -25.43,
+   "circuit": "U-409",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "409"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 50.93,
+   "y": -27.25,
+   "circuit": "U-409",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "409"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 62.83,
+   "y": -25.68,
+   "circuit": "U-409",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "409"
+  },
+  {
+   "kind": "PANEL",
+   "level": "L4",
+   "x": 42.75,
+   "y": -21.17,
+   "circuit": "U-409",
+   "note": "unit panel U-409, 125 A",
+   "room": "409"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 64.71,
+   "y": 12.15,
+   "circuit": "U-410",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "410"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 63.14,
+   "y": 24.07,
+   "circuit": "U-410",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "410"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 61.58,
+   "y": 35.96,
+   "circuit": "U-410",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "410"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 53.1,
+   "y": 40.7,
+   "circuit": "U-410",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "410"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 42.74,
+   "y": 39.31,
+   "circuit": "U-410",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "410"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 42.74,
+   "y": 27.31,
+   "circuit": "U-410",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "410"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 42.74,
+   "y": 15.31,
+   "circuit": "U-410",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "410"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 47.69,
+   "y": 10.26,
+   "circuit": "U-410",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "410"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 57.45,
+   "y": 6.02,
+   "circuit": "U-410",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "410"
+  },
+  {
+   "kind": "DUP",
+   "level": "L4",
+   "x": 62.26,
+   "y": 4.67,
+   "circuit": "U-410",
+   "note": "duplex receptacle, AFCI/TR (210.12, 406.12)",
+   "room": "410"
+  },
+  {
+   "kind": "PANEL",
+   "level": "L4",
+   "x": 42.74,
+   "y": 9.71,
+   "circuit": "U-410",
+   "note": "unit panel U-410, 125 A",
+   "room": "410"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L4",
+   "x": 63.51,
+   "y": -3.32,
+   "circuit": "U-409",
+   "note": "HRU409 heat-recovery ventilator connection, 120 V 15 A",
+   "room": "409"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L4",
+   "x": 15.89,
+   "y": -5.75,
+   "circuit": "U-407",
+   "note": "HRU407 heat-recovery ventilator connection, 120 V 15 A",
+   "room": "407"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L4",
+   "x": -37.45,
+   "y": -5.75,
+   "circuit": "U-403",
+   "note": "HRU403 heat-recovery ventilator connection, 120 V 15 A",
+   "room": "403"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L4",
+   "x": -84.77,
+   "y": 34.26,
+   "circuit": "OP-401",
+   "note": "HRU401A heat-recovery ventilator connection, 120 V 15 A",
+   "room": "401"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L4",
+   "x": -62.67,
+   "y": 34.26,
+   "circuit": "OP-401",
+   "note": "HRU401B heat-recovery ventilator connection, 120 V 15 A",
+   "room": "401"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L4",
+   "x": -32.21,
+   "y": 12.95,
+   "circuit": "U-404",
+   "note": "HRU404 heat-recovery ventilator connection, 120 V 15 A",
+   "room": "404"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L4",
+   "x": 27.51,
+   "y": 16.49,
+   "circuit": "U-408",
+   "note": "HRU408 heat-recovery ventilator connection, 120 V 15 A",
+   "room": "408"
+  },
+  {
+   "kind": "JBOX",
+   "level": "L4",
+   "x": 46.8,
+   "y": 13.02,
+   "circuit": "U-410",
+   "note": "HRU410 heat-recovery ventilator connection, 120 V 15 A",
+   "room": "410"
+  }
+ ],
+ "ev_spaces": [
+  "P10",
+  "P09",
+  "P08",
+  "P07",
+  "P06",
+  "P11",
+  "P05",
+  "P12",
+  "P13",
+  "P04",
+  "P03",
+  "P14",
+  "P15",
+  "P16",
+  "P02",
+  "P17"
+ ]
+}
