@@ -6,23 +6,33 @@ are now worked out here, where they can be checked without Revit, and b5_views.p
 
   annot["tags"]   {key: [x, y, leader]}  head of the luminaire, panel and device tags (leader 1 = draw a leader)
   annot["labels"] {key: [x, y]}          fire alarm type label (text note, top centre)
-  annot["ckt"]    {key: [x, y, text]}    luminaire PANEL/CIRCUIT label under the type tag (text note, top centre;
-                                         b5_views.py writes the circuit the model gives the luminaire, else text)
-  annot["marks"]  {key: [x, y, text]}    second line under an EV tag: EV or EVC and the parking space
+  annot["ckt"]    {key: [x, y, text]}    luminaire PANEL/CIRCUIT label (text note, top centre) under the type tag,
+                                         or over it where the tag has a leader down to its luminaire. text is the
+                                         circuit in data/qa_panels.json, "" where that file does not have it yet.
+                                         b5_views.py prints the circuit the model gives the luminaire, never text.
+  annot["marks"]  {key: [x, y, text]}    line under (or over) an EV tag: EV or EVC and the parking space
   annot["rooms"]  {number: [x, y]}       linked room tag point; [x, y, ex, ey] for a room too small for its tag:
                                          the tag sits outside, in a large room, with a leader to (ex, ey)
   zone["label_at"], zone["label_text"]   working-space label of each zone on the electrical room view
 
 Every symbol, at the size revit/py/b2_families.py draws it, and every piece of text, Arial at its sheet size
-scaled to the view, is a box in model feet. Room tags go first, inside their room and clear of the symbols. Then
-come the zone labels, panel tags, device tags, fire alarm labels and luminaire tags. Each goes to the clear spot
-nearest its element; a tag that cannot sit next to its element gets a leader. Text never crosses a zone edge. A
-text box that crosses a wall, or leaves its element's room, costs extra, so tags stay in the room where they can.
-Anything still overlapping is counted in annot["conflicts"] (0 on every view when this was written).
+scaled to the view, is a box in model feet. A view shows the elements and rooms of its level and of its "also"
+levels (b5_views.py tags them all). Room tags go first, inside their room and clear of the symbols. Then come the
+zone labels, panel tags, device tags, fire alarm labels and luminaire tags. Each goes to the clear spot nearest its
+element; a tag that cannot sit next to its element gets a leader. Text never crosses a zone edge. A text box that
+crosses a wall, or leaves its element's room, costs extra, so tags stay in the room where they can.
+
+A leader is modelled as Revit draws a straight attached leader: from the end of the tag line nearest the element,
+at the tag head, to the element (its insertion point or its symbol centre; both are tested). A spot whose leader
+would cross text is not used. Where the element is below a two-line block, the note line can go on top, so the
+leader leaves the tag line clear of it. Once placed, a leader is an obstacle for the text placed after it.
+Anything still overlapping, or a leader still crossing text, is counted in annot["conflicts"] (0 on every view
+when this was written).
 
 Luminaire circuits (lighting plans): one PANEL/CIRCUIT label serves all luminaires of the same type and shading
 in a room. Where they are on more than one circuit, and outside rooms, every luminaire carries its own label
-(lighting note 4 in sheetset.py says the same).
+(lighting note 4 in sheetset.py says the same). Device tags and circuit labels are sized for two-digit circuit
+numbers, so they still fit when a rebuilt model numbers its circuits differently from data/qa_panels.json.
 Run from sheetset.py (python3 calcs/sheetset.py).
 """
 import json
@@ -53,6 +63,7 @@ NOTE_RINGS = (PAD, 3.5, NEAR, 9.0, 13.0)   # text notes have no leader, so they 
 WALL_COST = 25.0      # crossing a wall line, in points of extra distance
 ROOM_COST = 30.0      # leaving the room the element is in
 LEADER_COST = 12.0
+LEADER_GAP = 0.5      # clear space a leader keeps from text
 ROOM_GAP = 2.5        # room names and numbers keep this much more clear space (4 pt in all), so they stand apart
 LARGE_ROOM = 300.0    # sq ft: a room tag with a leader sits in a room at least this large (a corridor, the garage)
 
@@ -179,6 +190,40 @@ def seg_hits_box(p, q, b):
     return True
 
 
+def segs_cross(p, q, a, b):
+    """Do segments pq and ab cross (touching at an end counts)?"""
+    def side(o, u, w):
+        v = (u[0] - o[0]) * (w[1] - o[1]) - (u[1] - o[1]) * (w[0] - o[0])
+        return 0 if abs(v) < 1e-12 else (1 if v > 0 else -1)
+
+    def on(o, u, w):
+        return min(o[0], u[0]) - 1e-9 <= w[0] <= max(o[0], u[0]) + 1e-9 and \
+            min(o[1], u[1]) - 1e-9 <= w[1] <= max(o[1], u[1]) + 1e-9
+
+    d1, d2, d3, d4 = side(a, b, p), side(a, b, q), side(p, q, a), side(p, q, b)
+    if d1 * d2 < 0 and d3 * d4 < 0:
+        return True
+    return (d1 == 0 and on(a, b, p)) or (d2 == 0 and on(a, b, q)) or (d3 == 0 and on(p, q, a)) or \
+        (d4 == 0 and on(p, q, b))
+
+
+def leader_segs(tag_box, ends):
+    """A tag leader as Revit draws a straight attached leader: from the end of the tag line nearest the element, at
+    the tag head height, to the element. Both ends of the tag line where the element is under or over it. ends: the
+    points the leader may run to (the insertion point and the symbol centre)."""
+    hy = (tag_box[1] + tag_box[3]) / 2
+    segs = []
+    for q in ends:
+        if q[0] < tag_box[0]:
+            starts = [(tag_box[0], hy)]
+        elif q[0] > tag_box[2]:
+            starts = [(tag_box[2], hy)]
+        else:
+            starts = [(tag_box[0], hy), (tag_box[2], hy)]
+        segs.extend((p, tuple(q)) for p in starts)
+    return segs
+
+
 def in_loops(x, y, loops):
     """Even-odd test over all loops, so holes count."""
     ins = False
@@ -247,16 +292,24 @@ def _load(name):
 
 
 def circuit_text(place):
-    """PANEL/CIRCUIT text of each element key, as the device tags print it. The circuit numbers are the model's
-    (data/qa_panels.json, written by b6_qa.py); where that file has no entry the length is estimated from the
-    poles, which is all the placement needs."""
+    """{element key: (panel, n, text, exact, size)}. text is PANEL/CIRCUIT as the device tags print it, with the
+    circuit numbers of the last model read (data/qa_panels.json, written by b6_qa.py; exact True). Where that file
+    has no entry, text is an estimate from the poles ("88" each, exact False). size is the text that sizes the boxes:
+    text with every circuit number set to two digits, so a box fits the numbers of a rebuilt model too (circuit
+    numbers stay under 100 and Arial digits are all one width). Only b5_views.py prints circuits, as the model
+    gives them."""
     qa = _load("qa_panels.json") or {"circuits": []}
     num = {(c["panel"], c["name"]): c["ckt"] for c in qa["circuits"]}
     out = {}
     for c in place["circuits"]:
-        ck = num.get((c["panel"], c["desc"])) or ",".join(["88"] * max(1, int(c.get("poles", 1))))
+        ck = num.get((c["panel"], c["desc"]))
+        exact = bool(ck)
+        if not exact:
+            ck = ",".join(["88"] * max(1, int(c.get("poles", 1))))
+        text = "%s/%s" % (c["panel"], ck)
+        size = "%s/%s" % (c["panel"], re.sub(r"\d+", "88", ck))
         for k in c["keys"]:
-            out[k] = (c["panel"], c["n"], "%s/%s" % (c["panel"], ck))
+            out[k] = (c["panel"], c["n"], text, exact, size)
     return out
 
 
@@ -267,23 +320,28 @@ class View:
         self.spec = spec
         self.kind = spec["kind"]
         self.level = spec["level"]
+        # the levels whose elements and rooms the view shows: its own and the "also" levels (E-102.4: M1 and L2)
+        self.levels = {spec["level"]} | set(spec.get("also", ()))
         self.k = spec["scale"] / 96.0
         self.s = spec["scale"] / 864.0               # model ft per sheet point
         x0, y0, x1, y1 = spec["crop"]
         self.crop = (x0, y0, x1, y1)
         m = 3.0 * self.s
         self.inner = (x0 + m, y0 + m, x1 - m, y1 - m)
-        self.idx = Index(max(2.0, 24.0 * self.s))
+        self.idx = Index(max(2.0, 24.0 * self.s))     # what text may not touch: text blocks, symbols, lines
+        self.tidx = Index(max(2.0, 24.0 * self.s))    # each placed line of text, for the leader checks
         self.walls = Index(max(2.0, 24.0 * self.s))
         self.ckt = ckt
         self.out = dict(tags={}, labels={}, ckt={}, marks={}, rooms={})
         self.conflicts = []
         self.leaders = 0
+        self.leader_list = []                   # (owner, segments, own line boxes the leader must not cross)
         self.sym = {}
         self.tagged = []
         shown = SHOWN[self.kind]
         for e in place["elements"]:
-            if e["level"] != self.level or e["cat"] not in shown or e["params"].get("Comments") == "SCHEDULE LOAD":
+            if e["level"] not in self.levels or e["cat"] not in shown or \
+                    e["params"].get("Comments") == "SCHEDULE LOAD":
                 continue
             b = bbox(corners(e, local_rect(e)))
             if not overlap(b, self.crop):
@@ -292,7 +350,7 @@ class View:
             self.idx.add(grow(b, 0.5 * self.s), "sym", e["key"])
             if self.tags(e):
                 self.tagged.append(e)
-        self.rooms = [r for r in rooms if r["level"] == self.level]
+        self.rooms = [r for r in rooms if r["level"] in self.levels]
         for r in self.rooms:
             for p, q in loop_segs(r["loops"]):
                 self.walls.add(bbox([p, q]), "wall", r["number"], (p, q))
@@ -341,15 +399,56 @@ class View:
             sc += (3.0 if kind == "text" else 1.0) * (w * h + 5.0)
         return sc
 
-    def leader_cost(self, p, q, own):
-        """A leader from p to q that crosses other text or symbols costs extra."""
+    def leader_clear(self, segs, own_boxes=(), own=None):
+        """True when no leader segment crosses placed text (other than its own owner's) or the block's own other
+        lines, with LEADER_GAP to spare."""
+        m = LEADER_GAP * self.s
+        for p, q in segs:
+            for b in own_boxes:
+                if seg_hits_box(p, q, grow(b, m)):
+                    return False
+            for bb, kind, owner, seg in self.tidx.hits(grow(bbox([p, q]), m)):
+                if owner != own and seg_hits_box(p, q, grow(bb, m)):
+                    return False
+        return True
+
+    def leader_cost(self, segs, own):
+        """A leader that crosses other symbols or leaders costs extra (it never crosses text: leader_clear)."""
         c = 0.0
-        for bb, kind, owner, seg in self.idx.hits(bbox([p, q])):
-            if owner == own or seg is not None:
-                continue
-            if seg_hits_box(p, q, bb):
-                c += 15.0 if kind == "text" else 4.0
+        seen = set()
+        for p, q in segs:
+            for bb, kind, owner, seg in self.idx.hits(bbox([p, q])):
+                if owner == own or (kind, owner) in seen:
+                    continue
+                if kind == "sym" and seg_hits_box(p, q, bb):
+                    c += 4.0
+                    seen.add((kind, owner))
+                elif kind == "leader" and segs_cross(p, q, seg[0], seg[1]):
+                    c += 8.0
+                    seen.add((kind, owner))
         return c
+
+    def line_boxes(self, cx, cy, hh, lines):
+        """Box of each line of a block centred on (cx, cy) with half height hh; lines top first."""
+        s = self.s
+        top, out = cy + hh, []
+        for t, kd in lines:
+            lh = (TAG_H if kd == "tag" else NOTE_H) * s
+            w = (text_w(t) + 1.0) * s
+            out.append((cx - w / 2, top - lh, cx + w / 2, top))
+            top -= lh
+        return out
+
+    def leader_layout(self, cx, cy, hh, lines, ends, own):
+        """(line order, leader segments) for a block at (cx, cy) with a leader that crosses no text, or None. The
+        leader leaves the tag line; a two-line block also tries its note line on top (for an element below)."""
+        for order in ([lines, lines[::-1]] if len(lines) == 2 else [lines]):
+            boxes = self.line_boxes(cx, cy, hh, order)
+            i = [kd for _, kd in order].index("tag")
+            segs = leader_segs(boxes[i], ends)
+            if self.leader_clear(segs, boxes[:i] + boxes[i + 1:], own):
+                return order, segs
+        return None
 
     def wall_cost(self, b, home=None):
         """Extra cost of a text box that crosses a wall line, or that sits outside the element's room."""
@@ -398,23 +497,26 @@ class View:
         out.sort()
         return out
 
-    def home(self, sym):
-        """The room the symbol is in (its centre), or None outside rooms."""
+    def home(self, sym, level=None):
+        """The room the symbol is in (its centre), or None outside rooms. level: only the rooms of that level."""
         cx, cy = (sym[0] + sym[2]) / 2, (sym[1] + sym[3]) / 2
         for r in self.rooms:
-            if in_loops(cx, cy, r["loops"]):
+            if (level is None or r["level"] == level) and in_loops(cx, cy, r["loops"]):
                 return r
         return None
 
-    def place_block(self, sym, hw, hh, normal, rings=RINGS, own_inside=None, own=None):
-        """Centre of a free hw x hh (half sizes, ft) box near a symbol: (cx, cy, leader, ok)."""
-        best = None
+    def place_block(self, sym, hw, hh, normal, rings=RINGS, own_inside=None, own=None, lines=(), ends=None,
+                    level=None):
+        """Free spot for a block of text lines (hw x hh half sizes, ft) near a symbol: (cx, cy, order, segs, ok).
+        order: the lines top first; segs: the leader segments, empty without a leader. ends: the points a leader
+        runs to (None: the block never has a leader, as a text note)."""
+        lines = list(lines)
         if own_inside is not None:                     # a label that fits inside its own symbol goes there
             b = (own_inside[0] - hw, own_inside[1] - hh, own_inside[0] + hw, own_inside[1] + hh)
             if self.in_view(b) and not self.blocked(b, own=own_inside[2]):
-                return own_inside[0], own_inside[1], False, True
-        home = self.home(sym)
-        mid = ((sym[0] + sym[2]) / 2, (sym[1] + sym[3]) / 2)
+                return own_inside[0], own_inside[1], lines, [], True
+        home = self.home(sym, level)
+        best = None
         cands = self.candidates(sym, hw, hh, normal, rings)
         for cost, g, x, y in cands:
             if best is not None and cost >= best[0]:
@@ -423,12 +525,17 @@ class View:
             if not self.in_view(b) or self.blocked(b):
                 continue
             c = cost + self.wall_cost(b, home)
-            if g > NEAR:
-                c += self.leader_cost(mid, (x, y), own)
+            order, segs = lines, []
+            if ends is not None and g > NEAR:
+                lay = self.leader_layout(x, y, hh, lines, ends, own)
+                if lay is None:                        # its leader would cross text
+                    continue
+                order, segs = lay
+                c += self.leader_cost(segs, own)
             if best is None or c < best[0]:
-                best = (c, x, y, g)
+                best = (c, x, y, order, segs)
         if best is not None:
-            return best[1], best[2], best[3] > NEAR, True
+            return best[1], best[2], best[3], best[4], True
         # nothing clear: the spot with the least overlap among the near rings
         worst = None
         for cost, g, x, y in cands:
@@ -441,16 +548,33 @@ class View:
             if worst is None or c < worst[0]:
                 worst = (c, x, y, g)
         if worst is None:
-            cx, cy = (sym[0] + sym[2]) / 2, sym[3] + hh + PAD * self.s
-            return cx, cy, False, False
-        return worst[1], worst[2], worst[3] > NEAR, False
+            return (sym[0] + sym[2]) / 2, sym[3] + hh + PAD * self.s, lines, [], False
+        _, x, y, g = worst
+        if ends is None or g <= NEAR:
+            return x, y, lines, [], False
+        lay = self.leader_layout(x, y, hh, lines, ends, own)
+        if lay is None:
+            boxes = self.line_boxes(x, y, hh, lines)
+            lay = lines, leader_segs(boxes[[kd for _, kd in lines].index("tag")], ends)
+        return x, y, lay[0], lay[1], False
 
-    def take(self, b, owner):
+    def take(self, b, owner, lines=None):
+        """Placed text: its box blocks other text; each of its lines (or the box) is checked against leaders."""
         self.idx.add(b, "text", owner)
+        for lb in lines or [b]:
+            self.tidx.add(lb, "text", owner)
 
-    def tag_block(self, e, lines, normal=None, rings=RINGS):
+    def add_leader(self, owner, segs, own_boxes=()):
+        """A placed leader: an obstacle for the text placed after it, and checked again at the end (run)."""
+        for p, q in segs:
+            self.idx.add(bbox([p, q]), "leader", owner, (p, q))
+        self.leader_list.append((owner, segs, list(own_boxes)))
+        self.leaders += 1
+
+    def tag_block(self, e, lines, normal=None, rings=RINGS, leader=True):
         """Place a block of text lines for element e. lines: [(text, kind)] with kind 'tag' (centred on its head) or
-        'note' (text note hanging from its insertion point). Returns the head/insertion point of each line."""
+        'note' (text note hanging from its insertion point), one line of each kind at most. leader False: the block
+        never has a leader (a text note). Returns ({kind: head or insertion point}, leader drawn)."""
         s = self.s
         w = max(text_w(t) for t, _ in lines) + 1.0
         h = sum(TAG_H if kd == "tag" else NOTE_H for _, kd in lines)
@@ -458,18 +582,20 @@ class View:
         own = None
         if e["cat"] == "panel" and len(lines) == 1:
             own = self.inside_own(e, hw, hh)
-        cx, cy, leader, ok = self.place_block(self.sym[e["key"]], hw, hh, normal, rings, own, e["key"])
-        self.take((cx - hw, cy - hh, cx + hw, cy + hh), e["key"])
+        sb = self.sym[e["key"]]
+        ends = [(e["x"], e["y"]), ((sb[0] + sb[2]) / 2, (sb[1] + sb[3]) / 2)] if leader else None
+        cx, cy, order, segs, ok = self.place_block(sb, hw, hh, normal, rings, own, e["key"], lines, ends,
+                                                   e["level"])
+        boxes = self.line_boxes(cx, cy, hh, order)
+        self.take((cx - hw, cy - hh, cx + hw, cy + hh), e["key"], boxes)
         if not ok:
             self.conflicts.append(e["key"])
-        if leader:
-            self.leaders += 1
-        pts, top = [], cy + hh
-        for t, kd in lines:
-            lh = (TAG_H if kd == "tag" else NOTE_H) * s
-            pts.append((round(cx, 3), round(top - lh / 2 if kd == "tag" else top, 3)))
-            top -= lh
-        return pts, leader
+        if segs:
+            self.add_leader(e["key"], segs, [b for b, (_, kd) in zip(boxes, order) if kd != "tag"])
+        pts = {}
+        for b, (_, kd) in zip(boxes, order):
+            pts[kd] = (round(cx, 3), round((b[1] + b[3]) / 2 if kd == "tag" else b[3], 3))
+        return pts, bool(segs)
 
     def inside_own(self, e, hw, hh):
         """Centre of a panel's body if the tag fits inside it with a margin, else None."""
@@ -634,9 +760,10 @@ class View:
             else:
                 (x, y), end = lead              # [head x, head y, leader end x, leader end y]
                 self.out["rooms"][r["number"]] = [round(x, 3), round(y, 3), round(end[0], 3), round(end[1], 3)]
-                self.leaders += 1
             for b in self.room_boxes(r, x, y):
                 self.take(grow(b, ROOM_GAP * self.s), "room:" + r["number"])
+            if lead is not None:                # the leader is an obstacle for the tags placed later
+                self.add_leader("room:" + r["number"], [((x, y), tuple(lead[1]))])
 
     def run(self):
         self.place_rooms()                   # first: a room tag can go anywhere in its room, a tag only near its element
@@ -644,65 +771,70 @@ class View:
             self.place_zone_label(z)
         els = sorted(self.tagged, key=lambda e: (-self.crowd(e, self.tagged), e["key"]))
         for e in [e for e in els if e["cat"] == "panel"]:
-            (pt,), lead = self.tag_block(e, [(e["params"]["panel_name"], "tag")], facing(e))
-            self.out["tags"][e["key"]] = [pt[0], pt[1], int(lead)]
+            pts, lead = self.tag_block(e, [(e["params"]["panel_name"], "tag")], facing(e))
+            self.out["tags"][e["key"]] = [pts["tag"][0], pts["tag"][1], int(lead)]
         for e in [e for e in els if e["cat"] in ("device", "load")]:
-            lab = self.ckt.get(e["key"], ("", 0, "/"))[2]
+            lab = self.ckt.get(e["key"], ("", 0, "/", False, "/"))[4]       # sizes the tag; Revit prints it
             lines = [(lab, "tag")]
             mark = ev_mark(e)
             if mark:
                 lines.append((mark, "note"))
             pts, lead = self.tag_block(e, lines, facing(e))
-            self.out["tags"][e["key"]] = [pts[0][0], pts[0][1], int(lead)]
+            self.out["tags"][e["key"]] = [pts["tag"][0], pts["tag"][1], int(lead)]
             if mark:
-                self.out["marks"][e["key"]] = [pts[1][0], pts[1][1], mark]
+                self.out["marks"][e["key"]] = [pts["note"][0], pts["note"][1], mark]
         for e in [e for e in els if e["cat"] == "fa"]:
-            (pt,), _ = self.tag_block(e, [(e["type"], "note")], None, NOTE_RINGS)
-            self.out["labels"][e["key"]] = [pt[0], pt[1]]
+            pts, _ = self.tag_block(e, [(e["type"], "note")], None, NOTE_RINGS, leader=False)
+            self.out["labels"][e["key"]] = [pts["note"][0], pts["note"][1]]
         lums = [e for e in els if e["cat"] == "luminaire"]
-        labelled = self.circuit_labels(lums) if self.kind == "ltg" else {}
+        labelled = self.circuit_labels(lums) if self.kind == "ltg" else set()
         rest = []
         for e in lums:
             if e["key"] in labelled:
-                pts, lead = self.tag_block(e, [(e["type"].replace("Type ", ""), "tag"), (labelled[e["key"]], "note")])
-                self.out["tags"][e["key"]] = [pts[0][0], pts[0][1], int(lead)]
-                self.out["ckt"][e["key"]] = [pts[1][0], pts[1][1], labelled[e["key"]]]
+                _, _, text, exact, size = self.ckt[e["key"]]
+                pts, lead = self.tag_block(e, [(e["type"].replace("Type ", ""), "tag"), (size, "note")])
+                self.out["tags"][e["key"]] = [pts["tag"][0], pts["tag"][1], int(lead)]
+                self.out["ckt"][e["key"]] = [pts["note"][0], pts["note"][1], text if exact else ""]
             else:
                 rest.append(e)
         for e in rest:
-            (pt,), lead = self.tag_block(e, [(e["type"].replace("Type ", ""), "tag")])
-            self.out["tags"][e["key"]] = [pt[0], pt[1], int(lead)]
+            pts, lead = self.tag_block(e, [(e["type"].replace("Type ", ""), "tag")])
+            self.out["tags"][e["key"]] = [pts["tag"][0], pts["tag"][1], int(lead)]
+        # every leader once more, against all the text placed before and after it
+        for owner, segs, own_boxes in self.leader_list:
+            if not self.leader_clear(segs, own_boxes, owner):
+                self.conflicts.append("leader:" + owner)
         self.out["conflicts"] = len(self.conflicts)
         self.out["conflict_keys"] = sorted(self.conflicts)[:40]
         self.out["leaders"] = self.leaders
         return self.out
 
-    def room_of(self, x, y):
+    def room_of(self, x, y, level=None):
         for r in self.rooms:
-            if in_loops(x, y, r["loops"]):
+            if (level is None or r["level"] == level) and in_loops(x, y, r["loops"]):
                 return r["number"]
         return None
 
     def circuit_labels(self, lums):
-        """Luminaire key -> PANEL/CIRCUIT text for the luminaires that carry a circuit label (module docstring)."""
+        """The keys of the luminaires that carry a circuit label (module docstring). Rooms are looked up on the
+        luminaire's own level."""
         groups = defaultdict(list)
         for e in lums:
             if e["key"] not in self.ckt:
                 continue
             em = int(e["params"].get("SNW_Emergency", 0))
-            groups[(self.room_of(e["x"], e["y"]), e["type"], em)].append(e)
-        out = {}
-        for (room, _, _), members in groups.items():
+            groups[(e["level"], self.room_of(e["x"], e["y"], e["level"]), e["type"], em)].append(e)
+        out = set()
+        for (_, room, _, _), members in groups.items():
             cks = {self.ckt[e["key"]][:2] for e in members}
             if room is None or len(cks) > 1:
-                for e in members:
-                    out[e["key"]] = self.ckt[e["key"]][2]
+                out.update(e["key"] for e in members)
                 continue
             # one label for the group: the luminaire nearest the group's middle that has room for it
             mx = sum(e["x"] for e in members) / len(members)
             my = sum(e["y"] for e in members) / len(members)
             order = sorted(members, key=lambda e: (math.hypot(e["x"] - mx, e["y"] - my), e["key"]))
-            text = self.ckt[order[0]["key"]][2]
+            text = self.ckt[order[0]["key"]][4]
             s = self.s
             hw = (max(text_w(text), text_w("X")) + 1.0) * s / 2
             hh = (TAG_H + NOTE_H) * s / 2
@@ -713,12 +845,13 @@ class View:
                        ((x - hw, y - hh, x + hw, y + hh) for _, _, x, y in cands[:60])):
                     pick = e
                     break
-            out[pick["key"]] = text
+            out.add(pick["key"])
         return out
 
 
 def ev_mark(e):
-    """Second line under an EV tag, as the E-001 legend marks them: EV (EVSE) or EVC (EV-capable) and the space."""
+    """Second line under (or over) an EV tag, as the E-001 legend marks them: EV (EVSE) or EVC (EV-capable) and the
+    space."""
     if e["type"] not in ("EVSE", "EV-capable box"):
         return None
     m = re.search(r"space (P\d+)", e["params"].get("SNW_DeviceNote", ""))

@@ -249,16 +249,20 @@ for e in P["elements"]:
         EL[e["key"]] = e
 
 # circuit of each element in the model, as the device tags print it: "PANEL/CIRCUIT". The luminaire circuit labels on
-# the lighting plans use it (calcs/annotate.py places them and gives the text it expects, used if this fails).
+# the lighting plans print it and nothing else: calcs/annotate.py only places them (its text sizes the box). Only
+# circuits connected to a panel, with a panel name and a circuit number, count.
 CKT = {}
 try:
     from Autodesk.Revit.DB.Electrical import ElectricalSystem
     for es in FilteredElementCollector(d).OfClass(ElectricalSystem):
+        if es.BaseEquipment is None or not es.PanelName or not es.CircuitNumber:
+            continue
         for m in es.Elements:
             CKT[m.Id.Value] = "%s/%s" % (es.PanelName, es.CircuitNumber)
 except Exception as ex:
     LOG_ERR.append("circuits for labels: %s" % str(ex)[:160])
 RESULT["circuit_label_elements"] = len(CKT)
+RESULT["circuit_label_misses"] = 0      # labels left off: the luminaire has no model circuit (LOG_ERR names them)
 
 
 def room_leader(rt, head, end):
@@ -400,9 +404,15 @@ for spec in S["views"]:
             if len(LOG_ERR) < 40:
                 LOG_ERR.append("tag %s %s: %s" % (key, kk, str(ex)[:120]))
         if kk in A_CKT:
+            # the label prints the luminaire's circuit in the model, never annotate's text (that is from the last
+            # QA read or an estimate); a luminaire with no model circuit gets no label, and is logged
             c_ = A_CKT[kk]
-            lab = (CKT.get(inst.Id.Value) if inst is not None else None) or c_[2]
-            if attempt("circuit label %s %s" % (key, kk), text, v, c_[0], c_[1], lab, "3/32", "C") is not None:
+            lab = CKT.get(inst.Id.Value) if inst is not None else None
+            if not lab:
+                RESULT["circuit_label_misses"] += 1
+                if len(LOG_ERR) < 40:
+                    LOG_ERR.append("no model circuit for the label of %s %s" % (key, kk))
+            elif attempt("circuit label %s %s" % (key, kk), text, v, c_[0], c_[1], lab, "3/32", "C") is not None:
                 nlab += 1
         if kk in A_MARK:
             m_ = A_MARK[kk]
@@ -427,6 +437,8 @@ for spec in S["views"]:
         except Exception as ex:
             if len(LOG_ERR) < 40:
                 LOG_ERR.append("room tag %s: %s" % (key, str(ex)[:120]))
+    # what the annotate data gave this view (kept apart from made[key])
+    RESULT.setdefault("annot", {})[key] = dict(placed=bool(AN), leaders=nlead, labels=nlab)
     # working-space zones on the enlarged electrical room; the label fits inside its zone (label_at, label_text)
     if spec["kind"] == "room":
         for z in S["zones"]:
@@ -440,8 +452,7 @@ for spec in S["views"]:
             cy = sum(p_[1] for p_ in z["pts"]) / 4.0
             text(v, cx, cy, z["label"].replace(" WORKING SPACE ", "\nWORKING SPACE\n"), "1/16", "C")
     t.Commit()
-    made[key] = dict(id=v.Id.Value, tags=ntag, rooms=nroom, leaders=nlead, labels=nlab, placed=bool(AN),
-                     link_view=(lvw.Name if lvw else None))
+    made[key] = dict(id=v.Id.Value, tags=ntag, rooms=nroom, link_view=(lvw.Name if lvw else None))
 
 # ------------------------------------------------------------------------------------------------ drafting views
 for spec in S["drafting"]:
