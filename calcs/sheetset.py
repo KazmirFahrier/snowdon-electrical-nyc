@@ -8,15 +8,20 @@ Run after design.py, panels.py and place.py:  python3 calcs/sheetset.py
 import json
 import math
 import os
+import re
 import sys
+from collections import Counter
 
 sys.path.insert(0, os.path.dirname(__file__))
 import design as D  # noqa: E402
+import nec  # noqa: E402
 
 ROOT = D.ROOT
 DES = json.load(open(os.path.join(ROOT, "data", "design.json")))
 PAN = json.load(open(os.path.join(ROOT, "data", "panels.json")))
 LT = json.load(open(os.path.join(ROOT, "data", "lighting.json")))
+FA = json.load(open(os.path.join(ROOT, "data", "devices.json")))["fire_alarm"]
+PLACE = json.load(open(os.path.join(ROOT, "data", "place.json")))
 FEED = {f["name"]: f for f in DES["feeders"]}
 PNL = {p["name"]: p for p in PAN["panels"]}
 MBJ_KCMIL = math.ceil(0.125 * DES["service_sets"] * int(DES["service_size"]) / 50.0) * 50   # Table 250.102(C)(1) note 1
@@ -28,6 +33,215 @@ def cond_txt(f):
     sets = f"{f['sets']} SETS " if f["sets"] > 1 else ""
     unit = " KCMIL" if f["size"].isdigit() and int(f["size"]) >= 250 else ""
     return f"{sets}{n}#{f['size']}{unit} + #{f['egc']} G, {f['conduit']}\"C"
+
+
+# ------------------------------------------------------------------------------------------------ shared text data
+# reports.py imports these, so SPEC-01 and QA-01 state the same values as the sheets
+
+def svc_capacity():
+    """DOB electrical plan review test (NYC EC 110.2(B)(1), (C)): the service disconnect ratings at 208 V plus the
+    other sources at their maximum output rating, against 1,000 kVA. design.json svc_capacity, else the same sum."""
+    c = DES.get("svc_capacity")
+    if c:
+        return c
+    main = DES["service_ocpd"] * 208 * 3 ** 0.5 / 1000              # 110.2(C)(1): 3-phase main switch
+    fa = FEED["FACP"]["ocpd"] * 208 / 1000                          # 110.2(C)(1): fire alarm switch, 2-pole at 208 V
+    src = [dict(name="PV INV-1", kva=float(DES["pv"]["inverter_kw"])),
+           dict(name="ELI-1", kva=PNL["ELI-1"]["connected_va"] / 1000)]   # 110.2(C)(2): maximum output rating
+    tot = main + fa + sum(s["kva"] for s in src)
+    return dict(main_a=DES["service_ocpd"], main_kva=round(main, 1), fa_a=FEED["FACP"]["ocpd"], fa_kva=round(fa, 1),
+                sources=src, total_kva=round(tot, 1), limit_kva=1000, margin_kva=round(1000 - tot, 1),
+                plan_review=tot >= 1000, basis="NYC EC 110.2(B)(1), (C)")
+
+
+def svc_trigger_a(c):
+    """Main switch rating at which the capacity reaches the limit, everything else unchanged."""
+    other = c["fa_kva"] + sum(s["kva"] for s in c["sources"])
+    return (c.get("limit_kva", 1000) - other) * 1000 / (208 * 3 ** 0.5)
+
+
+def ltg_power():
+    """Interior lighting power against the allowance (NYCECC C405.3.2.2, C405.3.2.2.1). lighting.json without the
+    track keys has general lighting in tclp_w and the track heads in accent_w."""
+    gen = LT.get("general_w", LT["tclp_w"])
+    trk = LT.get("trk_w", LT.get("accent_w", 0))
+    eq410 = LT.get("retail_extra_allowance", 0)
+    used = LT.get("retail_extra_used_w", min(trk, eq410))
+    total = LT.get("allowance_total_w", LT["allowance_w"] + used)
+    tclp = LT["tclp_w"] if "general_w" in LT else gen + trk
+    pct = LT["pct_of_allowance"] if "allowance_total_w" in LT else round(100 * tclp / total, 1)
+    return dict(general_w=gen, pct_general=LT.get("pct_general", round(100 * gen / LT["allowance_w"], 1)), trk_w=trk,
+                tclp_w=tclp, allowance_w=LT["allowance_w"], eq410_w=eq410, extra_used_w=used, allowance_total_w=total,
+                pct_of_allowance=pct, limiters=all(a.get("limiter_w") for a in LT.get("accent", [])))
+
+
+def vd_branches():
+    """Branch circuits in CALC-01 (Branch VD), NYCECC C405.11: the roof heat-pump circuits of the dwelling units with
+    their service + feeder drop (E-502 CUM VD) and the LP-EM circuits that carry vd_pct (branch drop only)."""
+    roof = []
+    for u in DES["units"]:
+        for c in DES.get("unit_circuits", {}).get(u["panel"], []):
+            if c["desc"].endswith("(roof)") and "vd_pct" in c:
+                roof.append(dict(name=u["panel"], run_ft=c.get("run_ft"), branch=c["vd_pct"],
+                                 total=round(FEED[u["panel"]]["vd_total_feeder"] + c["vd_pct"], 2)))
+    em = [dict(name=c["desc"], run_ft=c.get("run_ft"), branch=c["vd_pct"]) for c in PNL["LP-EM"]["circuits"]
+          if "vd_pct" in c]
+    return roof, em
+
+
+def sco_cooktop_ft():
+    """Plan distance from each dwelling-unit smoke/CO alarm on the cooktop story to the edge of its unit's cooktop
+    (None where no cooktop is found): 6 ft or more for photoelectric alarms (BC 907.2.11.3 item 3); within 20 ft
+    they must be listed to UL 217 8th edition (907.2.11.6). Loft-story alarms are a story away and left out."""
+    import numpy as np
+    import lighting as L
+    level = {u["number"]: u["level"] for u in D.UNITS}
+    tops = [s for s in D.ARCH["specialty"] if s["family"].startswith("Cook Top") and s.get("bbox")]
+    out = []
+    for f in FA:
+        m = re.search(r"unit (\d+)", f["note"])
+        if f["kind"] != "SCO" or not m or level.get(m.group(1)) != f["level"]:
+            continue
+        num = m.group(1)
+        loops = L.loops_xy(num)
+        mine = [c for c in tops if c["level"] == level[num]
+                and L.inside(np.array([c["loc"]["pt"][0]]), np.array([c["loc"]["pt"][1]]), loops)[0]]
+        gaps = [math.hypot(max(x0 - f["x"], 0, f["x"] - x1), max(y0 - f["y"], 0, f["y"] - y1))
+                for (x0, y0, _), (x1, y1, _) in (c["bbox"] for c in mine)]
+        out.append(min(gaps) if gaps else None)
+    return out
+
+
+EM_ALIAS = {"Commercial/Retail": "retail", "Utility": "electrical room"}
+ORDINAL = {2: "every second luminaire", 3: "every third luminaire", 4: "every fourth luminaire"}
+
+
+def join(xs):
+    xs = [str(x) for x in xs]
+    if len(xs) < 2:
+        return "".join(xs)
+    return ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def em_label(r):
+    """'retail 108', or 'every third luminaire in retail 108' where only part of the room is on the inverter."""
+    k = r.get("em_every", 1)
+    part = f"{ORDINAL.get(k, f'1 in {k} luminaires')} in " if k > 1 else ""
+    return f"{part}{EM_ALIAS.get(r['name'], r['name']).lower()} {r['number']}"
+
+
+def em_coverage():
+    """Emergency lighting on LP-EM (ELI-1) as lighting.json has it: the egress rows checked point by point in LTG-01,
+    grouped by BC 1008.3 item, the stairs and the exterior exit-door landings."""
+    space = {s["number"]: s["space"] for s in LT["spaces"]}
+    rows = LT.get("egress", [])
+    kind = {r["number"]: space.get(r["number"], "") for r in rows}
+    cor = [r for r in rows if "corridor" in r["name"].lower()]
+    elec = [r for r in rows if kind[r["number"]].startswith("Electrical")]
+    stair_rows = [r for r in rows if "stair" in r["name"].lower() or kind[r["number"]] == "Stairwell"]
+    common = [r for r in rows if kind[r["number"]] in ("Lobby", "Parking area, interior")]
+    rooms = [r for r in rows if r not in cor + elec + stair_rows + common]
+    stairs = LT.get("stairs", [])
+    other_st = [f"{s.get('name', 'stair').lower()} {s['number']}" for s in stairs if s.get("name") != "Stair"]
+    other_st += [em_label(r) for r in stair_rows if r["number"] not in {s["number"] for s in stairs}]
+    doors = LT["exterior"]["items"][-1].get("doors", [])
+    return dict(building=[f"corridors {join([r['number'] for r in cor])}"] * bool(cor) + [em_label(r) for r in common],
+                rooms=[em_label(r) for r in sorted(rooms, key=lambda r: r.get("em_every", 1))],   # partial rooms last
+                stairs=[s["number"] for s in stairs if s.get("name") == "Stair"],
+                other_stairs=other_st, elec=[em_label(r) for r in elec], doors=doors,
+                cafe_doors=[d for d in doors if d.startswith("101")], checked=[r["number"] for r in rows],
+                ok=bool(rows) and all(r["complies"] for r in rows))
+
+
+def sheet_case(s):
+    return s.upper().replace("É", "E")
+
+
+def em_text(cap=False):
+    """The emergency lighting list as one sentence part (cap: sheet text in upper case)."""
+    e = em_coverage()
+    parts = [join(e["building"])] * bool(e["building"])
+    if e["rooms"]:
+        parts.append(f"{join(e['rooms'])} (BC 1008.3.1)")
+    st = [f"stairs {join(e['stairs'])} at all landings"] * bool(e["stairs"]) + e["other_stairs"]
+    if st:
+        parts.append(f"{join(st)} (BC 1008.3.1 item 3, 1008.3.2)")
+    if e["elec"]:
+        parts.append(f"{join(e['elec'])} (BC 1008.3.3)")
+    parts.append((f"the landings at the {len(e['doors'])} exterior exit doors" if e["doors"] else
+                  "the exterior exit-door landings") + " (BC 1008.3.2 item 5)")
+    s = "; ".join(parts)
+    return sheet_case(s) if cap else s
+
+
+def exit_text(cap=False):
+    e = em_coverage()
+    s = "exit signs at the stair doors and the exterior exit doors" + (
+        f", including café exit {join(e['cafe_doors'])}" if e["cafe_doors"] else "")
+    return sheet_case(s) if cap else s
+
+
+# NYCECC C405.14 energy monitoring: Table C405.14.2 end-use category of each house circuit (panels.json kind and
+# description); fans are ventilation (HVAC), the other motors (elevators, booster and sump pumps) building operations
+HOUSE_PANELS = ("LP-H", "MP-H", "RP-H", "LP-EM", "EVP", "HDP")
+CATS = ("HVAC", "INTERIOR LIGHTING", "EXTERIOR LIGHTING", "PLUG LOADS", "BUILDING OPERATIONS", "EV CHARGING")
+
+
+def end_use(c):
+    k, d = c["kind"], c["desc"].lower()
+    if k == "ltg":
+        return "EXTERIOR LIGHTING" if d.startswith("exterior") else "INTERIOR LIGHTING"
+    if k == "rec":
+        return "PLUG LOADS"
+    if k == "ev":
+        return "EV CHARGING"
+    if k == "hvac" or (k == "motor" and "fan" in d):
+        return "HVAC"
+    if k in ("motor", "other"):
+        return "BUILDING OPERATIONS"
+    return None                                     # feeders, PV source, spares
+
+
+def end_use_va():
+    """Connected VA of each category, by the house panel that feeds it."""
+    out = {k: {} for k in CATS}
+    for p in HOUSE_PANELS:
+        for c in PNL[p]["circuits"]:
+            k = end_use(c)
+            if k:
+                out[k][p] = out[k].get(p, 0) + c["va"]
+    return out
+
+
+def one_category(name):
+    """True where one CT submeter on the feeder measures a single category; mixed panels are metered by circuit."""
+    p = "LP-EM" if name == "ELI-1" else name
+    if p not in PNL:
+        return True                                 # elevator branches: one motor each
+    return len({end_use(c) for c in PNL[p]["circuits"]} - {None}) == 1
+
+
+HB = ["LP-H", "MP-H", "RP-H", "EVP", "EL-1", "EL-2", "ELI-1", "PV"]          # HDP branches in one-line order
+FEEDER_CT = [n for n in HB if n not in ("ELI-1", "PV") and one_category(n)]
+BY_CKT = ["LP-EM" if n == "ELI-1" else n for n in HB if n != "PV" and not one_category(n)]
+
+
+def monitoring_text():
+    """NYCECC C405.14 energy monitoring in plain sentences: E-501 note 6 (upper case) and SPEC-01 section 9."""
+    def name(k):
+        return k if k == "HVAC" else k.lower().replace("ev ", "EV ")
+    cats = "; ".join(f"{name(k)} {sum(v.values()) / 1000:.1f} ({', '.join(f'{p} {x / 1000:.1f}' for p, x in v.items())})"
+                     for k, v in end_use_va().items() if v)
+    return (f"House energy monitoring (NYCECC C405.14) is by circuit: submeters with current sensors accurate to within "
+            f"2 % (C405.14.3) on the {join(FEEDER_CT)} feeders, which each serve one end-use category, and multi-circuit "
+            f"CT meters with a CT on each circuit of {join(BY_CKT)}, which serve more than one, so no category carries "
+            f"load from another (C405.14.2 allows 5 %). The data acquisition system (DAS) in P05 totals each Table "
+            f"C405.14.2 category, in connected kVA: {cats}. Fans count as HVAC; the elevators, the elevator car, "
+            "machine-room and pit circuits, telecom, access control and the booster and sump pumps as building "
+            "operations; the LP-EM entrance and exit-landing circuit as exterior lighting. Process load and electric "
+            "water heating: none on the house service (the kitchen equipment and the water heaters are on the tenant and "
+            "dwelling-unit meters). The DAS stores hourly data for 36 months (C405.14.4) and produces the graphical "
+            "energy report (C405.14.5). A PV production meter on the INV-1 output reports hourly to the DAS (C405.14.6).")
 
 
 STAMP = "PORTFOLIO STUDY - NOT FOR CONSTRUCTION"
@@ -61,14 +275,23 @@ VIEWS.append(dict(name="E-401.1 ELECTRICAL ROOM P05", title="ENLARGED PLAN - MAI
                   level="Parking", crop=[47.0, -31.5, 73.0, 6.0], scale=24, kind="room", sheet="E-401"))
 
 # working space zones in P05 (NEC 110.26(A)): 120/208 V is 0-150 V to ground, so 3 ft for every condition;
-# width >= 30 in or the equipment width; MSB gets the doubled 6 ft depth that allows one entrance (110.26(C)(2)(b))
+# width >= 30 in or the equipment width; height 6.5 ft or the equipment height, whichever is greater
+# (110.26(A)(3)); MSB gets the doubled 6 ft depth that allows one entrance (110.26(C)(2)(b)).
+# (width, depth, working-space depth, top of equipment) in ft; heights as b2_families EQUIP and b6_coord DEDIC
 ZONES = []
-EQUIP_P05 = {"MSB": (12.0, 3.0, 6.0), "HDP": (6.0, 2.0, 3.0), "MC-R": (8.0, 1.0, 3.0), "MC-C": (4.0, 1.0, 3.0),
-             "LP-H": (1.67, 0.5, 3.0), "MP-H": (1.67, 0.5, 3.0)}
-PLACE = json.load(open(os.path.join(ROOT, "data", "place.json")))
+EQUIP_P05 = {"MSB": (12.0, 3.0, 6.0, 7.5), "HDP": (6.0, 2.0, 3.0, 7.5), "MC-R": (8.0, 1.0, 3.0, 7.0),
+             "MC-C": (4.0, 1.0, 3.0, 7.0), "LP-H": (1.67, 0.5, 3.0, 6.5), "MP-H": (1.67, 0.5, 3.0, 6.5)}
+
+
+def ft_in(ft):
+    """Feet as a feet-inches label, e.g. 7.5 -> 7'-6"."""
+    inch = int(round(ft * 12))
+    return f"{inch // 12}'-{inch % 12}\""
+
+
 for e in PLACE["elements"]:
     if e["cat"] == "panel" and e["params"]["panel_name"] in EQUIP_P05:
-        w, dep, ws = EQUIP_P05[e["params"]["panel_name"]]
+        w, dep, ws, ht = EQUIP_P05[e["params"]["panel_name"]]
         w = max(w, 2.5)
         r = e["rot"]
         ux, uy = math.cos(r), math.sin(r)          # along the equipment face
@@ -77,7 +300,8 @@ for e in PLACE["elements"]:
         pts = [(fx - ux * w / 2, fy - uy * w / 2), (fx + ux * w / 2, fy + uy * w / 2),
                (fx + ux * w / 2 + nx * ws, fy + uy * w / 2 + ny * ws), (fx - ux * w / 2 + nx * ws, fy - uy * w / 2 + ny * ws)]
         ZONES.append(dict(name=e["params"]["panel_name"], depth=ws, pts=[[round(a, 3), round(b, 3)] for a, b in pts],
-                          label=f"{e['params']['panel_name']} WORKING SPACE {int(ws)}'-0\" DEEP x {w:.1f} FT WIDE x 6'-6\" HIGH"))
+                          label=f"{e['params']['panel_name']} WORKING SPACE {ft_in(ws)} DEEP x {w:.1f} FT WIDE x "
+                                f"{ft_in(max(6.5, ht))} HIGH"))
 
 # ------------------------------------------------------------------------------------------------ drafting views
 DRAFT = []
@@ -186,7 +410,9 @@ EQ = [("box", 1.67, 0.5, "PANELBOARD, SURFACE OR FLUSH, NAME PER TAG"),
       ("box", 4.0, 1.0, "SWITCHBOARD / METER CENTER (SEE E-401, E-501)"),
       ("sq", 0.5, 0.5, "EQUIPMENT CONNECTION / JUNCTION BOX; LOAD PER EQUIPMENT SCHEDULE E-601"),
       ("sq", 0.5, 0.5, "EV: LEVEL 2 EVSE 40 A 2P (EV) OR EV-CAPABLE 40 A 2P CIRCUIT IN JUNCTION BOX (EVC), BC 406.4.10"),
-      ("round", 0.25, 0.25, "FIRE ALARM: SMOKE (SD), HEAT (HD), CO DETECTOR (CO), SMOKE/CO ALARM IN UNITS (SCO), BELL"),
+      ("round", 0.25, 0.25, "FIRE ALARM: SMOKE (SD), HEAT (HD), CO DETECTOR (CO), BELL"),
+      ("round", 0.25, 0.25, "SMOKE/CO ALARM IN UNITS (SCO): PHOTOELECTRIC, LISTED TO UL 217 (8TH EDITION OR LATER) "
+                            "AND UL 2034"),
       ("sq", 0.5, 0.3, "FIRE ALARM: DUCT DETECTOR (DD), WATERFLOW (WF), TAMPER (TS) MONITOR MODULES; AMBER CO STROBE (STA)"),
       ("box", 2.5, 0.5, "FIRE ALARM CONTROL PANEL (FACP) / ANNUNCIATOR (ANN)")]
 for kind, w, h, txt in EQ:
@@ -256,10 +482,13 @@ ol_l(1.2, 16.18, 1.2, 15.6)
 brk(1.2, 15.4)
 ol_l(1.2, 15.2, 1.2, 13.4)
 panel_box(1.2, 13.1, "FACP", "LOBBY 106")
-ol_t(0.2, 12.3, "FIRE ALARM METER + 30 A FUSED SWITCH, CLASS J FUSES, 200 kA, RED, LOCKABLE, AHEAD OF THE MAIN "
-                "(230.82(5); NFPA 72 10.6.5). IT IS SERVICE EQUIPMENT: NEUTRAL RUN TO IT, MAIN BONDING JUMPER IN THE "
-                "SWITCH (250.24(B), (C)), #8 CU GEC TAP TO THE MSB GEC (250.64(D)(1)). " + cond_txt(FEED["FACP"]),
-     "1/16", width=3.4)
+FA_GEC = nec.gec_for(FEED["FACP"]["size"])          # Table 250.66 on the fire alarm service conductors
+ol_t(0.2, 12.3, f"FIRE ALARM METER + {FEED['FACP']['ocpd']} A FUSED SWITCH, CLASS J FUSES, 200 kA, AHEAD OF THE MAIN "
+                "(230.82(5); NYC EC 760.41(A)(1)), PAINTED RED, LOCKED ON, MARKED FIRE ALARM CIRCUIT (760.41(D)(2), "
+                "(E)). IT IS SERVICE EQUIPMENT: NEUTRAL RUN TO IT, MAIN BONDING JUMPER IN THE SWITCH (250.24(B), (C)), "
+                f"ITS OWN #{FA_GEC} CU GEC FROM THE SWITCH NEUTRAL TERMINAL TO THE WATER PIPE ELECTRODE, NOT TO THE MSB "
+                "GEC (NYC EC 760.33(A); 250.64(D)(2)), IN RACEWAY (250.64(B), (E)). " + cond_txt(FEED["FACP"]) +
+                " (GREEN INSULATED EGC, 760.33(B)).", "1/16", width=3.4)
 brk(3.0, 16.6)
 ol_t(3.35, 16.95, f"MAIN {DES['service_ocpd']} A FUSED BOLTED-PRESSURE SWITCH, CLASS L FUSES, SHUNT TRIP. ARC ENERGY "
                   "REDUCTION 240.67(B)(3): ACTIVE ARC-FLASH MITIGATION RELAY TRIPS THE SWITCH. GFP NOT REQUIRED: "
@@ -288,7 +517,6 @@ for i, x in enumerate((4.8, 6.2, 7.6)):
     ol_l(x, 10.8, x, 9.9)
     panel_box(x, 9.6, ("U-202", "U-405", "U-507")[i])
 ol_t(8.3, 11.4, "...", "1/8")
-import nec  # noqa: E402
 UF = [FEED[u["panel"]] for u in DES["units"]]
 SZ = sorted({f["size"] for f in UF}, key=lambda z: nec.SIZES.index(z))
 ol_t(4.0, 8.7, f"({len(UF)}) DWELLING UNIT PANELS, 120/208 V 1 PH 3 W, 125 A BUS (225 A AT LOFT UNIT 405), "
@@ -310,7 +538,6 @@ for i, n in enumerate(TEN):
     ol_l(x, 10.8, x, 9.9)
     panel_box(x, 9.6, n, f"{FEED[n]['ocpd']} A, #{FEED[n]['size']}")
 # HDP
-HB = ["LP-H", "MP-H", "RP-H", "EVP", "EL-1", "EL-2", "ELI-1", "PV"]
 HX = 1.4
 ol_l(21.8, 12.6, 33.6, 12.6, "thick")
 ol_t(24.3, 12.85, f"HDP HOUSE DISTRIBUTION SWITCHBOARD (FUSIBLE) {PNL['HDP']['bus_a']} A BUS, FED BY A {FEED['HDP']['ocpd']} A "
@@ -322,7 +549,10 @@ for i, n in enumerate(HB):
     if n == "PV":
         brk(x, 12.2)
         ol_l(x, 12.6, x, 12.38)
-        ol_l(x, 12.02, x, 9.9)
+        ol_l(x, 12.02, x, 11.22)
+        meter(x, 11.0)                              # PV production meter (NYCECC C405.14.6)
+        ol_l(x, 10.78, x, 9.9)
+        ol_t(x - 1.15, 11.45, "PV PRODUCTION\nMETER, HOURLY\nDATA TO DAS\n(C405.14.6)", "1/16", width=0.9)
         R(ol, (x - 0.55) * IN, 9.3 * IN, (x + 0.55) * IN, 9.9 * IN, "med")
         ol_t(x, 9.55, "PV INV", "3/32", "C")
         ol_t(x, 9.0, f"{pv['ocpd']} A, {pv['inverter_kw']:.0f} kW", "1/16", "C", 1.5)
@@ -337,32 +567,49 @@ for i, n in enumerate(HB):
     brk(x, 12.2)
     ol_l(x, 12.6, x, 12.38)
     ol_l(x, 12.02, x, 9.9)
+    if n == "ELI-1":
+        pass                                        # metered by circuit on the inverter output, in LP-EM
+    elif one_category(n):
+        C(ol, x * IN, 11.3 * IN, 0.12 * IN)         # CT submeter on the feeder
+        ol_t(x + 0.2, 11.38, "CT", "1/16")
+    else:
+        ol_t(x + 0.12, 11.38, "CT ON EACH CKT", "1/16")
     if n.startswith("EL-"):
         C(ol, x * IN, 9.6 * IN, 0.3 * IN, w="med")
         ol_t(x, 9.55, "M", "3/32", "C")
         ol_t(x, 9.0, f"ELEVATOR {n[-1]} DISC.\n{FEED[n]['ocpd']} A CLASS J, #{FEED[n]['size']}", "1/16", "C", 1.5)
     else:
         panel_box(x, 9.6, n, f"{FEED[n]['ocpd']} A, #{FEED[n]['size']}")
-# ELI-1 -> LP-EM
+# ELI-1 -> LP-EM: the inverter input device is a non-automatic switch, its OCPD is the Class J fuse in HDP
+ELI_OUT = PNL["ELI-1"]["circuits"][0]["a"]
+EM_BR = max(c["a"] for c in PNL["LP-EM"]["circuits"])
 x = 22.4 + 6 * HX
 ol_l(x, 9.3, x, 8.2)
 brk(x, 8.0)
 ol_l(x, 7.8, x, 7.2)
 panel_box(x, 6.9, "LP-EM", "EGRESS LTG + EXIT SIGNS")
-ol_t(x + 0.3, 8.25, "30 A CLASS J OUTPUT FUSE;\nLP-EM 15 A CLASS J BRANCH\nFUSES, 2:1 SELECTIVE (700.32)", "1/16", width=2.4)
-ol_t(x - 3.0, 7.6, "ELI-1: 6 kVA UL 924 CENTRAL\nLIGHTING INVERTER, 90 MIN\n(BC 1008.3, 2702.1.7.1)", "1/16", width=2.6)
+ol_t(x + 0.7, 7.05, "CT ON EACH CIRCUIT", "1/16")
+ol_t(x + 0.3, 8.25, f"{ELI_OUT} A CLASS J OUTPUT FUSE;\nLP-EM {EM_BR} A CLASS J BRANCH\nFUSES, 2:1 SELECTIVE (700.32)",
+     "1/16", width=2.4)
+ol_t(x - 3.0, 7.6, "ELI-1: 6 kVA UL 924 CENTRAL\nLIGHTING INVERTER, 90 MIN\n(BC 1008.3, 2702.1.7.1).\nINPUT: NON-AUTOMATIC "
+                   f"SWITCH;\nINPUT OCPD {FEED['ELI-1']['ocpd']} A CLASS J IN HDP", "1/16", width=2.6)
+# energy-monitoring data acquisition system (NYCECC C405.14; categories in E-501 note 6)
+R(ol, 22.0 * IN, 7.55 * IN, 26.0 * IN, 8.35 * IN, "med")
+ol_t(22.1, 8.25, "DAS: ENERGY-MONITORING DATA ACQUISITION SYSTEM IN P05: HOURLY DATA, 36 MONTHS STORED, GRAPHICAL "
+                 "REPORT (C405.14.4, C405.14.5). INPUTS: SUBMETERS MARKED CT, A CT ON EACH CIRCUIT OF "
+                 f"{sheet_case(join(BY_CKT))} AND THE PV PRODUCTION METER. CATEGORIES: NOTE 6.", "1/16", width=3.8)
 # grounding
 ol_t(0.2, 6.6, f"GROUNDING ELECTRODE SYSTEM AT THE MSB (250.50): CONCRETE-ENCASED ELECTRODE (250.52(A)(3)) AND METAL "
                f"UNDERGROUND WATER PIPE WITHIN 5 FT OF ENTRY (250.52(A)(1)). STRUCTURAL STEEL BONDED (250.104(C)). GEC "
-               f"#{DES['gec']} CU (250.66). MAIN BONDING JUMPERS IN THE MSB ({MBJ_KCMIL} KCMIL CU) AND IN THE FIRE ALARM "
-               "SERVICE DISCONNECT; NO NEUTRAL-TO-GROUND BOND DOWNSTREAM OF THE SERVICE (250.24(A)(5)). SEE E-701.",
-     "1/16", width=8.0)
+               f"#{DES['gec']} CU (250.66) FROM THE MSB; THE FIRE ALARM SERVICE DISCONNECT HAS ITS OWN #{FA_GEC} CU GEC "
+               "TO THE WATER PIPE ELECTRODE (NYC EC 760.33(A), 250.64(D)(2)). MAIN BONDING JUMPERS IN THE MSB "
+               f"({MBJ_KCMIL} KCMIL CU) AND IN THE FIRE ALARM SERVICE DISCONNECT; NO NEUTRAL-TO-GROUND BOND DOWNSTREAM "
+               "OF THE SERVICE (250.24(A)(5)). SEE E-701.", "1/16", width=8.0)
 ol_t(0.2, 4.9, "TYPICAL: EVERY FEEDER CARRIES AN INSULATED COPPER EQUIPMENT GROUNDING CONDUCTOR SIZED PER 250.122, "
                "INCREASED IN PROPORTION WHERE PHASE CONDUCTORS ARE UPSIZED FOR VOLTAGE DROP (250.122(B)).", "1/16",
      width=8.0)
 
 # ---- feeder schedule (12" = 1'-0"): 3/32" text, load amps beside the conductor ampacity (215.2(A)(1))
-import nec  # noqa: E402
 fs = dv("E-502.1 FEEDER SCHEDULE", 1, "FEEDER SCHEDULE")
 COLS = [("FEEDER", 1.3), ("FROM", 2.0), ("LOAD kVA", 1.1), ("LOAD A", 1.0), ("OCPD A", 1.0), ("SETS", 0.7),
         ("PHASE COND. CU", 1.9), ("AMPACITY A", 1.3), ("EGC", 0.8), ("CONDUIT", 1.1), ("LENGTH FT", 1.2),
@@ -372,7 +619,8 @@ rh = 0.28
 W = sum(w for _, w in COLS)
 x = 0.0
 T(fs, 0, (len(rows) + 2) * rh * IN + 0.12 * IN, "FEEDER SCHEDULE (CALC-01: COPPER THHN/THWN-2 AT 75 C, VOLTAGE DROP AT "
-                                                  "DEMAND LOAD, TOTAL FEEDER + BRANCH <= 5 %)", "1/8")
+                                                  "DEMAND LOAD, CUM VD FROM THE SERVICE; SERVICE + FEEDER + BRANCH <= 5 %, "
+                                                  "NYCECC C405.11)", "1/8")
 top = (len(rows) + 1) * rh
 L(fs, 0, top * IN, W * IN, top * IN, "med")
 L(fs, 0, (top - rh) * IN, W * IN, (top - rh) * IN, "med")
@@ -381,9 +629,8 @@ for name, w in COLS:
     x += w
 for i, f in enumerate(rows):
     y = top - rh * (i + 2)
-    load_a = f["load_va"] / (3 ** 0.5 * 208.0) if f["phase"] == "3" else f["load_va"] / 208.0
     vals = [f["name"], f["from_"].replace("Service (line side)", "SERVICE LINE SIDE"), f"{f['load_va'] / 1000:.1f}",
-            f"{load_a:.0f}", str(f["ocpd"]), str(f["sets"]),
+            f"{f['load_a']:.0f}", str(f["ocpd"]), str(f["sets"]),
             f"{(3 if f['phase'] == '3' else 2) + (1 if f.get('neutral', True) else 0)}#{f['size']}",
             str(nec.AMP75[f["size"]] * f["sets"]), f"#{f['egc']}", f"{f['conduit']}\"", str(f["length"]),
             f"{f['vd_pct']:.2f}", f"{f['vd_total_feeder']:.2f}", f"{f['isc_a'] / 1000:.1f}"]
@@ -399,15 +646,13 @@ for name, w in COLS + [("", 0)]:
 T(fs, 0, (top - rh * (len(rows) + 1) - 0.3) * IN,
   f"ELEVATOR FEEDERS: LOAD A IS THE MOTOR FLA (88 A), NO NEUTRAL; CONDUCTORS AT 125 % (430.22), {DES['elev_fuse']} A CLASS J "
   f"TIME-DELAY FUSES (TABLE 430.52, 175 % FLA). EVP: 16 TWO-POLE EV CIRCUITS ON A-B/B-C/C-A "
-  f"({'/'.join(str(n) for n in DES['evp']['pairs'])}); HEAVIEST LINE {DES['evp']['line_a']:.0f} A x 1.25 = "
+  f"({'/'.join(str(n) for n in DES['evp']['pairs'])}); LOAD A = HEAVIEST LINE {DES['evp']['line_a']:.0f} A x 1.25 = "
   f"{DES['evp']['load_a']:.0f} A (625.42). AMPACITY: TABLE 310.16, 75 C, TIMES PARALLEL SETS.", "3/32")
 
 # ---- fire alarm riser (12" = 1'-0")
 fr = dv("E-301.2 FIRE ALARM RISER", 1, "FIRE ALARM RISER DIAGRAM")
-FA = json.load(open(os.path.join(ROOT, "data", "devices.json")))["fire_alarm"]
 LEVELS = ["Parking", "L1 - Block 35", "L1 - Block 37", "L1 - Block 43", "M1", "L2", "L3", "L4", "L5", "R2",
           "Green Roof Hardscape"]
-from collections import Counter  # noqa: E402
 cnt = {lv: Counter(f["kind"] for f in FA if f["level"] == lv) for lv in LEVELS}
 ROWS = [lv for lv in LEVELS if cnt[lv]]
 h = 1.0
@@ -427,8 +672,10 @@ for i, lv in enumerate(reversed(ROWS)):
     L(fr, 3.0 * IN, (y + 0.12) * IN, 13.5 * IN, (y + 0.12) * IN, "med")
 L(fr, 13.5 * IN, 0.12 * IN, 13.5 * IN, ((len(ROWS) - 1) * h + 0.12) * IN, "thick")
 T(fr, 0, (len(ROWS) * h + 0.3) * IN, "ADDRESSABLE SIGNALING LINE CIRCUIT (CLASS B, 2-HOUR RATED OR SPRINKLERED SHAFT PER "
-                                     "NFPA 72 12.4) FROM FACP IN RESIDENTIAL LOBBY 106. SCO = 120 V SMOKE/CO ALARMS ON UNIT "
-                                     "CIRCUITS, INTERCONNECTED WITHIN EACH UNIT, NOT ON THE FACP (907.2.11, 915). CO = CO "
+                                     "NFPA 72 12.4) FROM FACP IN RESIDENTIAL LOBBY 106. SCO = 120 V PHOTOELECTRIC "
+                                     "COMBINATION SMOKE/CO ALARMS LISTED TO UL 217 (8TH EDITION OR LATER) AND UL 2034 "
+                                     "(BC 907.2.11.6, 915.5.3) ON UNIT CIRCUITS, INTERCONNECTED WITHIN EACH UNIT, NOT ON "
+                                     "THE FACP (907.2.11, 915). CO = CO "
                                      "DETECTOR WITH SOUNDER BASE ON THE FACP IN THE A-2 AND M SPACES OVER THE GARAGE, STA = "
                                      "AMBER CO VISUAL APPLIANCE WITHIN 10 FT (BC 915.1.2, 1 RCNY 915-01).",
   "1/16", width=14 * IN)
@@ -438,20 +685,32 @@ gr = dv("E-701.1 GROUNDING AND BONDING RISER", 1, "GROUNDING AND BONDING RISER")
 R(gr, 0, 4.0 * IN, 3.0 * IN, 5.0 * IN, "med")
 T(gr, 0.2 * IN, 4.4 * IN, f"MSB NEUTRAL BAR + MBJ {MBJ_KCMIL} KCMIL", "1/16")
 L(gr, 1.5 * IN, 4.0 * IN, 1.5 * IN, 2.0 * IN, "thick")
-L(gr, 0.3 * IN, 2.0 * IN, 9.0 * IN, 2.0 * IN, "thick")
+L(gr, 0.3 * IN, 2.0 * IN, 6.9 * IN, 2.0 * IN, "thick")
 for i, (xx, s) in enumerate(((0.6, "CONCRETE-ENCASED\nELECTRODE (FOOTING\nREBAR, 20 FT), #4 CU\n(250.66(B))"),
-                             (3.4, f"METAL UNDERGROUND\nWATER PIPE, WITHIN\n5 FT OF ENTRY,\n#{DES['gec']} CU (250.52(A)(1))"),
-                             (6.2, f"STRUCTURAL STEEL,\nBONDED (250.104(C)),\nNOT AN ELECTRODE ON\nFOOTINGS, #{DES['gec']} CU"))):
+                             (3.4, f"STRUCTURAL STEEL,\nBONDED (250.104(C)),\nNOT AN ELECTRODE ON\nFOOTINGS, #{DES['gec']} CU"),
+                             (6.2, f"METAL UNDERGROUND WATER\nPIPE, WITHIN 5 FT OF ENTRY\n(250.52(A)(1), 250.68(C)(1)),\n"
+                                   f"#{DES['gec']} CU FROM THE MSB"))):
     L(gr, (xx + 0.5) * IN, 2.0 * IN, (xx + 0.5) * IN, 1.2 * IN, "med")
     T(gr, xx * IN, 1.0 * IN, s, "1/16", width=2.6 * IN)
-T(gr, 3.4 * IN, 4.6 * IN, f"GEC #{DES['gec']} CU, CONTINUOUS OR IRREVERSIBLE SPLICES (250.64(C))", "1/16", width=5 * IN)
+T(gr, 1.65 * IN, 3.7 * IN, f"GEC #{DES['gec']} CU, CONTINUOUS OR\nIRREVERSIBLE SPLICES (250.64(C))", "1/16", width=2.6 * IN)
+# fire alarm service switch: its own GEC to the electrode system at the water pipe, not to the MSB GEC
+# (NYC EC 760.33(A); individual GEC, 250.64(D)(2))
+L(gr, 6.4 * IN, 1.2 * IN, 8.6 * IN, 1.2 * IN, "thick")
+R(gr, 6.6 * IN, 4.0 * IN, 9.6 * IN, 5.0 * IN, "med")
+T(gr, 6.75 * IN, 4.75 * IN, "FIRE ALARM SERVICE SWITCH:\nNEUTRAL BAR + MBJ (250.24(B), (C))", "1/16", width=2.8 * IN)
+L(gr, 8.3 * IN, 4.0 * IN, 8.3 * IN, 1.2 * IN, "med")
+T(gr, 6.3 * IN, 3.7 * IN, f"#{FA_GEC} CU FA GEC IN\nRACEWAY (NYC EC\n760.33(A), 250.64(D)(2))", "1/16", width=1.9 * IN)
 for i, (s) in enumerate(("HDP, MC-R, MC-C: EGC IN EACH FEEDER; NO NEUTRAL-GROUND BOND DOWNSTREAM OF THE SERVICE (250.24(A)(5))",
                          "BOND METAL WATER PIPING, SPRINKLER PIPING AND EXPOSED STRUCTURAL STEEL (250.104(A), (C))",
                          "BOND TELECOM / CATV ENTRANCE TO THE INTERSYSTEM BONDING TERMINATION AT THE SERVICE (250.94)",
                          "EV CHARGING AND PV: EGC WITH EACH CIRCUIT; PV ARRAY EGC PER 690.43, 690.45",
-                         "ELEVATOR MACHINE / CONTROLLER: EGC PER 620.81-620.85; HOISTWAY RAILS BONDED",
-                         "FIRE ALARM SERVICE DISCONNECT (230.82(5)): NEUTRAL BROUGHT IN, MAIN BONDING JUMPER IN THE "
-                         "SWITCH, #8 CU GEC TAP TO THE MSB GEC (250.24(B), 250.64(D)(1))")):
+                         "ELEVATOR MACHINE / CONTROLLER: EGC PER 620.81-620.84; HOISTWAY RAILS BONDED",
+                         "FIRE ALARM SERVICE DISCONNECT (230.82(5)): SERVICE EQUIPMENT, NEUTRAL BROUGHT IN, MAIN BONDING "
+                         f"JUMPER IN THE SWITCH (250.24(B), (C)); ITS OWN #{FA_GEC} CU GEC (TABLE 250.66) FROM THE SWITCH "
+                         "NEUTRAL TERMINAL TO THE METAL WATER PIPE ELECTRODE WITHIN 5 FT OF ENTRY (250.68(C)(1)), NOT TO "
+                         "THE MSB GEC (NYC EC 760.33(A); 250.64(D)(2)), CONTINUOUS (250.64(C)), IN RACEWAY WITH A FERROUS "
+                         "RACEWAY BONDED AT BOTH ENDS (250.64(B), (E)); "
+                         f"#{FEED['FACP']['egc']} GREEN INSULATED EGC TO THE FACP (760.33(B), TABLE 250.122)")):
     T(gr, 10.0 * IN, (5.0 - i * 0.55) * IN, f"{i + 1}. {s}", "1/16", width=6.5 * IN)
 
 # ---- typical mounting heights (12" = 1'-0")
@@ -473,19 +732,79 @@ T(mh, 0, 3.4 * IN, "ACCESSIBLE REACH 15-48 IN (ICC A117.1 308, NYC BC CHAPTER 11
 
 # ------------------------------------------------------------------------------------------------ sheet notes
 SVC = DES["service_va"] / 1000
+CAP = svc_capacity()
+CAP_SUM = " + ".join([f"{CAP['main_a']} A MAIN {CAP['main_kva']:.1f}", f"{CAP['fa_a']} A FIRE ALARM SWITCH "
+                      f"{CAP['fa_kva']:.1f}"] + [f"{s['name'].upper()} {s['kva']:.1f}" for s in CAP["sources"]])
+CAP_TXT = (f"{CAP_SUM} = {CAP['total_kva']:.1f} kVA, " + (
+    f"AT OR ABOVE {CAP.get('limit_kva', 1000):,.0f} kVA: DOB ELECTRICAL PLAN REVIEW REQUIRED, 230.42(E) AND 230.64 "
+    "APPLY" if CAP["plan_review"] else
+    f"BELOW {CAP.get('limit_kva', 1000):,.0f} kVA BY {CAP['margin_kva']:.1f} kVA: NO DOB ELECTRICAL PLAN REVIEW, "
+    "230.42(E) AND 230.64 NOT APPLICABLE"))
+ROOF_VD, EM_VD = vd_branches()
+LTP = ltg_power()
+TRK_TXT = ("WITH PERMANENT CURRENT LIMITERS (EQ. 4-9 ITEM 2)" if LTP["limiters"] else "AT THE HEAD WATTAGE (EQ. 4-9)")
+SCO_FT = sco_cooktop_ft()
+SCO_OK = bool(SCO_FT) and None not in SCO_FT and max(SCO_FT) <= 20
+SCO_20 = (f" EVERY ALARM ON A UNIT'S COOKTOP STORY IS WITHIN 20 FT OF THE COOKTOP ({min(SCO_FT):.0f} TO "
+          f"{max(SCO_FT):.0f} FT), SO THE UL 217 8TH EDITION LISTING IS REQUIRED (907.2.11.6)." if SCO_OK else "")
+WS_HT = {}
+for _n, (_w, _d, _ws, _h) in EQUIP_P05.items():
+    WS_HT.setdefault(max(6.5, _h), []).append(_n)
+WS_HEIGHTS = ", ".join(f"{ft_in(h)} AT {join(ns).upper()}" for h, ns in sorted(WS_HT.items(), reverse=True))
+MON_TXT = monitoring_text()
+
+
+def num_range(nums):
+    n = [int(x) for x in nums]
+    return f"{nums[0]}-{nums[-1]}" if len(n) > 2 and n == list(range(n[0], n[-1] + 1)) else join(nums).upper()
+
+
+def fixture_note():
+    """E-601: the fixture schedule counts modeled luminaires (QTY); name what the plans do not show (LTG-01)."""
+    shown = Counter(e["type"].replace("Type ", "") for e in PLACE["elements"] if e["cat"] == "luminaire")
+    design = Counter()
+    for grp in ("spaces", "stairs", "accent", "units"):
+        for s in LT.get(grp, []):
+            design[s["type"]] += s["count"]
+    for i in LT["exterior"]["items"]:
+        design[i["type"]] += i["count"]
+    short = []
+    for t in sorted(design):
+        if design[t] > shown[t]:
+            where = [f"{s['number']}: {s['count']}" for g in ("stairs", "accent") for s in LT.get(g, []) if s["type"] == t]
+            short.append(f"TYPE {t} {design[t] - shown[t]}" + (f" ({', '.join(where)})" if where else "")
+                         + (f", DESIGN TOTAL {design[t]}" if shown[t] else ""))
+    modeled = sorted({e["key"].split(":")[1] for e in PLACE["elements"] if e["key"].startswith("unit_ltg:")})
+    other = [u for u in DES["units"] if u["number"] not in modeled]
+    parts = []
+    if other and modeled:
+        lv = sorted({u["level"] for u in DES["units"] if u["number"] in modeled})
+        parts.append(f"TYPE L IS SHOWN IN UNITS {num_range(modeled)} ({', '.join(lv)}); THE OTHER {len(other)} DWELLING "
+                     "UNITS FOLLOW THE TYPICAL LAYOUTS IN LTG-01, THEIR LIGHTING CARRIED AS ALLOWANCE LOADS ON THE UNIT "
+                     "PANEL SCHEDULES.")
+    if short:
+        parts.append(f"NOT SHOWN ON THE PLANS, CARRIED AS ALLOWANCE LOADS (LTG-01): {'; '.join(short)}.")
+    return "LIGHTING FIXTURE SCHEDULE NOTE: QTY = LUMINAIRES SHOWN ON THE PLANS. " + " ".join(parts) if parts else ""
 CRIT = (f"DESIGN CRITERIA\n"
         f"1. UTILITY: CON EDISON 120/208 V, 3 PH, 4 W NETWORK. AVAILABLE FAULT CURRENT 200 kA SYM (CON EDISON EO-2080 "
         f"DESIGN VALUE; ACTUAL VALUE BY WRITTEN REQUEST AT FILING).\n"
-        f"2. SERVICE: {SVC:.0f} kVA CALCULATED (ARTICLE 220: 220.84 FOR 21 DWELLING UNITS, 220.56 RESTAURANT KITCHEN, "
-        f"220.87 NOT USED), {DES['service_a']:.0f} A AT 208 V; {DES['service_ocpd']} A FUSED MAIN, {DES['service_sets']} "
-        f"SETS {DES['service_size']} KCMIL CU. "
-        f"BELOW 1,000 kVA, SO NO DOB ELECTRICAL PLAN REVIEW TRIGGER (CALC-01).\n"
-        f"3. VOLTAGE DROP: SERVICE + FEEDER + BRANCH <= 5 % (NYCECC C405.11). DESIGN BUDGET 3 % SERVICE AND FEEDERS, "
-        f"2 % BRANCH; FEEDERS ON E-502 AND IN CALC-01, ROOF HEAT-PUMP BRANCH RUNS CHECKED IN CALC-01 (UNITS).\n"
-        f"4. LIGHTING: NYCECC 2025 (ASHRAE 90.1-2019 PATH NOT USED). INTERIOR LIGHTING {LT['tclp_w']:.0f} W = "
-        f"{LT['pct_of_allowance']:.0f} % OF THE SPACE-BY-SPACE ALLOWANCE; EXTERIOR WITHIN ZONE 2 ALLOWANCE (LTG-01).\n"
+        f"2. SERVICE: {SVC:.0f} kVA CALCULATED DEMAND (ARTICLE 220: 220.84 FOR {DES['n_du']} DWELLING UNITS, 220.56 "
+        f"RESTAURANT KITCHEN, 220.87 NOT USED), {DES['service_a']:.0f} A AT 208 V; {DES['service_ocpd']} A FUSED MAIN, "
+        f"{DES['service_sets']} SETS {DES['service_size']} KCMIL CU. DOB ELECTRICAL PLAN REVIEW IS SET BY SERVICE "
+        f"CAPACITY, NOT DEMAND (NYC EC 110.2(B)(1), (C)): {CAP_TXT} (CALC-01).\n"
+        f"3. VOLTAGE DROP: SERVICE + FEEDER + BRANCH <= 5 % (NYCECC C405.11). FEEDERS ON E-502 AND IN CALC-01 "
+        f"(FEEDERS)" + (f"; {sheet_case(join(['ROOF HEAT-PUMP'] * bool(ROOF_VD) + ['LP-EM'] * bool(EM_VD)))} BRANCH "
+                        "CIRCUITS IN CALC-01 (BRANCH VD)" if ROOF_VD or EM_VD else "") + (
+            f"; WORST ROOF HEAT-PUMP TOTAL {max(r['total'] for r in ROOF_VD):.2f} % "
+            f"({max(ROOF_VD, key=lambda r: r['total'])['name']})" if ROOF_VD else "") + ".\n"
+        f"4. LIGHTING: 2025 NYCECC COMMERCIAL PROVISIONS (C401.2.1); 2025 NYC ASHRAE 90.1 PATH (C401.2.2) NOT USED. "
+        f"GENERAL LIGHTING {LTP['general_w']:,.0f} W = {LTP['pct_general']:.1f} % OF THE {LTP['allowance_w']:,.0f} W "
+        f"SPACE-BY-SPACE ALLOWANCE (C405.3.2.2); RETAIL DISPLAY TRACK {LTP['trk_w']:,.0f} W {TRK_TXT}, ADDITIONAL "
+        f"ALLOWANCE {LTP['extra_used_w']:,.0f} W (LESSER OF TRK AND EQ. 4-10, {LTP['eq410_w']:,.0f} W; C405.3.2.2.1); "
+        f"TOTAL {LTP['tclp_w']:,.0f} W = {LTP['pct_of_allowance']:.1f} % OF {LTP['allowance_total_w']:,.0f} W. EXTERIOR "
+        f"WITHIN ZONE 2 ALLOWANCE (LTG-01).\n"
         f"5. EMERGENCY: EGRESS ILLUMINATION AND EXIT SIGNS ON A 90-MINUTE UL 924 CENTRAL INVERTER ELI-1 (BC 1008.3, "
-        f"1013.6.3, 2702). BUILDING IS NOT HIGH-RISE (BC 403), SO NO STANDBY POWER FOR ELEVATORS.\n"
+        f"1013.5, 2702). BUILDING IS NOT HIGH-RISE (BC 403), SO NO STANDBY POWER FOR ELEVATORS.\n"
         f"6. EV (BC 406.4.10, LOCAL LAW 55 OF 2024): 20 SPACES; 4 LEVEL 2 EVSE (20 %) + 12 EV-CAPABLE = 16 SPACES "
         f"(80 %, ABOVE THE 60 % MINIMUM). RENEWABLE ENERGY (NYCECC C405.15): {DES['pv']['roof_obstructed_pct']:.0f} % OF "
         f"THE ROOF IS GREEN ROOF OR OCCUPIED TERRACE, SO C405.15.1 EXCEPTION 2 APPLIES AND THE OWNER PROCURES "
@@ -510,10 +829,9 @@ NOTES = {
            "RESPONSIVE CONTROL IN PRIMARY AND SECONDARY SIDELIT ZONES, 0-10 V DIMMING. NETWORKED ROOM CONTROLLERS AT LV "
            "STATIONS. DEMAND-RESPONSIVE CONTROL (C405.2.8): GENERAL LIGHTING IN THE OFFICES (301, 401, 501) AND RETAIL "
            "(105, 108, 109) DIMS TO 80 % OR LESS WITHIN 15 MIN ON A UTILITY DEMAND-RESPONSE SIGNAL.\n3. SHADED "
-           "LUMINAIRES ARE FED FROM LP-EM (CENTRAL INVERTER ELI-1): CORRIDORS, LOBBY, STAIRS, GARAGE, ELECTRICAL ROOM P05 "
-           "(BC 1008.3.3), EVERY THIRD LUMINAIRE IN RETAIL 108 (TWO EXITS REQUIRED, BC 1008.3.1) AND THE EXTERIOR EXIT "
-           "LANDINGS (BC 1008.3.2). MINIMUM 1 FC AVERAGE, 0.1 FC AT ANY POINT ALONG THE EGRESS PATH, 40:1 MAX/MIN (BC "
-           "1008.3.5); SEE LTG-01.\n4. CIRCUIT TAGS SHOW PANEL-CIRCUIT; "
+           f"LUMINAIRES ARE FED FROM LP-EM (CENTRAL INVERTER ELI-1): {em_text(True)}. "
+           f"{exit_text(True)}, ON LP-EM (BC 1013.1, 1013.5). MINIMUM 1 FC AVERAGE, 0.1 FC AT ANY POINT ALONG THE EGRESS "
+           "PATH, 40:1 MAX/MIN (BC 1008.3.5); SEE LTG-01.\n4. CIRCUIT TAGS SHOW PANEL-CIRCUIT; "
            "HOMERUNS AND BRANCH WIRING NOT SHOWN (MODEL CIRCUITS DRIVE THE PANEL SCHEDULES).",
     "pwr": "POWER NOTES\n1. DEVICE TAGS SHOW PANEL-CIRCUIT FROM THE MODEL CIRCUITS; SEE PANEL SCHEDULES E-601 TO E-610.\n"
            "2. GFCI PROTECTION PER 210.8 (KITCHENS, BATHROOMS, GARAGE, OUTDOORS, WITHIN 6 FT OF SINKS); AFCI PER 210.12 "
@@ -530,18 +848,23 @@ NOTES = {
              "MC 606.\n"
              "4. SPRINKLER WATERFLOW AND VALVE TAMPER SUPERVISED BY THE FACP (903.4); EXTERIOR WATERFLOW BELL AT THE FDC.\n"
              "5. GROUP B, M AND A-2 PORTIONS ARE BELOW THEIR 907.2 THRESHOLDS (OCCUPANT LOAD, FIRE AREA), SO NO "
-             "SEPARATE SYSTEMS ARE TRIGGERED.\n6. DWELLING UNITS: 120 V COMBINATION SMOKE/CO ALARMS WITH BATTERY "
-             "BACKUP, INTERCONNECTED WITHIN THE UNIT (907.2.11, 915); ONE ON EACH STORY OF THE TWO-STORY UNITS (204, 405, "
-             "406: LOFT STORY, 907.2.11.1 ITEM 3); 6 FT OR MORE FROM COOKTOPS (907.2.11.3 ITEM 3).\n8. CARBON MONOXIDE "
+             "SEPARATE SYSTEMS ARE TRIGGERED.\n6. DWELLING UNITS: 120 V PHOTOELECTRIC COMBINATION SMOKE/CO ALARMS LISTED "
+             "TO UL 217 (8TH EDITION OR LATER) AND UL 2034 (BC 907.2.11.6, 915.5.3), WITH BATTERY BACKUP, INTERCONNECTED "
+             f"WITHIN THE UNIT (907.2.11, 915); ONE ON EACH STORY OF THE TWO-STORY UNITS ({', '.join(sorted(D.LOFTS))}: "
+             "LOFT STORY, 907.2.11.1 ITEM 3); NOT LESS THAN 6 FT FROM COOKTOPS (907.2.11.3 ITEM 3, PHOTOELECTRIC)."
+             + SCO_20 + "\n7. CARBON MONOXIDE "
              "DETECTION (BC 915.1.2, 1 RCNY 915-01): THE BUILDING HAS A FIRE ALARM SYSTEM AND A-2, B AND M OCCUPANCIES, "
              "SO CO DETECTORS WITH SOUNDER BASES, MONITORED AT THE FACP, ARE INSTALLED IN THE A-2 AND M SPACES ON THE FLOOR "
              "ABOVE THE ENCLOSED GARAGE (101, 102, 105, 108, 109), EACH WITH AN AMBER VISUAL APPLIANCE WITHIN 10 FT MARKED "
-             "CARBON MONOXIDE. SEE RISER.\n9. FACP POWER: DEDICATED CIRCUIT FROM THE FIRE "
-             "ALARM METER AND FUSED DISCONNECT AHEAD OF THE SERVICE MAIN (E-501), RED, LOCKABLE, IDENTIFIED (NFPA 72 "
-             "10.6.5). 24-HOUR STANDBY + 5 MIN ALARM BATTERIES.",
+             "CARBON MONOXIDE. SEE RISER.\n8. FACP POWER: DEDICATED BRANCH CIRCUIT FROM THE FIRE ALARM METER AND FUSED "
+             "SWITCH AHEAD OF THE SERVICE MAIN (E-501; NYC EC 760.41(A)(1)); SWITCH PAINTED RED, LOCKED ON AND MARKED FIRE "
+             "ALARM CIRCUIT (NYC EC 760.41(D)(2), (E)). BATTERIES (FACP AND NAC/AUXILIARY POWER SUPPLIES) SIZED FOR 24 H "
+             "SUPERVISORY FOLLOWED BY 15 MIN AT FULL LOAD (NYC EC 760.41(C)(2); 760.121(B)), FULL LOAD INCLUDING THE CO "
+             "SOUNDER BASES, THE AMBER CO VISUAL APPLIANCES AND THE FDC WATERFLOW BELL.",
     "E-401": "ELECTRICAL ROOM NOTES (P05)\n1. WORKING SPACE (110.26(A)): 120/208 V EQUIPMENT IS 0-150 V TO GROUND, SO 3 FT "
              "DEPTH FOR CONDITIONS 1, 2 AND 3; WIDTH THE GREATER OF 30 IN OR THE EQUIPMENT; HEIGHT 6.5 FT OR THE "
-             "EQUIPMENT HEIGHT. DASHED ZONES SHOW EACH WORKING SPACE.\n2. LARGE EQUIPMENT (110.26(C)(2)): MSB IS 2500 A AND "
+             f"EQUIPMENT HEIGHT, WHICHEVER IS GREATER (110.26(A)(3)): {WS_HEIGHTS}. DASHED ZONES SHOW EACH WORKING "
+             "SPACE.\n2. LARGE EQUIPMENT (110.26(C)(2)): MSB IS 2500 A AND "
              "OVER 6 FT WIDE. A SINGLE ENTRANCE IS USED UNDER 110.26(C)(2)(b): THE WORKING SPACE IN FRONT OF THE MSB IS "
              "DOUBLED TO 6 FT, AND THE ENTRANCE IS NOT LESS THAN 3 FT FROM THE EQUIPMENT.\n3. PERSONNEL DOOR (110.26(C)(3)): "
              "EQUIPMENT 800 A AND ABOVE IS WITHIN 25 FT OF THE DOOR. THE ARCHITECTURAL MODEL SHOWS DOOR P05 SWINGING INTO "
@@ -551,11 +874,14 @@ NOTES = {
              "SPACES (110.26(D)) BY TYPE F LUMINAIRES; NOT CONTROLLED BY AUTOMATIC MEANS ONLY.\n6. MSB, MC-R AND MC-C ARE "
              "FLOOR-STANDING ON 4 IN HOUSEKEEPING PADS; LP-H AND MP-H WALL-MOUNTED, TOP BREAKER HANDLE NOT OVER 6'-7\" "
              "(240.24(A)).",
-    "E-501": "ONE-LINE NOTES\n1. AVAILABLE FAULT CURRENT: 200 kA SYMMETRICAL AT THE SERVICE TERMINATION, CON EDISON EO-2080 "
+    "E-501": ("ONE-LINE NOTES\n1. AVAILABLE FAULT CURRENT: 200 kA SYMMETRICAL AT THE SERVICE TERMINATION, CON EDISON EO-2080 "
              "NETWORK DESIGN VALUE. VALUES AT EACH BUS ARE POINT-TO-POINT RESULTS FROM CALC-01 (FAULT SHEET) AND SET "
              "THE EQUIPMENT RATINGS SHOWN (110.9, 110.10). MARK THE SERVICE EQUIPMENT WITH THE AVAILABLE FAULT CURRENT AND "
-             "DATE (110.24).\n2. SELECTIVE COORDINATION IS REQUIRED FOR THE EMERGENCY SYSTEM (700.32): 30 A CLASS J "
-             "ELI-1 OUTPUT FUSE OVER 15 A CLASS J LP-EM BRANCH FUSES (2:1); AND FOR THE ELEVATORS, TWO DRIVING-MACHINE "
+             "DATE (110.24).\n2. SELECTIVE COORDINATION IS REQUIRED FOR THE EMERGENCY SYSTEM (700.32). THE ELI-1 INPUT "
+             "DEVICE IS A NON-AUTOMATIC SWITCH; ITS OVERCURRENT DEVICE IS THE {EI} A CLASS J FUSE IN HDP. PAIRS: {HF} A "
+             "CLASS L HDP FEEDER FUSES OVER THE {EI} A CLASS J ELI-1 INPUT FUSE; {EI} A CLASS J INPUT FUSE (NORMAL "
+             "OPERATION) OVER THE {EB} A CLASS J LP-EM BRANCH FUSES; {EO} A CLASS J ELI-1 OUTPUT FUSE OVER THE {EB} A "
+             "CLASS J LP-EM BRANCH FUSES. SELECTIVE COORDINATION IS ALSO REQUIRED FOR THE ELEVATORS, TWO DRIVING-MACHINE "
              "DISCONNECTS ON ONE SOURCE (620.62): {EF} A CLASS J ELEVATOR FUSES UNDER THE {HF} A CLASS L HDP FUSES AND THE "
              "{SF} A CLASS L SERVICE FUSES. FUSE RATIOS AT OR ABOVE THE MANUFACTURER'S SELECTIVITY RATIOS, DOCUMENTED IN "
              "CALC-01 (COORDINATION SHEET, TCC.PNG). THE NORMAL SYSTEM WAS CHECKED THE SAME WAY. FINAL SETTINGS BY THE "
@@ -564,18 +890,21 @@ NOTES = {
              "AN ACTIVE ARC-FLASH MITIGATION SYSTEM SET BELOW THE AVAILABLE ARCING CURRENT, TRIPPING THE SHUNT-TRIP MAIN "
              "SWITCH (240.67(B)(3)), PERFORMANCE TESTED AT INSTALLATION (240.67(C)).\n4. SURGE PROTECTIVE DEVICE TYPE 2 AT THE MSB (230.67 FOR DWELLING "
              "UNIT SERVICES).\n5. CONDUCTORS: COPPER, 75 C. EGC SIZES PER 250.122, INCREASED WITH UPSIZED PHASE "
-             "CONDUCTORS.\n6. METERING: CON EDISON REVENUE METERS FOR 21 UNITS (MC-R), 7 TENANTS (MC-C) AND THE HOUSE "
-             "(CT METER, HDP). HOUSE ENERGY MONITORING (NYCECC C405.14): SUBMETERS ON THE HDP BRANCHES BY END USE "
-             "(HVAC RP-H/MP-H, LIGHTING LP-H/LP-EM, PLUG AND PROCESS, EV EVP) WIRED TO A DATA ACQUISITION SERVER IN P05.".replace(
+             "CONDUCTORS.\n6. METERING: CON EDISON REVENUE METERS FOR {NU} UNITS (MC-R), {NT} TENANTS (MC-C) AND THE "
+             "HOUSE (CT METER, HDP). " + MON_TXT.upper()).replace(
                  "{EF}", str(DES["elev_fuse"])).replace("{HF}", str(FEED["HDP"]["ocpd"])).replace(
-                 "{SF}", str(DES["service_ocpd"])),
-    "E-601": "PANEL SCHEDULE NOTES\n1. PANEL SCHEDULES (E-601 TO E-610) ARE REVIT PANEL SCHEDULE VIEWS OF THE MODEL "
-             "CIRCUITS. THEIR TOTALS ARE CONNECTED LOAD AT 100 % (NO DEMAND FACTORS IN THE MODEL), SO THE MSB AND "
-             "MC-R TOTALS EXCEED THEIR RATINGS ON PAPER.\n2. SERVICE AND FEEDER SIZES USE THE DEMAND LOADS IN CALC-01: "
-             "NEC 220.84 FOR THE 21 DWELLING UNITS, 220.56 FOR THE RESTAURANT KITCHEN, 25 % OF THE LARGEST MOTOR "
-             "(430.24), EV CHARGING AT 125 % (625.42). SERVICE DEMAND {SVC}.\n3. UNIT PANELS U-xxx: 120/208 V 1-PHASE "
-             "3-WIRE FROM THE NETWORK SERVICE; APPLIANCE LOADS PER UNIT ON THEIR OWN SCHEDULES.".replace(
-                 "{SVC}", f"{D.SERVICE_VA / 1000:.0f} KVA, {D.SERVICE_A:,.0f} A ON THE {D.SVC_OCPD:,} A MAIN"),
+                 "{SF}", str(DES["service_ocpd"])).replace("{EI}", str(FEED["ELI-1"]["ocpd"])).replace(
+                 "{EO}", str(ELI_OUT)).replace("{EB}", str(EM_BR)).replace("{NU}", str(len(DES["units"]))).replace(
+                 "{NT}", str(len(DES["tenants"]))),
+    # fixture schedule note beside the fixture schedule, left of the panel schedules (b5_sheets)
+    "E-601": [(21.4, 7.4, "PANEL SCHEDULE NOTES\n1. PANEL SCHEDULES (E-601 TO E-610) ARE REVIT PANEL SCHEDULE VIEWS OF "
+               "THE MODEL CIRCUITS. THEIR TOTALS ARE CONNECTED LOAD AT 100 % (NO DEMAND FACTORS IN THE MODEL), SO THE MSB "
+               "AND MC-R TOTALS EXCEED THEIR RATINGS ON PAPER.\n2. SERVICE AND FEEDER SIZES USE THE DEMAND LOADS IN "
+               "CALC-01: NEC 220.84 FOR THE 21 DWELLING UNITS, 220.56 FOR THE RESTAURANT KITCHEN, 25 % OF THE LARGEST "
+               "MOTOR (430.24), EV CHARGING AT 125 % (625.42). SERVICE DEMAND {SVC}.\n3. UNIT PANELS U-xxx: 120/208 V "
+               "1-PHASE 3-WIRE FROM THE NETWORK SERVICE; APPLIANCE LOADS PER UNIT ON THEIR OWN SCHEDULES.".replace(
+                   "{SVC}", f"{D.SERVICE_VA / 1000:.0f} KVA, {D.SERVICE_A:,.0f} A ON THE {D.SVC_OCPD:,} A MAIN"),
+               "3/32", 13.6)] + [(12.5, 28.2, n, "3/32", 7.8) for n in [fixture_note()] if n],
     "E-701": "GROUNDING NOTES\n1. ONE GROUNDING ELECTRODE SYSTEM FOR THE BUILDING (250.50, 250.58). NO SEPARATELY DERIVED "
              "SYSTEMS.\n2. TEST THE ELECTRODE SYSTEM AND REPORT THE RESISTANCE; A SUPPLEMENTAL ELECTRODE IS NOT REQUIRED FOR "
              "A CONCRETE-ENCASED ELECTRODE.\n3. MOUNTING HEIGHTS ARE TYPICAL UNLESS NOTED ON PLANS; COORDINATE WITH "
@@ -616,7 +945,7 @@ LAYOUT = {
 NOTE_POS = {"E-101": (1.8, 8.6, 16.0), "E-201": (1.8, 8.6, 16.0), "E-102": (1.8, 11.2, 16.0), "E-202": (1.8, 11.2, 16.0),
             "E-103": (21.5, 26.0, 14.0), "E-203": (21.5, 26.0, 14.0), "E-104": (1.8, 11.6, 16.0),
             "E-204": (1.8, 11.6, 16.0), "E-301": (19.5, 13.8, 16.0), "E-401": (17.5, 27.0, 18.0), "E-501": (19.0, 8.8, 16.0),
-            "E-701": (1.8, 11.0, 18.0), "E-601": (21.4, 7.4, 13.6)}
+            "E-701": (1.8, 11.0, 18.0)}
 
 OUT = dict(stamp=STAMP, views=VIEWS, zones=ZONES, drafting=DRAFT, sheets=SHEETS, layout=LAYOUT, notes=NOTES,
            note_pos=NOTE_POS,
