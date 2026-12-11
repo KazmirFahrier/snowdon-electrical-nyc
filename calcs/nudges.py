@@ -6,7 +6,8 @@ data/coord.json) into data/nudges.json, which calcs/lighting.py and calcs/place.
 Each entry is  key -> {"orig": [x, y, z] before any move, "d": [dx, dy, dz] total move in ft}.  A ceiling luminaire
 takes the first offset that keeps it inside its room, at least 1 ft from the walls and 3 ft from the other
 luminaires; wall-mounted elements and panels take the first offset found (the search in b6_coord already keeps them
-on their wall and clear of walls, doors and casework).  Entries accumulate, so a later clean check keeps them.
+on their wall and clear of walls, doors and casework), except that a unit panel may not leave its unit.  Entries
+accumulate, so a later clean check keeps them.
 """
 import json
 import math
@@ -87,7 +88,19 @@ for key, cands in sorted(C.get("fixes", {}).items()):
 for name, off in sorted(C.get("panel_fixes", {}).items()):
     key = f"panel:{name}"
     if key in EL:
-        add(key, EL[key], [off[0], off[1], 0.0])
+        e = EL[key]
+        # a unit panel stays in its own unit (NEC 240.24(B)): b6_coord slides panels along their wall and can cross
+        # a demising wall, so a move that puts the point 0.5 ft in front of the panel outside the unit is refused
+        if name.startswith("U-") and name[2:] in ROOMS:
+            fx = e["x"] + off[0] - 0.5 * math.sin(e["rot"])
+            fy = e["y"] + off[1] + 0.5 * math.cos(e["rot"])
+            inside = False
+            for lp in loops(name[2:]):
+                inside ^= in_poly(fx, fy, lp)
+            if not inside:
+                stuck.append(key)
+                continue
+        add(key, e, [off[0], off[1], 0.0])
         moved.append((key, off))
 json.dump(N, open(NPATH, "w"), indent=1, sort_keys=True)
 print(f"moved {len(moved)}, no clear position {len(stuck)}: {stuck}; nudges.json holds {len(N)}")
