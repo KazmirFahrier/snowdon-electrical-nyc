@@ -18,10 +18,13 @@ from openpyxl.utils import get_column_letter
 sys.path.insert(0, os.path.dirname(__file__))
 import design as D  # noqa: E402
 import nec  # noqa: E402
+import nycecc  # noqa: E402
 
 ROOT = D.ROOT
 OUT = os.path.join(ROOT, "calcs", "CALC-01.xlsx")
 LT = json.load(open(os.path.join(ROOT, "data", "lighting.json")))
+PAN = {p["name"]: p for p in json.load(open(os.path.join(ROOT, "data", "panels.json")))["panels"]}
+PLC = json.load(open(os.path.join(ROOT, "data", "place.json")))["circuits"]      # the circuits Revit is built from
 
 HDR = Font(bold=True, color="FFFFFF")
 HFILL = PatternFill("solid", fgColor="2F4F6F")
@@ -82,13 +85,16 @@ lines = [
     ("Criteria: assumptions and design criteria", None),
     ("Units: dwelling-unit loads, 220.82 optional method, unit feeder size", None),
     ("Tenants: retail, office and restaurant loads (Part III, 220.44, 220.56)", None),
-    ("House: owner loads, elevators (620.14), motors (430.24), EV (220.57)", None),
-    ("Service: building demand (220.84 + Part III), service size, DOB 1,000 kVA check", None),
+    ("House: owner loads, elevators (620.14), motors (430.24), EV (220.14(A) and 220.40, 125 % per 625.42)", None),
+    ("Service: building demand (220.84 + Part III), service size, DOB plan review on the service capacity "
+     "(NYC EC 110.2(B)(1), (C))", None),
     ("Feeders: conductor, EGC, conduit, voltage drop (C405.11: 5 % combined)", None),
+    ("Branch VD: roof heat-pump and LP-EM branch circuits, service + feeder + branch voltage drop (C405.11)", None),
     ("Fault: available fault current at each panel (point to point) and equipment ratings", None),
     ("EV_PV: LL55/2024 charging count, NYCECC C405.15.1 PV size and the 705.12 120 % rule", None),
     ("Coordination: main and feeder overcurrent devices checked (selectivity ratio and time-current overlay)", None),
-    ("Lighting: space-by-space interior lighting power (C405.3.2) and exterior allowance (C405.5)", None),
+    ("Lighting: space-by-space interior lighting power (C405.3.2), retail accent track (Eq 4-9, C405.3.2.2.1) "
+     "and exterior allowance (C405.5)", None),
     ("Tables: NEC tables used by the formulas", None),
 ]
 for i, (t, f) in enumerate(lines, 1):
@@ -112,7 +118,7 @@ for i, a in enumerate(nec.STD_OCPD):
     tb.cell(row=5 + i, column=9, value=a)
 STD = f"Tables!$I$5:$I${4 + len(nec.STD_OCPD)}"
 r0 = TB_LAST + 3
-tb.cell(row=r0, column=1, value="Table 220.84(B) demand factor (excerpt)").font = BOLD
+tb.cell(row=r0, column=1, value="Table 220.84 demand factor (excerpt)").font = BOLD
 for i, (n, f) in enumerate(nec.T220_84[:12]):
     put(tb, r0 + 1 + i, [f"<= {n} units", f])
 r1 = r0 + 15
@@ -174,7 +180,9 @@ for i, a in enumerate(D.DU_APPL):
 # ------------------------------------------------------------------------------------------------
 # Tenants
 # ------------------------------------------------------------------------------------------------
-tn = sheet("Tenants", "Commercial tenants: NEC Part III (separately metered, Admin Code 28-311.2)",
+tn = sheet("Tenants", "Commercial tenants: NEC Part III (one Con Edison meter each; NYCECC C405.6.2: a meter or "
+                      "sub-meter for each covered tenant space, terms per Admin Code 28-311.2; a dedicated meter "
+                      "meets 28-311.3)",
            ["Panel", "Use", "Area ft2", "Ltg VA/ft2 (T220.12)", "Lighting VA", "Receptacles (180 VA)",
             "Receptacle VA (office: max with 1 VA/ft2, 220.14(K))", "Receptacle demand (T220.44)", "HVAC tons",
             "HVAC VA (1.75 kVA/ton)", "Kitchen demand VA (220.56)",
@@ -222,10 +230,12 @@ rows = [
     ("Dwelling units connected load VA (220.84(C))", f"=Units!I{UNITS_TOTAL_ROW}+Units!H{UNITS_TOTAL_ROW}",
      "general loads + heat pump (larger of heat/cool: same unit)"),
     ("Number of units", len(D.UNITS), ""),
-    ("Demand factor Table 220.84(B)", D.F_220_84, "21 units"),
+    ("Demand factor Table 220.84", D.F_220_84, "21 units"),
     ("Dwelling demand VA", "=B5*B7", ""),
     ("Tenant demand VA", f"=Tenants!N{TEN_TOTAL_ROW}", "separately metered tenants"),
-    ("House demand VA", f"=House!D{HOUSE_TOTAL_ROW}", "incl. EV 220.57 and 25 % largest motor"),
+    ("House demand VA", f"=House!D{HOUSE_TOTAL_ROW}",
+     "incl. EV at 125 % (220.14(A) rating via 220.40; 7,200 VA design allowance per space), 25 % of the largest "
+     "motor, and the fire-alarm tap ahead of the main"),
     ("Total demand VA", "=B8+B9+B10", ""),
     ("Total demand kVA", "=B11/1000", ""),
     ("Service amps 3-ph 208 V", "=B11/(SQRT(3)*208)", ""),
@@ -234,8 +244,26 @@ rows = [
     ("Service conductor ampacity A", f"={D.SVC_SETS}*VLOOKUP(\"{D.SVC_SIZE}\",{TRNG},2,FALSE)", "must be >= OCPD"),
     ("Check ampacity >= OCPD", '=IF(B16>=B14,"OK","CHECK")', ""),
     ("Grounding electrode conductor (250.66)", D.GEC, "equivalent area > 1,100 kcmil -> 3/0 Cu"),
-    ("DOB Electrical Plan Review needed (>= 1,000 kVA)", '=IF(B12>=1000,"YES","NO")', "DOB trigger"),
-    ("Margin under 1,000 kVA", "=1000-B12", "kVA"),
+    # DOB Electrical Plan Review: NYC EC 110.2(B)(1), installation totaling 1000 kVA or larger, capacity per 110.2(C)
+    ("Service capacity: main disconnect kVA = OCPD x 208 V x SQRT(3)", "=B14*208*SQRT(3)/1000",
+     "NYC EC 110.2(C)(1): maximum ampere rating of each service disconnecting means at the operating voltage"),   # 19
+    ("Fire-alarm service disconnect A (2-pole, 208 V, ahead of the main)", D.SVC_CAP["fa_a"],
+     "230.82(5); a service disconnecting means on the common service entrance, so in the 110.2(C)(1) sum"),    # 20
+    ("Service capacity: fire-alarm disconnect kVA = A x 208 V", "=B20*208/1000", "NYC EC 110.2(C)(1)"),         # 21
+]
+for s in D.SVC_CAP["sources"]:
+    rows.append((f"{s['name']}: maximum output kVA", s["kva"],
+                 "NYC EC 110.2(C)(2): a source other than the service at its maximum kVA output rating (110.2(B) "
+                 "names UPS systems, photovoltaic systems and stationary batteries)"))
+src_last = 4 + len(rows)
+rows += [
+    ("Installation total kVA (service capacity + sources)", f"=SUM(B19,B21:B{src_last})", "NYC EC 110.2(B)(1), (C)"),
+    ("DOB Electrical Plan Review needed (total >= 1,000 kVA)", f'=IF(B{src_last + 1}>=1000,"YES","NO")',
+     "NYC EC 110.2(B)(1), (C): set by the disconnect and source ratings; the demand (B12) does not enter the test"),
+    ("Margin under 1,000 kVA", f"=1000-B{src_last + 1}", "kVA"),
+    ("Main disconnect rating that would reach 1,000 kVA, A", f"=(1000-B{src_last + 1}+B19)*1000/(208*SQRT(3))",
+     "a main switch at or above this rating brings the installation to 1,000 kVA, and so to plan review "
+     "(110.2(B)(1)), whatever the demand"),
 ]
 for i, (a, b, c) in enumerate(rows):
     put(sv, 5 + i, [a, b, c], inputs=(2,) if not str(b).startswith("=") else ())
@@ -279,6 +307,79 @@ for f in D.FEEDERS:
                 f["note"]],
         inputs=(4, 6, 7, 8, 9, 10, 11))
     r += 1
+
+# ------------------------------------------------------------------------------------------------
+# Branch-circuit voltage drop (C405.11: service + feeder + branch <= 5 %)
+# ------------------------------------------------------------------------------------------------
+ZE = "=I{0}*0.9+J{0}*SQRT(1-0.9^2)"
+bv = sheet("Branch VD", "Roof heat-pump branch circuits (C405.11)",
+           ["Unit", "Panel", "Heat pump tons", f"Load A = tons x {D.HP_KVA_PER_TON:g} kVA / 208 V",
+            "MCA A (440.33)", "MOCP A (selected)", "Conductor Cu", "Run ft (one way)", "R ohm/kft", "X ohm/kft",
+            "Ze = R pf + X sin", "Branch VD %", "Service + feeder VD % (Feeders col. Q)", "Total VD %",
+            "Check branch <= 2 %", "Check total <= 5 %", "Ampacity A (75 C)", "Check ampacity >= MCA (440.32)"],
+           [8, 8, 8, 10, 8, 8, 8, 8, 8, 8, 8, 8, 11, 8, 9, 9, 9, 10])
+r = 5
+for u in D.UNITS:
+    c = next(c for c in D.unit_branch_circuits(u) if c["desc"].endswith("(roof)"))
+    put(bv, r, [u["number"], u["panel"], u["tons"], f"=C{r}*{D.HP_KVA_PER_TON}*1000/208", f"=1.25*D{r}", c["a"],
+                c["wire"], c["run_ft"], f"=VLOOKUP(G{r},{TRNG},4,FALSE)", f"=VLOOKUP(G{r},{TRNG},5,FALSE)",
+                ZE.format(r), f"=2*D{r}*H{r}*K{r}/1000/208*100", f"=Feeders!Q{fidx[u['panel']]}", f"=L{r}+M{r}",
+                f'=IF(L{r}<={D.BRANCH_VD},"OK","CHECK")', f'=IF(N{r}<=5,"OK","CHECK")',
+                f"=VLOOKUP(G{r},{TRNG},2,FALSE)", f'=IF(Q{r}>=E{r},"OK","CHECK")'], inputs=(3, 6, 7, 8))
+    r += 1
+put(bv, r, ["Worst", "", "", "", "", "", "", "", "", "", "", f"=MAX(L5:L{r - 1})", "", f"=MAX(N5:N{r - 1})"])
+for col in (1, 12, 14):
+    bv.cell(row=r, column=col).font = BOLD
+# LP-EM: branch circuits on the inverter output. Route lengths and conductors come from data/panels.json.
+e0 = r + 3
+bv.cell(row=e0, column=1, value="LP-EM branch circuits (C405.11)").font = Font(bold=True, size=12)
+put(bv, e0 + 1, ["Circuit", "Panel", "VA", "Load A", "", "Fuse A", "Conductor Cu", "Run ft (one way)", "R ohm/kft",
+                 "X ohm/kft", "Ze = R pf + X sin", "VD %", "Upstream VD %", "Total VD %",
+                 "Check branch <= 2 % (feeder row: service + feeders <= 3 %)", "Check total <= 5 %",
+                 "VD % in panels.json (LTG-01)"])
+for col in range(1, 18):
+    bv.cell(row=e0 + 1, column=col).font = BOLD
+    bv.cell(row=e0 + 1, column=col).alignment = Alignment(wrap_text=True, vertical="center")
+bv.row_dimensions[e0 + 1].height = 45
+eli_out = next(c for c in PAN["ELI-1"]["circuits"] if c["kind"] == "feeder")
+fr = e0 + 2
+put(bv, fr, ["ELI-1 output feeder to LP-EM, at the inverter's full output", "ELI-1", eli_out["va"],
+             f"=C{fr}/(SQRT(3)*208)", "", eli_out["a"], eli_out.get("wire", "10"), eli_out.get("run_ft", ""),
+             f"=VLOOKUP(G{fr},{TRNG},4,FALSE)", f"=VLOOKUP(G{fr},{TRNG},5,FALSE)", ZE.format(fr),
+             f"=SQRT(3)*D{fr}*H{fr}*K{fr}/1000/208*100", f"=Feeders!Q{fidx['ELI-1']}", f"=L{fr}+M{fr}",
+             f'=IF(N{fr}<={5 - D.BRANCH_VD},"OK","CHECK")', ""], inputs=(3, 6, 7, 8))
+r = fr + 1
+for c in PAN["LP-EM"]["circuits"]:
+    if c["kind"] != "ltg":
+        continue
+    if c.get("run_ft") is None:
+        put(bv, r, [c["desc"], "LP-EM", c["va"], f"=C{r}/120", "", c["a"], c.get("wire", ""), "no route length",
+                    "", "", "", "", f"=N{fr}", "", "not checked", "not checked", ""])
+    else:
+        put(bv, r, [c["desc"], "LP-EM", c["va"], f"=C{r}/120", "", c["a"], c.get("wire", "12"), c["run_ft"],
+                    f"=VLOOKUP(G{r},{TRNG},4,FALSE)", f"=VLOOKUP(G{r},{TRNG},5,FALSE)", ZE.format(r),
+                    f"=2*D{r}*H{r}*K{r}/1000/120*100", f"=N{fr}", f"=L{r}+M{r}",
+                    f'=IF(L{r}<={D.BRANCH_VD},"OK","CHECK")', f'=IF(N{r}<=5,"OK","CHECK")', c.get("vd_pct", "")],
+            inputs=(3, 7, 8))
+    r += 1
+put(bv, r, ["Worst", "", "", "", "", "", "", "", "", "", "", f"=MAX(L{fr + 1}:L{r - 1})", "",
+            f"=MAX(N{fr + 1}:N{r - 1})"])
+for col in (1, 12, 14):
+    bv.cell(row=r, column=col).font = BOLD
+for i, t in enumerate([
+        "Method (both tables): Chapter 9 Table 9 effective Z for copper in steel conduit at pf 0.9, Ze = R x 0.9 + "
+        "X x 0.436. Service and feeder drops from the Feeders sheet (column Q). C405.11 limit 5 % combined; design "
+        f"budget {D.BRANCH_VD:g} % for the branch circuit.",
+        "Roof heat-pump circuits: 2-wire 208 V, VD % = 2 x I x L x Ze / (1000 x 208) x 100, I at the assumed "
+        f"outdoor-unit input ({D.HP_KVA_PER_TON:g} kVA per ton); run from the unit panel to the riser, up to the "
+        "roof, 20 ft across the roof and both drops (design.py hp_branch_len).",
+        "LP-EM circuits: 2-wire 120 V, VD % = 2 x I x L x Ze / (1000 x 120) x 100, with the whole circuit load at the "
+        "end of its one-way route to the farthest luminaire (run_ft in data/panels.json); this is not less than the "
+        "drop along the actual luminaire chain.",
+        "LP-EM upstream: the service, HDP and ELI-1 input feeder drops plus the ELI-1 output feeder at the inverter's "
+        "full rated output. Counting the supply drop through the inverter (bypass or line-interactive operation) is "
+        "the worst case; on battery the inverter regulates its own output."]):
+    bv.cell(row=r + 2 + i, column=1, value=t)
 
 # ------------------------------------------------------------------------------------------------
 # Fault current
@@ -329,7 +430,9 @@ rows = [
     ("EV-capable spaces provided (40 A circuit capacity, raceway, box)", D.N_EV_CAPABLE, "owner's brief"),         # 9
     ("Check stations", '=IF(B8>=B6,"OK","CHECK")', ""),                                                             # 10
     ("Check stations + EV-capable (share of spaces)", '=IF(B8+B9>=B7,"OK "&TEXT((B8+B9)/B5,"0%"),"CHECK")', ""),  # 11
-    ("EVSE load per space VA", D.EVSE_VA, "220.57: max(7,200 VA, 32 A x 208 V)"),                                  # 12
+    ("EVSE load per space VA", D.EVSE_VA,
+     f"design allowance, above the 220.14(A) rating {D.EVSE_A} A x 208 V = {D.EVSE_A * 208:,} VA (via 220.40); "
+     "7,200 VA is the NEC 2023 220.57 value, not adopted in NYC"),                                                # 12
     ("EV load VA (stations + capable, no load management)", "=(B8+B9)*B12", "625.42 EVEMS could reduce this"),     # 13
     ("EV demand at 125 % VA (continuous, 625.42)", "=B13*1.25", "House sheet"),                                    # 14
     (f"EVP heaviest line A x 1.25 ({'/'.join(map(str, D.EV_PAIRS))} two-pole circuits on A-B/B-C/C-A)",
@@ -384,6 +487,11 @@ def _fuse(n, cls=None):
 
 
 _MAIN = f"MSB main {D.SVC_OCPD} A Class L fuse"
+# LP-EM branch fuses as circuited in the model (data/place.json): the largest one sets the ratio
+LPEM_A = max(c["a"] for c in PLC if c["panel"] == "LP-EM" and c["kind"] != "feeder")
+ELI_OUT_A = next((c["a"] for c in PLC if c["panel"] == "ELI-1" and c["kind"] == "feeder"), 30)
+_LPEM = f"LP-EM branch {LPEM_A} A Class J fuses (largest in the model circuits)"
+_ELI_IN = f"HDP {_FB['ELI-1']['ocpd']} A Class J fuse (ELI-1 input)"
 pairs = [
     (_MAIN, _fuse("HDP", "L"), "fuse selectivity ratio table", f"={D.SVC_OCPD}/{_FB['HDP']['ocpd']}", 2.0),
     (_MAIN, _fuse("MC-R", "L"), "fuse selectivity ratio table", f"={D.SVC_OCPD}/{_FB['MC-R']['ocpd']}", 2.0),
@@ -393,9 +501,11 @@ pairs = [
     (_fuse("HDP", "L"), f"EL-1 / EL-2 {D.ELEV_FUSE} A Class J time-delay fuses",
      "620.62: two driving-machine disconnects on one source; ratio table (L to J)",
      f"={_FB['HDP']['ocpd']}/{D.ELEV_FUSE}", 2.0),
-    ("ELI-1 output 30 A Class J fuse", "LP-EM branch 15 A Class J fuses",
-     "700.32 emergency system; ratio table (J to J)", "=30/15", 2.0),
-    (_fuse("HDP", "L"), f"ELI-1 input {_FB['ELI-1']['ocpd']} A Class J fuse", "700.32 (inverter input side)",
+    (f"ELI-1 output {ELI_OUT_A} A Class J fuse", _LPEM,
+     "700.32 emergency system, inverter on battery; ratio table (J to J)", f"={ELI_OUT_A}/{LPEM_A}", 2.0),
+    (_ELI_IN, _LPEM, "700.32 emergency system, normal operation through the inverter; ratio table (J to J)",
+     f"={_FB['ELI-1']['ocpd']}/{LPEM_A}", 2.0),
+    (_fuse("HDP", "L"), _ELI_IN, "700.32 (inverter input side); ratio table (L to J)",
      f"={_FB['HDP']['ocpd']}/{_FB['ELI-1']['ocpd']}", 2.0),
 ]
 for i, (a, b, m, rr, req) in enumerate(pairs):
@@ -407,6 +517,10 @@ co.cell(row=7 + len(pairs), column=1, value=("Time-current overlay (calcs/tcc.pn
                                  "fuse, drawn from generic Class L curve shapes; replace with the manufacturer's "
                                  "published curves at submittal. Breakers downstream of the meter centers are not "
                                  "claimed selective."))
+co.cell(row=8 + len(pairs), column=1, value=("ELI-1 has a non-automatic input switch, not a breaker: its input "
+                                 "overcurrent device is the 30 A Class J fuse in HDP, so that fuse is checked against "
+                                 "the LP-EM branch fuses as well as the inverter output fuse. LP-EM fuse rating read "
+                                 "from the model circuits (data/place.json)."))
 
 # ------------------------------------------------------------------------------------------------
 # Lighting
@@ -416,21 +530,66 @@ lg = sheet("Lighting", "Interior lighting power, space-by-space method (NYCECC T
             "Allowance W", "Design W/ft2", "Avg fc (calc)", "Min fc", "Target fc"],
            [7, 30, 8, 6, 7, 8, 9, 10, 10, 9, 9, 8, 8])
 from photometry import TYPES  # noqa: E402
+TRK_W_LF = 8.0          # C405.3.1, TRK: the luminaires' wattage, but not less than 8 W per linear foot of track
 r = 5
+row_of = {}
 for s in LT["spaces"] + LT["stairs"]:
+    row_of[s["number"]] = r
     put(lg, r, [s["number"], s["space"], s["type"], s["count"], TYPES[s["type"]]["w"], f"=D{r}*E{r}", s["area"],
                 s["lpd_allow"], f"=G{r}*H{r}", f"=F{r}/G{r}", s.get("avg_fc", ""), s.get("min_fc", ""),
                 s.get("target_fc", "")], inputs=(4, 5, 7))
     r += 1
-put(lg, r, ["Total", "", "", "", "", f"=SUM(F5:F{r - 1})", f"=SUM(G5:G{r - 1})", "", f"=SUM(I5:I{r - 1})",
-            f"=F{r}/G{r}"])
-put(lg, r + 1, ["Percent of allowance", "", "", "", "", f"=F{r}/I{r}"])
-lg.cell(row=r + 1, column=6).number_format = "0.0%"
-put(lg, r + 2, ["Compliance", "", "", "", "", f'=IF(F{r}<=I{r},"COMPLIES","DOES NOT COMPLY")'])
-put(lg, r + 4, ["Retail accent", "display (C405.3.2.2.1)", "E", sum(a["count"] for a in LT["accent"]),
-                TYPES["E"]["w"], f"=D{r + 4}*E{r + 4}", "", "", LT["retail_extra_allowance"]])
+GT = r                  # general lighting total
+put(lg, GT, ["General lighting total", "", "", "", "", f"=SUM(F5:F{GT - 1})", f"=SUM(G5:G{GT - 1})", "",
+             f"=SUM(I5:I{GT - 1})", f"=F{GT}/G{GT}"])
+put(lg, GT + 1, ["General lighting, percent of the space-by-space allowance", "", "", "", "", f"=F{GT}/I{GT}"])
+lg.cell(row=GT + 1, column=6).number_format = "0.0%"
+# Retail accent track in the stores, C405.3.2.2.1 item 1: the extra allowance is the accent TRK (Eq 4-9) or Eq 4-10,
+# whichever is less. TRK is the luminaires' wattage but not less than 8 W/lf of track, or a current limiter's rating.
+A0 = GT + 3
+put(lg, A0, ["Room", "Retail accent track (C405.3.2.2.1 item 1)", "Luminaire", "Heads", "W each", "TRK W (Eq 4-9)",
+             "Track ft", "Heads W", "Allowance W", "8 W/lf x track", "Limiter W", "Check TRK"])
+for col in range(1, 13):
+    lg.cell(row=A0, column=col).font = BOLD
+ra = A0 + 1
+for a in LT["accent"]:
+    put(lg, ra, [a["number"], "display, sales area", a["type"], a["count"], TYPES[a["type"]]["w"],
+                 a.get("trk_w", a["watts"]), a.get("track_ft", 0), f"=D{ra}*E{ra}", "", f"={TRK_W_LF:g}*G{ra}",
+                 a.get("limiter_w") or 0,
+                 f'=IF(OR(F{ra}>=MAX(H{ra},J{ra})-0.5,AND(K{ra}>0,ABS(F{ra}-K{ra})<0.5)),"OK","CHECK")'],
+        inputs=(4, 5, 6, 7, 11))
+    ra += 1
+AT = ra                 # accent total
+stores = [a["number"] for a in LT["accent"]]
+put(lg, AT, ["Retail accent total", "", "", f"=SUM(D{A0 + 1}:D{AT - 1})", "", f"=SUM(F{A0 + 1}:F{AT - 1})",
+             f"=SUM(G{A0 + 1}:G{AT - 1})", f"=SUM(H{A0 + 1}:H{AT - 1})"])
+if all(n in row_of for n in stores):
+    area = "+".join(f"G{row_of[n]}" for n in stores)
+    put(lg, AT + 1, [f"Retail Area 1, sales floor of {', '.join(stores)}, ft2", "", "", "", "", "", f"={area}"])
+    put(lg, AT + 2, [f"Eq 4-10: {nycecc.RETAIL_EXTRA_BASE_W:,.0f} W + {nycecc.RETAIL_EXTRA_W_FT2[1]:.2f} W/ft2 x "
+                     "Retail Area 1", "", "", "", "", "", "", "",
+                     f"={nycecc.RETAIL_EXTRA_BASE_W:g}+{nycecc.RETAIL_EXTRA_W_FT2[1]:g}*G{AT + 1}"])
+else:
+    put(lg, AT + 1, ["Retail Area 1 (stores not in the space table)"])
+    put(lg, AT + 2, ["Eq 4-10 additional allowance (LTG-01)", "", "", "", "", "", "", "",
+                     LT["retail_extra_allowance"]], inputs=(9,))
+put(lg, AT + 3, ["Retail accent allowance used = MIN(TRK, Eq 4-10)", "", "", "", "", "", "", "",
+                 f"=MIN(F{AT},I{AT + 2})"])
+TC = AT + 5
+put(lg, TC, ["TCLP = general + TRK (Eq 4-9)", "", "", "", "", f"=F{GT}+F{AT}"])
+put(lg, TC + 1, ["Interior lighting power allowance = space-by-space + retail accent allowance used", "", "", "",
+                 "", "", "", "", f"=I{GT}+I{AT + 3}"])
+put(lg, TC + 2, ["Percent of allowance", "", "", "", "", f"=F{TC}/I{TC + 1}"])
+lg.cell(row=TC + 2, column=6).number_format = "0.0%"
+put(lg, TC + 3, ["Compliance (C405.3)", "", "", "", "", f'=IF(F{TC}<=I{TC + 1},"COMPLIES","DOES NOT COMPLY")'])
+end = TC + 3
+if "allowance_total_w" in LT:
+    end = TC + 4
+    put(lg, end, ["Cross-check: TCLP and allowance in LTG-01 (data/lighting.json)", "", "", "", "", LT["tclp_w"],
+                  "", "", LT["allowance_total_w"], "", "",
+                  f'=IF(AND(ABS(F{end}-F{TC})<=1,ABS(I{end}-I{TC + 1})<=1),"OK","CHECK")'])
 ex = LT["exterior"]
-r2 = r + 7
+r2 = end + 3
 lg.cell(row=r2, column=1, value="Exterior lighting, Lighting Zone 2 (Table C405.5.2(2))").font = BOLD
 put(lg, r2 + 1, ["Area", "Basis", "Luminaire", "Qty", "W each", "Watts", "", "", "Allowance W"])
 for i, it in enumerate(ex["items"]):

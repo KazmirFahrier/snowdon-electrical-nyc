@@ -73,11 +73,15 @@ add_panel("RP-H", "panelboard", 3, f["ocpd"], 100, "HDP", "R2", (50.0, 10.0), ai
           note="roof panel, common-area heat pumps")
 em_xy = D.ROOMS[D.EM_ROOM]["pt"][:2]
 # east wall of utility 107: the north wall carries the domestic water piping and ducts (COORD-01)
-add_panel("ELI-1", "inverter", 3, FEED["ELI-1"]["ocpd"], 30, "HDP", "L1 - Block 37", (8.0, 32.0),
-          aic=aic("ELI-1"), note="central lighting inverter, UL 924, 6 kVA, 90 min (BC 2702, NEC 700.12(C))")
-add_panel("LP-EM", "panelboard", 3, 30, 100, "ELI-1", "L1 - Block 37", (8.0, 26.8),
+ELI_XY, LPEM_XY = (8.0, 32.0), (8.0, 26.8)
+# input: a non-automatic switch at the inverter; the input overcurrent device is the 30 A Class J fuse in HDP
+add_panel("ELI-1", "inverter", 3, FEED["ELI-1"]["ocpd"], 30, "HDP", "L1 - Block 37", ELI_XY,
+          aic=aic("ELI-1"), note="central lighting inverter, UL 924, 6 kVA, 90 min (BC 2702, NEC 700.12(C)); "
+                                 "non-automatic input switch, input OCPD is the HDP 30 A Class J fuse", mcb=False)
+add_panel("LP-EM", "panelboard", 3, 30, 100, "ELI-1", "L1 - Block 37", LPEM_XY,
           aic=10, note="emergency lighting panel on the inverter output (700.10 separation); fusible, 15 A Class J "
-                       "branch fuses, selectively coordinated with the 30 A Class J inverter output fuse (700.32)", mcb=False)
+                       "branch fuses, selectively coordinated with the 30 A Class J inverter output fuse and the "
+                       "HDP 30 A Class J inverter input fuse (700.32)", mcb=False)
 for name in ("EL-1", "EL-2"):
     pass
 for u in D.UNITS:
@@ -116,8 +120,14 @@ for name, idx_kind in (("EL-1", "P02"), ("EL-2", "P03")):
     ckt("HDP", f"Elevator {name[-1]} hydraulic pump, 30 hp, via fused disconnect", 88 * 208 * math.sqrt(3), 3,
         f["ocpd"], "motor", [dict(src="dev", i=i)],
         note=f"{f['size']} Cu, 430.22; {f['ocpd']} A Class J time-delay (430.52); 620.51; 620.62 selective")
-ckt("ELI-1", "Emergency lighting panel LP-EM (inverter output)", 6000, 3, 30, "feeder",
-    [dict(src="panel", name="LP-EM")], note="30 A Class J output fuse; 2:1 over the LP-EM 15 A Class J (700.32)")
+# inverter output feeder in room 107: #10 Cu on the 30 A Class J output fuse (240.4(D)); its route length feeds the
+# LP-EM voltage-drop check in CALC-01 (Branch VD)
+ckt("ELI-1", "Emergency lighting panel LP-EM (inverter output)", D.ELI_KVA * 1000, 3, 30, "feeder",
+    [dict(src="panel", name="LP-EM")],
+    note="#10 Cu; 30 A Class J output fuse; 2:1 over the LP-EM 15 A Class J (700.32)")
+z_em = D.LEVEL_ELEV["L1 - Block 37"]
+PANELS["ELI-1"]["circuits"][-1].update(
+    wire="10", run_ft=round(D.route_len(ELI_XY, z_em, LPEM_XY, z_em, via_riser=False)))
 
 # ------------------------------------------------------------------------------------------------
 # Lighting circuits from the modeled luminaires
@@ -379,15 +389,16 @@ H = {h["tag"]: h for h in D.HOUSE_ROWS}
 ckt("LP-H", "Telecom room: equipment racks, BDA head end", 1500, 1, 20, "other", note="continuous")
 ckt("LP-H", "Access control and intercom power supplies", 1500, 1, 20, "other", note="continuous")
 for e, room in (("1", "P02"), ("2", "P03")):
-    ckt("LP-H", f"Elevator {e} car lights, fan and car-top receptacle", 1200, 1, 20, "other",
+    ckt("LP-H", f"Elevator {e} car lights, fan and car-top receptacle", D.ELEV_CAR_VA, 1, 20, "other",
         note=f"620.22(A); lockable disconnect in machine room {room} (620.53); GFCI receptacle device, "
              "lighting not on its load side (620.6)")
-    ckt("LP-H", f"Elevator {e} machine room {room} lighting and receptacle", 900, 1, 20, "other",
-        note="620.23(A); GFCI receptacle (620.6)")
-    ckt("LP-H", f"Elevator {e} pit lighting and receptacle", 900, 1, 20, "other",
+    # the machine-room luminaires are on their own LP-H lighting circuit (Lighting Pxx Machine RM)
+    ckt("LP-H", f"Elevator {e} machine room {room} GFCI receptacle", D.ELEV_MR_REC_VA, 1, 20, "other",
+        note="620.23(A): separate from the machine-room lighting, no other loads; 620.23(C); GFCI 620.6")
+    ckt("LP-H", f"Elevator {e} pit lighting and receptacle", D.ELEV_PIT_VA, 1, 20, "other",
         note="620.24(A); GFCI receptacle, light switch at the pit ladder (620.24(B))")
-ckt("LP-H", "Elevator machine room ductless cooling MR-1", 2400, 2, 20, "hvac")
-ckt("LP-H", "Elevator machine room ductless cooling MR-2", 2400, 2, 20, "hvac")
+ckt("LP-H", "Elevator machine room ductless cooling MR-1", D.MR_VA_EACH, 2, 20, "hvac")
+ckt("LP-H", "Elevator machine room ductless cooling MR-2", D.MR_VA_EACH, 2, 20, "hvac")
 garage_rec = sum(c["va"] for c in PANELS["LP-H"]["circuits"] if c["kind"] == "rec")
 rest = H["HR"]["va"] - garage_rec
 for k in range(math.ceil(rest / 1080)):
