@@ -690,10 +690,11 @@ _z_em = LEVEL_ELEV["L1 - Block 37"]
 FEEDERS.append(feeder("LP-EM", ELI_KVA * 1000, ELI_OUT_A, route_len(ELI_XY, _z_em, LPEM_XY, _z_em, via_riser=False),
                       i_up=_eli["isc_a"], up_name="ELI-1", minimum="10", upstream_vd=_eli["vd_total_feeder"],
                       upstream_raw=_eli["vd_total_raw"],
-                      note=f"emergency lighting panel on the ELI-1 output (700.10), at the inverter's full "
-                           f"{ELI_KVA:.0f} kVA output; {ELI_OUT_A} A Class J output fuse, 2:1 over the 15 A Class J "
-                           "LP-EM branch fuses (700.32); voltage drop and fault current through the inverter in "
-                           "bypass"))
+                      # CALC-01 Feeders prints each note on one line, and the longest note sets the page scale. Keep
+                      # this one no longer than the EL-1 and EL-2 notes. The 2:1 fuse ratio is on the Coordination
+                      # sheet.
+                      note=f"emergency lighting panel on the ELI-1 output (700.10); full {ELI_KVA:.0f} kVA inverter "
+                           f"output; {ELI_OUT_A} A Class J output fuse (700.32); VD and fault current via the bypass"))
 
 # Fire alarm tap ahead of the main: 30 A fused switch, 2-pole at 208 V (a service disconnecting means). It is tapped
 # at the CT cabinet, at the end of the service conductors (E-501), so its drop starts at the service drop, and its
