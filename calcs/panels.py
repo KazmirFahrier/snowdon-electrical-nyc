@@ -122,6 +122,9 @@ ckt("ELI-1", "Emergency lighting panel LP-EM (inverter output)", 6000, 3, 30, "f
 # ------------------------------------------------------------------------------------------------
 # Lighting circuits from the modeled luminaires
 # ------------------------------------------------------------------------------------------------
+LEVEL_Z = {lv["name"]: lv["elev"] for lv in D.ARCH["levels"]}
+EM_VD_PCT = getattr(D, "BRANCH_VD", 2.0)      # LP-EM branch voltage-drop budget, % (C405.11: 5 % in all)
+EXIT_OFF, ENT_OFF = 7.5, 8.0                  # exit sign and entrance sconce mounting heights, as placed by place.py
 
 
 def chunk_by_va(items, va_each, limit):
@@ -141,6 +144,63 @@ def luminaire_va(t):
     return TYPES[t]["w"] / PF_LED
 
 
+def em_route(pts, wire):
+    """Route estimate and voltage drop of one LP-EM branch circuit. pts: (level, x, y, z_off, va) for each load.
+    Home run from LP-EM to the nearest load: rectilinear in plan plus the rise between the two levels. Then a
+    rectilinear minimum spanning tree over the loads (plan plus the difference in height). Each segment carries the
+    current of the loads beyond it; 120 V, Chapter 9 Table 9 steel conduit, pf 0.9. Returns (route ft, worst VD %)."""
+    p = PANELS["LP-EM"]
+    xyz = [(x, y, LEVEL_Z[lvl] + z) for lvl, x, y, z, _ in pts]
+    home = [abs(x - p["x"]) + abs(y - p["y"]) + abs(LEVEL_Z[lvl] - LEVEL_Z[p["level"]]) for lvl, x, y, _, _ in pts]
+    root = min(range(len(pts)), key=home.__getitem__)
+
+    def dist(i, j):
+        return sum(abs(a - b) for a, b in zip(xyz[i], xyz[j]))
+
+    parent, seg, order = {root: None}, {root: home[root]}, [root]
+    near = {i: (dist(root, i), root) for i in range(len(pts)) if i != root}
+    while near:                                   # Prim's algorithm
+        i = min(near, key=lambda k: near[k][0])
+        seg[i], parent[i] = near.pop(i)
+        order.append(i)
+        for j in near:
+            if dist(i, j) < near[j][0]:
+                near[j] = (dist(i, j), i)
+    amps = {i: pts[i][4] / nec.V_LN for i in range(len(pts))}
+    for i in reversed(order[1:]):
+        amps[parent[i]] += amps[i]                # current in the segment that feeds i and the loads beyond it
+    vd = {}
+    for i in order:
+        up = vd[parent[i]] if parent[i] is not None else 0.0
+        vd[i] = up + nec.vdrop_pct(amps[i], seg[i], wire, nec.V_LN, False)
+    return sum(seg.values()), max(vd.values())
+
+
+def em_groups(pts):
+    """Split LP-EM loads (layout order, row by row) into the fewest equal runs that stay within EM_LTG_VA and within
+    the voltage-drop budget on #12; em_ckt goes to #10 only for a single load that cannot meet it."""
+    n = math.ceil(sum(p[4] for p in pts) / EM_LTG_VA)
+    while True:
+        grps = [list(range(round(k * len(pts) / n), round((k + 1) * len(pts) / n))) for k in range(n)]
+        if n >= len(pts) or all(em_route([pts[i] for i in g], "12")[1] <= EM_VD_PCT for g in grps):
+            return grps
+        n += 1
+
+
+def em_ckt(desc, pts, elems, note):
+    """One LP-EM lighting circuit (15 A Class J fuse) with its route length, wire size and branch voltage drop."""
+    wire = "12"
+    run, vd = em_route(pts, wire)
+    if vd > EM_VD_PCT:
+        wire = "10"
+        run, vd = em_route(pts, wire)
+    ckt("LP-EM", desc, sum(p[4] for p in pts), 1, EM_A, "ltg", elems, note=note)
+    PANELS["LP-EM"]["circuits"][-1].update(run_ft=round(run), wire=wire, vd_pct=round(vd, 2))
+
+
+# NEC 620.23(A),(B): machine-room lighting on its own circuit, no other loads, no GFCI ahead, switch at the entry
+MR_NOTE = ("620.23(A): lighting only, no other loads, not on the load side of a GFCI; switch at the point of entry "
+           "(620.23(B))")
 for s in LT["spaces"]:
     num, t = s["number"], s["type"]
     va = luminaire_va(t)
@@ -151,23 +211,35 @@ for s in LT["spaces"]:
     for panel, pts in split:
         if not pts:
             continue
-        lim = EM_LTG_VA if panel == "LP-EM" else MAX_LTG_VA
         part = " (egress)" if panel == "LP-EM" and every > 1 else ""
-        for k, grp in enumerate(chunk_by_va(pts, va, lim)):
-            ckt(panel, f"Lighting {num} {s['name']}{part}" + (f" ({k + 1})" if len(pts) * va > lim else ""),
-                va * len(grp), 1, EM_A if panel == "LP-EM" else 20, "ltg",
-                [dict(src="ltg", space=num, i=i) for i in grp],
-                note=("egress lighting, UL 924 relay" if panel == "LP-EM" else s["controls"][:60]))
+        if panel == "LP-EM":
+            loads = [(s["level"], s["points"][i][0], s["points"][i][1], s["mount_ft"], va) for i in pts]
+            grps = em_groups(loads)
+            for k, g in enumerate(grps):
+                em_ckt(f"Lighting {num} {s['name']}{part}" + (f" ({k + 1})" if len(grps) > 1 else ""),
+                       [loads[j] for j in g], [dict(src="ltg", space=num, i=pts[j]) for j in g],
+                       "egress lighting, UL 924 relay")
+            continue
+        for k, grp in enumerate(chunk_by_va(pts, va, MAX_LTG_VA)):
+            ckt(panel, f"Lighting {num} {s['name']}" + (f" ({k + 1})" if len(pts) * va > MAX_LTG_VA else ""),
+                va * len(grp), 1, 20, "ltg", [dict(src="ltg", space=num, i=i) for i in grp],
+                note=MR_NOTE if s["name"] == "Machine RM" else s["controls"][:60])
 for s in LT["stairs"]:
-    va = luminaire_va("G") * s["count"]
-    n = math.ceil(va / EM_LTG_VA)
-    for k in range(n):
-        ckt("LP-EM", f"Stair {s['number']} lighting, all landings" + (f" ({k + 1})" if n > 1 else "")
-            + " (typical-floor reference)", va / n, 1, EM_A, "ltg", [], note="egress lighting, bi-level sensors")
+    loads = [(p["level"], p["x"], p["y"], p["z_off"], luminaire_va("G")) for p in s["points"]]
+    grps = em_groups(loads)
+    for k, g in enumerate(grps):
+        em_ckt(f"Stair {s['number']} lighting, all landings" + (f" ({k + 1})" if len(grps) > 1 else ""),
+               [loads[j] for j in g],
+               [dict(src="stair", stair=s["number"], level=s["points"][j]["level"], i=s["points"][j]["i"]) for j in g],
+               "egress lighting, bi-level sensors")
 for a in LT["accent"]:
     room = a["number"]
+    lim = " + ".join(f"{r['limiter_w']:.0f}" for r in a.get("runs", []))
     ckt(f"RP-{room}", f"Display track lighting {room} (separate control, C405.2.5)", a["count"] * luminaire_va("E"),
-        1, 20, "ltg", [], note=f"{a['count']} heads x {TYPES['E']['w']} W")
+        1, 20, "ltg", [dict(src="trk", room=room, i=i) for i in range(len(a.get("points", [])))],
+        note=f"{a['count']} heads x {TYPES['E']['w']} W on {len(a.get('runs', []))} track run"
+             f"{'s' if len(a.get('runs', [])) > 1 else ''}, "
+             f"{a.get('track_ft', 0):.0f} ft; current limiters {lim} W (C405.3.1 TRK; 220.43(B) exception)")
 for u in LT["units"]:
     num = u["number"]
     pts = list(range(len(u["points"])))
@@ -178,17 +250,27 @@ for u in LT["units"]:
         ckt(f"U-{num}", f"Lighting {k + 1}", luminaire_va(u["type"]) * len(grp), 1, 15, "ltg",
             [dict(src="unit_ltg", unit=num, i=i) for i in grp], prot="AFCI", volts=120)
 ext_panel = "LP-H"
+EXIT_SIGNS = LT.get("exit_signs", [])
 for it in LT["exterior"]["items"]:
     va = it["count"] * luminaire_va(it["type"])
-    on_em = it["area"].startswith("Building entrances")
-    n = math.ceil(va / EM_LTG_VA) if on_em else 1
-    for k in range(n):
-        ckt("LP-EM" if on_em else ext_panel, f"Exterior: {it['area']}" + (f" ({k + 1})" if n > 1 else ""), va / n, 1,
-            EM_A if on_em else 20, "ltg", [],
-            note="astronomical time switch + photocell" + ("; exit landings, BC 1008.3.2 item 5" if on_em else ""))
-# exit signs on LP-EM: one circuit per level (modeled where placed by b3; load allowance here)
-for lvl, n in (("Parking", 6), ("L1", 8), ("L2", 4), ("L3", 4), ("L4", 4), ("L5", 4)):
-    ckt("LP-EM", f"Exit signs {lvl}", n * TYPES["X"]["w"] / PF_LED, 1, EM_A, "ltg", [], note=f"{n} edge-lit LED signs")
+    if not it["area"].startswith("Building entrances"):
+        ckt(ext_panel, f"Exterior: {it['area']}", va, 1, 20, "ltg", [], note="astronomical time switch + photocell")
+        continue
+    # entrance sconces on LP-EM, one at each exterior exit door, in the order place.py keys them (ext:ent:<i>)
+    doors = set(it["doors"])
+    loads = [(e["level"], e["x"], e["y"], ENT_OFF, luminaire_va(it["type"])) for e in EXIT_SIGNS if e["mark"] in doors]
+    grps = em_groups(loads)
+    for k, g in enumerate(grps):
+        em_ckt(f"Exterior: {it['area']}" + (f" ({k + 1})" if len(grps) > 1 else ""), [loads[j] for j in g],
+               [dict(src="ent", i=j) for j in g],
+               "astronomical time switch + photocell; exit landings, BC 1008.3.2 item 5")
+# exit signs on LP-EM: one circuit per level, from the signs place.py models (lighting.json exit_signs)
+by_lvl = defaultdict(list)
+for k, e in enumerate(EXIT_SIGNS):
+    by_lvl[e["level"]].append(k)
+for lvl, ks in sorted(by_lvl.items()):
+    loads = [(lvl, EXIT_SIGNS[k]["x"], EXIT_SIGNS[k]["y"], EXIT_OFF, luminaire_va("X")) for k in ks]
+    em_ckt(f"Exit signs {lvl}", loads, [dict(src="exit", i=k) for k in ks], f"{len(ks)} edge-lit LED signs")
 
 # ------------------------------------------------------------------------------------------------
 # Receptacles and equipment from the modeled devices

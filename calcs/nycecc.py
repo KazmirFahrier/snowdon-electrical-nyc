@@ -40,6 +40,8 @@ SBS_LPD = {
 # C405.3.2.2.1: additional allowance for merchandise highlighting, Equation 4-10
 RETAIL_EXTRA_BASE_W = 750.0
 RETAIL_EXTRA_W_FT2 = {1: 0.40, 2: 0.40, 3: 0.70, 4: 1.00}
+# C405.3.1 Equation 4-9, TRK item 1: specified luminaire wattage, but not less than 8 W per linear foot of track
+TRK_MIN_W_PER_FT = 8.0
 # Decorative / art highlighting: smaller of 0.66 W/ft2 (lobbies), 0.55 W/ft2 (other) or connected
 DECOR_EXTRA = {"lobby": 0.66, "other": 0.55}
 

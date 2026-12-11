@@ -9,7 +9,6 @@ this one file.   Run after panels.py:  python3 calcs/place.py
 import json
 import math
 import os
-import re
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -41,16 +40,6 @@ def el(key, cat, family, typ, level, x, y, off, rot=0.0, **params):
     KEYS.add(key)
     ELEMS.append(dict(key=key, cat=cat, family=family, type=typ, level=level, x=round(x, 3), y=round(y, 3),
                       off=round(off, 3), rot=round(rot, 4), params=params))
-
-
-def door_xy(d):
-    loc = d.get("loc") or {}
-    if loc.get("pt"):
-        return loc["pt"][0], loc["pt"][1], loc.get("rot") or 0.0
-    if not d.get("bbox"):
-        return None
-    (x0, y0, _), (x1, y1, _) = d["bbox"]
-    return (x0 + x1) / 2, (y0 + y1) / 2, 0.0
 
 
 def room_dims(num):
@@ -101,23 +90,30 @@ for u in LT["units"]:
     for i, (x, y) in enumerate(u["points"]):
         el(f"unit_ltg:{u['number']}:{i}", "luminaire", "SNW Luminaire", f"Type {u['type']}", "L4", x, y, 8.5)
 
-# exit signs over stair doors (all levels) and the exterior exit doors at street level and the garage
-EXITS = []
-for d in ARCH["doors"]:
-    mark = ((d["params"].get("Mark") or [None, ""])[1]) or ""
-    typ = d["type"]
-    stair = re.match(r"^S\d", mark) is not None
-    exterior = d["level"].startswith("L1") and ("Exterior" in typ or "Storefront" in typ or "Store" in d["family"]
-                                                or "Revolving" in d["family"])
-    if not (stair or exterior):
-        continue
-    if door_xy(d) is None:
-        continue
-    x, y, rot = door_xy(d)
-    EXITS.append(dict(level=d["level"], x=x, y=y, rot=rot, mark=mark))
+# stair luminaires (LTG-01): one at every floor landing and every intermediate landing, all on LP-EM
+for s in LT["stairs"]:
+    for p in s.get("points", []):
+        el(f"stair:{s['number']}:{p['level']}:{p['i']}", "luminaire", "SNW Luminaire", "Type G", p["level"], p["x"],
+           p["y"], p["z_off"], p["rot"], SNW_Emergency=1)
+# display track heads (LTG-01 TRK), spaced along each track run at the store's mounting height
+for a in LT["accent"]:
+    i = 0
+    for r in a.get("runs", []):
+        rot = math.atan2(r["y1"] - r["y0"], r["x1"] - r["x0"])
+        for _ in range(r["heads"]):
+            x, y = a["points"][i]
+            el(f"trk:{a['number']}:{i}", "luminaire", "SNW Luminaire", "Type E", a["level"], x, y, a["mount_ft"], rot,
+               SNW_Emergency=0)
+            i += 1
+
+# exit signs (lighting.json, BC 1013.1): over the stair doors on every level, at the exterior exit doors at street
+# level, and a directional sign at the head of the cafe stair on M1
+EXITS = LT["exit_signs"]
 for k, e in enumerate(EXITS):
+    note = dict(SNW_DeviceNote="DIRECTIONAL EXIT SIGN, CHEVRON TOWARD THE CAFE STAIR") \
+        if e.get("kind") == "directional" else {}
     el(f"exit:{k}", "luminaire", "SNW Luminaire", "Type X", e["level"], e["x"], e["y"], 7.5, e["rot"],
-       SNW_Emergency=1)
+       SNW_Emergency=1, **note)
 
 # exterior luminaires (LTG-01 exterior allowance): bollards, canopy downlights, entrance sconces
 EXT_GROUPS = {"Pocket park": ("park", "L1 - Block 35", "J", 0.0), "Green roof": ("roof", "Green Roof Hardscape", "J", 0.0),
@@ -174,12 +170,12 @@ CTRL_DONE = set()
 for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["number"], controls="dimmer") for u in LT["units"]]:
     num = s["number"]
     for d in ARCH["doors"]:
-        mark = ((d["params"].get("Mark") or [None, ""])[1]) or ""
+        mark = L.door_mark(d)
         if not mark.startswith(num) or num in CTRL_DONE or num not in ROOMS:
             continue
-        if door_xy(d) is None:
+        if L.door_xy(d) is None:
             continue
-        x, y, _ = door_xy(d)
+        x, y, _ = L.door_xy(d)
         try:
             px, py, rot, (nx, ny), (ux, uy) = wall_snap(num, x, y)
         except Exception:
@@ -188,7 +184,7 @@ for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["num
         ctl = s.get("controls", "")
         if num in [u["number"] for u in LT["units"]] or ctl == "dimmer":
             typ = "Dimmer"
-        elif ctl.startswith("manual switch"):
+        elif ctl.startswith("manual switch") or "point of entry" in ctl:
             typ = "Switch"
         else:
             typ = "LV station"
@@ -197,7 +193,7 @@ for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["num
         CTRL_DONE.add(num)
         break
     ctl = s.get("controls", "")
-    if "occupancy" in ctl and "integral" not in ctl and s.get("points"):
+    if ("occupancy" in ctl or "vacancy" in ctl) and "integral" not in ctl and s.get("points"):
         n = max(1, math.ceil(ROOMS[num]["area"] / 600.0)) if "zones" in ctl else 1
         pts = s["points"]
         for j in range(n):
@@ -253,14 +249,6 @@ LOAD_TYPE = {"ltg": "Allowance", "rec": "Allowance", "hvac": "Equipment connecti
 def load_spot(panel, k, c):
     """Location for a load connection that stands for a circuit with no modeled device."""
     desc = c["desc"]
-    m = re.match(r"Stair (S\d)", desc)
-    if m and m.group(1) in ROOMS:
-        r = ROOMS[m.group(1)]
-        return r["level"], r["pt"][0], r["pt"][1], 9.0
-    m = re.match(r"Display track lighting (\d+)", desc)
-    if m:
-        r = ROOMS[m.group(1)]
-        return r["level"], r["pt"][0], r["pt"][1], 10.0
     if desc.startswith("Exterior:"):
         return "L1 - Block 43", 60.0 - 3 * k, -32.0, 9.0
     if "(roof)" in desc or "VRF" in desc:
@@ -290,7 +278,15 @@ for p in P.PANELS.values():
                 keys.append(f"dev:{e['i']}")
             elif e["src"] == "panel":
                 keys.append(f"panel:{e['name']}")
-        if c["desc"].startswith("Exterior:"):
+            elif e["src"] == "stair":
+                keys.append(f"stair:{e['stair']}:{e['level']}:{e['i']}")
+            elif e["src"] == "trk":
+                keys.append(f"trk:{e['room']}:{e['i']}")
+            elif e["src"] == "exit":
+                keys.append(f"exit:{e['i']}")
+            elif e["src"] == "ent":
+                keys.append(f"ext:ent:{e['i']}")
+        if c["desc"].startswith("Exterior:") and not keys:
             keys = next(v for lab, v in EXT_KEYS.items() if lab in c["desc"])
         if c["kind"] == "spare":
             CIRCUITS.append(dict(panel=p["name"], n=ci, desc=c["desc"], va=0, poles=c["poles"], a=c["a"],
@@ -312,15 +308,8 @@ for p in P.PANELS.values():
                                    load_class=CLASS[c["kind"]])
         CIRCUITS.append(dict(panel=p["name"], n=ci, desc=c["desc"], va=c["va"], poles=c["poles"], a=c["a"],
                              volts=c["volts"], kind=c["kind"], prot=c["prot"], note=c["note"], keys=keys))
-# exit signs: one LP-EM circuit per level from the modeled signs (replaces the allowance rows in panels.py)
-CIRCUITS = [c for c in CIRCUITS if not c["desc"].startswith("Exit signs")]
-ELEMS[:] = [e for e in ELEMS if not (e["cat"] == "load" and e["params"].get("SNW_DeviceNote", "").startswith("Exit signs"))]
-by_lvl = {}
-for k, e in enumerate(EXITS):
-    by_lvl.setdefault(e["level"], []).append(f"exit:{k}")
-for lvl, keys in sorted(by_lvl.items()):
-    CIRCUITS.append(dict(panel="LP-EM", n=900 + len(CIRCUITS), desc=f"Exit signs {lvl}", va=round(len(keys) * 2 / 0.9),
-                         poles=1, a=20, volts=120, kind="ltg", prot="", note=f"{len(keys)} signs", keys=keys))
+# LP-EM branch circuits are on 15 A Class J fuses (700.32): no branch may be rated above them
+assert all(c["a"] <= P.EM_A for c in CIRCUITS if c["panel"] == "LP-EM" and c["kind"] != "feeder"), "LP-EM rating"
 
 OUT = dict(elements=ELEMS, circuits=CIRCUITS,
            panels=[dict(name=p["name"], fed_from=p["fed_from"], phases=p["phases"], mains=p["bus_a"],
