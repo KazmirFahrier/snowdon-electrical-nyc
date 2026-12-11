@@ -224,9 +224,10 @@ def route_len(xy_from, z_from, xy_to, z_to, via_riser=True):
 # Unit panels go on the unit's own wall nearest the corridor (room_anchor), except where that spot is in the bathroom
 # or the laundry closet (NEC 240.24(E)): rooms are whole units, so the anchor does not see them. There the panel
 # goes 1 ft inside another wall of the same unit, and place.py snaps it to that wall: the entry-hall wall of the
-# two-story studios 204 and 406, the corridor wall of the hall east of the bathroom in corner units 309 and 410,
-# and the entry-foyer wall south of the entry door in 507.
-UNIT_PANEL_XY = {"204": (-18.76, 14.5), "406": (-18.76, 14.5), "309": (53.8, 10.26), "410": (53.8, 10.26),
+# two-story studios 204 and 406; the corridor wall of corner units 309 and 410, east of the reach-in closet beside
+# the bathroom (its opening is at x 53.45; no panel in or at a clothes closet, 240.24(D)) and short of the entry
+# vestibule (x 56.45); and the entry-foyer wall south of the entry door in 507.
+UNIT_PANEL_XY = {"204": (-18.76, 14.5), "406": (-18.76, 14.5), "309": (55.0, 10.26), "410": (55.0, 10.26),
                  "507": (52.38, 2.0)}
 for u in UNITS:
     c = corridor_centroid(u["level"] if u["level"] != "L1 - Block 37" else "L2")

@@ -273,6 +273,8 @@ for it in LT["exterior"]["items"]:
         ckt(ext_panel, f"Exterior: {it['area']}", va, 1, 20, "ltg", [], note="astronomical time switch + photocell")
         continue
     # entrance sconces on LP-EM, one at each exterior exit door, in the order place.py keys them (ext:ent:<i>)
+    doors = set(it["doors"])
+    assert all(s["mark"] in doors for s in it["sconces"]), "type K sconce at a door that is not an exterior exit"
     loads = [(s["level"], s["x"], s["y"], ENT_OFF, luminaire_va(it["type"])) for s in it["sconces"]]
     grps = em_groups(loads)
     for k, g in enumerate(grps):

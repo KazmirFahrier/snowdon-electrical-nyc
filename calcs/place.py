@@ -227,6 +227,7 @@ PANEL_ROOM = {"MSB": "P05", "MC-R": "P05", "MC-C": "P05", "HDP": "P05", "LP-H": 
 P05_LAYOUT = {"MSB": (51.2, -18.0), "HDP": (51.2, -6.0), "MC-R": (68.6, -16.0), "MC-C": (67.4, -7.0),
               "LP-H": (66.2, -0.8), "MP-H": (66.6, -3.4)}
 PANEL_POS = {}
+PANEL_ROOMS = {}      # the room each panel is kept in (place.json panels 'room'; nudges.py checks against it)
 PANEL_NUDGE = {"RP-108": (0.0, 2.0)}
 for p in P.PANELS.values():
     name = p["name"]
@@ -243,11 +244,14 @@ for p in P.PANELS.values():
     rot = 0.0
     if room is not None:
         x, y, rot, _, _ = wall_snap(room, x, y)
+        PANEL_ROOMS[name] = room
     # COORD-01: RP-108 moved 2 ft along its wall, clear of the W18x55 spandrel beam (bottom 5.9 ft above the floor)
     dx, dy = PANEL_NUDGE.get(name, (0.0, 0.0))
     x, y = x + dx, y + dy
     n = NUDGE.get(f"panel:{name}")
     if n and abs(n["orig"][0] - x) < 0.3 and abs(n["orig"][1] - y) < 0.3:
+        # a stored move must keep the point 0.5 ft in front of the panel in its room; nudges.py refuses the same
+        # moves, so nudges.json never keeps one that is not applied here
         if room is None or in_front(room, x + n["d"][0], y + n["d"][1], rot):
             x, y = x + n["d"][0], y + n["d"][1]
         else:
@@ -334,7 +338,8 @@ assert all(c["a"] <= P.EM_A for c in CIRCUITS if c["panel"] == "LP-EM" and c["ki
 
 OUT = dict(elements=ELEMS, circuits=CIRCUITS,
            panels=[dict(name=p["name"], fed_from=p["fed_from"], phases=p["phases"], mains=p["bus_a"],
-                        mcb=p["mains_a"], aic_ka=p["aic_ka"], family=p["family"]) for p in P.PANELS.values()])
+                        mcb=p["mains_a"], aic_ka=p["aic_ka"], family=p["family"], room=PANEL_ROOMS.get(p["name"]))
+                   for p in P.PANELS.values()])
 if __name__ == "__main__":
     json.dump(OUT, open(os.path.join(ROOT, "data", "place.json"), "w"), indent=0)
     from collections import Counter

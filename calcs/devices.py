@@ -241,15 +241,19 @@ for x, y in L.layout(lp, "B", 20.0, 20.0, 8.0):
 # The unit rooms take in the bathrooms. In 404, 406, 409 and 410 the bathroom is on the unit's outside walls, so the
 # wall receptacles skip it (BATH, x0, y0, x1, y1 from the walls on E-204): a bathroom outlet is GFCI (210.8(A)(1)),
 # on the 20 A bathroom circuit (210.11(C)(3)) and clear of the shower (406.9(C)). Each bathroom gets one GFCI
-# receptacle on that circuit (BATH_REC: x, y, facing, inches above the floor), on the mirror wall, within 3 ft of each
-# basin (210.52(D)) and more than 3 ft from the shower: beside the mirror at +44 in, and in the two-basin bathrooms
-# of 403, 405, 407 and 408 between the basins, below the mirror, at +36 in.
+# receptacle on that circuit (BATH_REC: x, y, facing, inches above the floor to the center), on the mirror wall,
+# within 3 ft of each basin (210.52(D)) and more than 3 ft from the shower: beside the mirror at +44 in. In the
+# two-basin bathrooms of 403, 405, 407 and 408 (BASIN2) a receptacle beside the 54 in mirror reaches only one basin,
+# and on the shower side it is within 3 ft of the shower, so the receptacle goes between the basins. The mirror comes
+# down to +42 in, so it is mounted horizontally above the backsplash, below the mirror, at +40 in (a 34 in vanity
+# with a 4 in backsplash; power note 5 on the plans).
 BATH = {"404": (-39.12, 9.26, -30.20, 18.21), "406": (-15.50, 9.26, -5.25, 18.61),
         "409": (57.98, -7.38, 69.20, 2.24), "410": (41.74, 9.26, 50.66, 18.21)}
-BATH_REC = {"403": (-35.48, -10.66, 0.0, 36), "405": (-9.13, -10.66, 0.0, 36), "407": (17.85, -10.66, 0.0, 36),
-            "408": (27.69, 21.66, math.pi, 36), "404": (-30.20, 10.2, math.pi / 2, 44),
+BATH_REC = {"403": (-35.48, -10.66, 0.0, 40), "405": (-9.13, -10.66, 0.0, 40), "407": (17.85, -10.66, 0.0, 40),
+            "408": (27.69, 21.66, math.pi, 40), "404": (-30.20, 10.2, math.pi / 2, 44),
             "406": (-12.40, 9.26, 0.0, 44), "409": (57.98, 0.8, -math.pi / 2, 44),
             "410": (50.66, 10.2, math.pi / 2, 44)}
+BASIN2 = ("403", "405", "407", "408")
 for num in ("403", "404", "405", "406", "407", "408", "409", "410"):
     b = BATH.get(num)
     for x, y, a in perim(num, 12.0, 1.0):
@@ -257,8 +261,9 @@ for num in ("403", "404", "405", "406", "407", "408", "409", "410"):
             continue
         pw("DUP", "L4", x, y, f"U-{num}", "duplex receptacle, AFCI/TR (210.12, 406.12)", num)
     x, y, rot, h = BATH_REC[num]
-    pw("GFCI", "L4", x, y, f"U-{num}", f"GFCI duplex receptacle, TR, bathroom, +{h} in (210.8(A)(1), 210.11(C)(3), "
-       "210.52(D))", num, rot=round(rot, 5), off=round(h / 12, 3), ckt="Bathroom receptacles")
+    how = ", between the basins, horizontal" if num in BASIN2 else ""
+    pw("GFCI", "L4", x, y, f"U-{num}", f"GFCI duplex receptacle, TR, bathroom{how}, +{h} in (210.8(A)(1), "
+       "210.11(C)(3), 210.52(D))", num, rot=round(rot, 5), off=round(h / 12, 3), ckt="Bathroom receptacles")
     u = next(u for u in D.UNITS if u["number"] == num)
     pw("PANEL", "L4", u["panel_xy"][0], u["panel_xy"][1], f"U-{num}", f"unit panel U-{num}, {u['panel_bus']} A", num)
 for e in HVAC["mech_equipment"]:
