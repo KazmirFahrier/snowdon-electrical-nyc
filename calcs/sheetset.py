@@ -835,10 +835,13 @@ for i, (s, inch) in enumerate(HT):
     C(mh, xx * IN, y * IN, 0.06 * IN)
     T(mh, (xx + 0.08) * IN, (y + 0.1) * IN, f"{inch}\"", "1/16")
     T(mh, (xx - 0.05) * IN, (-0.5 - (i % 2) * 0.45) * IN, s, "1/16", width=1.6 * IN)
-T(mh, 0, 3.55 * IN, "DIAGRAM NOT TO SCALE; HEIGHTS AS DIMENSIONED. HEIGHTS ARE TYPICAL UNLESS NOTED ON THE PLANS; "
-                    "COORDINATE WITH CASEWORK. ACCESSIBLE REACH (ICC A117.1 308, 309.3; NYC BC CHAPTER 11): EVERY "
-                    "OPERABLE PART BETWEEN 15 IN AND 48 IN, MEASURED TO THE OPERABLE PART, NOT THE CENTERLINE, SO "
-                    "SWITCHES, DIMMERS AND LV STATIONS ARE AT 46 IN AND THERMOSTATS AT 44 IN TO CENTERLINE.", "1/16",
+# The reach rule covers occupant controls only: the annunciator (60 in) and the panelboard handle (79 in) in this
+# detail are not occupant controls. The wording makes the note wrap to 2 lines after "CHAPTER 11):" even if Revit's
+# text runs 1 % wider or narrower than measured.
+T(mh, 0, 3.55 * IN, "DIAGRAM NOT TO SCALE; HEIGHTS AS DIMENSIONED, TYPICAL UNLESS NOTED ON PLANS; COORDINATE WITH "
+                    "CASEWORK. ACCESSIBLE REACH FOR OCCUPANT CONTROLS (ICC A117.1 308, 309.3; NYC BC CHAPTER 11): "
+                    "OPERABLE PARTS 15 IN TO 48 IN, MEASURED TO THE OPERABLE PART, NOT THE CENTERLINE, SO SWITCHES, "
+                    "DIMMERS AND LV STATIONS ARE AT 46 IN AND THERMOSTATS AT 44 IN TO CENTERLINE.", "1/16",
   width=10 * IN)
 
 # ------------------------------------------------------------------------------------------------ sheet notes

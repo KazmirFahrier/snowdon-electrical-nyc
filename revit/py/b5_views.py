@@ -388,38 +388,70 @@ for spec in S["views"]:
     made[key] = dict(id=v.Id.Value, tags=ntag, rooms=nroom, link_view=(lvw.Name if lvw else None))
 
 # ------------------------------------------------------------------------------------------------ drafting views
+def scale_state(v):
+    """[View.Scale, display name, display-name flag, View Scale as listed] of view v, for RESULT and the checks."""
+    out = [v.Scale]
+    for bip, read in (("VIEW_SCALE_CUSTOMNAME", "AsString"), ("VIEW_SCALE_HAVENAME", "AsInteger"),
+                      ("VIEW_SCALE_PULLDOWN_IMPERIAL", "AsValueString")):
+        b = getattr(BuiltInParameter, bip, None)
+        p = v.get_Parameter(b) if b is not None else None
+        out.append(getattr(p, read)() if p is not None else None)
+    return out
+
+
+def scale_named(st, want, label):
+    """True if state st shows the name at the drawn ratio 1:want. A predefined imperial scale is listed as
+    12" = 1'-0" and so on, and a custom one as Custom, so an "=" means Revit went back to the predefined scale."""
+    return st[0] == want and st[1] == label and st[2] == 1 and "=" not in (st[3] or "")
+
+
 def scale_name(v, want, label):
     """Show `label` (NOT TO SCALE) as the scale of drafting view v, in its view title and the sheet Scale field,
     while the view keeps the drawn ratio 1:want. Revit shows a scale display name only on a custom scale, and
     1:1 is the predefined 12" = 1'-0", so the view goes to a custom ratio first, gets the name, and has its ratio
-    set back through Scale Value 1:. Returns [scale, name, display-name flag, View Scale as shown] for the log.
-    Raises if a step is refused; the caller then restores the scale."""
+    set back through Scale Value 1:. Raises if a step is refused, if the ratio does not come back to 1:want or if
+    the name is lost on the way; the caller then rolls the step back, so the view is never left on a custom scale
+    without its name. The caller checks the committed state again."""
     bn = getattr(BuiltInParameter, "VIEW_SCALE_CUSTOMNAME", None)
     bh = getattr(BuiltInParameter, "VIEW_SCALE_HAVENAME", None)
-    bp = getattr(BuiltInParameter, "VIEW_SCALE_PULLDOWN_IMPERIAL", None)
     if bn is None or bh is None:
         raise Exception("VIEW_SCALE_CUSTOMNAME / VIEW_SCALE_HAVENAME not in this API")
 
     def put():
-        pn, ph = v.get_Parameter(bn), v.get_Parameter(bh)
-        if pn is None or ph is None or pn.IsReadOnly or ph.IsReadOnly:
-            return False
-        pn.Set(label)
-        ph.Set(1)
-        return True
+        # Tick Display Name, then type the name, as in the Custom Scale dialog: the name may stay read-only until
+        # the flag is 1. A second pass covers the other order (a flag that needs the name first). Only values
+        # that differ are set. Returns the last refusal, for the error text.
+        err = None
+        for _ in (1, 2):
+            ph = v.get_Parameter(bh)
+            if ph is not None and not ph.IsReadOnly and ph.AsInteger() != 1:
+                try:
+                    ph.Set(1)
+                except Exception as ex:
+                    err = "flag: %s" % str(ex)[:80]
+            pn = v.get_Parameter(bn)
+            if pn is not None and not pn.IsReadOnly and pn.AsString() != label:
+                try:
+                    pn.Set(label)
+                except Exception as ex:
+                    err = "name: %s" % str(ex)[:80]
+        return err
 
     v.Scale = 3                                     # not a predefined scale, so the view is on a custom scale
-    if not put():
-        raise Exception("scale name fields read-only on a custom scale")
+    err = put()
+    st = scale_state(v)
+    if st[1] != label or st[2] != 1:
+        raise Exception("display name not taken on a custom scale: %s%s" % (st, "; " + err if err else ""))
     ps = v.get_Parameter(BuiltInParameter.VIEW_SCALE)                      # "Scale Value 1:"
     if ps is None or ps.IsReadOnly:
         raise Exception("Scale Value 1: read-only on a custom scale")
     ps.Set(want)
-    put()                                           # again, in case the ratio change cleared the name
-    pn, ph = v.get_Parameter(bn), v.get_Parameter(bh)
-    pp = v.get_Parameter(bp) if bp is not None else None
-    return [v.Scale, pn.AsString() if pn else None, ph.AsInteger() if ph else None,
-            pp.AsValueString() if pp else None]
+    if v.Scale != want:
+        raise Exception("Scale Value 1: did not take %d: %s" % (want, scale_state(v)))
+    err = put()                                     # again, in case the ratio change cleared the name
+    st = scale_state(v)
+    if st[1] != label or st[2] != 1:
+        raise Exception("display name lost at 1:%d: %s%s" % (want, st, "; " + err if err else ""))
 
 
 for spec in S["drafting"]:
@@ -452,26 +484,26 @@ for spec in S["drafting"]:
             LOG_ERR.append("fill: %s" % str(ex)[:120])
     t.Commit()
     made[key] = dict(id=v.Id.Value)
-    # optional: diagrams and details show NOT TO SCALE instead of 12" = 1'-0". Own transaction after the content,
-    # so a refusal leaves the view as drawn; the drawn ratio must come back to spec["scale"] or the step is undone.
+    # optional: diagrams and details show NOT TO SCALE instead of 12" = 1'-0". Own transaction after the content.
+    # It commits only with the view back at its drawn ratio and the name set; anything else rolls it back to the
+    # view as drawn. The state is read after the commit or rollback, so RESULT views[key]["scale_name"] is what
+    # the sheet gets: [1, "NOT TO SCALE", 1, "Custom"] when it worked. Any other state is logged.
     if spec.get("scale_name"):
-        want = int(spec["scale"])
+        want, label = int(spec["scale"]), spec["scale_name"]
         t = tx("scale name " + key)
         try:
-            made[key]["scale_name"] = scale_name(v, want, spec["scale_name"])
-        except Exception as ex:
-            LOG_ERR.append("scale name %s: %s" % (key, str(ex)[:180]))
-        try:
-            if v.Scale != want:
-                v.Scale = want
-                LOG_ERR.append("scale name %s: ratio reset to 1:%d, the name may not show" % (key, want))
-        except Exception as ex:
-            LOG_ERR.append("scale restore %s: %s" % (key, str(ex)[:180]))
-        if v.Scale == want:
+            scale_name(v, want, label)
             t.Commit()
-        else:
-            t.RollBack()
-            LOG_ERR.append("scale name %s: rolled back" % key)
+        except Exception as ex:
+            if not t.HasEnded():
+                t.RollBack()
+            LOG_ERR.append("scale name %s: %s; rolled back" % (key, str(ex)[:180]))
+        st = attempt("scale state " + key, scale_state, v)
+        made[key]["scale_name"] = st
+        if st is not None and st[0] != want:
+            LOG_ERR.append("scale name %s: view left at 1:%s, not the drawn 1:%d" % (key, st[0], want))
+        elif st is not None and not scale_named(st, want, label):
+            LOG_ERR.append("scale name %s: name not kept at 1:%d (%s)" % (key, want, st))
 
 # ------------------------------------------------------------------------------------------------ view templates
 t = tx("view templates")
