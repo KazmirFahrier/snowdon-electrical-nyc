@@ -225,7 +225,7 @@ def bod():
       "(UPS for the fire alarm where there is no generator) is not needed because the FACP carries its own batteries.\n")
     w("## 8. Lighting and controls\n")
     p = SS.ltg_power()
-    trk = ("with a permanent current limiter on each store's track (Equation 4-9 item 2)" if p["limiters"] else
+    trk = ("with a permanent current limiter on each track run (Equation 4-9 item 2)" if p["limiters"] else
            "taken at the specified head wattage (Equation 4-9)")
     w(f"LED throughout. Lighting follows the 2025 NYCECC commercial provisions (C401.2.1); the 2025 NYC ASHRAE 90.1 "
       f"path (C401.2.2) is not used. General lighting {p['general_w']:,.0f} W is {p['pct_general']:.1f} % of the "
@@ -305,13 +305,19 @@ def track_text():
     acc = LT.get("accent", [])
     p = SS.ltg_power()
     if p["limiters"] and all(a.get("track_ft") for a in acc):
+        def limiters(a):
+            # one limiter on each track run (lighting.py), as the lighting plans and LTG-01 show them
+            rs = [r["limiter_w"] for r in a.get("runs") or [] if r.get("limiter_w")]
+            if not rs:
+                return f"current limiter {a['limiter_w']:,.0f} W"
+            return f"current limiter{'s' if len(rs) > 1 else ''} " + " + ".join(f"{lw:,.0f}" for lw in rs) + " W"
         per = "; ".join(f"{a['number']}: {a['track_ft']:.0f} ft of track"
-                        + (f" in {len(a['runs'])} runs" if a.get("runs") else "")
-                        + f", {a['count']} heads ({a['watts']:,.0f} W), current limiter {a['limiter_w']:,.0f} W"
+                        + (f" in {len(a['runs'])} run{'s' if len(a['runs']) > 1 else ''}" if a.get("runs") else "")
+                        + f", {a['count']} heads ({a['watts']:,.0f} W), {limiters(a)}"
                         for a in acc)
-        return (f"2.7 Retail display track for the type E heads: {per}. A permanent current limiter on the track of "
-                f"each store sets TRK at its rating (Equation 4-9 item 2), {p['trk_w']:,.0f} W in total; heads added "
-                "later stay within the limiter rating.")
+        return (f"2.7 Retail display track for the type E heads: {per}. A permanent current limiter on each track "
+                f"run sets TRK at the limiter ratings (Equation 4-9 item 2), {p['trk_w']:,.0f} W in total; heads "
+                "added later stay within the limiter rating of their run.")
     stores = SS.join([f"{a['number']} ({a['count']})" for a in acc])
     return (f"2.7 Retail display track for the type E heads in {stores}: TRK is the specified head wattage, "
             f"{p['trk_w']:,.0f} W, and not less than 8 W per foot of installed track (Equation 4-9 item 1); track "

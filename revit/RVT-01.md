@@ -45,9 +45,12 @@ family parameters cannot be scheduled.
 - View templates: SNW Electrical Lighting Plan, SNW Electrical Power Plan, SNW Fire Alarm Plan, SNW Electrical
   Room Plan. Scale, view range and link display are left per view.
 - Filters: emergency luminaires (Comments = EMERGENCY, solid gray), schedule-only loads (hidden), and one
-  "not on this level" filter per plan level, because the street level is split across three levels.
+  "not on this level" filter per plan level, because the street level is split across three levels. Mezzanine
+  view E-102.4 shows two levels and has one two-level filter, "SNW - not on M1 or L2".
 - The linked architecture is shown through clean background views made in the link (`b5_underlay.py`): walls,
   doors, stairs, casework, furniture and grids, with the sample's own tags, dimensions and entourage turned off.
+  There is one for each plan level: Parking, the three L1 blocks, M1 and L4. A plan whose level has none falls
+  back to the sample's own floor plan, and `b5_views.py` logs an error for it.
 
 ## Template
 
@@ -75,7 +78,8 @@ queues it and prints the result.
 
 `reopen.py` closes and reopens the model if a session has to be recovered. `revit/vm/rebuild.sh` reruns `b3_place.py`
 through `b5_sheets.py` and the PDF export in one go (about 10 minutes); steps 1, 2, 5a and 5d are one-time steps
-(step 2 again when a family changes).
+(step 2 again when a family changes). Step 5a runs again, before 5b, when a plan view is added on a new level, as
+M1 was for E-102.4: `revit/vm/rvt.sh run b5_underlay.py`, then `revit/vm/rebuild.sh`.
 
 The clash check runs in about 30 seconds: a bounding-box filter (a quick filter) goes ahead of the
 `ElementIntersectsSolidFilter` (a slow one), so Revit only tests solids against the few linked elements near each

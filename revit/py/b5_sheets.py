@@ -191,6 +191,7 @@ RESULT["titleblock_in"] = [round(bb.Min.X / IN, 2), round(bb.Min.Y / IN, 2), rou
 
 t = tx("viewports and notes")
 placed = []
+VPS = {}
 for key, (x, y) in S["layout"].items():
     v = VIEWS.get(key)
     if v is None:
@@ -198,7 +199,7 @@ for key, (x, y) in S["layout"].items():
         continue
     sheet = SHEETS[key.split(".")[0]]
     try:
-        Viewport.Create(d, sheet.Id, v.Id, XYZ((x + OX) * IN, (y + OY) * IN, 0))
+        VPS[key] = Viewport.Create(d, sheet.Id, v.Id, XYZ((x + OX) * IN, (y + OY) * IN, 0))
         placed.append(key)
     except Exception as ex:
         ERR.append("viewport %s: %s" % (key, str(ex)[:160]))
@@ -213,6 +214,88 @@ for num, sheet in SHEETS.items():
     elif note and num in S["note_pos"]:
         x, y, w = S["note_pos"][num]
         text(sheet, x + OX, y + OY, note, "3/32", w)
+# plan view titles (sheetset.json 'labels', sheet inches): each title moves right, so its bubble is under the box,
+# and down, so a title of up to three lines sits below the box, clear of the grid lines. Its line is shortened by
+# the same amount, so it still ends at the right edge of the box; if the line cannot be set, the title only moves down.
+d.Regenerate()
+TITLES = {}
+for key, (dx, dy) in S.get("labels", {}).items():
+    vp = VPS.get(key)
+    if vp is None:
+        continue
+    try:
+        if dx > 0:
+            try:
+                vp.LabelLineLength = vp.LabelLineLength - dx * IN
+            except Exception as ex:
+                ERR.append("title line %s: %s" % (key, str(ex)[:120]))
+                dx = 0.0
+        o = vp.LabelOffset
+        vp.LabelOffset = XYZ(o.X + dx * IN, o.Y + dy * IN, o.Z)
+        TITLES[key] = [dx, dy]
+    except Exception as ex:
+        ERR.append("title %s: %s" % (key, str(ex)[:120]))
+RESULT["titles_moved"] = TITLES
+# every viewport, title included, inside the border of the title block (sheetset.json 'border', sheet inches): one
+# that crosses it moves back in by the overrun. Viewports that overlap each other or a note are logged.
+d.Regenerate()
+BX0, BY0, BX1, BY1 = [(c + o_) * IN for c, o_ in zip(S.get("border", [1.252, 1.5, 35.502, 29.0]), (OX, OY, OX, OY))]
+PAD = 0.05 * IN
+EXT, MOVED, ISSUES = {}, {}, []
+
+
+def sheet_in(x0, y0, x1, y1):
+    return [round(x0 / IN - OX, 2), round(y0 / IN - OY, 2), round(x1 / IN - OX, 2), round(y1 / IN - OY, 2)]
+
+
+def overlap(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+for key, vp in VPS.items():
+    try:
+        bo = vp.GetBoxOutline()
+        x0, y0, x1, y1 = bo.MinimumPoint.X, bo.MinimumPoint.Y, bo.MaximumPoint.X, bo.MaximumPoint.Y
+        try:
+            lo = vp.GetLabelOutline()
+            x0, y0 = min(x0, lo.MinimumPoint.X), min(y0, lo.MinimumPoint.Y)
+            x1, y1 = max(x1, lo.MaximumPoint.X), max(y1, lo.MaximumPoint.Y)
+        except Exception as ex:
+            ERR.append("title outline %s: %s" % (key, str(ex)[:120]))
+        mx = max(0.0, BX0 + PAD - x0) - max(0.0, x1 - (BX1 - PAD))
+        my = max(0.0, BY0 + PAD - y0) - max(0.0, y1 - (BY1 - PAD))
+        if mx or my:
+            if x1 - x0 < BX1 - BX0 - 2 * PAD and y1 - y0 < BY1 - BY0 - 2 * PAD:
+                c = vp.GetBoxCenter()
+                vp.SetBoxCenter(XYZ(c.X + mx, c.Y + my, c.Z))
+                x0, y0, x1, y1 = x0 + mx, y0 + my, x1 + mx, y1 + my
+                MOVED[key] = [round(mx / IN, 3), round(my / IN, 3)]
+            else:
+                ISSUES.append("viewport %s is larger than the drawing area" % key)
+        EXT[key] = sheet_in(x0, y0, x1, y1)
+    except Exception as ex:
+        ERR.append("fit %s: %s" % (key, str(ex)[:120]))
+for a in sorted(EXT):
+    for b in sorted(EXT):
+        if a < b and a.split(".")[0] == b.split(".")[0] and overlap(EXT[a], EXT[b]):
+            ISSUES.append("viewports %s and %s overlap" % (a, b))
+for num, sheet in SHEETS.items():
+    try:
+        for tn in FilteredElementCollector(d, sheet.Id).OfClass(TextNote):
+            nb = tn.get_BoundingBox(sheet)
+            if nb is None:
+                continue
+            ne = sheet_in(nb.Min.X, nb.Min.Y, nb.Max.X, nb.Max.Y)
+            if nb.Max.X > BX1 - PAD:
+                ISSUES.append("note on %s ends at x %.2f, past the border" % (num, ne[2]))
+            for key in sorted(EXT):
+                if key.split(".")[0] == num and overlap(ne, EXT[key]):
+                    ISSUES.append("note on %s at %s overlaps viewport %s" % (num, ne, key))
+    except Exception as ex:
+        ERR.append("note check %s: %s" % (num, str(ex)[:120]))
+RESULT["viewport_in"] = EXT
+RESULT["viewport_moved"] = MOVED
+RESULT["layout_issues"] = ISSUES[:40]
 # schedules on E-001 and E-601
 ScheduleSheetInstance.Create(d, SHEETS["E-001"].Id, sl.Id, XYZ((1.8 + OX) * IN, (28.2 + OY) * IN, 0))
 lf_inst = ScheduleSheetInstance.Create(d, SHEETS["E-601"].Id, lfs.Id, XYZ((1.8 + OX) * IN, (28.2 + OY) * IN, 0))

@@ -136,6 +136,45 @@ def darc(view, x, y, r, a0, a1, w="thin"):
         c.LineStyle = STYLE[w]
 
 
+def ann_spans_y(view, x, pad=0.15):
+    """y spans (model ft) where a vertical line at x would cross a tag, room tag or text note already in the view."""
+    d.Regenerate()
+    out = []
+    for col in (FilteredElementCollector(d, view.Id).OfClass(IndependentTag),
+                FilteredElementCollector(d, view.Id).OfClass(TextNote),
+                FilteredElementCollector(d, view.Id).OfCategory(BuiltInCategory.OST_RoomTags)
+                .WhereElementIsNotElementType()):
+        for el in col:
+            bb = el.get_BoundingBox(view)
+            if bb is not None and bb.Min.X - pad < x < bb.Max.X + pad:
+                out.append((bb.Min.Y - pad, bb.Max.Y + pad))
+    return out
+
+
+def draw_track(view, tr):
+    """A display track run (sheetset.json 'tracks'): the run line through its type E heads, broken where it would
+    cross a tag or text, and its current limiter: a square at the end of the run with the rating below."""
+    xa, ya, xb, yb = tr["run"]
+    segs = [(ya, yb)]
+    if abs(xb - xa) < 1e-6:
+        try:
+            for g0, g1 in ann_spans_y(view, xa):
+                segs = [p for a, b in segs for p in ((a, min(b, g0)), (max(a, g1), b)) if p[1] - p[0] > 0.3]
+        except Exception as ex:
+            LOG_ERR.append("track gaps %s: %s" % (tr["room"], str(ex)[:120]))
+            segs = [(ya, yb)]
+        for a, b in segs:
+            dline(view, xa, a, xa, b, "med")
+    else:
+        dline(view, xa, ya, xb, yb, "med")
+    pts = tr["box"] + [tr["box"][0]]
+    for p, q in zip(pts[:-1], pts[1:]):
+        dline(view, p[0], p[1], q[0], q[1], "med")
+    lx, ly, s = tr["label"]
+    text(view, lx, ly, s, "3/32", "C")
+    return len(segs)
+
+
 # ------------------------------------------------------------------------------------------------ filters
 t = tx("filters")
 for f in list(FilteredElementCollector(d).OfClass(ParameterFilterElement)):
@@ -187,11 +226,35 @@ for bip in (BuiltInParameter.SCHEDULE_LEVEL_PARAM, BuiltInParameter.FAMILY_LEVEL
         break
 RESULT["level_filter_param"] = str(LVL_PARAM.Value) if LVL_PARAM else None
 LEVELS = {l.Name: l for l in FilteredElementCollector(d).OfClass(Level)}
+
+
+def lvls(spec):
+    """Levels whose elements a plan view shows: its own level and the spec's 'also' levels (E-102.4: M1 and L2)."""
+    return tuple([spec["level"]] + list(spec.get("also", [])))
+
+
+def multi_level_filter(ks):
+    """Filter for the elements on none of the levels ks: one not-equals rule per level, all of which must hold."""
+    from Autodesk.Revit.DB import FilterRule, ElementFilter, LogicalAndFilter
+    rules = [ParameterFilterRuleFactory.CreateNotEqualsRule(LVL_PARAM, LEVELS[nm].Id) for nm in ks]
+    try:
+        ef = ElementParameterFilter(List[FilterRule](rules))
+    except Exception as ex:
+        LOG_ERR.append("level rules %s: %s" % (" or ".join(ks), str(ex)[:120]))
+        ef = LogicalAndFilter(List[ElementFilter]([ElementParameterFilter(r) for r in rules]))
+    return ParameterFilterElement.Create(d, "SNW - not on " + " or ".join(ks), ECATS, ef)
+
+
 LVL_FILTER = {}
 if LVL_PARAM is not None:
-    for nm in set(v["level"] for v in S["views"]):
-        rule = ParameterFilterRuleFactory.CreateNotEqualsRule(LVL_PARAM, LEVELS[nm].Id)
-        LVL_FILTER[nm] = ParameterFilterElement.Create(d, "SNW - not on " + nm, ECATS, ElementParameterFilter(rule))
+    for ks in set(lvls(v) for v in S["views"]):
+        if len(ks) > 1:
+            f_ = attempt("level filter " + " or ".join(ks), multi_level_filter, ks)
+            if f_ is not None:
+                LVL_FILTER[ks] = f_
+            continue
+        rule = ParameterFilterRuleFactory.CreateNotEqualsRule(LVL_PARAM, LEVELS[ks[0]].Id)
+        LVL_FILTER[ks] = ParameterFilterElement.Create(d, "SNW - not on " + ks[0], ECATS, ElementParameterFilter(rule))
 t.Commit()
 
 # ------------------------------------------------------------------------------------------------ links
@@ -311,10 +374,11 @@ for spec in S["views"]:
     if pa is not None and not pa.IsReadOnly:
         pa.Set(1)
     try:
+        top_, cut_ = spec.get("range", (30.0, 29.0))      # E-102.4: 13 / 12.5 ft, below L3 (sheetset.py)
         pvr = v.GetViewRange()
         pvr.SetLevelId(PlanViewPlane.TopClipPlane, lv.Id)
-        pvr.SetOffset(PlanViewPlane.TopClipPlane, 30.0)
-        pvr.SetOffset(PlanViewPlane.CutPlane, 29.0)
+        pvr.SetOffset(PlanViewPlane.TopClipPlane, top_)
+        pvr.SetOffset(PlanViewPlane.CutPlane, cut_)
         pvr.SetLevelId(PlanViewPlane.BottomClipPlane, lv.Id)
         pvr.SetOffset(PlanViewPlane.BottomClipPlane, 0.0)
         pvr.SetLevelId(PlanViewPlane.ViewDepthPlane, lv.Id)
@@ -327,6 +391,11 @@ for spec in S["views"]:
     if OTHER.Count:
         attempt("hide links", v.HideElements, OTHER)
     lvw = pick_link_view(spec["level"])
+    if lvw is None or lvw.Name != "SNW-E Underlay - " + spec["level"]:
+        # no clean background view for this level (E-102.4 needs the M1 one): the sample's own plan, with its tags
+        # and dimensions, is used instead. Step 5a must run again first (RVT-01).
+        LOG_ERR.append("link view %s: no SNW-E Underlay - %s in the link, run b5_underlay.py first; using %s"
+                       % (key, spec["level"], lvw.Name if lvw is not None else "none"))
     if lvw is not None:
         try:
             from Autodesk.Revit.DB import RevitLinkGraphicsSettings, LinkVisibility
@@ -347,9 +416,10 @@ for spec in S["views"]:
         v.SetFilterOverrides(FILTERS["em"].Id, o)
     v.AddFilter(FILTERS["sched"].Id)
     v.SetFilterVisibility(FILTERS["sched"].Id, False)
-    if spec["level"] in LVL_FILTER:
-        v.AddFilter(LVL_FILTER[spec["level"]].Id)
-        v.SetFilterVisibility(LVL_FILTER[spec["level"]].Id, False)
+    shown = lvls(spec)
+    if shown in LVL_FILTER:
+        v.AddFilter(LVL_FILTER[shown].Id)
+        v.SetFilterVisibility(LVL_FILTER[shown].Id, False)
     t.Commit()
 
     # tags and room names. calcs/annotate.py works out where each one goes (spec["annot"]): a clear spot near its
@@ -367,7 +437,7 @@ for spec in S["views"]:
     A_ROOM = AN.get("rooms") or {}      # room number: [x, y] or [x, y, leader end x, leader end y]
 
     def inside(e):
-        return x0 + 1 < e["x"] < x1 - 1 and y0 + 1 < e["y"] < y1 - 1 and e["level"] == spec["level"]
+        return x0 + 1 < e["x"] < x1 - 1 and y0 + 1 < e["y"] < y1 - 1 and e["level"] in shown
 
     for kk, e in EL.items():
         if not inside(e):
@@ -419,7 +489,7 @@ for spec in S["views"]:
             if attempt("EV mark %s %s" % (key, kk), text, v, m_[0], m_[1], m_[2], "3/32", "C") is not None:
                 nlab += 1
     nroom = 0
-    for r in ROOMS_BY_LEVEL.get(spec["level"], []):
+    for r in [r_ for nm_ in shown for r_ in ROOMS_BY_LEVEL.get(nm_, [])]:
         pt = r.Location.Point
         if not (x0 < pt.X < x1 and y0 < pt.Y < y1):
             continue
@@ -451,8 +521,16 @@ for spec in S["views"]:
             cx = sum(p_[0] for p_ in z["pts"]) / 4.0
             cy = sum(p_[1] for p_ in z["pts"]) / 4.0
             text(v, cx, cy, z["label"].replace(" WORKING SPACE ", "\nWORKING SPACE\n"), "1/16", "C")
+    # display track runs and their current limiters on the lighting plans, drawn after the tags so the run lines
+    # stop short of them
+    ntrk = 0
+    if spec["kind"] == "ltg":
+        for tr in S.get("tracks", []):
+            if tr["level"] in shown and x0 < tr["run"][0] < x1 and y0 < tr["run"][1] < y1:
+                if attempt("track %s %s" % (key, tr["room"]), draw_track, v, tr) is not None:
+                    ntrk += 1
     t.Commit()
-    made[key] = dict(id=v.Id.Value, tags=ntag, rooms=nroom, link_view=(lvw.Name if lvw else None))
+    made[key] = dict(id=v.Id.Value, tags=ntag, rooms=nroom, link_view=(lvw.Name if lvw else None), tracks=ntrk)
 
 # ------------------------------------------------------------------------------------------------ drafting views
 def scale_state(v):
@@ -521,6 +599,19 @@ def scale_name(v, want, label):
         raise Exception("display name lost at 1:%d: %s%s" % (want, st, "; " + err if err else ""))
 
 
+def shade_type():
+    """Fill type for the drafting-view fills (the legend's emergency-luminaire sample is the only one): solid gray
+    (96, 96, 96), as the plan filter shades the LP-EM luminaires. Made once, then found by name."""
+    for x in FilteredElementCollector(d).OfClass(FilledRegionType):
+        if x.Name == "SNW Emergency Shade":
+            return x
+    ft = FilteredElementCollector(d).OfClass(FilledRegionType).FirstElement().Duplicate("SNW Emergency Shade")
+    ft.ForegroundPatternId = solid.Id
+    ft.ForegroundPatternColor = Color(96, 96, 96)
+    attempt("shade background", setattr, ft, "BackgroundPatternId", ElementId.InvalidElementId)
+    return ft
+
+
 for spec in S["drafting"]:
     key = spec["name"].split()[0]
     if ONLY and key not in ONLY:
@@ -541,7 +632,7 @@ for spec in S["drafting"]:
         attempt("text", text, v, x_, y_, s_, size, align, width)
     for poly in spec["fills"]:
         try:
-            frt = FilteredElementCollector(d).OfClass(FilledRegionType).FirstElement()
+            frt = attempt("shade type", shade_type) or FilteredElementCollector(d).OfClass(FilledRegionType).FirstElement()
             loop = CurveLoop()
             pts = poly + [poly[0]]
             for a, b in zip(pts[:-1], pts[1:]):
