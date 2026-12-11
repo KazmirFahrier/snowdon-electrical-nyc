@@ -166,6 +166,10 @@ for i, f in enumerate(FA):
        SNW_DeviceNote=f["note"][:120])
 
 # ------------------------------------------------------------------------------------------------ lighting controls
+# The SNW Lighting Control body is 4 in tall above its insertion point (b2_families). Inserted 44 in above the floor,
+# its centerline is at 46 in and its top at 48 in, the top of the accessible reach range (ICC A117.1 309.3; E-701
+# detail 2).
+CTRL_OFF = 44 / 12.0
 CTRL_DONE = set()
 for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["number"], controls="dimmer") for u in LT["units"]]:
     num = s["number"]
@@ -188,7 +192,7 @@ for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["num
             typ = "Switch"
         else:
             typ = "LV station"
-        el(f"ctrl:{num}", "control", "SNW Lighting Control", typ, ROOMS[num]["level"], cx, cy, 4.0, rot,
+        el(f"ctrl:{num}", "control", "SNW Lighting Control", typ, ROOMS[num]["level"], cx, cy, CTRL_OFF, rot,
            SNW_DeviceNote=ctl[:120])
         CTRL_DONE.add(num)
         break

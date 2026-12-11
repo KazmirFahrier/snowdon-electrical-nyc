@@ -126,9 +126,12 @@ lvl_z = LV["Parking"]
 # P05 sits under Block 43: the structural ceiling is the underside of the L1 - Block 43 slab (about 1 ft thick)
 ceil_z = LV.get("L1 - Block 43", lvl_z + 14.0) - 1.0
 RESULT["p05_clear_height_ft"] = round(ceil_z - lvl_z, 2)
-# equipment heights (ft): the working space is 6.5 ft or the equipment height, whichever is greater (110.26(A)(3))
-DEDIC = {"MSB": (12.0, 3.0, 7.5), "HDP": (6.0, 2.0, 7.5), "MC-R": (8.0, 1.0, 7.0), "MC-C": (4.0, 1.0, 7.0),
-         "LP-H": (1.67, 0.5, 6.5), "MP-H": (1.67, 0.5, 6.5)}
+# (width, depth, top above the floor) in ft. MSB, HDP, MC-R and MC-C stand on 4 in housekeeping pads (E-401 note 6),
+# so their tops are 4 in above the bare equipment height. The working space runs from the floor to 6.5 ft or the
+# top of the equipment, whichever is greater (110.26(A)(3)); the dedicated space to 6 ft above that top (110.26(E)).
+PAD = 4 / 12.0
+DEDIC = {"MSB": (12.0, 3.0, 7.5 + PAD), "HDP": (6.0, 2.0, 7.5 + PAD), "MC-R": (8.0, 1.0, 7.0 + PAD),
+         "MC-C": (4.0, 1.0, 7.0 + PAD), "LP-H": (1.67, 0.5, 6.5), "MP-H": (1.67, 0.5, 6.5)}
 zones = []
 for z in S["zones"]:
     pts = z["pts"]

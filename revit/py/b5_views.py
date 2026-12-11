@@ -388,6 +388,40 @@ for spec in S["views"]:
     made[key] = dict(id=v.Id.Value, tags=ntag, rooms=nroom, link_view=(lvw.Name if lvw else None))
 
 # ------------------------------------------------------------------------------------------------ drafting views
+def scale_name(v, want, label):
+    """Show `label` (NOT TO SCALE) as the scale of drafting view v, in its view title and the sheet Scale field,
+    while the view keeps the drawn ratio 1:want. Revit shows a scale display name only on a custom scale, and
+    1:1 is the predefined 12" = 1'-0", so the view goes to a custom ratio first, gets the name, and has its ratio
+    set back through Scale Value 1:. Returns [scale, name, display-name flag, View Scale as shown] for the log.
+    Raises if a step is refused; the caller then restores the scale."""
+    bn = getattr(BuiltInParameter, "VIEW_SCALE_CUSTOMNAME", None)
+    bh = getattr(BuiltInParameter, "VIEW_SCALE_HAVENAME", None)
+    bp = getattr(BuiltInParameter, "VIEW_SCALE_PULLDOWN_IMPERIAL", None)
+    if bn is None or bh is None:
+        raise Exception("VIEW_SCALE_CUSTOMNAME / VIEW_SCALE_HAVENAME not in this API")
+
+    def put():
+        pn, ph = v.get_Parameter(bn), v.get_Parameter(bh)
+        if pn is None or ph is None or pn.IsReadOnly or ph.IsReadOnly:
+            return False
+        pn.Set(label)
+        ph.Set(1)
+        return True
+
+    v.Scale = 3                                     # not a predefined scale, so the view is on a custom scale
+    if not put():
+        raise Exception("scale name fields read-only on a custom scale")
+    ps = v.get_Parameter(BuiltInParameter.VIEW_SCALE)                      # "Scale Value 1:"
+    if ps is None or ps.IsReadOnly:
+        raise Exception("Scale Value 1: read-only on a custom scale")
+    ps.Set(want)
+    put()                                           # again, in case the ratio change cleared the name
+    pn, ph = v.get_Parameter(bn), v.get_Parameter(bh)
+    pp = v.get_Parameter(bp) if bp is not None else None
+    return [v.Scale, pn.AsString() if pn else None, ph.AsInteger() if ph else None,
+            pp.AsValueString() if pp else None]
+
+
 for spec in S["drafting"]:
     key = spec["name"].split()[0]
     if ONLY and key not in ONLY:
@@ -418,6 +452,26 @@ for spec in S["drafting"]:
             LOG_ERR.append("fill: %s" % str(ex)[:120])
     t.Commit()
     made[key] = dict(id=v.Id.Value)
+    # optional: diagrams and details show NOT TO SCALE instead of 12" = 1'-0". Own transaction after the content,
+    # so a refusal leaves the view as drawn; the drawn ratio must come back to spec["scale"] or the step is undone.
+    if spec.get("scale_name"):
+        want = int(spec["scale"])
+        t = tx("scale name " + key)
+        try:
+            made[key]["scale_name"] = scale_name(v, want, spec["scale_name"])
+        except Exception as ex:
+            LOG_ERR.append("scale name %s: %s" % (key, str(ex)[:180]))
+        try:
+            if v.Scale != want:
+                v.Scale = want
+                LOG_ERR.append("scale name %s: ratio reset to 1:%d, the name may not show" % (key, want))
+        except Exception as ex:
+            LOG_ERR.append("scale restore %s: %s" % (key, str(ex)[:180]))
+        if v.Scale == want:
+            t.Commit()
+        else:
+            t.RollBack()
+            LOG_ERR.append("scale name %s: rolled back" % key)
 
 # ------------------------------------------------------------------------------------------------ view templates
 t = tx("view templates")
