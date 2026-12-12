@@ -17,7 +17,8 @@ from Autodesk.Revit.DB import (Transaction, FilteredElementCollector, XYZ, Line,
                                SketchPlane, Plane, Options, Solid, PlanarFace, ReferenceArray, ReferencePlane,
                                ViewPlan, ViewType, BuiltInParameter, SaveAsOptions, ExternalDefinitionCreationOptions,
                                SpecTypeId, GroupTypeId, IFamilyLoadOptions, FamilySource, UnitUtils, UnitTypeId,
-                               ElementId, Family)
+                               ElementId, Family, IFailuresPreprocessor, FailureProcessingResult,
+                               FailureSeverity)
 from Autodesk.Revit.DB.Electrical import ElectricalSystemType, ElectricalLoadClassification
 from Autodesk.Revit.DB import ConnectorElement
 from Autodesk.Revit.DB.Lighting import (LightFamily, LightDistributionStyle, LightShapeStyle,
@@ -80,8 +81,35 @@ for name, spec, desc in SHARED:
 
 
 # ------------------------------------------------------------------------------------------------ helpers
+def warn_swallower():
+    """Deletes warnings when a transaction commits. Symbols that share a line (the dimmer underline on the LV
+    station box) raise "Highlighted lines overlap" in the family editor, whose dialog stops the runner until someone
+    clicks OK. Same class and cache as b3_place.py and b4_circuits.py."""
+    o = getattr(sys, "snw_fpre", None)
+    if o is not None:
+        return o
+
+    class SNWWarnSwallower(IFailuresPreprocessor):
+        __namespace__ = "SNWRunnerFailures"
+
+        def PreprocessFailures(self, fa):
+            for m in list(fa.GetFailureMessages()):
+                if m.GetSeverity() == FailureSeverity.Warning:
+                    fa.DeleteWarning(m)
+            return FailureProcessingResult.Continue
+
+    sys.snw_fpre = SNWWarnSwallower()
+    return sys.snw_fpre
+
+
 def tx(doc, name):
     t = Transaction(doc, name)
+    try:
+        o = t.GetFailureHandlingOptions()
+        o.SetFailuresPreprocessor(warn_swallower())
+        t.SetFailureHandlingOptions(o)
+    except Exception as e:
+        LOG("warnings will show as dialogs:", e)
     t.Start()
     return t
 
