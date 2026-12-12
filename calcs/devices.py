@@ -271,7 +271,11 @@ kx = perim("102", 5.0, 2.0)
 for (tag, desc, va, poles, brk), (x, y, a) in zip(D.KITCHEN, kx):
     pw("JBOX", ROOMS["102"]["level"], x, y, "KP-101", f"{tag} {desc}: {va / 1000:.1f} kW, {brk} A {poles}-pole", "102")
 for (tag, desc, va, poles, brk, note), (x, y, a) in zip(D.KITCHEN_OTHER, kx[len(D.KITCHEN):]):
-    pw("JBOX", ROOMS["102"]["level"], x, y, "KP-101", f"{tag} {desc}: {va / 1000:.1f} kVA, {brk} A {poles}-pole", "102")
+    # the walk-in evaporator is fed at its coil, high on the wall (8 ft); at the 2 ft default its box sat under the
+    # kitchen shelving of the linked model and did not print on E-202
+    kw = {"off": 8.0} if tag == "K9" else {}
+    pw("JBOX", ROOMS["102"]["level"], x, y, "KP-101", f"{tag} {desc}: {va / 1000:.1f} kVA, {brk} A {poles}-pole", "102",
+       **kw)
 for x, y, a in perim("102", 8.0, 1.0)[::2]:
     pw("GFCI", ROOMS["102"]["level"], x, y, "KP-101", "GFCI duplex, kitchen (210.8(B)(2))", "102")
 

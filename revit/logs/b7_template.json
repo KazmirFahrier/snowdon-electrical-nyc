@@ -1,7 +1,7 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b7_template.py",
- "seconds": 70.94,
+ "seconds": 37.69,
  "result": {
   "circuits": 585,
   "instances": 1306,

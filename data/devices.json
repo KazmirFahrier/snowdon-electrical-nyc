@@ -1433,7 +1433,8 @@
    "y": 27.45,
    "circuit": "KP-101",
    "note": "K9 Walk-in cooler evaporator: 0.4 kVA, 15 A 1-pole",
-   "room": "102"
+   "room": "102",
+   "off": 8.0
   },
   {
    "kind": "JBOX",

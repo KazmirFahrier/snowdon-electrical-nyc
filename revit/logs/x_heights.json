@@ -1,0 +1,14 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\x_heights.py",
+ "seconds": 1.44,
+ "result": {
+  "set": {
+   "dev:96": [
+    2.0,
+    8.0
+   ]
+  }
+ },
+ "log_tail": []
+}
