@@ -77,6 +77,11 @@ def off_wall(key, level, room, x, y, rot, rect, log=True):
         def inside(px, py):
             return bool(L.inside(np.array([px + fx]), np.array([py + fy]), loops)[0])
     nx, ny, moved = WL.clear_of_walls(level, x, y, rot, rect, inside)
+    if moved and WL.in_wall(level, round(nx, 3), round(ny, 3), round(rot, 4), rect):
+        # el() keeps 3 decimals, and the first clear spot, at the face of the wall band, can fall back into the band
+        # when rounded (storefront receptacle dev:72 of retail 109, on the pier by the entrance door): 0.01 ft further
+        # out it stays clear
+        nx, ny = nx - math.sin(rot) * 0.01, ny + math.cos(rot) * 0.01
     if log and moved is None:
         print(f"place.py: {key} is in a wall of the linked plan and no clear spot was found near it")
     elif log and moved:

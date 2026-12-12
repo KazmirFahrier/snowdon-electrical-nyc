@@ -294,13 +294,14 @@ VIEWS.append(dict(name="E-102.4 LIGHTING - MEZZANINE DINING 200 AND CAFE STAIR L
 # and the E-202 kitchen note (kitchen_note below) sends the reader here. The crop takes in the kitchen and its walls
 # (west face of the stair wall x -100.6, north face of the exterior wall y 42.75), the swings of both kitchen doors
 # (the double-acting door 102B to the cafe and the exterior door 102A on the east wall, whose swing ends at x -61.1)
-# and the cafe receptacle on the south face of the kitchen wall (its symbol ends at y 23.9), but not the whole cafe,
-# so the cafe keeps its tags on E-202.1. At this scale every kitchen tag sits in the room beside its own symbol, three
+# and panel KP-101, which feeds the kitchen, on the cafe face of the kitchen wall (y 25.04) with its 3 ft working
+# space down to y 22.04 (design.panel_spot), so the panel is tagged here as well (annotate.py faces_off_view leaves a
+# panel untagged where its room side is off the view), but not the whole cafe, so the cafe keeps its tags on E-202.1. At this scale every kitchen tag sits in the room beside its own symbol, three
 # with a short leader: K2 (in the corner between the west wall, a GFCI receptacle and K1), and K4 and K10, whose
 # circuits would otherwise span the gap between their own box and the next one (annotate.py BETWEEN_MARGIN).
 # check_kitchen_note() checks that the tags E-202.4 takes from E-202.1 are the kitchen devices of the note.
 VIEWS.append(dict(name="E-202.4 POWER - ENLARGED CAFE KITCHEN 102", title="POWER PLAN - ENLARGED CAFE KITCHEN 102",
-                  level="L1 - Block 35", crop=[-101.5, 23.4, -60.5, 43.5], scale=48, kind="pwr", sheet="E-202"))
+                  level="L1 - Block 35", crop=[-101.5, 21.8, -60.5, 43.5], scale=48, kind="pwr", sheet="E-202"))
 # fire alarm plans: one for every level with fire alarm devices (data/devices.json), each device on the plan of its own
 # level and on no other (the layout check below). Levels 2, 3 and 5 differ from level 4 (units, lofts, offices), so
 # no plan is called typical. The street level is split across three levels, as on E-102. The cafe stair landing M1
@@ -2129,7 +2130,7 @@ VP_MARGIN_KEY = {"E-401.1": (1.529, 1.007, 1.508, 1.535)}
 LAYOUT = {
     "E-101.1": (18.5, 18.0), "E-201.1": (18.5, 18.0),
     "E-102.1": (7.05, 19.0), "E-102.2": (18.12, 19.11), "E-102.3": (29.51, 18.92), "E-102.4": (7.76, 8.4),
-    "E-202.1": (7.05, 19.0), "E-202.2": (18.12, 19.11), "E-202.3": (29.51, 18.92), "E-202.4": (8.23, 7.8),
+    "E-202.1": (7.05, 19.0), "E-202.2": (18.12, 19.11), "E-202.3": (29.51, 18.92), "E-202.4": (8.23, 7.82),
     "E-103.1": (11.12, 16.5), "E-203.1": (11.12, 16.5),
     "E-104.1": (10.67, 19.5), "E-104.2": (26.0, 19.5), "E-204.1": (10.67, 19.5), "E-204.2": (26.0, 19.5),
     "E-104.3": (26.0, 7.6), "E-204.3": (26.0, 7.6),
