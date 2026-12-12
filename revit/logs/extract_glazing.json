@@ -1,0 +1,43 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\extract_glazing.py",
+ "seconds": 7.99,
+ "result": {
+  "windows": 106,
+  "curtain_walls": 65,
+  "walls": 1152,
+  "levels": 18,
+  "identity": true,
+  "links": [
+   {
+    "name": "Snowdon Towers Sample Architectural.rvt",
+    "status": "Loaded",
+    "path": "C:\\Users\\Public\\RVT\\links\\Snowdon Towers Sample Architectural.rvt",
+    "path_type": "Absolute",
+    "nested": false
+   },
+   {
+    "name": "Snowdon Towers Sample Structural.rvt",
+    "status": "Loaded",
+    "path": "C:\\Users\\Public\\RVT\\links\\Snowdon Towers Sample Structural.rvt",
+    "path_type": "Absolute",
+    "nested": false
+   },
+   {
+    "name": "Snowdon Towers Sample HVAC.rvt",
+    "status": "Loaded",
+    "path": "C:\\Users\\Public\\RVT\\links\\Snowdon Towers Sample HVAC.rvt",
+    "path_type": "Absolute",
+    "nested": false
+   },
+   {
+    "name": "Snowdon Towers Sample Plumbing.rvt",
+    "status": "Loaded",
+    "path": "C:\\Users\\Public\\RVT\\links\\Snowdon Towers Sample Plumbing.rvt",
+    "path_type": "Absolute",
+    "nested": false
+   }
+  ]
+ },
+ "log_tail": []
+}
