@@ -29,9 +29,11 @@ text where it reads:
     and widths (BAND_COST), over a door leaf and its swing (DOOR_COST), or across a column grid line (GRID_COST);
   - a block with no leader nearer another symbol than its own (AMBIG_COST for a luminaire's type letter, tested
     against the other luminaires and panels; AMBIG_DEV for a device, panel or fire alarm block, against every other
-    symbol, box to box). A symbol whose tag reads the same does not count. A fire alarm label never has a leader, so
-    it must be FA_MARGIN nearer its own device than any other symbol (the WF label between the flow and tamper
-    switches on E-301).
+    symbol, box to box). A symbol whose tag reads the same does not count. A device block that another symbol is as
+    near to (within AMBIG_MARGIN) reads as the one nearer its middle (the K1 and K2 circuits on E-202.4), and one
+    that sits between its own symbol and another must be BETWEEN_MARGIN nearer its own (the K4 and K10 circuits on
+    E-202.4). A fire alarm label never has a leader, so it must be FA_MARGIN nearer its own device than any other
+    symbol (the WF label between the flow and tamper switches on E-301).
 A spot where a line of text would sit on one text line with another text (SAME_GAP), or straight above or below
 another text, closer than COL_GAP and sharing COL_SHARE of the narrower width, is not used: the two would read as
 one string or one block (the exit labels beside the track wattages in Retail 108 and 109, the Utility 107 exit label
@@ -101,6 +103,8 @@ PEN_SIDE = 1.0        # a luminaire block off square above or below its symbol (
 AMBIG_COST = 45.0     # a luminaire block with no leader nearer another luminaire or panel than its own (reads as its)
 AMBIG_MARGIN = 1.0    # points: how much nearer the other symbol must be
 AMBIG_DEV = 60.0      # a device, panel or fire alarm block with no leader nearer another symbol than its own
+BETWEEN_MARGIN = 2.5  # points: a device block that sits between its own symbol and another one (the two on opposite
+#                       sides of its middle) is this much nearer its own, or it reads as either's (K4, K10 on E-202.4)
 FA_MARGIN = 6.0       # points: a fire alarm label (it never has a leader) is this much nearer its own device than any
 #                       other symbol, so a WF label between the flow and tamper switches is not read as the TS's
 GRID_COST = 8.0       # a line of text across a column grid line (the X of exit:5 on E-101)
@@ -677,9 +681,14 @@ class View:
         category, type and circuit) does not count. A luminaire's block is tested against the other luminaires and the
         panels only: the plans tag no other symbol with a type letter. Distances run from the centre of a luminaire's
         block (a type letter); from the box of any other block (box: a circuit like 'KP-101/25,27,29' is 70 points
-        long, and it reads as the symbol it ends nearest, not the one nearest its middle). A fire alarm label has no
-        leader, so it must be FA_MARGIN nearer its own device than any other symbol: at 1 point a WF label between the
-        flow and tamper switches of a stair read as either one's."""
+        long, and it reads as the symbol it ends nearest, not the one nearest its middle). A device's block that another
+        symbol is as near to, within AMBIG_MARGIN, reads as the one nearer its middle: on E-202.4 (1/4 in) the K1
+        circuit slid along under the K2 connection beside it, level with both, and read as K2's. A device's block that
+        sits between its own symbol and another one (the two centres on opposite sides of its middle) must be
+        BETWEEN_MARGIN nearer its own: the K4 griddle circuit, 3 points from K4 and 4.7 from the K5 dishwasher beside
+        it, spanned the gap between the two and read as either's (E-202.4, and K10 beside K9). A fire alarm label has
+        no leader, so it must be FA_MARGIN nearer its own device than any other symbol: at 1 point a WF label between
+        the flow and tamper switches of a stair read as either one's."""
         mine = self.ident.get(own)
         if mine is None:
             return False
@@ -689,7 +698,9 @@ class View:
         else:
             def dist(b):
                 return math.hypot(max(b[0] - box[2], box[0] - b[2], 0.0), max(b[1] - box[3], box[1] - b[3], 0.0))
-        d_own = dist(grow(sym, 0.5 * self.s))      # the index keeps symbols grown by half a point
+        own_b = grow(sym, 0.5 * self.s)            # the index keeps symbols grown by half a point
+        d_own = dist(own_b)
+        tie = between = None
         if mine[0] == "fa" and box is not None:
             lim = d_own + FA_MARGIN * self.s       # flagged when another symbol is nearer than this
         else:
@@ -697,14 +708,24 @@ class View:
             if d_own <= m:
                 return False
             lim = d_own - m
-        reach = (x - lim, y - lim, x + lim, y + lim) if mine[0] == "luminaire" or box is None else grow(box, lim)
+            if mine[0] == "device" and box is not None:
+                tie = d_own + m                    # as near as its own symbol: the block's middle decides
+                between = d_own + BETWEEN_MARGIN * self.s   # on the far side of the block from its own symbol
+        far = max(lim, tie or 0.0, between or 0.0)
+        reach = (x - far, y - far, x + far, y + far) if mine[0] == "luminaire" or box is None else grow(box, far)
+        ox, oy = (own_b[0] + own_b[2]) / 2 - x, (own_b[1] + own_b[3]) / 2 - y
         for bb, kind, owner, seg in self.idx.hits(reach):
             other = self.ident.get(owner)
             if kind != "sym" or owner == own or other is None or other == mine:
                 continue
             if mine[0] == "luminaire" and other[0] not in ("luminaire", "panel"):
                 continue
-            if dist(bb) < lim:
+            d = dist(bb)
+            if d < lim or (tie is not None and d < tie and pt_box(x, y, bb) < pt_box(x, y, own_b)):
+                return True
+            # the block between its own symbol and this one (their centres on opposite sides of its middle)
+            if between is not None and d < between and \
+                    ox * ((bb[0] + bb[2]) / 2 - x) + oy * ((bb[1] + bb[3]) / 2 - y) < 0.0:
                 return True
         return False
 
@@ -1252,7 +1273,7 @@ def place(out):
 
     def make_views():
         """A fresh View of every plan view, for one placement run (a View keeps the state of its run). The devices of
-        a room drawn on an enlarged power plan are left to it (leave_to_enlarged), the same in every run."""
+        a room drawn whole on an enlarged power plan are left to it (leave_to_enlarged), the same in every run."""
         views = [View(spec, place_, rooms, ckt, out.get("zones", []), out.get("tracks", []), arch.get("doors", []),
                       grids, out.get("daylight", [])) for spec in out["views"]]
         left = leave_to_enlarged(views)
@@ -1316,20 +1337,28 @@ def place(out):
     return summary
 
 
+def drawn_whole(r, crop):
+    """True when a room is drawn whole on a plan view: its tag point and every point of its outline inside the crop
+    (unit 405 on E-204.2, Cafe Kitchen 102 on E-202.4; not the cafe, of which E-202.4 shows a strip)."""
+    x0, y0, x1, y1 = crop
+    return all(x0 < p[0] < x1 and y0 < p[1] < y1 for p in [r["pt"]] + [q for lp in r["loops"] for q in lp])
+
+
 def leave_to_enlarged(views):
     """On a power plan, the devices and loads of a room that an enlarged power plan of its level is drawn for (the
-    room's tag point is on that plan: unit 405 on E-204.2) are tagged on the enlarged plan only, not again at the
-    smaller scale. At 1/8 in = 1 ft the unit's kitchenette, laundry and equipment outlets leave no room for their
-    circuit tags (E-204.1); their symbols stay, and the E-204 notes send the reader to the enlarged plan. Panels keep
-    their tags, and only what the enlarged plan tags is left to it. Returns [(view, element key)]."""
+    room is drawn whole on that plan: unit 405 on E-204.2, Cafe Kitchen 102 on E-202.4) are tagged on the enlarged
+    plan only, not again at the smaller scale. At 1/8 in = 1 ft the unit's kitchenette, laundry and equipment outlets
+    leave no room for their circuit tags (E-204.1), nor do the kitchen's equipment connections and receptacles
+    (E-202.1); their symbols stay, and the sheet notes send the reader to the enlarged plan. A room the enlarged plan
+    shows only in part keeps its tags on the smaller plan. Panels keep their tags, and only what the enlarged plan
+    tags is left to it. Returns [(view, element key)]."""
     left = []
     for v in views:
         for big in views:
             if v.kind != "pwr" or big is v or big.kind != v.kind or big.levels != v.levels or \
                     big.spec["scale"] >= v.spec["scale"]:
                 continue
-            x0, y0, x1, y1 = big.crop
-            drawn = {r["number"] for r in big.rooms if x0 < r["pt"][0] < x1 and y0 < r["pt"][1] < y1}
+            drawn = {r["number"] for r in big.rooms if drawn_whole(r, big.crop)}
             keys = {e["key"] for e in big.tagged if e["cat"] in ("device", "load") and
                     (big.home(big.sym[e["key"]], e["level"]) or {}).get("number") in drawn}
             left.extend((v.spec["name"].split()[0], e["key"]) for e in v.tagged if e["key"] in keys)

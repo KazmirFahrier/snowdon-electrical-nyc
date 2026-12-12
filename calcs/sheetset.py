@@ -287,6 +287,20 @@ VIEWS.append(dict(name="E-102.4 LIGHTING - MEZZANINE DINING 200 AND CAFE STAIR L
                   title="LIGHTING PLAN - MEZZANINE DINING 200 (L2) AND CAFE STAIR LANDING (M1)", level="M1",
                   also=["L2"], range=[13.0, 12.5], crop=crop(-99.4, 18.8, -50.6, 41.7), scale=96, kind="ltg",
                   sheet="E-102"))
+# Cafe Kitchen 102 at 1/4 in = 1 ft on E-202. At 1/8 in its 13 equipment connections and 6 GFCI receptacles leave no
+# room in the kitchen for their circuit tags: on E-202.1 eight of the 19 tags sat outside it (three in stair S1, three
+# on the elevator core, two in the cafe) and six leaders crossed the kitchen walls. annotate.py leave_to_enlarged()
+# leaves the tags of a room drawn whole on an enlarged power plan of its level to that plan; E-202.1 keeps the symbols,
+# and the E-202 kitchen note (kitchen_note below) sends the reader here. The crop takes in the kitchen and its walls
+# (west face of the stair wall x -100.6, north face of the exterior wall y 42.75), the swings of both kitchen doors
+# (the double-acting door 102B to the cafe and the exterior door 102A on the east wall, whose swing ends at x -61.1)
+# and the cafe receptacle on the south face of the kitchen wall (its symbol ends at y 23.9), but not the whole cafe,
+# so the cafe keeps its tags on E-202.1. At this scale every kitchen tag sits in the room beside its own symbol, three
+# with a short leader: K2 (in the corner between the west wall, a GFCI receptacle and K1), and K4 and K10, whose
+# circuits would otherwise span the gap between their own box and the next one (annotate.py BETWEEN_MARGIN).
+# check_kitchen_note() checks that the tags E-202.4 takes from E-202.1 are the kitchen devices of the note.
+VIEWS.append(dict(name="E-202.4 POWER - ENLARGED CAFE KITCHEN 102", title="POWER PLAN - ENLARGED CAFE KITCHEN 102",
+                  level="L1 - Block 35", crop=[-101.5, 23.4, -60.5, 43.5], scale=48, kind="pwr", sheet="E-202"))
 # fire alarm plans: one for every level with fire alarm devices (data/devices.json), each device on the plan of its own
 # level and on no other (the layout check below). Levels 2, 3 and 5 differ from level 4 (units, lofts, offices), so
 # no plan is called typical. The street level is split across three levels, as on E-102. The cafe stair landing M1
@@ -2024,6 +2038,57 @@ for _s in dict.fromkeys(v["sheet"] for v in VIEWS if v["kind"] == "fa"):
     if _s != "E-301":
         NOTES[_s] = fa_sheet_note(_s)
 
+
+def kitchen_devices():
+    """The enlarged kitchen plan E-202.4 and the Cafe Kitchen 102 devices of devices.json on its level, by their
+    place.json keys ('dev:<i>', i the index in devices.json power, as place.py names them)."""
+    v = next(v_ for v_ in VIEWS if v_["name"].startswith("E-202.4 "))
+    return v, {f"dev:{i}": d for i, d in enumerate(PWR_DEV)
+               if d.get("room") == "102" and d["level"] in view_levels(v)}
+
+
+def kitchen_note():
+    """The E-202 note after the power notes, as E-204 has for unit 405: Cafe Kitchen 102 is the room drawn whole on the
+    enlarged plan E-202.4 (annotate.drawn_whole, the rule leave_to_enlarged uses), so its equipment connections (the K
+    numbers of devices.py, on the E-601 equipment connection schedule) and GFCI receptacles are tagged there only; the
+    Block 35 plan keeps their symbols. check_kitchen_note() checks the note against the placement."""
+    import annotate as A
+    v, kit = kitchen_devices()
+    drawn = [r["number"] for r in D.ARCH["rooms"] if r["level"] in view_levels(v) and r.get("loops")
+             and r.get("area", 0) > 0 and A.drawn_whole(r, v["crop"])]
+    assert drawn == ["102"], \
+        f"the E-202 kitchen note is written for Cafe Kitchen 102 drawn whole on E-202.4, not {drawn}"
+    ks = sorted(int(m.group(1)) for d in kit.values() for m in [re.match(r"K(\d+) ", d["note"])] if m)
+    assert ks and ks == list(range(ks[0], ks[-1] + 1)), f"kitchen equipment connections not numbered in a row: {ks}"
+    assert len(ks) + sum(1 for d in kit.values() if d["kind"] == "GFCI") == len(kit), \
+        "every kitchen device is an equipment connection (K number) or a GFCI receptacle"
+    n = 1 + len(re.findall(r"^\d+\. ", NOTES["pwr"], re.M))       # the next number after the power notes
+    return (f"{n}. CAFE KITCHEN 102 (ENLARGED PLAN): EACH KITCHEN EQUIPMENT CONNECTION (K{ks[0]} TO K{ks[-1]}, "
+            "EQUIPMENT CONNECTION SCHEDULE E-601) AND GFCI RECEPTACLE IS TAGGED WITH ITS CIRCUIT ON THE ENLARGED PLAN; "
+            "THE BLOCK 35 PLAN SHOWS THE KITCHEN OUTLETS AND CONNECTIONS WITHOUT CIRCUIT TAGS.")
+
+
+NOTES["E-202"] = NOTES["pwr"] + "\n" + kitchen_note()     # the power notes, then the enlarged kitchen plan's note
+
+
+def check_kitchen_note(out):
+    """The E-202 kitchen note against the placement (run after annotate.place(out)). kitchen_note() finds the kitchen
+    devices in devices.json (room 102), while annotate.leave_to_enlarged() leaves a tag to E-202.4 by the room that
+    the placed symbol's centre is in (place.json). A kitchen device that place.py off_wall() or a data/nudges.json
+    move puts outside the room keeps its tag on E-202.1, and the note would be false with no other warning. So the
+    devices tagged on E-202.4 and not on E-202.1 must be exactly the kitchen devices, each one shown on E-202.1."""
+    _, kit = kitchen_devices()
+    v1 = next(v_ for v_ in out["views"] if v_["name"].startswith("E-202.1 "))
+    tags = {v_["name"].split()[0]: set(v_["annot"]["tags"]) for v_ in out["views"]}
+    only = tags["E-202.4"] - tags["E-202.1"]
+    shown = {e["key"] for e in PLACE["elements"] if on_view(e, v1)}
+    bad = ["tagged on E-202.4 only, not a Cafe Kitchen 102 device: " + ", ".join(sorted(only - set(kit))),
+           "Cafe Kitchen 102 devices not tagged on E-202.4 only: " + ", ".join(sorted(set(kit) - only)),
+           "Cafe Kitchen 102 devices not shown on E-202.1: " + ", ".join(sorted(set(kit) - shown))]
+    bad = [b for b in bad if not b.endswith(": ")]
+    assert not bad, "the E-202 kitchen note does not hold for the placement; " + "; ".join(bad)
+
+
 # ------------------------------------------------------------------------------------------------ sheets
 SHEETS = [
     dict(number="E-001", name="TITLE SHEET, SHEET INDEX, LEGEND AND DESIGN CRITERIA"),
@@ -2032,7 +2097,7 @@ SHEETS = [
     dict(number="E-103", name="LIGHTING PLAN - OFFICE 401"),
     dict(number="E-104", name="LIGHTING PLAN - LEVEL 4 RESIDENTIAL AND LOFT UNIT 405"),
     dict(number="E-201", name="POWER PLAN - PARKING GARAGE"),
-    dict(number="E-202", name="POWER PLAN - STREET LEVEL RETAIL AND RESTAURANT"),
+    dict(number="E-202", name="POWER PLAN - STREET LEVEL RETAIL AND RESTAURANT, ENLARGED CAFE KITCHEN 102"),
     dict(number="E-203", name="POWER PLAN - OFFICE 401"),
     dict(number="E-204", name="POWER PLAN - LEVEL 4 RESIDENTIAL AND LOFT UNIT 405"),
     dict(number="E-301", name="FIRE ALARM PLAN - LEVEL 4, RISER AND NOTES"),
@@ -2050,9 +2115,11 @@ SHEETS = [
 # (annotation crop and grid bubbles, measured on the exported set; VP_MARGIN). Plan views are placed so that the box
 # starts at x 1.56 or more: the title bubble, 0.25 in left of the box when Revit places the title, stays inside the
 # border. The street views of E-102 and E-202 sit side by side 0.33 in apart, at heights that line up their grids;
-# mezzanine view E-102.4 is under view 1, lined up with it. The fire alarm sheets: E-302 has the street views at the
-# E-102 places, raised to the top of the sheet, and the garage under them, right of the stamp (its box starts at
-# x 9.98, the stamp ends at 9.9), with the note block left of it; E-303 and E-304 have two full floors each at the
+# mezzanine view E-102.4 is under view 1, lined up with it. The enlarged kitchen E-202.4 (1/4 in) is under view 1 of
+# E-202, between its title and the stamp, with grid 2 in line with view 1's; the E-202 notes are right of it, where
+# E-102 has its notes. The fire alarm sheets: E-302 has the street views at the E-102 places, raised to the top of
+# the sheet, and the garage under them, right of the stamp (its box starts at x 9.98, the stamp ends at 9.9), with
+# the note block left of it; E-303 and E-304 have two full floors each at the
 # x of E-301.1, the lower one clear above the stamp, with the grids at the same places on both sheets, and the M1
 # landing view and the notes on the right. On E-104 and E-204 the loft story views (.3) are under the enlarged unit 405
 # views (.2), lined up with them in x.
@@ -2062,7 +2129,7 @@ VP_MARGIN_KEY = {"E-401.1": (1.529, 1.007, 1.508, 1.535)}
 LAYOUT = {
     "E-101.1": (18.5, 18.0), "E-201.1": (18.5, 18.0),
     "E-102.1": (7.05, 19.0), "E-102.2": (18.12, 19.11), "E-102.3": (29.51, 18.92), "E-102.4": (7.76, 8.4),
-    "E-202.1": (7.05, 19.0), "E-202.2": (18.12, 19.11), "E-202.3": (29.51, 18.92),
+    "E-202.1": (7.05, 19.0), "E-202.2": (18.12, 19.11), "E-202.3": (29.51, 18.92), "E-202.4": (8.23, 7.8),
     "E-103.1": (11.12, 16.5), "E-203.1": (11.12, 16.5),
     "E-104.1": (10.67, 19.5), "E-104.2": (26.0, 19.5), "E-204.1": (10.67, 19.5), "E-204.2": (26.0, 19.5),
     "E-104.3": (26.0, 7.6), "E-204.3": (26.0, 7.6),
@@ -2080,7 +2147,7 @@ LAYOUT = {
 # title line by the same 0.26 in so it ends at the box edge (sheet inches: dx, dy)
 LABELS = {v["name"].split()[0]: [0.26, -0.315] for v in VIEWS if v["name"].split()[0] in LAYOUT}
 # note blocks (x, top y, width); every block ends at x 35.2 or less, clear of the title block at 35.502
-NOTE_POS = {"E-101": (1.8, 8.6, 16.0), "E-201": (1.8, 8.6, 16.0), "E-102": (19.0, 11.4, 16.0), "E-202": (1.8, 11.2, 16.0),
+NOTE_POS = {"E-101": (1.8, 8.6, 16.0), "E-201": (1.8, 8.6, 16.0), "E-102": (19.0, 11.4, 16.0), "E-202": (19.0, 11.4, 16.0),
             "E-103": (21.5, 26.0, 13.6), "E-203": (21.5, 26.0, 13.6), "E-104": (1.8, 11.6, 16.0),
             "E-204": (1.8, 11.6, 16.0), "E-301": (19.5, 13.8, 15.6), "E-401": (18.3, 27.0, 16.8), "E-501": (19.0, 8.8, 16.0),
             "E-701": (1.8, 11.0, 18.0)}
@@ -2200,6 +2267,7 @@ if __name__ == "__main__":
     import annotate  # noqa: E402  tag, room tag and label points for b5_views.py (each plan view's "annot")
     for line in annotate.place(OUT):
         print(line)
+    check_kitchen_note(OUT)
     json.dump(OUT, open(os.path.join(ROOT, "data", "sheetset.json"), "w"), indent=0)
     print(len(VIEWS), "plan views,", len(DRAFT), "drafting views,", len(SHEETS), "sheets,", len(ZONES), "zones,",
           len(TRACKS), "track runs; layout check:", len(LAYOUT_WARN), "warnings")
