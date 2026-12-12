@@ -30,6 +30,11 @@ MAX_REC = 6                  # receptacle outlets per 20 A circuit (6 x 180 VA)
 # egress luminaires on the inverter (LTG-01): space -> every n-th luminaire of its layout on LP-EM (1 = all)
 EM_EVERY = {s["number"]: s["em_every"] for s in LT["spaces"] if s.get("em_every")}
 EM_SPACES = tuple(EM_EVERY)
+# the circuit note of an appliance NEC 2020 422.5(A) lists (item: its number there), the Revit circuit Comments: Class A
+# GFCI protection in one of the places 422.5(B) allows for a hard-wired appliance (reports.py lists them in 26 24 16,
+# sheetset.py in power note 2). Its load name ends ", Class A GFCI", as the Revit panel schedule prints it.
+GFCI_422 = ("Class A GFCI, 422.5(A){item}: {poles}-pole Class A GFCI breaker, or a listed Class A device in the supply "
+            "circuit or factory-installed in the {where} (422.5(B))")
 
 PANELS = OrderedDict()
 
@@ -383,8 +388,10 @@ for (panel, room, kind, lvl), idx in sorted(by.items()):
                 ckt(panel, "Domestic water booster pump set (duplex, 7.5 hp each)", 24.2 * 208 * math.sqrt(3), 3, 60,
                     "motor", [dict(src="dev", i=i)], note="one pump running; control panel")
             elif "sump" in d["note"]:
-                ckt(panel, "Sump / ejector pump control panel (duplex, 2 hp each)", 7.5 * 208 * math.sqrt(3), 3, 20,
-                    "motor", [dict(src="dev", i=i)])
+                # Class A GFCI for the sump pumps, NEC 2020 422.5(A)(6) (as the dishwasher K5 below)
+                ckt(panel, "Sump / ejector pump control panel (duplex, 2 hp each), Class A GFCI",
+                    7.5 * 208 * math.sqrt(3), 3, 20, "motor", [dict(src="dev", i=i)], prot="GFCI",
+                    note=GFCI_422.format(item="(6)", poles=3, where="control panel"))
     elif kind == "JBOX" and panel == "KP-101":
         for i in idx:
             d = dev[i]
@@ -401,6 +408,14 @@ for (panel, room, kind, lvl), idx in sorted(by.items()):
                         prot="shunt trip", volts=208,
                         note="shunt-trip breaker, 120 V coil from the HCP, tripped on hood fire-extinguishing system "
                              "discharge (FC 904.3.8.3), manual reset; fed through its appliance contactor (MC 506.5.6)")
+                    continue
+                if "dishwasher" in k[1].lower():
+                    # Class A GFCI: NEC 2020 422.5(A)(7), not amended by NYC, takes in every dishwasher rated 150 V or
+                    # less to ground and 60 A or less, single- or 3-phase (208Y/120 V: 120 V to ground), at the
+                    # branch-circuit breaker or a device in the supply circuit (422.5(B)(1), (2)) or factory installed
+                    # in the machine (422.5(B)(5)); the breaker no larger than the unit's marking (design.py)
+                    ckt(panel, f"{k[0]} {k[1]}, Class A GFCI", k[2], k[3], k[4], "kitchen", [dict(src="dev", i=i)],
+                        prot="GFCI", volts=208, note=GFCI_422.format(item="(7)", poles=k[3], where="unit"))
                     continue
                 ckt(panel, f"{k[0]} {k[1]}", k[2], k[3], k[4], "kitchen", [dict(src="dev", i=i)], volts=208)
                 continue

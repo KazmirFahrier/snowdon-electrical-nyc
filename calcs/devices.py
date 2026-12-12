@@ -968,8 +968,10 @@ for _p in _kr0:
                                                  default=0.0)))
 kr = _kr_out
 for tag, desc, va, poles, brk in D.KITCHEN:
-    # the cook line under the hood: each on a shunt-trip breaker of KP-101 (panels.py, E-202 note)
-    st = ", shunt trip" if tag in D.HOOD_LINE else ""
+    # the cook line under the hood: each on a shunt-trip breaker of KP-101 (panels.py, E-202 note); the dishwasher
+    # on Class A GFCI protection (panels.py, NEC 422.5(A)(7))
+    st = (", shunt trip" if tag in D.HOOD_LINE else
+          ", Class A GFCI (422.5(A)(7))" if "dishwasher" in desc.lower() else "")
     pw("JBOX", ROOMS["102"]["level"], *kx[tag], "KP-101", f"{tag} {desc}: {va / 1000:.1f} kW, {brk} A {poles}-pole{st}",
        "102")
 for tag, desc, va, poles, brk, note in D.KITCHEN_OTHER:

@@ -2113,6 +2113,12 @@ assert P05_LTG["controls"].startswith("manual switch"), "E-401 note 5: P05's lig
 MAN_SW = [sp["number"] for sp in LT["spaces"] if sp["controls"].startswith("manual switch")]
 MAN_NOTE = (f"ELECTRICAL ROOM{'S' if len(MAN_SW) > 1 else ''} {join(MAN_SW).upper()}: MANUAL SWITCH, NO "
             "AUTOMATIC SHUTOFF (NEC 110.26(D); C405.2 EXCEPTION 1). " if MAN_SW else "")
+# power note 2: Class A GFCI protection for the appliances of NEC 2020 422.5(A) in the design (panels.py GFCI_422, the
+# circuit notes): item 6, the sump/ejector pump control panel on MP-H, and item 7, the cafe dishwasher K5 on KP-101 (one
+# line in the 13.6 in note block of E-203: 183 characters or fewer)
+G422 = sorted(re.match(r"Class A GFCI, 422\.5\(A\)\((\d)\)", c["note"]).group(1) + " " + c["desc"].split()[0]
+              for p in PAN["panels"] for c in p["circuits"] if c["note"].startswith("Class A GFCI, 422.5(A)"))
+assert G422 == ["6 Sump", "7 K5"], f"power note 2 names the sump pumps and the dishwasher K5, not {G422}"
 NOTES = {
     "E-001": [(22.4, 28.2, CRIT, "3/32", 12.6), (22.4, 15.6, CODES, "3/32", 12.6)],
     "ltg": "LIGHTING NOTES\n1. LUMINAIRE TYPES, LUMENS, WATTS AND EFFICACY: SEE LIGHTING FIXTURE SCHEDULE ON E-601; IES FILES "
@@ -2128,8 +2134,9 @@ NOTES = {
            "OUTSIDE ROOMS, EACH LUMINAIRE IS LABELED. HOMERUNS AND BRANCH WIRING NOT SHOWN (MODEL CIRCUITS DRIVE THE "
            "PANEL SCHEDULES).",
     "pwr": "POWER NOTES\n1. DEVICE TAGS SHOW PANEL-CIRCUIT FROM THE MODEL CIRCUITS; SEE PANEL SCHEDULES E-601 TO E-610.\n"
-           "2. GFCI PROTECTION PER 210.8 (KITCHENS, BATHROOMS, GARAGE, OUTDOORS, WITHIN 6 FT OF SINKS); AFCI PER 210.12 "
-           "IN DWELLING UNITS.\n3. CONTROLLED RECEPTACLES: AT LEAST 50 % OF 125 V 15/20 A RECEPTACLES IN PRIVATE OFFICES, "
+           "2. GFCI PROTECTION PER 210.8 (KITCHENS, BATHROOMS, GARAGE, OUTDOORS, WITHIN 6 FT OF SINKS) AND 422.5(A) "
+           "(CLASS A: DISHWASHER K5, SUMP PUMPS); AFCI PER 210.12 IN DWELLING UNITS.\n3. CONTROLLED "
+           "RECEPTACLES: AT LEAST 50 % OF 125 V 15/20 A RECEPTACLES IN PRIVATE OFFICES, "
            "OPEN OFFICES AND CONFERENCE ROOMS, AUTOMATICALLY CONTROLLED AND MARKED (NYCECC C405.13, NEC 406.3(E)).\n"
            + PWR_NOTE4,
     "E-301": "FIRE ALARM NOTES\n1. GOVERNING REQUIREMENT: NYC BC 907.2.9 (GROUP R-2 WITH MORE THAN 16 DWELLING UNITS AND UNITS "
@@ -2408,8 +2415,8 @@ def hood_note(n):
             + (f" A SECOND RELEASE SWITCH IS MONITORED BY THE FIRE ALARM SYSTEM (MM, E-301 NOTE {HOOD_FA_N})."
                if HOOD_MM else "") +
             f" (C) DISHWASHER {dw}, A VENTLESS DOOR-TYPE MACHINE WITH ITS OWN VAPOR CONDENSER, IS AT THE WARE-WASHING "
-            "COUNTER, NOT UNDER THE HOOD: ITS HEAT AND MOISTURE ARE TAKEN BY THAT SEPARATE REMOVAL SYSTEM AND THE "
-            "KITCHEN HVAC, SO NO TYPE II HOOD IS NEEDED (NYC MC 507.3).")
+            "COUNTER, NOT UNDER THE HOOD: NO TYPE II HOOD, PROVIDED ITS HEAT AND MOISTURE GAIN TO THE SPACE (THE "
+            "APPROVED UNIT'S DATA) IS INCLUDED IN THE KITCHEN HVAC DESIGN (NYC MC 507.3; HVAC RFI IN COORD-01).")
 
 
 # the power notes, then the enlarged kitchen plan's note, the hood note and the KP-101 note

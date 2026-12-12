@@ -47,9 +47,9 @@ def _hood_line():
     return [k[t] for t in D.HOOD_LINE]
 
 
-def _k_tag(word):
-    """The tag of the kitchen load (design.KITCHEN_OTHER) whose description has word in it."""
-    return next(k[0] for k in D.KITCHEN_OTHER if word in k[1])
+def _k_tag(word, loads=D.KITCHEN_OTHER):
+    """The tag of the kitchen load (design.KITCHEN_OTHER, or the loads given) whose description has word in it."""
+    return next(k[0] for k in loads if word in k[1])
 
 
 def hood_text():
@@ -63,8 +63,10 @@ def hood_text():
             f"{_k_tag('exhaust fan')} runs (MC 507.1.1, 506.5.6 item 3). The hood control panel ({D.HOOD_CP[0]}) "
             f"is on a {D.HOOD_CP[4]} A circuit of its own, not shunt-tripped: it starts the exhaust fan and the "
             f"make-up air unit {_k_tag('Make-up air')} with cooking and keeps the fan running through a discharge "
-            "(MC 506.5.6 item 1, 508.1; FC 609.5.2.1; E-202 note). The dishwasher K5 is a ventless door-type machine "
-            "at the ware-washing counter, not under the hood (MC 507.3).")
+            f"(MC 506.5.6 item 1, 508.1; FC 609.5.2.1; E-202 note). The dishwasher {_k_tag('Dishwasher', D.KITCHEN)}, "
+            "a ventless door-type machine at the ware-washing counter, is not under the hood: no Type II hood, "
+            "provided its heat and moisture gain to the space (the approved unit's data) is included in the kitchen "
+            "HVAC design (MC 507.3; HVAC RFI in COORD-01).")
 
 
 def hood_fa_text():
@@ -87,6 +89,24 @@ def shunt_text():
     return (f"KP-101: {len(line)} shunt-trip breakers, {amps}, with 120 V shunt-trip coils, for the cook line under "
             "the kitchen hood, tripped by the hood control panel when the hood's fire-extinguishing system discharges, "
             "reset by hand (NYC FC 904.3.8.3; E-202 note).")
+
+
+def gfci_422_text():
+    """26 24 16 2.2: the Class A GFCI breakers of the appliances NEC 2020 422.5(A) lists (panels.py GFCI_422, the
+    circuit notes); 422.5(B) also allows the GFCI in the supply circuit elsewhere or factory installed."""
+    cs = [(p["name"], c) for p in PAN.values() for c in p["circuits"] if c["note"].startswith("Class A GFCI, 422.5(A)")]
+    if not cs:
+        return ""
+
+    def what(c):
+        tag, _, rest = c["desc"].partition(" ")
+        return (f"{rest.split(',')[0].lower()} {tag}" if tag[:1] == "K" and tag[1:].isdigit()
+                else c["desc"].split(" (")[0].lower())
+
+    return (" Class A GFCI breakers (NEC 422.5(A), (B)(1)): " + SS.join(
+        [f"{n}, {c['poles']}-pole {c['a']} A, {what(c)} ({c['note'].split(':')[0].split(', ')[1]})" for n, c in cs])
+            + "; or, in place of the breaker, a listed Class A GFCI device in the supply circuit or one factory "
+            "installed in the equipment (422.5(B)(2), (5)).")
 
 
 def unit_bus_text():
@@ -532,7 +552,8 @@ def sections():
         f"{min(f['isc_a'] for f in UF) / 1000:.1f} to {max(f['isc_a'] for f in UF) / 1000:.1f} kA, CALC-01). Unit feeder "
         f"breakers in MC-R are fully rated {PAN['MC-R']['aic_ka']} kA as part of the meter-center assembly.",
         "2.2 Tenant and house panels: 208Y/120 V 3-phase 4-wire, copper bus, bolt-on breakers, main breaker or main "
-        "lugs as scheduled, short-circuit rating at or above the value on E-501 (10, 14 or 22 kA). " + shunt_text(),
+        "lugs as scheduled, short-circuit rating at or above the value on E-501 (10, 14 or 22 kA). " + shunt_text()
+        + gfci_422_text(),
         f"2.3 EV panel EVP: {PAN['EVP']['bus_a']} A bus, {F['EVP']['ocpd']} A main, {PAN['EVP']['aic_ka']} kA rating "
         f"(fault {F['EVP']['isc_a'] / 1000:.1f} kA), 40 A 2-pole breakers for {S['ev']['evse'] + S['ev']['capable']} "
         f"spaces, split {'/'.join(map(str, S['evp']['pairs']))} over A-B, B-C and C-A.",
