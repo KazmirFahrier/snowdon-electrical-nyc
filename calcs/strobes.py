@@ -4,7 +4,8 @@ Code basis (read December 2026):
   * 1 RCNY 915-01(c)(3): CO detectors with sounder bases in the spaces over the enclosed garage (A-2 and M: 101, 102,
     105, 108, 109). 915-01(g): "visual notification appliances required by Section 6.4.1.1 of NFPA 720 - 2015" are
     installed within 10 ft of any CO detector ((g)(1)); where several detectors are in the same zone, circuit activation
-    is acceptable ((g)(2)); marked ALERT, EMERGENCY or CARBON MONOXIDE ((g)(3)), never FIRE ((g)(4)); amber lens ((g)(5)).
+    is acceptable ((g)(2)); marked ALERT, EMERGENCY or CARBON MONOXIDE ((g)(3)), never FIRE ((g)(4)); amber lens
+    ((g)(5)).
   * 1 RCNY 3616-08 replaces NFPA 720 6.4.1.1: visible notification "in accordance with Section 6.5 where the
     application is public mode", and in A-1, A-2, A-3, B and M occupancies "the use of a visible notification appliance
     shall be required to be installed where CO detection is required in subsection (c) of section 915-01" (item (1)).
@@ -27,11 +28,12 @@ space together take in its whole floor (6.5.5.4.5). An STA sees a point unless a
 between them that reaches the bottom of the lens (LENS_LO over the floor) and is BLOCK_MIN or longer: a curtain wall or
 storefront is glass, and a shorter piece is a column wrap or pilaster, not a partition. Every point of the floor of a
 space (the FLOOR_STEP grid in its outline, EDGE or more in from it and out of the walls) must be seen by an STA whose
-rated square reaches it. All the STAs of a space are on one notification circuit, synchronized, and flash on an alarm
-of any CO detector of the space (915-01(g)(2); 6.5.5.4.2), so a point may be covered by the STA of another HVAC zone of
-its space. The STAs by the detectors come first (915-01(g)(1)); where they leave points, further STAs go on the wall
-spots that cover the most of what is left (design). Each rating is a wall setting of a listed amber strobe (SETTINGS):
-of the sets of settings that leave no point uncovered, the one with the least total candela (rate).
+rated square reaches it. All the STAs of a space are on one notification circuit and flash on an alarm of any CO
+detector of the space (915-01(g)(2)), so a point may be covered by the STA of another HVAC zone of its space; all the
+STAs flash in synchronization, across their circuits (6.5.5.4.2). The STAs by the detectors come first
+(915-01(g)(1)); where they leave points, further STAs go on the wall spots that cover the most of what is left
+(design). Each rating is a wall setting of a listed amber strobe (SETTINGS): of the sets of settings that leave no
+point uncovered, the one with the least total candela (rate).
 """
 import json
 import math

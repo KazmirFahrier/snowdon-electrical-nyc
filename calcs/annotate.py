@@ -6,7 +6,7 @@ are now worked out here, where they can be checked without Revit, and b5_views.p
 
   annot["tags"]   {key: [x, y, leader]}  head of the luminaire, panel and device tags (leader 1 = draw a leader)
   annot["labels"] {key: [x, y(, text)]}  fire alarm type label (text note, top centre); text where it is more than
-                                         the type: an amber CO strobe, its rating on a second line (place.json cd)
+                                         the type: an amber CO strobe with its rating, "STA 15cd" (or two lines)
   annot["ckt"]    {key: [x, y, text]}    luminaire PANEL/CIRCUIT label (text note, top centre) under the type tag,
                                          or over it where the tag has a leader down to its luminaire. text is the
                                          circuit in data/qa_panels.json, "" where that file does not have it yet.
@@ -907,10 +907,20 @@ class View:
         self.leader_list.append((owner, segs, list(own_boxes)))
         self.leaders += 1
 
+    def note_cost(self, e, lines, rings=NOTE_RINGS):
+        """What a text note of lines (no leader) for element e costs at its best spot, as tag_block would place it
+        now, nothing taken: (no clear spot, cost)."""
+        s = self.s
+        hw = (max(text_w(t) for t, _ in lines) + 1.0) * s / 2
+        hh = sum(TAG_H if kd == "tag" else NOTE_H for _, kd in lines) * s / 2
+        ok = self.place_block(self.sym[e["key"]], hw, hh, None, rings, None, e["key"], lines, None, e["level"])[4]
+        return not ok, self.last_cost
+
     def tag_block(self, e, lines, normal=None, rings=RINGS, leader=True):
         """Place a block of text lines for element e. lines: [(text, kind)] with kind 'tag' (centred on its head) or
-        'note' (text note hanging from its insertion point), one line of each kind at most. leader False: the block
-        never has a leader (a text note). Returns ({kind: head or insertion point}, leader drawn)."""
+        'note' (text note hanging from its insertion point), one line of each kind at most (a leaderless note may
+        have more lines of other kinds under its 'note' line, as one text note). leader False: the block never has a
+        leader (a text note). Returns ({kind: head or insertion point}, leader drawn)."""
         s = self.s
         w = max(text_w(t) for t, _ in lines) + 1.0
         h = sum(TAG_H if kd == "tag" else NOTE_H for _, kd in lines)
@@ -1231,10 +1241,14 @@ class View:
             if mark:
                 self.out["marks"][e["key"]] = [pts["note"][0], pts["note"][1], mark]
         elif e["cat"] == "fa":
-            # an amber CO strobe (STA) shows its rating (place.py cover_rooms) next to its type: one text note of two
-            # lines, "STA" over "15cd", narrow enough for the corridors and alcoves of its room
+            # an amber CO strobe (STA) shows its rating (place.py cover_rooms) with its type: "STA 15cd" on one line,
+            # or "STA" over "15cd" as one text note of two lines where that finds the cheaper spot (a corridor too
+            # narrow for the one line on E-302.2; beside panel RP-108 on E-302.4 the one line reads clear of it)
             cd = e["params"].get("cd")
-            lines = [(e["type"], "note")] + ([(f"{cd}cd", "cd")] if cd else [])
+            lines = [(e["type"], "note")]
+            if cd:
+                lines = min(([(f"{e['type']} {cd}cd", "note")], [(e["type"], "note"), (f"{cd}cd", "cd")]),
+                            key=lambda ls: self.note_cost(e, ls))
             pts, _ = self.tag_block(e, lines, None, NOTE_RINGS, leader=False)
             self.out["labels"][e["key"]] = [pts["note"][0], pts["note"][1]] + \
                 (["\n".join(t for t, _ in lines)] if cd else [])

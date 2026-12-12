@@ -652,8 +652,9 @@ check_wall_panels()
 # devices of devices.json (params cover=1, room, zone: the HVAC zone it is in), at the STA height of devices.py. Then
 # every STA of the room gets its wall setting (params cd): the set with the least total candela under which every
 # floor point of every HVAC zone of the room is seen by an STA and within the square room size its rating covers
-# (strobes.rate). The STAs of a room are on one notification circuit, synchronized, and flash on an alarm of any CO
-# detector of the room (915-01(g)(2); NFPA 720 6.5.5.4.2), so a point may be covered by the STA of another HVAC zone.
+# (strobes.rate). The STAs of a room are on one notification circuit and flash on an alarm of any CO detector of the
+# room (915-01(g)(2)), so a point may be covered by the STA of another HVAC zone; all of them flash in synchronization
+# (NFPA 720 6.5.5.4.2).
 STA_NOTE = "{cd} cd amber CO strobe, wall, lens 80-96 in AFF, room {num} coverage (NFPA 720 6.5), marked CARBON MONOXIDE"
 
 
