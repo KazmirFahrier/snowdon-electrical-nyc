@@ -149,16 +149,15 @@ def daylight_section(w):
             ctl = "-"
         w(f"| {d['number']} {d['name']} | {d['occupancy'] or '-'}, {d['level']} | {zone(d['primary'], d)} | "
           f"{zone(d['secondary'], d)} | {chk} | {ctl} |")
-    if not req:
-        w("")
-        return
-    w("\nWhere control is required, the luminaires in the primary zone are on one dimming channel and those in the "
-      "secondary zone on another (C405.2.4.1 item 2), each channel with a ceiling photosensor (PS) in the zone it "
-      "controls, at the luminaire mounting height, clear of the luminaires, the occupancy sensors and the walls, "
-      "nearest the middle of the channel's luminaires. The channels dim continuously to 15 % of full output or lower "
-      "and switch off (items 5 and 6); they are calibrated from within the space at its LV station (the networked "
-      "room controller), which has ready access (items 3 and 4); once the occupancy sensors have set the unoccupied "
-      "level, daylight control goes on adjusting but does not raise the lighting above it (item 7).\n")
+    w("")
+    if req:
+        w("Where control is required, the luminaires in the primary zone are on one dimming channel and those in the "
+          "secondary zone on another (C405.2.4.1 item 2), each channel with a ceiling photosensor (PS) in the zone it "
+          "controls, at the luminaire mounting height, clear of the luminaires, the occupancy sensors and the walls, "
+          "nearest the middle of the channel's luminaires. The channels dim continuously to 15 % of full output or "
+          "lower and switch off (items 5 and 6); they are calibrated from within the space at its LV station (the "
+          "networked room controller), which has ready access (items 3 and 4); once the occupancy sensors have set the "
+          "unoccupied level, daylight control goes on adjusting but does not raise the lighting above it (item 7).\n")
     mixed, used = {}, set()
     for d in req:
         for c in d["channels"]:

@@ -21,7 +21,7 @@ counts when its fenestration, taken together with the units whose primary zones 
 1.0 or less facing within 45 degrees of north, 1.5 or less otherwise (item 7). The bottom of the glazing for B is
 the lowest glazing of the window, door or curtain wall the unit is part of. Taken as given: no building or landform
 near enough to block the daylight (item 5: the windows face the streets and the pocket park), visible transmittance
-0.20 or more (item 6, specified in SPEC-01), and plan north as true north. Zones of different units are merged;
+0.20 or more (item 6, Section 26 51 00 item 2.8), and plan north as true north. Zones of different units are merged;
 a point in a primary zone of any unit is primary.
 
 A luminaire is in a zone when any part of its body (as b2_families.py draws it and place.py turns it) is in the
