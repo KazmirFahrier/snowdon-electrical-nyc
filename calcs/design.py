@@ -622,8 +622,9 @@ KITCHEN = [
     # K5: the breaker no larger than the maximum protective device marked on the unit (NEC 422.11(A), 110.3(B)): a
     # typical maker's data for a 208 V 3-phase ventless door-type machine with booster of this size (about 53.5 A)
     # gives a 60 A minimum supply circuit ampacity and a 60 A maximum protective device. Class A GFCI protection (NEC
-    # 422.5(A)(7)): panels.py.
-    ("K5", "Dishwasher, ventless high-temp door type, booster", 18500, 3, 60),
+    # 422.5(A)(7)): panels.py, its load name "K5 <this>, Class A GFCI" short enough to print in full in the panel
+    # schedule's description column (sheetset.py layout check).
+    ("K5", "Dishwasher, ventless, with booster", 18500, 3, 60),
     ("K6", "Espresso machine, 208 V 1-ph", 5600, 2, 35),
     ("K7", "Heat-pump water heater, commercial, 6 kW backup", 6000, 3, 25),
 ]

@@ -2972,6 +2972,16 @@ for _n, _l in NOTES.items():
     for _p in (_l if isinstance(_l, list) else []):
         if _p[0] + _p[4] > BORDER[2] - 0.3:
             LAYOUT_WARN.append("note block %s ends at x %.2f" % (_n, _p[0] + _p[4]))
+# panel schedules (E-601 to E-610, revit/py/b4_circuits.py): every circuit name, the circuit's Load Name in Revit,
+# prints in full in its description column: 3.5 in on the SNW Branch Panel template (W_TO; the switchboard
+# template's is wider), in the template's 9.5 pt Arial (as the printed set shows), less 2.5 pt margins
+from annotate import text_w  # noqa: E402  Arial character widths
+PS_DESC_PT = 3.5 * 72 - 2 * 2.5
+for _p in PAN["panels"]:
+    for _c in _p["circuits"]:
+        if text_w(_c["desc"][:120], 9.5) > PS_DESC_PT:
+            LAYOUT_WARN.append("panel %s circuit %r: %.0f pt, over the %.0f pt of the panel schedule's description "
+                               "column" % (_p["name"], _c["desc"], text_w(_c["desc"][:120], 9.5), PS_DESC_PT))
 # fire alarm plans (warnings with the layout check): every fire alarm device of devices.json (place.json 'fa:<i>', in
 # the same order) is on exactly one fire alarm plan: inside the crop of one plan that shows its level, and 1 ft or
 # more inside it, where b5_views.py and annotate.py label it. The whole device is inside that view's range, so Revit

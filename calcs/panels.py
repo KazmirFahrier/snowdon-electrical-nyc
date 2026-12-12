@@ -388,8 +388,10 @@ for (panel, room, kind, lvl), idx in sorted(by.items()):
                 ckt(panel, "Domestic water booster pump set (duplex, 7.5 hp each)", 24.2 * 208 * math.sqrt(3), 3, 60,
                     "motor", [dict(src="dev", i=i)], note="one pump running; control panel")
             elif "sump" in d["note"]:
-                # Class A GFCI for the sump pumps, NEC 2020 422.5(A)(6) (as the dishwasher K5 below)
-                ckt(panel, "Sump / ejector pump control panel (duplex, 2 hp each), Class A GFCI",
+                # Class A GFCI for the sump pumps, NEC 2020 422.5(A)(6) (as the dishwasher K5 below), at the breaker
+                # that feeds their control panel; the name short enough to print in full in the panel schedule's
+                # description column (sheetset.py layout check)
+                ckt(panel, "Sump / ejector pumps (duplex, 2 hp each), Class A GFCI",
                     7.5 * 208 * math.sqrt(3), 3, 20, "motor", [dict(src="dev", i=i)], prot="GFCI",
                     note=GFCI_422.format(item="(6)", poles=3, where="control panel"))
     elif kind == "JBOX" and panel == "KP-101":

@@ -331,8 +331,38 @@ def hood_rfi():
     def stuff(disc):
         return and_join(f"{and_join(sorted(s))} {w}".strip() for (d, w), s in sorted(other.items()) if d == disc)
 
+    import walls as WL                    # wall bands of the linked plans (calcs/walls.py)
+    st = json.load(open(os.path.join(ROOT, "data", "export_Structural.json")))
+
+    def face(p):
+        """What the room's outline is at the point p: "the wall" where a wall band of the room's level is there;
+        else "the column at grid 2/E" where beams of the linked structural model frame into a grid intersection
+        within 2 ft (a room-bounding column); else None (a room separation line, say). Only a wall can take a
+        riser moved into it."""
+        if any(WL.poly_hits_box(c, (p[0] - 0.1, p[1] - 0.1, p[0] + 0.1, p[1] + 0.1))
+               for c, _ in WL.bands(room["level"])):
+            return "the wall"
+        gs, best = st.get("grids", []), None
+        for i, g in enumerate(gs):
+            for h in gs[:i]:
+                (ax, ay), (ux, uy) = g["p0"][:2], (g["p1"][0] - g["p0"][0], g["p1"][1] - g["p0"][1])
+                (cx, cy), (vx, vy) = h["p0"][:2], (h["p1"][0] - h["p0"][0], h["p1"][1] - h["p0"][1])
+                den = ux * vy - uy * vx
+                if abs(den) < 1e-9:
+                    continue
+                t, u = ((cx - ax) * vy - (cy - ay) * vx) / den, ((cx - ax) * uy - (cy - ay) * ux) / den
+                ix, iy = ax + t * ux, ay + t * uy
+                if 0 <= t <= 1 and 0 <= u <= 1 and math.hypot(ix - p[0], iy - p[1]) <= 2.0 and (
+                        best is None or math.hypot(ix - p[0], iy - p[1]) < best[0]):
+                    best = (math.hypot(ix - p[0], iy - p[1]), ix, iy, "/".join(sorted((g["name"], h["name"]))))
+        if best and sum(math.hypot(f["loc"][k][0] - best[1], f["loc"][k][1] - best[2]) <= 0.5
+                        for f in st.get("framing", []) if f.get("loc") for k in ("p0", "p1")) >= 2:
+            return f"the column at grid {best[3]}"
+        return None
+
     def riser(r):
-        """(what the riser is, its text, the nearest face of the room's walls to it, ft, and its side)"""
+        """(what the riser is, its text, and the nearest face of the room's outline to it: ft, its side and the
+        point)"""
         es = [e for _, e in r]
         lo = [min(e["bbox"][0][k] for e in es) for k in range(3)]
         hi = [max(e["bbox"][1][k] for e in es) for k in range(3)]
@@ -341,8 +371,8 @@ def hood_rfi():
         what = "stack" if any(k in sysn for k in ("sanitary", "vent", "storm", "waste")) else "riser"
         edge = [n for n, a, b, v in (("west", lo[0], hi[0], bx[0]), ("south", lo[1], hi[1], bx[1]),
                                      ("east", lo[0], hi[0], bx[2]), ("north", lo[1], hi[1], bx[3])) if a < v < b]
-        # the nearest face of the room's walls (its outline), sampled every 0.05 ft
-        near = (9e9, "")
+        # the nearest face of the room's outline (walls, columns), sampled every 0.05 ft
+        near = (9e9, "", None)
         for loop in room.get("loops") or []:
             for (px, py, *_), (qx, qy, *_) in zip(loop, loop[1:] + loop[:1]):
                 n_ = max(1, int(math.hypot(qx - px, qy - py) / 0.05))
@@ -353,7 +383,7 @@ def hood_rfi():
                         cx, cy = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2
                         side = (("east" if x > cx else "west") if abs(x - cx) > abs(y - cy)
                                 else ("north" if y > cy else "south"))
-                        near = (d, side)
+                        near = (d, side, (x, y))
         text = (f"a {' '.join(w for w in (str(top.get('type') or '').lower(), sysn) if w)} {what} of the linked "
                 f"{r[0][0] if r[0][0] == 'HVAC' else r[0][0].lower()} model rises "
                 + (f"on the hood's {' and '.join(edge)} edge" if edge else "inside the hood")
@@ -381,15 +411,16 @@ def hood_rfi():
         act.append(f"HVAC to route its {stuff('HVAC')} clear of the hood and the cook line.")
         by.append("HVAC")
     for r in risers:
-        what, text, (d, side) = riser(r)
+        what, text, (d, side, p) = riser(r)
         said.append(text)
         disc = r[0][0]
+        at = face(p) if d <= 0.5 else None       # the room's outline beside it: a wall takes it, a column does not
         act.append(f"{disc} to move the {what} out of the hood's footprint"
                    + (f" or into the wall {d * 12:.0f} in to its {side} (the architect to enclose it there)"
-                      if d <= 0.5 else "")
+                      if at == "the wall" else f" ({at} is {d * 12:.0f} in to its {side})" if at else "")
                    + ", or HVAC to notch the hood around it, the hood still over the cook line with its 6 in "
                    "overhang on the open sides (MC 507.4.1).")
-        by += [disc] + (["Architect"] if d <= 0.5 else []) + ["HVAC"]
+        by += [disc] + (["Architect"] if at == "the wall" else []) + ["HVAC"]
     if not hvac:
         said.append(f"the linked HVAC model has no Type I hood, grease duct, hood exhaust fan ({fan}) or make-up air "
                     f"unit ({mua})")
