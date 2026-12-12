@@ -149,7 +149,13 @@ for i, s in enumerate(LT["exterior"]["items"][-1]["sconces"]):
 DEV_MAP = {"DUP": ("SNW Wiring Device", "Duplex", 1.5), "GFCI": ("SNW Wiring Device", "GFCI", 1.5),
            "CDUP": ("SNW Wiring Device", "Controlled", 1.5), "FBOX": ("SNW Wiring Device", "Floor box", 0.0),
            "EVSE": ("SNW Load Connection", "EVSE", 4.0), "EVCAP": ("SNW Load Connection", "EV-capable box", 5.0),
-           "MOTOR": ("SNW Load Connection", "Motor connection", 2.0), "DISC": ("SNW Load Connection", "Disconnect", 5.0)}
+           "MOTOR": ("SNW Load Connection", "Motor connection", 2.0),
+           "DISC": ("SNW Load Connection", "Disconnect", 5.0),
+           # dwelling-unit appliances (devices.py UNIT_APPL): hardwired equipment, and the 30 A dryer receptacle, a
+           # receptacle symbol on the wall like the wiring devices (b2_families.py)
+           "EQ": ("SNW Load Connection", "Equipment connection", 2.0),
+           "SP": ("SNW Load Connection", "Special purpose receptacle", 3.5)}
+WALL_RCPT = ("Special purpose receptacle",)      # SNW Load Connection types drawn from the wall face, not centred
 for i, d in enumerate(DEV["power"]):
     if d["kind"] == "PANEL":
         continue
@@ -163,10 +169,10 @@ for i, d in enumerate(DEV["power"]):
     room = d.get("room")
     # a device that comes with its facing (unit bathroom GFCI, devices.py BATH_REC) is on an inner wall of its room:
     # snapping it to the room boundary would move it to the outside wall
-    if "rot" not in d and room in ROOMS and d["kind"] in ("DUP", "GFCI", "CDUP", "EVSE", "EVCAP", "DISC"):
+    if "rot" not in d and room in ROOMS and d["kind"] in ("DUP", "GFCI", "CDUP", "EVSE", "EVCAP", "DISC", "SP"):
         try:
             x, y, rot, (nx, ny), _ = wall_snap(room, d["x"], d["y"])
-            if fam == "SNW Load Connection":
+            if fam == "SNW Load Connection" and typ not in WALL_RCPT:
                 # surface-mounted boxes: the family body is centered on its origin, so pull it off the wall or
                 # column face by half its depth (COORD-01: EVSE were half inside the garage columns)
                 x, y = x + nx * 0.27, y + ny * 0.27

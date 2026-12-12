@@ -41,7 +41,9 @@ MARKS = {
                             "Motor connection": ("M", "Motor connection"), "EVSE": ("EV", "Level 2 EVSE"),
                             "EV-capable box": ("EVC", "EV-capable 40 A circuit in junction box"),
                             "Disconnect": ("DS", "Disconnect switch"), "Floor box": ("FBL", "Floor box (load connection)"),
-                            "Allowance": ("AL", "Load allowance (schedule only)")},
+                            "Allowance": ("AL", "Load allowance (schedule only)"),
+                            "Special purpose receptacle": ("SP", "Special-purpose receptacle, dwelling dryer 30 A "
+                                                                 "2-pole (NEMA 14-30R)")},
 }
 t = Transaction(d, "type marks")
 fho = t.GetFailureHandlingOptions()

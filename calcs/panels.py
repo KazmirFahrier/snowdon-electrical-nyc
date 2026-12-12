@@ -377,14 +377,19 @@ for (panel, room, kind), idx in sorted(by.items()):
 # Unit panels: the remaining branch circuits from the 220.82 circuit list (design.py)
 # ------------------------------------------------------------------------------------------------
 detailed_units = {u["number"] for u in LT["units"]}
+# the HRU connections of the HVAC model by unit; a device that names its circuit (ckt) joins that circuit instead
 erv_dev = {d["note"].split()[0].replace("HRU", "")[:3]: i for i, d in enumerate(dev)
-           if d["kind"] == "JBOX" and d["circuit"].startswith("U-")}
+           if d["kind"] == "JBOX" and d["circuit"].startswith("U-") and not d.get("ckt")}
+# units drawn with their appliance and equipment outlets (devices.py UNIT_APPL; unit 405 on E-204.2)
+D_UNIT_APPL = {d["room"] for d in dev if d["circuit"].startswith("U-") and d.get("ckt")
+               and d["ckt"] != "Bathroom receptacles"}
 for u in D.UNITS:
     p = u["panel"]
     for c in D.unit_branch_circuits(u):
         if u["number"] in detailed_units and (c["desc"].startswith("Lighting") or c["desc"].startswith("Receptacles")):
             continue          # modeled luminaires and receptacles carry these circuits on the detailed floor
-        # modeled devices on this scheduled circuit: the bathroom GFCI of the detailed units (devices.py BATH_REC)
+        # modeled devices on this scheduled circuit: the bathroom GFCI of the detailed units (devices.py BATH_REC) and
+        # the appliance and equipment outlets of unit 405 (devices.py UNIT_APPL)
         elems = [dict(src="dev", i=i) for i, d in enumerate(dev) if d["circuit"] == p and d.get("ckt") == c["desc"]]
         if c["desc"].startswith("Smoke/CO") and u["number"] in erv_dev:
             elems = [dict(src="dev", i=erv_dev[u["number"]])]
@@ -395,6 +400,13 @@ for u in D.UNITS:
     if any(d["circuit"] == p and d["kind"] == "DUP" for d in dev):
         bath = [c for c in PANELS[p]["circuits"] if c["desc"] == "Bathroom receptacles"]
         assert len(bath) == 1 and bath[0]["elems"], f"{p}: no modeled bathroom receptacle"
+    # a unit drawn with its appliances (E-204.2): every circuit has its outlet or connection, but for the roof heat pump
+    # (a note on E-204 gives its place), and every device names a circuit of the panel
+    if u["number"] in D_UNIT_APPL:
+        bare = [c["desc"] for c in PANELS[p]["circuits"] if not c["elems"] and not c["desc"].endswith("(roof)")]
+        assert not bare, f"{p}: no outlet or connection for {bare}"
+        names = {c["desc"] for c in PANELS[p]["circuits"]}
+        assert all(d["ckt"] in names for d in dev if d["circuit"] == p and d.get("ckt")), f"{p}: device on no circuit"
 
 # ------------------------------------------------------------------------------------------------
 # Tenant panels: HVAC, sign, controls, and receptacles of the tenants drawn by reference

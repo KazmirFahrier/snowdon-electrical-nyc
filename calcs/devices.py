@@ -326,6 +326,91 @@ for e in HVAC["mech_equipment"]:
         circ = f"U-{num}" if num.startswith("4") and num != "401" else "OP-401"
         pw("JBOX", "L4", x, y, circ, f"{mark} heat-recovery ventilator connection, 120 V 15 A", num)
 
+# Unit 405 (enlarged unit plan E-204.2): an outlet or connection for every appliance and equipment circuit of its panel,
+# at the equipment, each on its scheduled circuit (ckt, panels.py). The other L4 units are as unit 405 at their own
+# appliances, on their own panels (E-204 note); their circuits stay schedule loads. Positions are from the linked
+# models as E-204 shows them:
+#  - kitchenette, along the east face of the core partition (x -2.073, family +Y faces +x), counter 36 in high, front
+#    at about x 0 (architectural specialty equipment): refrigerator y -3.23 to -5.19, dishwasher -5.19 to -7.19, sink
+#    of the kitchenette x -1.80 to -0.30, y -7.6 to -9.1, cooktop x -2.01 to -0.09, y -9.52 to -11.60;
+#  - combination washer/dryer (24 in) in the north-west corner of the bathroom, against the west core wall (face
+#    x -13.906), y -2.57 to -4.57;
+#  - water heater of the plumbing model (mark 17) on the south wall (face y -4.26) of the closet off the entry,
+#    x -5.13 to -3.63, 3.9 to 6.5 ft above the floor; its connection box is on that wall above it, at +84 in, in the
+#    middle of the closet (x -5.68 to -2.48), where its tag fits inside the closet;
+#  - not in the HVAC model: the heat-pump air handler, placed in the closet south of the shower (x -5.68 to -2.68,
+#    y -10.85 to -9.27, open to the south), and the ERV, placed above the bathroom ceiling where HRU403 and HRU407
+#    are in units 403 and 407 (same core).
+# Countertop (210.52(C)): the counter behind the sink and the cooktop is not wall space, both standing within 12 in of
+# the wall (210.52(C)(1) exception), nor is the 5 in between them (under 12 in). The one wall space, the 29 in from
+# the refrigerator to the sink, above the dishwasher, gets a GFCI receptacle on each small-appliance circuit
+# (210.52(B)(3)): every point within 24 in of one (210.52(C)(1)), at +44 in, 8 in above the counter (210.52(C)(3)).
+# The dishwasher is cord-and-plug connected, its receptacle in the sink base beside it (422.16(B)(2): the space
+# adjacent to the dishwasher's), with the disposer's; the cooktop is hardwired from a junction box in its base
+# cabinet. The refrigerator, dishwasher, disposer and microwave receptacles are within 6 ft of the sink but not
+# readily accessible, so their GFCI protection is at the panel (210.8(A)(7), 210.8(D); design.py
+# unit_branch_circuits). The wall outlets are spaced so that each tag of E-204.2 sits beside its own symbol; the
+# cooktop box, between the disposer and microwave receptacles, is on the wall in their row, turned to face the kitchen
+# as they do, so its tag goes on the kitchen side too (annotate.py facing).
+K_WALL, L_WALL, FACE_E = -2.073, -13.906, -math.pi / 2
+UNIT_APPL = {"405": [
+    # kind, x, y, facing (rotation; None: a free-standing box, rotation 0), inches above the floor, scheduled circuit,
+    # note
+    ("DUP", K_WALL, -4.20, FACE_E, 44, "Refrigerator", "refrigerator receptacle behind the refrigerator, +44 in; "
+                                                       "GFCI at the panel (210.8(A)(7))"),
+    ("GFCI", K_WALL, -5.40, FACE_E, 44, "Kitchen countertop SA 1", "GFCI receptacle, TR, countertop, +44 in "
+                                                                     "(210.52(B)(3), 210.52(C))"),
+    ("GFCI", K_WALL, -6.70, FACE_E, 44, "Kitchen countertop SA 2", "GFCI receptacle, TR, countertop, +44 in "
+                                                                     "(210.52(B)(3), 210.52(C))"),
+    ("DUP", K_WALL, -7.70, FACE_E, 12, "Dishwasher", "dishwasher receptacle in the sink base beside it, +12 in "
+                                                     "(422.16(B)(2)); GFCI at the panel (210.8(D))"),
+    ("DUP", K_WALL, -8.90, FACE_E, 12, "Food waste disposer", "disposer receptacle in the sink base, +12 in, wall "
+                                                              "switch at the counter; GFCI at the panel (210.8(A)(7))"),
+    ("DUP", K_WALL, -11.00, FACE_E, 72, "Microwave and hood combination", "microwave/hood receptacle in the cabinet "
+                                                                          "above, +72 in (422.16(B)(4)); GFCI at the "
+                                                                          "panel"),
+    ("EQ", K_WALL + 0.27, -9.75, FACE_E, 18, "Electric range (induction)", "induction cooktop 9.6 kW 208 V, hardwired, "
+                                                                         "junction box in the base cabinet, +18 in"),
+    ("GFCI", L_WALL, -3.00, FACE_E, 44, "Laundry (washer)", "washer receptacle behind the washer/dryer, +44 in "
+                                                            "(210.8(A)(10), 210.52(F))"),
+    ("SP", L_WALL, -4.05, FACE_E, 44, "Clothes dryer", "dryer receptacle 30 A 2-pole 4-wire, NEMA 14-30R, +44 in; "
+                                                       "2-pole GFCI breaker (210.8(A)(10))"),
+    ("EQ", -4.00, -3.99, None, 84, "Heat-pump water heater", "water heater connection, 4.5 kW element, junction box "
+                                                             "above the water heater of the plumbing model, +84 in"),
+    ("EQ", -4.18, -10.06, None, 60, "Heat pump air handler", "heat-pump air handler in the closet (not in the HVAC "
+                                                             "model), disconnect switch at the unit"),
+    ("JBOX", -10.50, -5.75, None, 108, "Smoke/CO alarms, ERV", "ERV junction box above the bathroom ceiling (ERV not "
+                                                               "in the HVAC model)"),
+]}
+# the appliances each outlet or connection serves, as the architectural model places them in the unit (a changed
+# export shows up here): (family, x, y of the device, slack ft, True: inside the family's box, False: outside it).
+# The dishwasher receptacle is beside the dishwasher, not behind it (422.16(B)(2)).
+APPL_CHECK = {"405": [("Refrigerator", K_WALL, -4.20, 0.3, True), ("Dishwasher", K_WALL, -5.40, 0.3, True),
+                      ("Dishwasher", K_WALL, -6.70, 0.3, True), ("Dishwasher", K_WALL, -7.70, 0.3, False),
+                      ("Kitchenette - Medium", K_WALL, -7.70, 0.3, True),
+                      ("Kitchenette - Medium", K_WALL, -8.90, 0.3, True),
+                      ("Cook Top-4 Unit2", K_WALL, -11.00, 0.3, True),
+                      ("Cook Top-4 Unit2", K_WALL + 0.27, -9.75, 0.0, True),
+                      ("Washer_Dryer_Combo", L_WALL, -3.00, 0.3, True),
+                      ("Washer_Dryer_Combo", L_WALL, -4.05, 0.3, True)]}
+for num, rows in UNIT_APPL.items():
+    u = next(u for u in D.UNITS if u["number"] == num)
+    lvl = u["level"]
+    loops = L.loops_xy(num)
+    mine = [s for s in ARCH["specialty"] if s["level"] == lvl and
+            L.inside(np.array([s["loc"]["pt"][0]]), np.array([s["loc"]["pt"][1]]), loops)[0]]
+    for fam, x, y, slack, want in APPL_CHECK.get(num, []):
+        boxes = [s["bbox"] for s in mine if s["family"] == fam]
+        assert boxes, f"unit {num}: no {fam} in the architectural model"
+        hit = any(b[0][0] - slack <= x <= b[1][0] + slack and b[0][1] - slack <= y <= b[1][1] + slack for b in boxes)
+        assert hit == want, f"unit {num}: ({x}, {y}) is no longer {'at' if want else 'beside'} the {fam} of the " \
+                            f"architectural model"
+    for kind, x, y, rot, h, ckt, note in rows:
+        kw = dict(off=round(h / 12.0, 3), ckt=ckt)
+        if rot is not None:
+            kw["rot"] = round(rot, 5)
+        pw(kind, lvl, x, y, u["panel"], note, num, **kw)
+
 OUT = dict(fire_alarm=FA, power=POWER, ev_spaces=EV)
 if __name__ == "__main__":
     json.dump(OUT, open(os.path.join(ROOT, "data", "devices.json"), "w"), indent=1)

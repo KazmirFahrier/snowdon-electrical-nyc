@@ -140,10 +140,15 @@ def unit_branch_circuits(u):
     for key, desc, va, volts, poles, a, note in DU_APPL:
         if key == "ERV":
             continue
-        # 210.8(D) dishwasher; 210.8(A)(10) laundry area, which in the 2020 NEC covers the 208 V dryer receptacle too
-        prot = {"DW": "GFCI", "DISP": "GFCI", "DRYER": "GFCI", "REF": "AFCI"}.get(key, "")
+        # 210.8(D) dishwasher; 210.8(A)(10) laundry area, which in the 2020 NEC covers the 208 V dryer receptacle too;
+        # 210.8(A)(7): the refrigerator, disposer and microwave/hood receptacles are within 6 ft of the kitchenette sink
+        # (unit 405 on E-204) and not readily accessible (behind the refrigerator, in the sink base and in the cabinet
+        # above), so their GFCI protection is a GFCI or dual-function breaker
+        prot = {"DW": "GFCI", "DISP": "GFCI", "DRYER": "GFCI", "REF": "GFCI/AFCI", "MW": "GFCI"}.get(key, "")
         if key == "DRYER":
             note = (note + "; " if note else "") + "2-pole GFCI breaker, 210.8(A)(10)"
+        if key in ("REF", "DISP", "MW"):
+            note = (note + "; " if note else "") + "GFCI at the breaker, 210.8(A)(7)"
         wire = nec.wire_for_ocpd(a, "12")
         ckts.append(dict(desc=desc.split(",")[0], va=va, poles=poles, a=a, wire=wire, prot=prot, note=note))
     hp_amps = u["tons"] * HP_KVA_PER_TON * 1000 / V

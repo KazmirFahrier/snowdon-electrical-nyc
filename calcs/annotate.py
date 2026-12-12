@@ -40,7 +40,7 @@ import json
 import math
 import os
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
@@ -112,6 +112,7 @@ LUMS = {"Type " + L["tag"]: L for L in json.load(open(os.path.join(DATA, "lumina
 ROUND = {"B": 0.33, "E": 0.17, "H": 0.75, "J": 0.3, "L": 0.58}   # b2_families.py ROUND: round bodies, radius
 WIRING = {"Duplex": (-0.4, 0.0, 0.4, 1.1), "GFCI": (-0.4, 0.0, 0.4, 1.4), "Controlled": (-0.5, 0.0, 0.5, 1.1),
           "Floor box": (-0.6, -0.6, 0.6, 0.6)}
+LC_RCPT = {"Special purpose receptacle": (-0.4, 0.0, 0.4, 1.0)}   # SNW Load Connection types drawn as a receptacle
 CONTROL = {"Switch": (-0.2, 0.0, 0.2, 1.0), "Dimmer": (-0.3, 0.0, 0.3, 1.2), "LV station": (-0.4, 0.0, 0.4, 1.15),
            "Occupancy sensor": (-0.5, -0.5, 0.5, 0.5)}
 FA_BOX = {"round": (-0.25, -0.25, 0.25, 0.25), "box_s": (-0.25, -0.15, 0.25, 0.15), "box_m": (-0.6, -0.15, 0.6, 0.15),
@@ -143,6 +144,8 @@ def local_rect(e):
     if e["cat"] == "panel":
         w, dep = EQUIP.get(f, (1.67, 0.5))
         return (-w / 2, 0.0, w / 2, dep)
+    if t in LC_RCPT:
+        return LC_RCPT[t]
     return (-0.25, -0.25, 0.25, 0.25)          # SNW Load Connection
 
 
@@ -157,13 +160,16 @@ def bbox(pts):
     return (min(xs), min(ys), max(xs), max(ys))
 
 
-FACING = ("Duplex", "GFCI", "Controlled", "EVSE", "EV-capable box", "Disconnect")   # wall-snapped by place.py
+FACING = ("Duplex", "GFCI", "Controlled", "EVSE", "EV-capable box", "Disconnect",
+          "Special purpose receptacle")                                                # wall-snapped by place.py
 
 
 def facing(e):
     """Unit normal into the room for panels and the devices place.py snaps to a wall face, else None (the
-    equipment connections, junction boxes and motor connections keep rotation 0)."""
-    if e["cat"] == "panel" or (e["cat"] == "device" and e["type"] in FACING):
+    equipment connections, junction boxes and motor connections keep rotation 0). A box that devices.py mounts on a
+    wall turned to face the room (the unit 405 cooktop junction box, in the kitchenette wall's row of receptacles)
+    faces it too, so its tag sits on the room side like theirs."""
+    if e["cat"] == "panel" or (e["cat"] == "device" and (e["type"] in FACING or abs(e["rot"]) > 1e-6)):
         return (-math.sin(e["rot"]), math.cos(e["rot"]))
     return None
 
@@ -998,8 +1004,11 @@ def place(out):
     ckt = circuit_text(place_)
     summary = []
     tagged, off_view = set(), []
-    for spec in out["views"]:
-        v = View(spec, place_, rooms, ckt, out.get("zones", []), out.get("tracks", []), arch.get("doors", []), grids)
+    views = [View(spec, place_, rooms, ckt, out.get("zones", []), out.get("tracks", []), arch.get("doors", []), grids)
+             for spec in out["views"]]
+    enlarged = leave_to_enlarged(views)
+    for v in views:
+        spec = v.spec
         spec["annot"] = v.run()
         tagged.update(spec["annot"]["tags"])
         off_view.extend((spec["name"].split()[0], k) for k in v.off_view)
@@ -1010,4 +1019,29 @@ def place(out):
     lost = ["%s %s" % vk for vk in off_view if vk[1] not in tagged]
     summary.append("%d tags left off views whose room side is off the view; %d of them tagged on no view%s" % (
         len(off_view), len(lost), (": " + ", ".join(lost)) if lost else ""))
+    lost = ["%s %s" % vk for vk in enlarged if vk[1] not in tagged]
+    assert not lost, "left to an enlarged plan but tagged on no view: " + ", ".join(lost)
+    summary.append("%d device tags left to the enlarged plans: %s" % (
+        len(enlarged), ", ".join(sorted("%s %d" % c for c in Counter(vk[0] for vk in enlarged).items()))))
     return summary
+
+
+def leave_to_enlarged(views):
+    """On a power plan, the devices and loads of a room that an enlarged power plan of its level is drawn for (the
+    room's tag point is on that plan: unit 405 on E-204.2) are tagged on the enlarged plan only, not again at the
+    smaller scale. At 1/8 in = 1 ft the unit's kitchenette, laundry and equipment outlets leave no room for their
+    circuit tags (E-204.1); their symbols stay, and the E-204 notes send the reader to the enlarged plan. Panels keep
+    their tags, and only what the enlarged plan tags is left to it. Returns [(view, element key)]."""
+    left = []
+    for v in views:
+        for big in views:
+            if v.kind != "pwr" or big is v or big.kind != v.kind or big.levels != v.levels or \
+                    big.spec["scale"] >= v.spec["scale"]:
+                continue
+            x0, y0, x1, y1 = big.crop
+            drawn = {r["number"] for r in big.rooms if x0 < r["pt"][0] < x1 and y0 < r["pt"][1] < y1}
+            keys = {e["key"] for e in big.tagged if e["cat"] in ("device", "load") and
+                    (big.home(big.sym[e["key"]], e["level"]) or {}).get("number") in drawn}
+            left.extend((v.spec["name"].split()[0], e["key"]) for e in v.tagged if e["key"] in keys)
+            v.tagged = [e for e in v.tagged if e["key"] not in keys]
+    return left

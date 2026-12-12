@@ -444,6 +444,13 @@ def dev_sym(v, x, y, kind):
     if kind == "GFCI":
         R(v, x - 0.2, y + 1.1, x + 0.2, y + 1.4)
         s(-0.2, 1.4, 0.2, 1.1)
+    if kind == "SP":                # SNW Load Connection "Special purpose receptacle" (b2_families.py)
+        C(v, x, y + 0.6, 0.4)
+        s(0, 0, 0, 0.2)
+        s(-0.3, 0.42, 0.3, 0.42)
+        s(0.3, 0.42, 0, 0.92)
+        s(0, 0.92, -0.3, 0.42)
+        L(v, x - 0.6, y, x + 0.6, y, "med")
     if kind == "CR":
         s(-0.5, 0.6, -0.4, 0.6)
         s(0.4, 0.6, 0.5, 0.6)
@@ -472,6 +479,7 @@ def dev_sym(v, x, y, kind):
 
 DEVS = [("DUP", "DUPLEX RECEPTACLE, 20 A 125 V, +18 IN AFF (TAMPER-RESISTANT IN DWELLINGS, 406.12)"),
         ("GFCI", "GFCI DUPLEX RECEPTACLE (210.8), +18 IN OR +44 IN ABOVE COUNTERS"),
+        ("SP", "SPECIAL-PURPOSE RECEPTACLE: DWELLING DRYER, 30 A 2-POLE 4-WIRE (NEMA 14-30R), HEIGHT AS NOTED"),
         ("CR", "CONTROLLED RECEPTACLE, AUTOMATIC CONTROL PER NYCECC C405.13, MARKED (406.3(E))"),
         ("FB", "FLUSH FLOOR BOX WITH DUPLEX RECEPTACLE AND DATA"),
         ("S", "WALL SWITCH, +46 IN AFF"),
@@ -1199,10 +1207,51 @@ CODES = ("CODE NOTES\n"
          "EC ALLOWS IT; EMT/RMC RACEWAYS ELSEWHERE.\n"
          "6. AUTODESK SNOWDON TOWERS SAMPLE MODELS (ARCHITECTURE, STRUCTURE, HVAC, PLUMBING) ARE LINKED AS BACKGROUNDS. "
          "THE ELECTRICAL DESIGN, FAMILIES AND CALCULATIONS ARE ORIGINAL TO THIS PORTFOLIO STUDY.")
-# power note 5: the unit bathroom GFCI receptacles mounted between two basins, and their height (devices.py BATH_REC)
-BASIN2 = [d for d in json.load(open(os.path.join(ROOT, "data", "devices.json")))["power"]
-          if d["kind"] == "GFCI" and "between the basins" in d["note"]]
+# E-204 power notes 5 on (b5_sheets.py takes a sheet's own NOTES entry before its kind's): the unit bathroom GFCI
+# receptacles mounted between two basins, and their height (devices.py BATH_REC); unit 405, drawn with an outlet or
+# connection for each appliance and equipment circuit (devices.py UNIT_APPL) and tagged on its enlarged plan only
+# (annotate.py leave_to_enlarged), and its roof heat pump, which no plan shows; the other L4 units, typical of unit 405
+# (not drawn at 1/8 in = 1 ft, where they would not be legible)
+PWR_DEV = json.load(open(os.path.join(ROOT, "data", "devices.json")))["power"]
+BASIN2 = [d for d in PWR_DEV if d["kind"] == "GFCI" and "between the basins" in d["note"]]
 assert len({d["off"] for d in BASIN2}) <= 1, "one mounting height for the receptacles between two basins"
+APPL_UNITS = sorted({d["room"] for d in PWR_DEV if d["circuit"].startswith("U-") and d.get("ckt")
+                     and d["ckt"] != "Bathroom receptacles"})
+assert APPL_UNITS == ["405"], f"the E-204 notes describe the appliance outlets of unit 405 only, not {APPL_UNITS}"
+U405 = next(u for u in D.UNITS if u["number"] == "405")
+U405_HP = next(c for c in D.unit_branch_circuits(U405) if c["desc"].endswith("(roof)"))
+U405_TYP = [u["number"] for u in D.UNITS if u["level"] == U405["level"] and u["number"] not in APPL_UNITS]
+E204_NOTES = ([f"UNITS {join(sorted(d['room'] for d in BASIN2)).upper()}: THE BATHROOM GFCI RECEPTACLE BETWEEN THE "
+               "TWO BASINS (210.52(D)) IS MOUNTED HORIZONTALLY ABOVE THE BACKSPLASH AND BELOW THE MIRROR, "
+               f"+{BASIN2[0]['off'] * 12:.0f} IN TO CENTER. COORDINATE WITH THE VANITY."] if BASIN2 else []) + [
+    "UNIT 405 (ENLARGED PLAN): EACH APPLIANCE AND EQUIPMENT CIRCUIT OF U-405 HAS ITS OUTLET OR CONNECTION AT ITS "
+    "EQUIPMENT, TAGGED WITH ITS CIRCUIT ON THE ENLARGED PLAN; THE LEVEL 4 PLAN SHOWS THE UNIT 405 OUTLETS WITHOUT "
+    "CIRCUIT TAGS. THE ROOF HEAT PUMP IS IN NOTE {HP}. KITCHENETTE: THE ONE WALL COUNTERTOP SPACE IS ABOVE THE "
+    "DISHWASHER, WITH A GFCI RECEPTACLE ON EACH SMALL-APPLIANCE CIRCUIT, +44 IN (210.52(B)(3), 210.52(C)(1), (C)(3)); "
+    "NONE IS REQUIRED BEHIND THE SINK AND THE COOKTOP OR IN THE 5 IN BETWEEN THEM (210.52(C)(1) AND ITS EXCEPTION). "
+    "REFRIGERATOR RECEPTACLE BEHIND THE REFRIGERATOR, +44 IN; DISHWASHER RECEPTACLE (CORD AND PLUG, 422.16(B)(2)) AND "
+    "DISPOSER RECEPTACLE IN THE SINK BASE, +12 IN, THE DISPOSER SWITCHED AT THE COUNTER; MICROWAVE/HOOD RECEPTACLE IN "
+    "THE CABINET ABOVE THE COOKTOP, +72 IN (422.16(B)(4)); INDUCTION COOKTOP HARDWIRED FROM A JUNCTION BOX IN ITS BASE "
+    "CABINET, +18 IN. GFCI PROTECTION AT THE PANEL (GFCI OR DUAL-FUNCTION BREAKER) FOR THE REFRIGERATOR, DISPOSER AND "
+    "MICROWAVE/HOOD RECEPTACLES, WITHIN 6 FT OF THE SINK (210.8(A)(7)), AND FOR THE DISHWASHER (210.8(D)).",
+    "UNIT 405 LAUNDRY: THE COMBINATION WASHER/DRYER STANDS IN THE BATHROOM. GFCI WASHER RECEPTACLE (210.52(F)) AND "
+    "30 A 2-POLE 4-WIRE DRYER RECEPTACLE (NEMA 14-30R, 2-POLE GFCI BREAKER) BEHIND IT, +44 IN (210.8(A)(1), (A)(10)). "
+    "CONNECT THE UNIT PER ITS NAMEPLATE.",
+    "UNIT 405 EQUIPMENT: WATER HEATER CONNECTION IN A JUNCTION BOX ABOVE THE WATER HEATER OF THE PLUMBING MODEL, "
+    "+84 IN, IN THE CLOSET OFF THE ENTRY. THE AIR HANDLER AND THE ERV ARE NOT IN THE HVAC MODEL: THE AIR HANDLER IS "
+    "PLACED IN THE CLOSET SOUTH OF THE SHOWER, WITH A DISCONNECT SWITCH AT THE UNIT, AND THE ERV ABOVE THE BATHROOM "
+    "CEILING, AS HRU403 AND HRU407 ARE IN UNITS 403 AND 407; THE ERV IS ON THE SMOKE/CO ALARMS, ERV CIRCUIT WITH THE "
+    "SMOKE/CO ALARMS OF BOTH STORIES (FIRE ALARM PLANS).",
+    f"UNIT 405 HEAT PUMP OUTDOOR UNIT, {U405['tons']:.1f} TON: ON THE ROOF (R2), ABOUT 20 FT FROM THE TOP OF THE UNIT "
+    f"FEEDER RISER AT THE EAST END OF THE CORRIDORS, ON U-405 CIRCUIT \"{U405_HP['desc'].upper()}\", 2-POLE "
+    f"{U405_HP['a']} A, #{U405_HP['wire']} CU, {U405_HP['run_ft']} FT (CALC-01, BRANCH VD); DISCONNECT WITHIN SIGHT OF "
+    "THE UNIT (440.14). NO ROOF POWER PLAN IS PART OF THIS SET.",
+    f"UNITS {join(U405_TYP).upper()}: OUTLETS AND CONNECTIONS FOR THE KITCHENETTE, LAUNDRY, WATER HEATER, AIR "
+    "HANDLER AND ERV AS FOR UNIT 405, AT EACH UNIT'S OWN APPLIANCES AND EQUIPMENT AND ON ITS OWN UNIT PANEL (CIRCUITS "
+    "ON THE UNIT PANEL SCHEDULES); NOT DRAWN AT 1/8 IN = 1 FT, FOR LEGIBILITY. THE HRU CONNECTIONS ON THIS LEVEL ARE "
+    "SHOWN AT THE HRUS OF THE HVAC MODEL. ROOF HEAT PUMPS AS NOTE {HP}."]
+E204_HP = 5 + next(k for k, s in enumerate(E204_NOTES) if "HEAT PUMP OUTDOOR UNIT" in s)
+E204_NOTES = "".join(f"\n{5 + k}. {s}" for k, s in enumerate(E204_NOTES)).replace("{HP}", str(E204_HP))
 NOTES = {
     "E-001": [(22.4, 28.2, CRIT, "3/32", 12.6), (22.4, 15.6, CODES, "3/32", 12.6)],
     "ltg": "LIGHTING NOTES\n1. LUMINAIRE TYPES, LUMENS, WATTS AND EFFICACY: SEE LIGHTING FIXTURE SCHEDULE ON E-601; IES FILES "
@@ -1223,11 +1272,8 @@ NOTES = {
            "IN DWELLING UNITS.\n3. CONTROLLED RECEPTACLES: AT LEAST 50 % OF 125 V 15/20 A RECEPTACLES IN PRIVATE OFFICES, "
            "OPEN OFFICES AND CONFERENCE ROOMS, AUTOMATICALLY CONTROLLED AND MARKED (NYCECC C405.13, NEC 406.3(E)).\n"
            "4. EQUIPMENT CONNECTIONS: HOUSE AND TENANT EQUIPMENT ON THE EQUIPMENT CONNECTION SCHEDULE E-601; "
-           "DWELLING-UNIT APPLIANCE, KITCHEN COUNTERTOP, LAUNDRY, HRU/ERV AND HEAT PUMP CIRCUITS ON THE UNIT PANEL "
-           "SCHEDULES. VERIFY NAMEPLATE DATA WITH APPROVED SUBMITTALS BEFORE ROUGH-IN."
-           + (f"\n5. UNITS {join(sorted(d['room'] for d in BASIN2)).upper()}: THE BATHROOM GFCI RECEPTACLE BETWEEN "
-              "THE TWO BASINS (210.52(D)) IS MOUNTED HORIZONTALLY ABOVE THE BACKSPLASH AND BELOW THE MIRROR, "
-              f"+{BASIN2[0]['off'] * 12:.0f} IN TO CENTER. COORDINATE WITH THE VANITY." if BASIN2 else ""),
+           "DWELLING-UNIT CIRCUITS ON THE UNIT PANEL SCHEDULES, THEIR OUTLETS AND CONNECTIONS ON E-204. VERIFY "
+           "NAMEPLATE DATA WITH APPROVED SUBMITTALS BEFORE ROUGH-IN.",
     "E-301": "FIRE ALARM NOTES\n1. GOVERNING REQUIREMENT: NYC BC 907.2.9 (GROUP R-2 WITH MORE THAN 16 DWELLING UNITS AND UNITS "
              "THREE OR MORE STORIES ABOVE THE LOWEST LEVEL OF EXIT DISCHARGE). NYC BC 907.2.9 REQUIRES A FIRE ALARM SYSTEM "
              "WITHOUT OCCUPANT NOTIFICATION APPLIANCES IN R-2, TRANSMITTING TO AN APPROVED CENTRAL STATION.\n"
@@ -1304,6 +1350,16 @@ NOTES = {
              "SYSTEMS.\n2. TEST THE ELECTRODE SYSTEM AND REPORT THE RESISTANCE; A SUPPLEMENTAL ELECTRODE IS NOT REQUIRED FOR "
              "A CONCRETE-ENCASED ELECTRODE.\nRISER NOTES R1-R6: SEE DETAIL 1. MOUNTING HEIGHT NOTES: SEE DETAIL 2.",
 }
+NOTES["E-204"] = NOTES["pwr"] + E204_NOTES          # the power notes, then the dwelling-unit notes of E-204
+
+
+def note_kind(sheet):
+    """The NOTES entry of a sheet (b5_sheets.py picks it the same way): the sheet's own, else its kind's."""
+    if sheet in NOTES:
+        return sheet
+    return "ltg" if sheet.startswith("E-1") else "pwr" if sheet.startswith("E-2") else sheet
+
+
 if TRK_NOTE:
     NOTES["ltg"] += "\n" + TRK_NOTE
 NOTES["E-301"] += "\n" + fa_off_plan()
@@ -1375,7 +1431,7 @@ def vp_ext(key):
 def note_ext(sheet):
     """Estimated extent of the note block of a sheet: 3/32 in capitals average 0.074 in a character, lines 0.151 in
     apart."""
-    kind = "ltg" if sheet.startswith("E-1") else "pwr" if sheet.startswith("E-2") else sheet
+    kind = note_kind(sheet)
     if sheet not in NOTE_POS or not isinstance(NOTES.get(kind), str):
         return None
     x, y, w = NOTE_POS[sheet]
