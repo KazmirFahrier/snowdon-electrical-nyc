@@ -369,8 +369,10 @@ for i, d in enumerate(DEV["power"]):
 # devices.py keeps it out of). The CO detectors and their amber visual appliances (FA_WALL) are wall devices, placed
 # with the panels in (wall_pairs, below). The others are FA_OFF above that floor, or lower where what is over them,
 # or the room's design ceiling, is lower: among them the weatherproof heat detectors of the two roof landings open to
-# the outdoors (devices.py 'outdoors'), on the hoistway wall over the elevator door with nothing over them (wall=1).
-FA_OFF = {"SD": 9.0, "HD": 9.0, "SCO": 8.5, "DD": 1.0, "WF": 7.0, "TS": 6.5, "FACP": 2.0, "ANN": 5.0, "BELL": 10.0}
+# the outdoors (devices.py 'outdoors'), on the hoistway wall over the elevator door with nothing over them (wall=1),
+# and the monitor module of the kitchen hood's fire-extinguishing system on the wall over its release cabinet (MM).
+FA_OFF = {"SD": 9.0, "HD": 9.0, "SCO": 8.5, "DD": 1.0, "WF": 7.0, "TS": 6.5, "FACP": 2.0, "ANN": 5.0, "BELL": 10.0,
+          "MM": 6.5}
 FA_CEILING = ("SD", "HD", "SCO")
 FA_WALL = ("CO", "STA")
 for i, f in enumerate(FA):
@@ -394,11 +396,13 @@ for i, f in enumerate(FA):
         # held here, in device order, and put on its wall by wall_pairs once the panels are placed
         z = OH.floor_at(x, y, floor_ref(lvl, x, y))[0] + f["cl_in"] / 12.0 - depth / 2
     else:
-        z = OH.mount(x, y, 0.0, rect, floor_ref(lvl, x, y), FA_OFF[f["kind"]], depth, zone=False)["z"]
+        z = OH.mount(x, y, f.get("rot", 0.0), rect, floor_ref(lvl, x, y), FA_OFF[f["kind"]], depth, zone=False)["z"]
         if CEILING_Z.get(room) is not None:
             z = min(z, CEILING_Z[room] - depth)
-    el(f"fa:{i}", "fa", "SNW Fire Alarm Device", f["kind"], lvl, x, y, round(z - L.LEVEL_Z[lvl], 3), 0.0,
-       SNW_DeviceNote=f["note"][:120], **({"wall": 1} if f.get("outdoors") else {}))
+    # a device devices.py gives a facing (rot: the monitor module of the kitchen hood system, on the wall over the
+    # release cabinet) is on that wall, as the outdoor heat detectors are (wall=1)
+    el(f"fa:{i}", "fa", "SNW Fire Alarm Device", f["kind"], lvl, x, y, round(z - L.LEVEL_Z[lvl], 3), f.get("rot", 0.0),
+       SNW_DeviceNote=f["note"][:120], **({"wall": 1} if f.get("outdoors") or "rot" in f else {}))
 
 # ------------------------------------------------------------------------------------------------ lighting controls
 # The SNW Lighting Control body is 4 in tall above its insertion point (b2_families). Inserted 44 in above the floor,

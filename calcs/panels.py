@@ -393,6 +393,15 @@ for (panel, room, kind, lvl), idx in sorted(by.items()):
             if k:
                 # the poles come from design.py as they are, so the panel schedule, the E-601 note and CALC-01 agree
                 assert k[3] in (2, 3), f"{k[0]} is a 208 V load: 2 or 3 poles"
+                if k[0] in D.HOOD_LINE:
+                    # the cook line under the hood (E-202 note): a shunt-trip breaker, which the hood control panel
+                    # trips when the hood's fire-extinguishing system discharges, reset by hand (NYC FC 904.3.8.3, BC
+                    # 904.12.2); the load name says so, as the Revit panel schedule prints it
+                    ckt(panel, f"{k[0]} {k[1]}, shunt trip", k[2], k[3], k[4], "kitchen", [dict(src="dev", i=i)],
+                        prot="shunt trip", volts=208,
+                        note="shunt-trip breaker, 120 V coil from the HCP, tripped on hood fire-extinguishing system "
+                             "discharge (FC 904.3.8.3), manual reset; fed through its appliance contactor (MC 506.5.6)")
+                    continue
                 ckt(panel, f"{k[0]} {k[1]}", k[2], k[3], k[4], "kitchen", [dict(src="dev", i=i)], volts=208)
                 continue
             k = next(k for k in D.KITCHEN_OTHER if k[0] == tag)
@@ -505,6 +514,15 @@ for t in D.TENANT:
         n, desc = t["show_window_outlets"], "Show-window receptacles (210.62)"
         ckt(p, desc, 180 * n, 1, 20, "rec", joined(p, desc),
             note=f"{n} within 18 in of the top of the show window ({t['show_window_ft']:.2f} ft of storefront)")
+# the kitchen hood control panel (design.HOOD_CP; devices.py places it beside the hood): its own KP-101 circuit, after
+# the tenant circuits so the slots of the others stay (b4_circuits.py numbers the slots in this order), not
+# shunt-tripped, as it runs exhaust fan K10 through a discharge; continuous (the hood lights), counted with the sign
+# and controls circuits in CALC-01 (design.tenant_record misc)
+_hcp = f"{D.HOOD_CP[0]} {D.HOOD_CP[1]}"
+assert len(joined("KP-101", _hcp)) == 1, "one placed hood control panel in kitchen 102 (devices.py)"
+ckt("KP-101", _hcp, D.HOOD_CP[2], D.HOOD_CP[3], D.HOOD_CP[4], "other", joined("KP-101", _hcp),
+    note="hood lights and K10/K11 starters' controls, shunt output to the K1-K4 breakers; not shunt-tripped; "
+         "continuous")
 
 # ------------------------------------------------------------------------------------------------
 # House panels: remaining house loads
