@@ -573,8 +573,8 @@ for kind, w, h, txt in EQ:
         R(lg, X2 + 1.5 - w / 2, y - h / 2, X2 + 1.5 + w / 2, y + h / 2)
     T(lg, X2 + 4.5, y + 0.25, txt)
     r2 += 1
-T(lg, X2, -1.8 * (r2 + 1.5), "TAGS: FIXTURE TYPE MARK (E.G. A, D1), PANEL/CIRCUIT (E.G. LP-EM/3), PANEL NAME. AFF = ABOVE "
-  "FINISHED FLOOR.")
+T(lg, X2, -1.8 * (r2 + 1.5), "TAGS: FIXTURE TYPE MARK (E.G. A, D1), PANEL/CIRCUIT (E.G. LP-EM/3), PANEL NAME. "
+  "AFF = ABOVE FINISHED FLOOR.")
 
 # ---- one-line diagram: a schematic, labeled NOT TO SCALE; drawn at view scale 1 with coordinates in sheet inches / 12
 ol = dv("E-501.1 ONE-LINE DIAGRAM", 1, "ONE-LINE DIAGRAM", scale_name=NTS)
@@ -2122,8 +2122,8 @@ def ceilings_note():
         "OVER THEM (COORD-01). EVERY OTHER ROOM WITHOUT A CEILING IN THE MODEL IS OPEN TO THE STRUCTURE: " if dc else
         "EVERY ROOM WITHOUT A CEILING IN THE MODEL IS OPEN TO THE STRUCTURE: ") + (
         f"ITS LUMINAIRES ARE PENDANT, CHAIN-HUNG (TYPE{'S' if len(chain) > 1 else ''} {sheet_case(join(chain))}, TO "
-        "THE HEIGHT IN LTG-01), ON TRACK, OR SURFACE-MOUNTED ON THE DECK BETWEEN THE JOISTS, AND ITS OCCUPANCY SENSORS, PHOTOSENSORS AND SMOKE AND HEAT DETECTORS ARE ON THE DECK "
-        "OR SLAB BETWEEN THE BEAMS AND JOISTS.")
+        "THE HEIGHT IN LTG-01), ON TRACK, OR SURFACE-MOUNTED ON THE DECK BETWEEN THE JOISTS, AND ITS OCCUPANCY "
+        "SENSORS, PHOTOSENSORS AND SMOKE AND HEAT DETECTORS ARE ON THE DECK OR SLAB BETWEEN THE BEAMS AND JOISTS.")
     if pend:
         out += (f" IN THE TWO-STORY SPACES OF UNIT{'S' if len(pend) > 1 else ''} {sheet_case(join(pend))}, TYPE L "
                 f"HANGS AS A PENDANT {ft_in(L.UNIT_MH)} ABOVE THE FLOOR.")

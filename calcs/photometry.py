@@ -36,8 +36,8 @@ TYPES = {
     # chain-hung: the garage and the back-of-house rooms (P02 to P05, 107) are open to the structure, whose underside
     # steps from 10 to 16 ft over their floors (LTG-01 Mounting heights). D is the garage's, with the integral bi-level
     # sensor that its control needs (C405.2.9). D1 is the same luminaire without it, for the back-of-house rooms, whose
-    # lighting is on a manual switch (P05: the working spaces, NEC 110.26(D)), comes on by hand (P02, P03 and 107: a
-    # vacancy sensor, manual on) or has its own ceiling sensor (P04)
+    # lighting is on a manual switch (P05: the working spaces, NEC 110.26(D)), comes on by hand (P02 and P03: a vacancy
+    # sensor; 107: a manual-on occupancy sensor) or has its own ceiling occupancy sensor (P04)
     "D": dict(desc="LED vapor-tight linear 4 ft, garage, integral occupancy sensor (bi-level)", lm=5200, w=38,
               dist=("direct", 1.6, 0.7), mount="chain-hung", cct=4000, integral_sensor=True),
     "D1": dict(desc="LED vapor-tight linear 4 ft, back-of-house rooms, no integral sensor", lm=5200, w=38,
