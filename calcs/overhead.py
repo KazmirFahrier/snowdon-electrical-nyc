@@ -6,7 +6,10 @@ Sources (model feet, the electrical model's coordinates, as every other export):
                                  structural models: kind, type, level, level elevation, offset (top above the level),
                                  thickness, bounding box and the sketch outline loops (outer and openings; tested
                                  even-odd). Roofs have no loops: their bounding box is their outline, and its bottom
-                                 their underside (the lowest point of a sloped roof).
+                                 their underside (the lowest point of a sloped roof); a roof that a structural deck
+                                 carries (CARRIED of its box) gives way to the deck, whose outline has the openings.
+                                 A sloped floor slab (its box deeper than its thickness; the export has no slope) has
+                                 its top at its sketch height (level + offset) and its underside at its box bottom.
   data/export_Architectural.json "ceilings": bounding boxes only; a ceiling is over a point when its box is.
   data/export_Structural.json    "framing": beam and joist location lines at the top of steel, and type names. The
                                  depth comes from the type name: W and C shapes from the AISC tables of the sizes the
@@ -23,15 +26,24 @@ Sources (model feet, the electrical model's coordinates, as every other export):
                                  Offset) up through the floor slabs over the point that start less than STACK above
                                  the floor below them, so a raised part of a room (the storefront floor of retail 108,
                                  the terrazzo floor of lobby 106, the planting beds of a green roof, the seating steps
-                                 of the bandstand) counts; z_ref where no floor is modeled there.
+                                 of the bandstand) counts; z_ref where no floor is modeled there. floors_at() does the
+                                 same for the points of a calculation grid.
   head_at(x, y, z_floor, foot=None, zone=False)
                                  the lowest underside overhead: floors, roofs and structural decks whose outline
-                                 takes in the point (or any point of the plan footprint `foot`), ceilings whose box
-                                 does, and beams and joists whose plan band (line +- half the flange width) meets the
-                                 footprint; only what starts more than MIN_GAP above z_floor. zone=True takes a joist
-                                 as over the point anywhere within JOIST_ZONE of it (the bottom chords of a joist bay
-                                 set the height of a luminaire row under it, wherever a luminaire falls between two
-                                 joists). Returns (elevation or None, description).
+                                 takes in the point (or any point of the plan footprint `foot`), ceilings of the
+                                 floor's own story (level within STORY of the floor) whose box does, and beams and
+                                 joists whose plan band (line +- half the flange width) meets the footprint and that
+                                 carry a floor or deck there; only what starts more than MIN_GAP above z_floor, and
+                                 not a floor slab that starts less than STACK above it (a raised floor whose edge a
+                                 body reaches over). zone=True takes a joist as over the point anywhere within
+                                 JOIST_ZONE of it (the bottom chords of a joist bay set the height of a luminaire row
+                                 under it, wherever a luminaire falls between two joists). Returns (elevation or None,
+                                 description).
+  fit(...), mount(...)           an element's insertion: h above the floor under it where its body fits under what is
+                                 overhead, otherwise with the top of its body at that underside. at_head=True (ceiling
+                                 fire alarm devices) puts it at the underside wherever something is overhead;
+                                 at_head="ceiling" (surface and recessed luminaires, ceiling sensors) where that is a
+                                 ceiling of the model, and at h, capped, where the model has no ceiling.
 """
 import json
 import math
@@ -51,6 +63,11 @@ AISC = {"W8X10": (7.89, 3.94), "W12X26": (12.2, 6.49), "W14X30": (13.8, 6.73), "
         "W18X55": (18.1, 7.53), "W18X86": (18.4, 11.1), "W30X235": (31.3, 15.1), "W36X232": (37.1, 12.1),
         "C8X11.5": (8.0, 2.26)}
 JOIST_CHORD = 5.0       # in: top chord width of the K and LH joists (two angles), taken for the plan band
+CARRIED = 0.6           # share of a roof's box a structural deck must span to stand for the roof (its openings kept)
+# bodies of the electrical families, ft above their insertion point (revit/py/b2_families.py): SNW Luminaire Depth
+# (data/luminaires.json D), SNW Fire Alarm Device by shape (annotate.FA_SHAPE), SNW Lighting Control (4 in)
+FA_DEPTH = {"round": 0.15, "box_s": 0.4, "box_m": 0.8, "box_l": 3.0}
+CONTROL_DEPTH = 0.33
 
 
 def _load(name):
@@ -93,10 +110,12 @@ for _link, _items in (_F.get("links") or {}).items():
         top_bb, bot_bb = bb[1][2], bb[0][2]
         th = f.get("thickness")
         if f["kind"] == "floor" and f.get("offset") is not None and th:
+            # a sloped slab (drainage slopes, a ramp): the export has no slope, so its top is taken at its sketch
+            # height (level + offset, where the garage floor and the brick walk of the pocket park are drawn) and its
+            # underside at the bottom of its box
             top = f["level_elev"] + f["offset"]
-            sloped = (top_bb - bot_bb) > th + 0.05      # a ramp or sloped slab: its box, both ways
+            sloped = (top_bb - bot_bb) > th + 0.05
             bottom = bot_bb if sloped else top - th
-            top = top_bb if sloped else top
         else:                                           # roofs, and floors without a thickness: the box
             top, bottom = top_bb, bot_bb
         SLABS.append(dict(link=_link, id=f.get("id"), kind=f["kind"], type=f["type"], level=f["level"], top=top,
@@ -132,7 +151,6 @@ def _carried(r):
     return None
 
 
-CARRIED = 0.6
 for _r in [s for s in SLABS if not s["loops"]]:
     _d = _carried(_r)
     if _d is not None:
@@ -242,14 +260,17 @@ def _foot_dist(m, pts):
 
 
 # ------------------------------------------------------------------------------------------------ queries
-def foot(x, y, rot=0.0, rect=None):
+def foot(x, y, rot=0.0, rect=None, shrink=0.05):
     """Plan footprint of an element at (x, y) turned by rot: the corners of rect (x0, y0, x1, y1 in its own axes;
-    None for a point)."""
+    None for a point), drawn in by `shrink` ft on each side, so a body on the face of a wall does not reach over the
+    room on the other side."""
     if rect is None:
         return [(x, y)]
+    r = (rect[0] + shrink, rect[1] + shrink, rect[2] - shrink, rect[3] - shrink) \
+        if rect[2] - rect[0] > 2 * shrink and rect[3] - rect[1] > 2 * shrink else rect
     c, s = math.cos(rot), math.sin(rot)
-    return [(x + px * c - py * s, y + px * s + py * c) for px, py in ((rect[0], rect[1]), (rect[2], rect[1]),
-                                                                      (rect[2], rect[3]), (rect[0], rect[3]))]
+    return [(x + px * c - py * s, y + px * s + py * c) for px, py in ((r[0], r[1]), (r[2], r[1]),
+                                                                      (r[2], r[3]), (r[0], r[3]))]
 
 
 def _samples(x, y, pts):
@@ -292,6 +313,10 @@ def head_at(x, y, z_floor, pts=None, zone=False, min_gap=MIN_GAP):
     for s in SLABS:
         if s["bottom"] <= lo or (best[0] is not None and s["bottom"] >= best[0]):
             continue
+        # a floor slab that starts less than STACK above the floor is part of a floor (a raised floor, a step, a
+        # planting bed, as floor_at climbs it), not something overhead, where a body reaches over its edge
+        if s["kind"] == "floor" and s["bottom"] <= z_floor + STACK:
+            continue
         if s["box"][0] > bx[2] or s["box"][2] < bx[0] or s["box"][1] > bx[3] or s["box"][3] < bx[1]:
             continue
         if any(slab_over(s, px, py) for px, py in sm):
@@ -315,6 +340,78 @@ def head_at(x, y, z_floor, pts=None, zone=False, min_gap=MIN_GAP):
         if _foot_dist(m, pts if len(pts) > 1 else [(x, y)]) <= reach and carries(m, x, y):
             take(m["under"], f"{m['type']} (top of steel {m['z']:.2f})")
     return best
+
+
+def fit(x, y, z_floor, h, depth, pts=None, zone=True, at_head=False):
+    """Mounting of an element whose body rises `depth` ft above its insertion point, at (x, y) over the floor at
+    z_floor. The insertion goes h ft above the floor where the body fits under what is overhead (head_at over its
+    footprint pts); otherwise the top of the body goes at the head. at_head=True (a ceiling-mounted device) puts it
+    at the head wherever something is overhead; at_head="ceiling" (a surface or recessed luminaire, a ceiling sensor)
+    where that is a ceiling of the model, so it is on or in the ceiling the model has, and at h, the height of a
+    ceiling the model does not have, elsewhere. Returns dict(z insertion elevation, h above the floor, head, what is
+    overhead where it sets the height ("" where not), capped)."""
+    head, what = head_at(x, y, z_floor, pts, zone=zone)
+    z, capped = z_floor + h, False
+    on = at_head is True or (at_head == "ceiling" and what.startswith("ceiling "))
+    if head is not None and (on or z + depth > head + 1e-6):
+        z, capped = head - depth, True
+    return dict(z=z, h=z - z_floor, head=head, what=what if capped else "", capped=capped)
+
+
+def mount(x, y, rot, rect, z_ref, h, depth, zone=True, at_head=False, floor_min=None):
+    """An element inserted at (x, y), turned by rot, its plan body `rect` in its own axes (None for a point) rising
+    `depth` ft above the insertion: the floor under the middle of its body (floor_at from z_ref, at least floor_min)
+    and its insertion h ft above that floor, or with its top at what is overhead (fit; at_head as there). Returns
+    dict(floor, z, h, head, what, capped)."""
+    pts = foot(x, y, rot, rect)
+    cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+    fz, _ = floor_at(cx, cy, z_ref)
+    if floor_min is not None:
+        fz = max(fz, floor_min)
+    return dict(floor=fz, **fit(cx, cy, fz, h, depth, pts, zone=zone, at_head=at_head))
+
+
+def _pip_np(X, Y, lp):
+    """Even-odd point-in-polygon test for numpy arrays of points."""
+    import numpy as np
+    c = np.zeros(X.shape, dtype=bool)
+    n = len(lp)
+    for i in range(n):
+        (x0, y0), (x1, y1) = lp[i], lp[(i + 1) % n]
+        if y0 == y1:
+            continue
+        c ^= ((y0 > Y) != (y1 > Y)) & (X < x0 + (Y - y0) * (x1 - x0) / (y1 - y0))
+    return c
+
+
+def floors_at(X, Y, z_ref):
+    """floor_at() for numpy arrays of points (a calculation grid): the floor tops only."""
+    import numpy as np
+    X, Y = np.asarray(X, dtype=float), np.asarray(Y, dtype=float)
+    Z, found = np.full(X.shape, float(z_ref)), np.zeros(X.shape, dtype=bool)
+    over = {}
+    floors = [s for s in SLABS if s["kind"] == "floor" and s["top"] >= z_ref - FLOOR_DOWN]
+    while True:
+        best = np.full(X.shape, -np.inf)
+        for k, s in enumerate(floors):
+            ok = np.where(found, s["top"] > Z + 1e-6, s["top"] >= Z - FLOOR_DOWN) & (s["bottom"] <= Z + STACK)
+            if not ok.any():
+                continue
+            if k not in over:
+                b = s["box"]
+                m = (X >= b[0]) & (X <= b[2]) & (Y >= b[1]) & (Y <= b[3])
+                if s["loops"] and m.any():
+                    inside = np.zeros(X.shape, dtype=bool)
+                    for lp in s["loops"]:
+                        inside ^= _pip_np(X, Y, lp)
+                    m &= inside
+                over[k] = m
+            ok &= over[k]
+            best = np.where(ok & (s["top"] > best), s["top"], best)
+        step = best > -np.inf
+        if not step.any():
+            return Z
+        Z, found = np.where(step, best, Z), found | step
 
 
 if __name__ == "__main__":

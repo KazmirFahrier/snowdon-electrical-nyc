@@ -37,9 +37,9 @@ it is taken as a floor of its own, not part of the first floor: exception 2 is n
 reading). Channels (C405.2.4.1): primary separate from secondary (item 2) and each cardinal facade separate (item
 8), except that up to 100 W of a zone may go with the zone of another orientation (item 8 exceptions 1 and 2). One
 ceiling photosensor per channel, in the zone it serves, clear of the luminaires, the occupancy sensors and the
-walls, nearest the middle of the channel's luminaires, at the luminaire mounting height as the occupancy sensors;
-where the floor of another room covers the spot lower than that (the north part of lobby 106 under the L2 corridor),
-on the ceiling under that floor's structure, PS_STRUCT below the floor.
+walls, nearest the middle of the channel's luminaires, mounted as the occupancy sensors are: on a ceiling of the model
+over it; where the model has none, at the luminaires' design height above the floor under it, or on what is over it
+where that is lower (ps_mount, overhead.py: the north part of lobby 106 is under the ceiling below the L2 corridor).
 """
 import json
 import math
@@ -66,7 +66,6 @@ FIRST_FLOOR = ("L1 - Block 35", "L1 - Block 37", "L1 - Block 43")
 # front part, where the storefront glazing is, has its floor at the storefront door sills (-1'-4", the top of the
 # threshold panels; its walls and storefronts start at -1'-8")
 FLOOR = {"108": -1.33}
-PS_STRUCT = 2.0             # ft: a photosensor under the floor of another room sits this far below that floor
 OCCUPANCY = {"101": "A-2", "102": "A-2", "200": "A-2", "105": "M", "108": "M", "109": "M", "301": "B", "401": "B",
              "501": "B", "106": "R-2"}
 EXEMPT_GROUPS = ("A-2", "M")
@@ -585,21 +584,16 @@ def room_base(r, level_elev):
 
 
 def ps_mount(num, room, rooms, level_elev, x, y, mount):
-    """Mounting height of a ceiling photosensor at x, y, ft above its space's level, and the room whose floor sets it
-    (None): the luminaire mounting height, or PS_STRUCT below the floor of another room that covers the spot lower
-    than that (the photosensor sits on the ceiling under that floor's structure)."""
-    lvl = level_elev[room["level"]]
-    z_lo = room_base(room, level_elev)
-    over = []
-    for n, r in rooms.items():
-        fo = room_base(r, level_elev) if n != num and r.get("loops") else None
-        if fo is not None and z_lo + 1.0 < fo < lvl + mount + PS_STRUCT and \
-                inside(np.array([x]), np.array([y]), loops_of(r))[0]:
-            over.append((fo, n))
-    if not over:
-        return round(mount, 2), None
-    fo, n = min(over)
-    return round(fo - PS_STRUCT - lvl, 2), n
+    """Mounting height of a ceiling photosensor at x, y, ft above its space's level, and what over it sets that
+    height (None where nothing does): on a ceiling of the model over it; elsewhere the luminaires' design height
+    `mount` above the floor under it, or on what is over it where that is lower (overhead.py: the floor, roof or deck
+    above, a beam, the bottom chords of a joist bay), as the luminaires and the occupancy sensors are mounted
+    (LTG-01)."""
+    import overhead
+    from annotate import CONTROL           # plan body of the photosensor, as b2_families.py draws it
+    m = overhead.mount(x, y, 0.0, CONTROL["Photosensor"], room_base(room, level_elev), mount, overhead.CONTROL_DEPTH,
+                       at_head="ceiling")
+    return round(m["z"] - level_elev[room["level"]], 2), (m["what"] or None)
 
 
 def analyse_room(s, room, rooms, units, level_elev, outdoor, lum, watts, sofs, os_pts):
