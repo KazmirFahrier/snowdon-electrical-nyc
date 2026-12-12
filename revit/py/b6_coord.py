@@ -171,8 +171,23 @@ for e in P["elements"]:
                       level=e["level"]))
 
 # every other panelboard, inverter and switch in the building: the same dedicated space, up to the structural
-# ceiling (the next full floor above, less 1 ft of slab; the split street levels and the M1 mezzanine are skipped)
+# ceiling (the next full floor above, less 1 ft of slab; the split street levels and the M1 mezzanine are skipped),
+# or for a panel on a wall of a room to the underside of the structure over it where that is lower (place.py
+# dedicated_top, ft over the panel's floor: the M1 mezzanine over KP-101 included)
 FULL = ["Parking", "L1 - Block 43", "L2", "L3", "L4", "L5", "R2"]
+
+
+def dedicated_top(e):
+    """place.py dedicated_top of a panel (ft over its floor), None where place.json gives none; a value that does not
+    read is logged in RESULT and left out (the structural ceiling holds)."""
+    v = e["params"].get("dedicated_top")
+    if v is None:
+        return None
+    try:
+        return float(v)
+    except Exception as ex:
+        RESULT.setdefault("dedicated_top_failed", {})[e["params"].get("panel_name") or e["key"]] = str(ex)[:160]
+        return None
 
 
 def struct_ceiling(level):
@@ -197,8 +212,10 @@ for e in P["elements"]:
     loop = CurveLoop()
     for a, b in zip(c, c[1:] + c[:1]):
         loop.Append(Line.CreateBound(XYZ(a[0], a[1], lz + 0.05), XYZ(b[0], b[1], lz + 0.05)))
-    ds = GeometryCreationUtilities.CreateExtrusionGeometry(List[CurveLoop]([loop]), XYZ.BasisZ,
-                                                           min(ht + 6.0, struct_ceiling(e["level"]) - off - 0.05))
+    top, dt = min(ht + 6.0, struct_ceiling(e["level"]) - off - 0.05), dedicated_top(e)
+    if dt is not None and dt > 0.5:
+        top = min(top, dt - 0.1)
+    ds = GeometryCreationUtilities.CreateExtrusionGeometry(List[CurveLoop]([loop]), XYZ.BasisZ, top)
     found = []
     for lk, cats in FOREIGN.items():
         if lk in LINKS:

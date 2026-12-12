@@ -1785,10 +1785,15 @@ CRIT = (f"DESIGN CRITERIA\n"
         f"7. ALL-ELECTRIC BUILDING (LOCAL LAW 154 OF 2021): HEAT PUMPS, HEAT-PUMP WATER HEATERS, ELECTRIC COOKING.")
 CODES = ("CODE NOTES\n"
          "1. 2025 NEW YORK CITY ELECTRICAL CODE (2020 NEC WITH NYC AMENDMENTS); 2025 NYC ENERGY CONSERVATION CODE; "
-         "2022 NYC BUILDING CODE 406.4.10 (AS AMENDED BY LL55/2024), 907, 1008, 2702, 3002; NFPA 72 AS REFERENCED.\n"
+         "2022 NYC BUILDING CODE 406.4.10 (AS AMENDED BY LL55/2024), 714, 907, 1008, 2702, 3002; NFPA 72 AS "
+         "REFERENCED.\n"
          "2. ALL WORK SUBJECT TO DOB ELECTRICAL PERMIT AND INSPECTION; CON EDISON SERVICE APPLICATION (EO-2080 REQUIREMENTS "
          "FOR METERING, CT CABINET AND SERVICE TERMINATION).\n"
-         "3. WORKING SPACE AND DEDICATED SPACE PER 110.26 AT ALL PANELS; SEE E-401 FOR THE MAIN ELECTRICAL ROOM.\n"
+         "3. WORKING SPACE AND DEDICATED SPACE PER 110.26 AT ALL PANELS; SEE E-401 FOR THE MAIN ELECTRICAL ROOM. "
+         "3-PHASE PANELBOARDS ARE SURFACE-MOUNTED. UNIT PANELS RECESSED IN FIRE-RESISTANCE-RATED WALLS (2 HR "
+         "MAXIMUM): EACH CABINET PROTECTED WITH LISTED PUTTY PADS OR OTHER LISTED MATERIALS AND METHODS (NYC BC "
+         "714.3.2 EXCEPTION 6), NO TWO BACK TO BACK (24 IN APART ALONG THE WALL); RACEWAYS THROUGH RATED WALLS AND "
+         "FLOORS FIRESTOPPED WITH LISTED SYSTEMS (714.3.1.2, 714.4.1.2).\n"
          "4. AFCI (210.12) AND GFCI (210.8) PROTECTION IN DWELLING UNITS PER THE NYC EC; TAMPER-RESISTANT RECEPTACLES (406.12).\n"
          "5. COPPER CONDUCTORS, THHN/THWN-2, 75 C TERMINATION RATING. NO ALUMINUM. MC CABLE PERMITTED ONLY WHERE THE NYC "
          "EC ALLOWS IT; EMT/RMC RACEWAYS ELSEWHERE.\n"
@@ -2069,7 +2074,43 @@ def kitchen_note():
             "THE BLOCK 35 PLAN SHOWS THE KITCHEN OUTLETS AND CONNECTIONS WITHOUT CIRCUIT TAGS.")
 
 
-NOTES["E-202"] = NOTES["pwr"] + "\n" + kitchen_note()     # the power notes, then the enlarged kitchen plan's note
+def wall_behind(e):
+    """(the types of the walls of the linked plan behind a placed wall panel e, 0.15 ft behind the middle of its back;
+    their fire-resistance ratings, hours, read off the type names)."""
+    import walls as WL
+    x, y = e["x"] + math.sin(e["rot"]) * 0.15, e["y"] - math.cos(e["rot"]) * 0.15
+    types = {w.get("type") or "" for w in WL._G.get("walls", []) if w.get("bbox") and
+             WL.shown(e["level"], w["bbox"][0][2], w["bbox"][1][2])
+             for c, b in WL._wall_rects(w) if b[0] <= x <= b[2] and b[1] <= y <= b[3] and WL.in_poly(x, y, c)}
+    return sorted(types), sorted({int(m.group(1)) for t in types for m in [re.search(r"\((\d+)-hr\)", t)] if m})
+
+
+# E-001 code note 3: the recessed unit panels (1-phase, b3_place.py FLUSH) in rated walls are covered by NYC BC 714.3.2
+# exception 6, which is for walls of 2 hr or less
+_OVER_2HR = [e["params"]["panel_name"] for e in PLACE["elements"]
+             if e["family"] == "SNW Panelboard 1PH" and any(h > 2 for h in wall_behind(e)[1])]
+assert not _OVER_2HR, f"E-001 code note 3: unit panels recessed in walls rated over 2 hr: {_OVER_2HR}"
+
+
+def kp101_note(n):
+    """The E-202 note on KP-101: it hangs on the partition between Cafe 101 and Cafe Kitchen 102 (design.panel_spot),
+    a fire-resistance-rated wall of the linked model. A 3-phase panelboard is surface-mounted (b3_place.py), so its
+    cabinet does not open the wall (a recessed one would need the protection of NYC BC 714.3.2), and the raceways
+    that pass through the wall are firestopped (714.3.1.2). The note reads the rating off the type of the wall behind
+    the placed panel, and fails where that wall is not rated."""
+    e = next(e for e in PLACE["elements"] if e["key"] == "panel:KP-101")
+    assert e["family"] == "SNW Panelboard 3PH", "the E-202 KP-101 note is written for a surface-mounted panelboard"
+    types, hr = wall_behind(e)
+    assert len(hr) == 1, f"the E-202 KP-101 note is written for a panel on a rated wall, not on {types}"
+    return (f"{n}. KP-101 HANGS ON THE {hr[0]}-HR PARTITION BETWEEN CAFE 101 AND CAFE KITCHEN 102: SURFACE-MOUNTED, "
+            "NOT RECESSED. FIRESTOP EVERY RACEWAY THROUGH THE PARTITION WITH A LISTED THROUGH-PENETRATION FIRESTOP "
+            f"SYSTEM, F RATING NOT LESS THAN {hr[0]} HR (NYC BC 714.3.1.2).")
+
+
+# the power notes, then the enlarged kitchen plan's note and the KP-101 note
+_KITCHEN_NOTE = kitchen_note()
+NOTES["E-202"] = (NOTES["pwr"] + "\n" + _KITCHEN_NOTE + "\n" +
+                  kp101_note(1 + int(re.match(r"(\d+)\. ", _KITCHEN_NOTE).group(1))))
 
 
 def check_kitchen_note(out):

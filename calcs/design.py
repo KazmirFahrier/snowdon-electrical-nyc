@@ -249,9 +249,14 @@ def room_anchor(num, toward):
 #     panel or to the structural ceiling, whichever is lower, and no structure lower than the top of the panel. Ducts
 #     and pipes are not in the exports: b6_coord.py checks the same space against them in Revit (coord.json zones) and
 #     slides a panel clear (panel_fixes, nudges.py);
-#   a solid wall behind the panel: no storefront or other curtain wall, window or door;
+#   a solid wall behind the panel, standing from the floor to the top of the panel or higher (not a knee wall or a
+#     counter front): no storefront or other curtain wall, window or door;
+#   the wall it hangs on free: no lighting control where place.py puts the room's control (control_spots: by a door
+#     of the room), which would sit in the face of the panel;
 #   240.24(A): the top of the panel, above its highest breaker handle, no higher than 6 ft 7 in; (E) not in a
 #     bathroom; (F) not over the steps of a stair (no stair under the panel or in its working space).
+# The same check holds for every panel on a wall of a room: the unit panels below (UNIT_PANEL_XY) and the house panels
+# (EVP_XY), and place.py checks every placed panelboard again at its final spot (coordination moves included).
 PANEL_BODY = {"panelboard": (1.67, 0.5, 1.5), "unit_panel": (1.25, 0.33, 3.0)}   # W, D, bottom ft (b2_families EQUIP)
 PANEL_TOP = 6.5                       # ft over the floor: top of SNW Panelboard 3PH and 1PH (b2_families.py: z0 + H)
 TOP_HANDLE = 6.0 + 7.0 / 12           # 240.24(A)
@@ -263,6 +268,10 @@ SPOT_PULL = 0.25                      # ft: a spot it finds goes to place.py thi
 NOTCH = 0.6                           # ft: a working space point outside the outline but this close to it is in a jog
                                       # of the outline (a pilaster or column wrap), which the wall check sees
 CASEWORK_CLEAR = 0.25                 # ft kept between the panel or its working space and casework read off the plans
+CONTROL_ALONG = 2.5                   # place.py: a room's lighting control goes 2.5 ft along the wall from its door
+CONTROL_CLEAR = 0.65                  # ft kept between a control spot and a panel body: half the widest wall control as
+                                      # drawn (an LV station, 0.8 ft, annotate.CONTROL) and 0.25 ft
+CONTROL_RECT = (-0.4, 0.0, 0.4, 1.2)  # the plan symbols of all the wall controls together (annotate.CONTROL)
 assert PANEL_TOP <= TOP_HANDLE, "240.24(A): panel top over 6 ft 7 in"
 # Fixed casework of the linked architectural model, which the export leaves out (read off the plans; x0, y0, x1, y1).
 # 102: the kitchen counters (devices.py: receptacles 44 in up over them). 101: the L-shaped service counter, the
@@ -272,6 +281,9 @@ CASEWORK = {"102": [(-99.07, 39.3, -71.0, 41.7), (-90.1, 25.45, -83.0, 28.0), (-
                     (-80.22, 22.17, -77.23, 24.81), (-76.98, 21.19, -70.99, 24.81)]}
 BATHROOM = ("Toilet", "Bath", "Restroom", "Washroom", "Shower")
 _SPOT = {}
+_CTRL = {}
+_NP = os.path.join(ROOT, "data", "nudges.json")
+NUDGES = json.load(open(_NP)) if os.path.exists(_NP) else {}       # coordination moves (calcs/nudges.py)
 
 
 def stair_boxes(level):
@@ -332,6 +344,62 @@ def wall_spot(num, x, y):
     return px, py, (ux, uy), (nx, ny)
 
 
+def placed_spot(name, num, xy):
+    """wall_spot of panel `name` handed xy in room num, moved by a coordination move of data/nudges.json made from
+    there (b6_coord.py panel_fixes), as place.py applies it: the move is applied where the point 0.5 ft in front of
+    the moved panel stays in the room."""
+    import numpy as np
+    import lighting as L
+    px, py, u, n = wall_spot(num, *xy)
+    m = NUDGES.get(f"panel:{name}")
+    if m and abs(m["orig"][0] - px) < 0.3 and abs(m["orig"][1] - py) < 0.3 and \
+            L.inside(np.array([px + m["d"][0] + n[0] * 0.5]), np.array([py + m["d"][1] + n[1] * 0.5]),
+                     L.loops_xy(num))[0]:
+        px, py = px + m["d"][0], py + m["d"][1]
+    return px, py, u, n
+
+
+def control_spots(num):
+    """The points where place.py puts the lighting control of room num, where it has one (the spaces of the lighting
+    study but the garage, and the units it lights): CONTROL_ALONG ft along the wall from the room's first door, and
+    the same point on the other side of the door where the first is in a wall (control_spot may take that one)."""
+    if num not in _CTRL:
+        import lighting as L
+        import walls as WL
+        out = []
+        if num in {s["number"] for s in LT["spaces"] if s["number"] != "P01"} | {u["number"] for u in LT["units"]}:
+            for d in ARCH["doors"]:
+                xy = L.door_xy(d) if L.door_mark(d).startswith(num) else None
+                if xy is None:
+                    continue
+                try:
+                    px, py, u, n = wall_spot(num, xy[0], xy[1])
+                except Exception:
+                    continue
+                cx, cy = px + u[0] * CONTROL_ALONG, py + u[1] * CONTROL_ALONG
+                out = [(cx, cy)]
+                if WL.in_wall(ROOMS[num]["level"], cx, cy, math.atan2(-n[0], n[1]), CONTROL_RECT):
+                    out.append((2 * px - cx, 2 * py - cy))
+                break
+        _CTRL[num] = out
+    return _CTRL[num]
+
+
+def panel_head(num, px, py, u, n, kind="panelboard"):
+    """The floor under a panel of `kind` set at (px, py) on the outline of room num (u along the outline, n into the
+    room) and the structure over it: (floor z, z of the underside of the lowest structure over the body of the panel
+    or None, what that is), z absolute. The structure is that of every level, the M1 mezzanine included (place.py
+    hands the height of the dedicated space it leaves to b6_coord.py)."""
+    import lighting as L
+    import overhead as OH
+    w, dep, _ = PANEL_BODY[kind]
+    body = [(px + u[0] * a + n[0] * d, py + u[1] * a + n[1] * d) for a, d in ((-w / 2, 0.05), (w / 2, 0.05),
+                                                                              (w / 2, dep), (-w / 2, dep))]
+    cx, cy = px + n[0] * dep / 2, py + n[1] * dep / 2
+    fz = OH.floor_at(cx, cy, L.floor_ref(ROOMS[num]["level"], cx, cy))[0]
+    return (fz, *OH.head_at(cx, cy, fz, pts=body, ceilings=False))
+
+
 def panel_fails(num, px, py, u, n, kind="panelboard"):
     """Why a panel of `kind` set at (px, py) on the outline of room num fails 110.26 / 240.24 (see above); [] where it
     passes. u runs along the outline, n into the room. The working space is the width of the panel or 30 in, whichever
@@ -356,8 +424,7 @@ def panel_fails(num, px, py, u, n, kind="panelboard"):
     def meets(b, c, tol=0.0):
         return b[0] < c[2] - tol and c[0] < b[2] - tol and b[1] < c[3] - tol and c[1] < b[3] - tol
 
-    cx, cy = px + n[0] * dep / 2, py + n[1] * dep / 2
-    fz = OH.floor_at(cx, cy, L.floor_ref(level, cx, cy))[0]
+    fz, head, what = panel_head(num, px, py, u, n, kind)
 
     def work_fails(o):
         work = rect(o - ww / 2, o + ww / 2, dep, dep + WORK_DEPTH)
@@ -395,10 +462,13 @@ def panel_fails(num, px, py, u, n, kind="panelboard"):
         why.append("in a bathroom")
     if any(meets(b, bb) and WL.polys_hit(c, body, 0.01) for _, _, _, c, b in S["walls"]):
         why.append("wall in the panel's place")
-    # the wall behind: a wall band 0.15 ft behind the middle and both ends of the back; no glass up to 1 ft behind
+    # the wall behind: a wall band 0.15 ft behind the middle and both ends of the back, of a wall that stands from the
+    # bottom of the panel or lower to its top or higher (a knee wall or a counter front does not hold a panel); no
+    # glass up to 1 ft behind
     for a in (-w / 2 + 0.1, 0.0, w / 2 - 0.1):
         x, y = px + u[0] * a - n[0] * 0.15, py + u[1] * a - n[1] * 0.15
-        if not any(b[0] <= x <= b[2] and b[1] <= y <= b[3] and WL.in_poly(x, y, c) for _, _, _, c, b in S["walls"]):
+        if not any(za <= fz + z0 + 0.05 and zb >= fz + PANEL_TOP - 0.05 and b[0] <= x <= b[2] and
+                   b[1] <= y <= b[3] and WL.in_poly(x, y, c) for _, za, zb, c, b in S["walls"]):
             why.append("no wall behind")
             break
     if any(k == "Curtain" and meets(b, kb) and WL.polys_hit(c, back, 0.01) and za < fz + PANEL_TOP and
@@ -407,11 +477,13 @@ def panel_fails(num, px, py, u, n, kind="panelboard"):
         why.append("storefront, curtain wall or window behind")
     if any(meets(d, bb, 0.1) or meets(d, kb, 0.1) for d in S["doors"]):
         why.append("door at the panel")
+    if any(meets((x - CONTROL_CLEAR, y - CONTROL_CLEAR, x + CONTROL_CLEAR, y + CONTROL_CLEAR), bb)
+           for x, y in control_spots(num)):
+        why.append("lighting control at the panel")
     if any(meets(s, bb) for s in S["stairs"]):
         why.append("stair at the panel")
     if any(meets(c, bb, -CASEWORK_CLEAR) for c in S["casework"]):
         why.append("casework at the panel")
-    head, what = OH.head_at(cx, cy, fz, pts=body, ceilings=False)
     if head is not None and head < fz + PANEL_TOP:
         why.append(f"{what} lower than the top of the panel")
     top = min(fz + PANEL_TOP + DEDICATED_OVER, head if head is not None else 1e9)
@@ -420,11 +492,12 @@ def panel_fails(num, px, py, u, n, kind="panelboard"):
     return why
 
 
-def panel_spot(num, toward, kind="panelboard"):
+def panel_spot(num, toward, kind="panelboard", name=None):
     """(x, y) for place.py to set a panel of `kind` in room num at: the anchor nearest `toward` (room_anchor) where the
-    panel passes there (panel_fails), else the nearest spot along the outline of the room that passes, SPOT_PULL in."""
+    panel passes there (panel_fails; with the coordination move of panel `name` made from there, placed_spot), else
+    the nearest spot along the outline of the room that passes, SPOT_PULL in."""
     a = room_anchor(num, toward)
-    if not panel_fails(num, *wall_spot(num, *a), kind):
+    if not panel_fails(num, *placed_spot(name, num, a), kind):
         return a
     import lighting as L
     w = PANEL_BODY[kind][0]
@@ -449,7 +522,8 @@ def panel_spot(num, toward, kind="panelboard"):
 def tenant_panel_xy(rooms, use):
     """The spot of a tenant panel (panel_spot): nearest the unit feeder riser, the restaurant's nearest its kitchen
     (rooms[1]), back of house."""
-    return panel_spot(rooms[0], ROOMS[rooms[1]]["pt"][:2] if use == "restaurant" else RISER_XY)
+    name = next(t[0] for t in TENANTS if t[1] == rooms)
+    return panel_spot(rooms[0], ROOMS[rooms[1]]["pt"][:2] if use == "restaurant" else RISER_XY, name=name)
 
 
 def corridor_centroid(level):
@@ -474,12 +548,26 @@ def route_len(xy_from, z_from, xy_to, z_to, via_riser=True):
 # two-story studios 204 and 406; the corridor wall of corner units 309 and 410, east of the reach-in closet beside
 # the bathroom (its opening is at x 53.45; no panel in or at a clothes closet, 240.24(D)) and short of the entry
 # vestibule (x 56.45); and the entry-foyer wall south of the entry door in 507.
-UNIT_PANEL_XY = {"204": (-18.76, 14.5), "406": (-18.76, 14.5), "309": (55.0, 10.26), "410": (55.0, 10.26),
-                 "507": (52.38, 2.0)}
+# Every unit panel is checked as the tenant panels are (panel_fails, at the spot place.py sets it, a coordination move
+# of nudges.json included: U-405 passes only 1 ft west of its anchor, where COORD-01 moved it). The whole-unit rooms
+# hide the bathrooms and closets from that check, so a unit whose spot fails gets a hand point here, read off the
+# plans, rather than one the outline search (panel_spot) finds. The stacked studios 203, 304, 404 and 504: at the
+# anchor beside the entry door the 30 in working space did not fit between the door swing and the party wall
+# (2.0 ft clear, 1.4 ft at doors 203A and 504B, whose frames the panel body also met). Their panels go on the party
+# wall, facing west, north of the door swing and 0.33 ft short of the column wrap at y 18.21, not in the bathroom,
+# closets or kitchen on the far side of the unit. U-204 and U-406 are on the other face of that wall (2-hr), so they
+# go 0.5 ft south, still clear of the swing of door 204A / 406B: the two recessed panels are 2 ft apart along the wall
+# (place.py BACK_TO_BACK).
+UNIT_PANEL_XY = {"204": (-18.76, 14.0), "406": (-18.76, 14.0), "309": (55.0, 10.26), "410": (55.0, 10.26),
+                 "507": (52.38, 2.0), "203": (-20.99, 17.25), "304": (-20.99, 17.25), "404": (-20.99, 17.25),
+                 "504": (-20.99, 17.25)}
 for u in UNITS:
     c = corridor_centroid(u["level"] if u["level"] != "L1 - Block 37" else "L2")
     u["panel_xy"] = UNIT_PANEL_XY.get(u["number"]) or room_anchor(u["number"], c)
     u["panel_level"] = u["level"]
+    _why = panel_fails(u["number"], *placed_spot(u["panel"], u["number"], u["panel_xy"]), "unit_panel")
+    assert not _why, (f"unit panel {u['panel']} at {u['panel_xy']}: {', '.join(_why)} (110.26, 240.24); give it a "
+                      f"spot in UNIT_PANEL_XY (panel_spot suggests one) off the bathroom and closets")
 
 
 # ----------------------------------------------------------------------------------------------
@@ -886,7 +974,15 @@ def ll_line_currents(n_ab, n_bc, n_ca, i_each):
 
 EVP_LINE_A = max(ll_line_currents(*EV_PAIRS, EVSE_VA / V))
 EVP_LOAD_A = 1.25 * EVP_LINE_A           # 625.42 continuous, on the heaviest line (215.3, 408.30)
-EVP_XY = (40.0, -22.0)
+# EVP on the east wall of the garage P01, facing west (place.py PANEL_ROOM), north of door P01: at y -22.0 it stood
+# in that door's opening, its working space in the door swing. Here the modeled 20 in body is 2.2 ft clear of the
+# door leaf and swing (y -21.06), and a 44 in wide 600 A panelboard would still be 1.2 ft clear, its working space
+# (44 in wide, 110.26(A)(2)) clear of the swing; place.py checks it (panel_fails). The feeder length is the same.
+# devices.py ranks the garage spaces for the EVSE and the EV-capable stubs from EV_RANK_XY, the former spot at the
+# door: from the panel they are the same four and twelve spaces (devices.py checks), and this keeps their order,
+# with it the device keys, the EVP circuits and the coordination moves of nudges.json.
+EVP_XY = (40.0, -18.0)
+EV_RANK_XY = (40.0, -22.0)
 # LP-H: the house loads circuited on it, plus 25 % of its largest motor-compressor, MR-1 (430.24, 440.33)
 house_lp = (sum(r["demand_va"] for r in HOUSE_ROWS if r["tag"] in ("HL", "XL", "ELA", "HR", "TEL", "BS", "MR"))
             + 0.25 * MR_VA_EACH)

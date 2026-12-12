@@ -570,9 +570,19 @@ def off_walls(num, x, y, need):
     return x, y
 
 
-# garage: EVSE at the four spaces nearest the EV panel, EV-capable stubs at twelve more
-spaces = sorted(ARCH["parking"], key=lambda p: math.hypot(p["loc"]["pt"][0] - D.EVP_XY[0],
-                                                          p["loc"]["pt"][1] - D.EVP_XY[1]))
+# garage: EVSE at the four spaces nearest the EV panel, EV-capable stubs at twelve more, in the order of their distance
+# from the former panel spot at door P01 (design.EV_RANK_XY), which keeps the device keys and circuits of the set
+
+
+def ev_rank(xy):
+    return sorted(ARCH["parking"], key=lambda p: math.hypot(p["loc"]["pt"][0] - xy[0], p["loc"]["pt"][1] - xy[1]))
+
+
+spaces = ev_rank(D.EV_RANK_XY)
+_near = ev_rank(D.EVP_XY)
+for _k in (D.N_EVSE, D.N_EVSE + D.N_EV_CAPABLE):
+    assert {id(p) for p in spaces[:_k]} == {id(p) for p in _near[:_k]}, \
+        f"the {_k} garage spaces nearest EVP differ from those ranked from design.EV_RANK_XY"
 EV = []
 for i, sp in enumerate(spaces):
     (x0, y0, _), (x1, y1, _) = sp["bbox"]
