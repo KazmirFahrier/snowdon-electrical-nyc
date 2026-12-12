@@ -814,6 +814,26 @@ for p in P.PANELS.values():
                                    load_class=CLASS[c["kind"]])
         CIRCUITS.append(dict(panel=p["name"], n=ci, desc=c["desc"], va=c["va"], poles=c["poles"], a=c["a"],
                              volts=c["volts"], kind=c["kind"], prot=c["prot"], note=c["note"], keys=keys))
+# A circuit of luminaires carried above their load: the display track at the ratings of its current limiters (panels.py,
+# NEC 220.43(B) exception). Revit adds up the connector loads of a circuit's elements, and a luminaire's is its type's
+# input watts / 0.9 (b2_families.py), so a schedule load connection holds the rest and the model circuit carries its
+# CALC-01 load (QA-01 panel check). It takes the next places in the row in front of the panel (load_spot), after the
+# panel's other schedule loads, which keep theirs.
+LUM_VA = {"Type " + t: lum["w"] / P.PF_LED for t, lum in L.LUM.items()}
+BY_KEY = {e["key"]: e for e in ELEMS}
+for c in CIRCUITS:
+    es = [BY_KEY[k] for k in c["keys"]]
+    if c["kind"] == "spare" or not es or any(e["family"] != "SNW Luminaire" for e in es):
+        continue
+    rest = c["va"] - sum(LUM_VA[e["type"]] for e in es)
+    if rest < 0.5:
+        continue
+    k = f"load:{c['panel']}:{c['n']}"
+    lvl, x, y, off = load_spot(c["panel"], sum(1 for e in ELEMS if e["key"].startswith(f"load:{c['panel']}:")), c)
+    el(k, "load", "SNW Load Connection", "Allowance", lvl, x, y, off, 0.0,
+       SNW_DeviceNote=f"{c['desc']}: load above its luminaires"[:120], Comments="SCHEDULE LOAD",
+       load_va=round(rest, 1), volts=c["volts"], poles=c["poles"], load_class=CLASS[c["kind"]])
+    c["keys"].append(k)
 # LP-EM branch circuits are on 15 A Class J fuses (700.32): no branch may be rated above them
 assert all(c["a"] <= P.EM_A for c in CIRCUITS if c["panel"] == "LP-EM" and c["kind"] != "feeder"), "LP-EM rating"
 

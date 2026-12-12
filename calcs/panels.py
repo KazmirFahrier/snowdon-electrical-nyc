@@ -249,14 +249,34 @@ for s in LT["stairs"]:
                [loads[j] for j in g],
                [dict(src="stair", stair=s["number"], level=s["points"][j]["level"], i=s["points"][j]["i"]) for j in g],
                "egress lighting, bi-level sensors")
+# Retail display track (lighting.json accent): each run is fed through its own permanent current limiter, so a track
+# circuit carries the ratings of the limiters on it (NEC 220.43(B) exception), not the heads behind them. The runs go on
+# circuits of MAX_LTG_VA or less by limiter rating (one circuit for each store here), each with the heads of its runs
+# (a run's heads follow each other in the store's points). design.py adds the same ratings to the store's feeder and
+# lighting.py takes them as TRK of NYCECC Equation 4-9 (LTG-01).
 for a in LT["accent"]:
-    room = a["number"]
-    lim = " + ".join(f"{r['limiter_w']:.0f}" for r in a.get("runs", []))
-    ckt(f"RP-{room}", f"Display track lighting {room} (separate control, C405.2.5)", a["count"] * luminaire_va("E"),
-        1, 20, "ltg", [dict(src="trk", room=room, i=i) for i in range(len(a.get("points", [])))],
-        note=f"{a['count']} heads x {TYPES['E']['w']} W on {len(a.get('runs', []))} track run"
-             f"{'s' if len(a.get('runs', [])) > 1 else ''}, "
-             f"{a.get('track_ft', 0):.0f} ft; current limiters {lim} W (C405.3.1 TRK; 220.43(B) exception)")
+    room, runs = a["number"], a.get("runs", [])
+    first = [sum(r["heads"] for r in runs[:k]) for k in range(len(runs))]
+    assert sum(r["heads"] for r in runs) == len(a.get("points", [])), f"track {room}: heads and runs differ"
+    grps = []
+    for k, r in enumerate(runs):
+        assert r["limiter_w"] >= r["heads"] * luminaire_va(a["type"]) - 1e-6, f"track {room}: limiter below its heads"
+        if grps and sum(runs[j]["limiter_w"] for j in grps[-1]) + r["limiter_w"] <= MAX_LTG_VA:
+            grps[-1].append(k)
+        else:
+            grps.append([k])
+    for g, ks in enumerate(grps):
+        lim = [runs[k]["limiter_w"] for k in ks]
+        heads = [i for k in ks for i in range(first[k], first[k] + runs[k]["heads"])]
+        assert sum(lim) <= MAX_LTG_VA, f"track {room}: a run's limiter above {MAX_LTG_VA:.0f} VA"
+        rating = (f"ratings {' + '.join(f'{w:.0f}' for w in lim)} = {sum(lim):.0f} VA" if len(lim) > 1 else
+                  f"rating {lim[0]:.0f} VA")
+        ckt(f"RP-{room}", f"Display track lighting {room}" + (f" ({g + 1})" if len(grps) > 1 else "")
+            + " (separate control, C405.2.5)", sum(lim), 1, 20, "ltg",
+            [dict(src="trk", room=room, i=i) for i in heads],
+            note=f"at the current-limiter {rating} (220.43(B) exception; TRK, C405.3.1): {len(heads)} heads x "
+                 f"{TYPES[a['type']]['w']} W ({len(heads) * luminaire_va(a['type']):.0f} VA) on {len(ks)} track "
+                 f"run{'s' if len(ks) > 1 else ''}, {sum(runs[k]['length_ft'] for k in ks):.0f} ft")
 for u in LT["units"]:
     num = u["number"]
     pts = list(range(len(u["points"])))
@@ -444,17 +464,24 @@ for u in D.UNITS:
         assert all(d["ckt"] in names for d in dev if d["circuit"] == p and d.get("ckt")), f"{p}: device on no circuit"
 
 # ------------------------------------------------------------------------------------------------
-# Tenant panels: HVAC, sign, controls, and receptacles of the tenants drawn by reference
+# Tenant panels: HVAC, sign, controls, show windows, and receptacles of the tenants drawn by reference
 # ------------------------------------------------------------------------------------------------
+def joined(panel, desc):
+    """The modeled devices that name this circuit of the panel (devices.json ckt)."""
+    return [dict(src="dev", i=i) for i, d in enumerate(dev) if d["circuit"] == panel and d.get("ckt") == desc]
+
+
 for t in D.TENANT:
     p = t["panel"]
     va = t["hvac_va"]
     fla = va / (208 * math.sqrt(3))
     mocp = nec.std_ocpd_at_least(fla * 1.25 * 1.4)
     ckt(p, f"VRF heat pump {t['tons']:.1f} ton (roof)", va, 3, mocp, "hvac", note=f"MCA {fla * 1.25:.1f} A (assumed)")
-    if t["use"] in ("retail", "restaurant"):
-        ckt(p, "Sign outlet (600.5(A))", 1200, 1, 20, "other")
-    ckt(p, "Lighting controls, EMS, fire/smoke dampers", 300, 1, 20, "other")
+    # every tenant space, the offices too (design.py SIGN_VA): the outlets at its entrances on a 20 A circuit that
+    # supplies no other load (600.5(A))
+    ckt(p, "Sign outlet (600.5(A))", D.SIGN_VA, 1, 20, "other", joined(p, "Sign outlet (600.5(A))"),
+        note="outlet at each entrance; continuous (600.5(C))")
+    ckt(p, "Lighting controls, EMS, fire/smoke dampers", D.CONTROLS_VA, 1, 20, "other")
     have = sum(1 for c in PANELS[p]["circuits"] if c["kind"] == "rec")
     if have == 0:
         # receptacles of the floors drawn by reference (offices 301 and 501 are laid out as office 401, E-203).
@@ -472,6 +499,12 @@ for t in D.TENANT:
         assert 2 * sum(min(MAX_REC, n - k * MAX_REC) for k in range(nc)) >= n or t["use"] != "office", p
         if t["use"] == "office":
             ckt(p, "Copier / break room appliances", 1500, 1, 20, "rec")
+    if t["show_window_outlets"]:
+        # 210.62: the show-window receptacle outlets of a store (design.py), at 180 VA each on this circuit
+        # (220.14(G)(1)); the feeder takes the show window at 200 VA per foot (220.43(A))
+        n, desc = t["show_window_outlets"], "Show-window receptacles (210.62)"
+        ckt(p, desc, 180 * n, 1, 20, "rec", joined(p, desc),
+            note=f"{n} within 18 in of the top of the show window ({t['show_window_ft']:.2f} ft of storefront)")
 
 # ------------------------------------------------------------------------------------------------
 # House panels: remaining house loads

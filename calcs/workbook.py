@@ -201,21 +201,31 @@ for i, ln in enumerate(_basis):
 tn = sheet("Tenants", "Commercial tenants: NEC Part III (one Con Edison meter each; NYCECC C405.6.2: a meter or "
                       "sub-meter for each covered tenant space, terms per Admin Code 28-311.2; a dedicated meter "
                       "meets 28-311.3)",
-           ["Panel", "Use", "Area ft2", "Ltg VA/ft2 (T220.12)", "Lighting VA", "Receptacles (180 VA)",
+           ["Panel", "Use", "Area ft2 (220.11)", "Ltg VA/ft2 (T220.12)", "Lighting VA",
+            "Track VA at the current-limiter ratings (220.43(B) exc.)", "Show window ft along the base (220.43(A))",
+            f"Show-window VA ({D.SHOW_WINDOW_VA_FT:.0f} VA/ft)", "Receptacles (180 VA)",
             "Receptacle VA (office: max with 1 VA/ft2, 220.14(K))", "Receptacle demand (T220.44)", "HVAC tons",
             "HVAC VA (1.75 kVA/ton)", "Kitchen demand VA (220.56)",
-            "Other motors + 25 % of largest motor-compressor VA (430.24, 440.33)", "Sign/misc VA",
-            "Demand VA", "Amps 3-ph 208 V", "OCPD A (selected)", "Check"],
-           [8, 10, 9, 9, 10, 10, 14, 12, 8, 11, 12, 11, 9, 11, 9, 9, 8])
+            "Other motors + 25 % of largest motor-compressor VA (430.24, 440.33)",
+            "Sign (220.14(F)) and controls VA", "Demand VA (track, show window, sign and controls x 1.25)",
+            "Amps 3-ph 208 V", "OCPD A (selected)", "Check"],
+           [8, 10, 9, 10, 10, 12, 12, 10, 12, 14, 12, 8, 11, 12, 14, 11, 13, 9, 10, 8])
+tn.row_dimensions[4].height = 100        # every header in full (up to seven lines)
 r = 5
+TEN_ROW = {}
 for t in D.TENANT:
-    rec = f"=MAX(F{r}*180,C{r}*1)" if t["use"] == "office" else f"=F{r}*180"
-    put(tn, r, [t["panel"], t["use"], t["area"], nec.UNIT_LOAD[t["use"]], f"=C{r}*D{r}", t["receptacles"], rec,
-                f"=MIN(G{r},10000)+0.5*MAX(0,G{r}-10000)", t["tons"], f"=I{r}*1750", t["kitchen_demand_va"],
-                t["other_va"], t["misc_va"], f"=E{r}+H{r}+J{r}+K{r}+L{r}+M{r}", f"=N{r}/(SQRT(3)*208)",
-                t["feeder_ocpd"], f'=IF(P{r}>=O{r},"OK","CHECK")'], inputs=(3, 4, 6, 9, 11, 12, 13, 16))
+    TEN_ROW[t["panel"]] = r
+    rec = f"=MAX(I{r}*180,C{r}*1)" if t["use"] == "office" else f"=I{r}*180"
+    put(tn, r, [t["panel"], t["use"], t["area"], nec.UNIT_LOAD[t["use"]], f"=C{r}*D{r}", t["track_va"],
+                t["show_window_ft"], f"=G{r}*{D.SHOW_WINDOW_VA_FT:g}",
+                t["receptacles"], rec, f"=MIN(J{r},10000)+0.5*MAX(0,J{r}-10000)", t["tons"], f"=L{r}*1750",
+                t["kitchen_demand_va"], t["other_va"], t["misc_va"],
+                f"=ROUND(E{r}+1.25*(F{r}+H{r}+P{r})+K{r}+M{r}+N{r}+O{r},0)",
+                f"=Q{r}/(SQRT(3)*208)", t["feeder_ocpd"], f'=IF(S{r}>=R{r},"OK","CHECK")'],
+        inputs=(3, 4, 6, 7, 9, 12, 14, 15, 16, 19))
     r += 1
-put(tn, r, ["Total", "", f"=SUM(C5:C{r - 1})", "", "", "", "", "", "", "", "", "", "", f"=SUM(N5:N{r - 1})"])
+put(tn, r, ["Total", "", f"=SUM(C5:C{r - 1})", "", "", f"=SUM(F5:F{r - 1})", f"=SUM(G5:G{r - 1})",
+            f"=SUM(H5:H{r - 1})", "", "", "", "", "", "", "", "", f"=SUM(Q5:Q{r - 1})"])
 TEN_TOTAL_ROW = r
 k0 = r + 3
 tn.cell(row=k0, column=1, value="Restaurant kitchen (KP-101), 220.56").font = BOLD
@@ -227,6 +237,42 @@ put(tn, ke + 1, ["", "Connected kW", f"=SUM(C{k0 + 2}:C{ke})"])
 put(tn, ke + 2, ["", "Demand factor (T220.56, 7 units)", nec.t220_56(len(D.KITCHEN))])
 put(tn, ke + 3, ["", "Two largest kW", f"=LARGE(C{k0 + 2}:C{ke},1)+LARGE(C{k0 + 2}:C{ke},2)"])
 put(tn, ke + 4, ["", "Kitchen demand kW = max(connected x factor, two largest)", f"=MAX(C{ke + 1}*C{ke + 2},C{ke + 3})"])
+# the floor area, show window, sign and track basis beside the kitchen list, in columns H to T: one row per line, no
+# wider than those columns (as the Units notes), a name and its value joined by a no-break space
+_pk = "; ".join(f"{t['panel']} " + ", ".join(f"{'/'.join(p_['doors'])} {p_['ft2']:,.0f}" for p_ in t["pockets"])
+                for t in D.TENANT if t["pockets"])
+_sw = [t for t in D.TENANT if t["show_window_ft"]]
+_tb = [ln for t in [
+    "Column C: each floor of the tenant space from its outside dimensions (NEC 220.11), as the dwelling units: its "
+    "rooms and the rooms behind its own doors that have no room element in the model (its toilet rooms, closet "
+    "101A and the room behind kitchen door 102A; door and ft2 inside the walls: " + _pk + "), to the outside "
+    "face of exterior walls and the far face of demising walls (the feeder carries the whole space; a wall between two "
+    "rooms of one tenant counts once), a storefront (a curtain wall, no thickness in the model) at its glass line, the "
+    "KP-101 mezzanine 200 as a floor of its own. The recessed store entries and the 109 entry alcove (open to the "
+    "street through 109OPN) are outside it. Table 220.12 and the 220.14(K) 1 VA/ft2 apply to it.",
+    "Column L and the receptacle count: the conditioned area inside the walls (the room areas of the model), ft2: " +
+    ", ".join(f"{t['panel']} {t['area_cond']:,.0f}" for t in D.TENANT) + ".",
+    "Column F: the display track of each store (220.43(B)) at the ratings of the permanent current limiters on its "
+    "runs (220.43(B) exception), the same ratings as the TRK of NYCECC Equation 4-9 on the Lighting sheet: " +
+    "; ".join(f"{a['number']} " + " + ".join(f"{r_['limiter_w']:.0f}" for r_ in a.get("runs", [])) +
+              " W" for a in LT["accent"]) +
+    ". Display lighting is a continuous load: 125 % in column Q (215.2(A)(1)(a)).",
+    "Columns G and H: the storefronts of the stores are show windows (Article 100: windows used or designed to be "
+    f"used for the display of goods). 220.43(A): {D.SHOW_WINDOW_VA_FT:.0f} VA per linear foot of show window "
+    "along its base, the glazed storefront of each store without its doors and the open bay of its recessed entry (no "
+    "glazing stands above them), ft: " + ", ".join(f"{t['panel']} {t['show_window_ft']:.2f}" for t in _sw) +
+    ". 210.62: " + ", ".join(f"{t['panel']} {t['show_window_outlets']}" for t in _sw) + " receptacle outlets "
+    "within 18 in of the top of the show window, on one circuit in each store. The cafe glazing faces its own covered "
+    "dining 103: a dining-room window wall, not for the display of goods, so no show window. Show-window lighting is "
+    "continuous: 125 % in column Q (Annex D Example D3).",
+    f"Column P: the sign circuit of each tenant, {D.SIGN_VA:,.0f} VA (220.14(F); 600.5(A): an outlet at each "
+    "entrance, the offices too, whose entrances open off the floor corridors that visitors use, not service "
+    f"corridors), and the {D.CONTROLS_VA:.0f} VA lighting controls, EMS and fire/smoke damper circuit. Both are "
+    "continuous (600.5(C) for the sign; the controls are always on): 125 % in column Q."]
+    for ln in textwrap.wrap(t, 100)]
+tn.cell(row=k0, column=8, value="Floor area, show window, sign and display track basis:").font = BOLD
+for i, ln in enumerate(_tb):
+    tn.cell(row=k0 + 1 + i, column=8, value=ln)
 
 # ------------------------------------------------------------------------------------------------
 # House
@@ -250,7 +296,7 @@ rows = [
     ("Number of units", len(D.UNITS), ""),
     ("Demand factor Table 220.84", D.F_220_84, "21 units"),
     ("Dwelling demand VA", "=B5*B7", ""),
-    ("Tenant demand VA", f"=Tenants!N{TEN_TOTAL_ROW}", "separately metered tenants"),
+    ("Tenant demand VA", f"=Tenants!Q{TEN_TOTAL_ROW}", "separately metered tenants"),
     ("House demand VA", f"=House!D{HOUSE_TOTAL_ROW}",
      "incl. EV at 125 % (220.14(A) rating via 220.40; 7,200 VA design allowance per space), 25 % of the largest "
      "motor, and the fire-alarm tap ahead of the main"),
@@ -587,14 +633,23 @@ put(lg, A0, ["Room", "Retail accent track (C405.3.2.2.1 item 1)", "Luminaire", "
 for col in range(1, 13):
     lg.cell(row=A0, column=col).font = BOLD
 ra = A0 + 1
+ACC_ROW = {}
 for a in LT["accent"]:
     put(lg, ra, [a["number"], "display, sales area", a["type"], a["count"], TYPES[a["type"]]["w"],
                  a.get("trk_w", a["watts"]), a.get("track_ft", 0), f"=D{ra}*E{ra}", "", f"={TRK_W_LF:g}*G{ra}",
                  a.get("limiter_w") or 0,
                  f'=IF(OR(F{ra}>=MAX(H{ra},J{ra})-0.5,AND(K{ra}>0,ABS(F{ra}-K{ra})<0.5)),"OK","CHECK")'],
         inputs=(4, 5, 6, 7, 11))
+    ACC_ROW[a["number"]] = ra
     ra += 1
 AT = ra                 # accent total
+# a store's display track on the Tenants sheet (column F) is its limiter cell here: one set of current-limiter ratings
+# for the feeder (NEC 220.43(B) exception) and for TRK (Eq 4-9)
+for t in D.TENANT:
+    refs = [f"Lighting!K{ACC_ROW[n]}" for n in t["rooms"] if n in ACC_ROW]
+    if refs:
+        tc = tn.cell(row=TEN_ROW[t["panel"]], column=6, value="=" + "+".join(refs))
+        tc.fill = PatternFill(fill_type=None)
 stores = [a["number"] for a in LT["accent"]]
 put(lg, AT, ["Retail accent total", "", "", f"=SUM(D{A0 + 1}:D{AT - 1})", "", f"=SUM(F{A0 + 1}:F{AT - 1})",
              f"=SUM(G{A0 + 1}:G{AT - 1})", f"=SUM(H{A0 + 1}:H{AT - 1})"])
