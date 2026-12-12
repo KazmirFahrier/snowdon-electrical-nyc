@@ -609,7 +609,9 @@ class View:
             b = (own_inside[0] - hw, own_inside[1] - hh, own_inside[0] + hw, own_inside[1] + hh)
             if self.in_view(b) and not self.blocked(b, own=own_inside[2]):
                 return own_inside[0], own_inside[1], lines, [], True
-        home = self.home(sym, level)
+        # its room: one of its own level, else one of the view's other levels (E-304.2: the roof deck rooms of Green
+        # Roof Hardscape, 1.08 ft above R2, round the heat detectors at the roof elevator landings)
+        home = self.home(sym, level) or (self.home(sym) if level is not None else None)
         best = spare = None
         cands = self.candidates(sym, hw, hh, normal, rings)
         for cost, g, x, y in cands:

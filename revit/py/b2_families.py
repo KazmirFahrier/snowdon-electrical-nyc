@@ -375,7 +375,8 @@ if want("SNW Luminaire"):
 
 # ------------------------------------------------------------------------------------------------ SNW Fire Alarm Device
 FA_TYPES = [("SD", "Smoke detector, photoelectric, addressable", "round"),
-            ("HD", "Heat detector, fixed temperature 135 F, addressable", "round"),
+            ("HD", "Heat detector, fixed temperature, addressable: 135 F in machine rooms, 194 F weatherproof at open "
+                   "landings", "round"),
             ("DD", "Duct smoke detector with remote test station", "box_s"),
             ("WF", "Sprinkler waterflow switch (monitor module)", "box_s"),
             ("TS", "Sprinkler valve tamper switch (monitor module)", "box_s"),

@@ -298,10 +298,17 @@ FA_PLANS = [("E-301", "L4", FA_FLOOR, "LEVEL 4"),
            [("E-303", "L2", FA_FLOOR, "LEVEL 2"), ("E-303", "L3", FA_FLOOR, "LEVEL 3"),
             ("E-303", "M1", crop(-100.5, 18.5, -89.0, 34.5), "CAFE STAIR LANDING (M1)"),
             ("E-304", "L5", FA_FLOOR, "LEVEL 5"), ("E-304", "R2", FA_FLOOR[:3] + [45.0], "ROOF (R2)")]
+# A fire alarm plan also shows ("also") a level 1.5 ft or less above its own that has no plan of its own: the roof
+# deck level Green Roof Hardscape, 1.08 ft above R2, where the roof rooms are. The roof plan then tags green roof
+# R100, onto which the two roof elevator landings open (E-301 note 3), and annotate.py keeps the labels of their heat
+# detectors on the roof side of the hoistway walls, by the R100 outline.
+_plan_levels = {v["level"] for v in VIEWS} | {p[1] for p in FA_PLANS}
 for _i, (_sh, _lvl, _cr, _title) in enumerate(FA_PLANS):
     _n = sum(1 for p in FA_PLANS[:_i + 1] if p[0] == _sh)
+    _also = [lv for lv, el in D.LEVEL_ELEV.items()
+             if 0.0 < el - D.LEVEL_ELEV[_lvl] <= 1.5 and lv not in _plan_levels]
     VIEWS.append(dict(name=f"{_sh}.{_n} FIRE ALARM - {_title}", title=f"FIRE ALARM PLAN - {_title}", level=_lvl,
-                      crop=list(_cr), scale=96, kind="fa", sheet=_sh))
+                      crop=list(_cr), scale=96, kind="fa", sheet=_sh, **({"also": _also} if _also else {})))
 # the sheet of each level's fire alarm plan (riser rows, FA notes)
 FA_SHEET = {}
 for _v in VIEWS:
@@ -1021,6 +1028,32 @@ def fa_plans_note():
               "OF EACH LEVEL'S PLAN.")
 
 
+def fa_open_landings(levels=None):
+    """The recall heat detectors of the elevator landings open to the outdoors (devices.json 'outdoors': the outdoor
+    room they open onto), on the given levels or all: the devices, their levels in level order, and the outdoor rooms
+    ('GREEN ROOF R100')."""
+    hd = [f for f in FA if f.get("outdoors") and (levels is None or f["level"] in levels)]
+    lv = sorted({f["level"] for f in hd}, key=lambda v: LEVEL_ORDER.index(v) if v in LEVEL_ORDER else 99)
+    return hd, lv, join(sheet_case(f"{D.ROOMS[n]['name']} {n}") for n in sorted({f["outdoors"] for f in hd}))
+
+
+def fa_recall_text():
+    """E-301 note 3, the elevator recall part: a detector at every landing, a lobby smoke detector or, where the landing
+    is open to the outdoors, a weatherproof heat detector (devices.json)."""
+    hd, levels, rooms = fa_open_landings()
+    n_all = sum(1 for f in FA if f.get("outdoors") or "elevator lobby" in f["note"])
+    s = (f"EACH OF THE {n_all} ELEVATOR LANDINGS HAS A RECALL DETECTOR ON ITS OWN LEVEL (ASME A17.1 2.27.3.2): A SMOKE "
+         "DETECTOR IN THE ELEVATOR LOBBY")
+    if not hd:
+        return s + "."
+    many = len(hd) > 1
+    return (s + f" OF {n_all - len(hd)} LANDINGS, AND A WEATHERPROOF HEAT DETECTOR (HD) AT THE "
+            f"{f'{len(hd)} ' * many}{fa_levels_text(levels)} LANDING{'S' * many}. {'THESE OPEN' if many else 'IT OPENS'} "
+            f"ONTO {rooms}, OUTDOORS, WHERE SMOKE DETECTORS ARE NOT SUITABLE (NFPA 72 17.7.1.8). EACH HEAT DETECTOR IS "
+            "ON THE HOISTWAY WALL ABOVE THE DOOR, FIXED TEMPERATURE 194 F, SO SUN ON ITS HOUSING DOES NOT TRIP IT (ASME "
+            "A17.1 2.27.3.2.1; NFPA 72 21.3.9, 17.6.2.1).")
+
+
 def fa_lofts(levels):
     """[(lower level, loft level, [unit, ...])]: the two-story units whose loft-story alarm is on one of levels
     (devices.json; the unit's other alarm gives its lower level)."""
@@ -1056,9 +1089,17 @@ def fa_sheet_note(sheet):
         add("WF AND TS: WATERFLOW AND VALVE TAMPER SWITCHES AT THE SPRINKLER FLOOR CONTROL VALVE ON THE FLOOR LANDING "
             "OF STAIR S3 (E-301 NOTE 4)." + (" BELL: EXTERIOR WATERFLOW ALARM AT THE FIRE DEPARTMENT CONNECTION."
                                              if "BELL" in kinds else ""))
-    if "HD" in kinds:
+    # heat detectors: the machine-room ones beside their smoke detectors, and the recall detectors of the landings
+    # open to the outdoors (devices.json 'outdoors'), each said where it is
+    hd = [f for f in FA if f["kind"] == "HD" and f["level"] in levels]
+    if any("machine room" in f["note"] for f in hd):
         add("HD: HEAT DETECTOR IN EACH ELEVATOR MACHINE ROOM, BESIDE ITS SMOKE DETECTOR; THE MACHINE ROOMS ARE "
             "SPRINKLERED.")
+    if any(f.get("outdoors") for f in hd):
+        _, lv, rooms = fa_open_landings(levels)
+        add(f"HD AT THE {fa_levels_text(lv)} ELEVATOR DOORS: A WEATHERPROOF HEAT DETECTOR, 194 F, ON THE HOISTWAY WALL "
+            f"ABOVE EACH DOOR, THE RECALL DETECTOR OF ITS LANDING, WHICH OPENS ONTO {rooms}, OUTDOORS, WHERE SMOKE "
+            "DETECTORS ARE NOT SUITABLE (E-301 NOTE 3).")
     if "SCO" in kinds:
         add("SCO: SMOKE/CO ALARMS IN THE DWELLING UNITS, ON THE UNIT CIRCUITS, NOT ON THE FACP (E-301 NOTE 6)."
             + "".join(f" {'UNITS' if len(u) > 1 else 'UNIT'} {join(u).upper()} ({fa_levels_text([lo])}) "
@@ -1330,9 +1371,8 @@ NOTES = {
              "THREE OR MORE STORIES ABOVE THE LOWEST LEVEL OF EXIT DISCHARGE). NYC BC 907.2.9 REQUIRES A FIRE ALARM SYSTEM "
              "WITHOUT OCCUPANT NOTIFICATION APPLIANCES IN R-2, TRANSMITTING TO AN APPROVED CENTRAL STATION.\n"
              "2. MANUAL FIRE ALARM BOXES: NOT PROVIDED; 907.2 EXCEPTION 2 (R-2) UNLESS THE FIRE DEPARTMENT REQUIRES THEM.\n"
-             "3. SMOKE DETECTORS IN EVERY ELECTRICAL, MECHANICAL AND TELEPHONE ROOM, ELEVATOR MACHINE ROOMS AND ELEVATOR "
-             "LOBBIES AT ALL 14 LANDINGS, EACH ON ITS OWN LEVEL (RECALL PER ASME A17.1 2.27.3.2); DUCT DETECTOR PER NYC "
-             "MC 606.\n"
+             "3. SMOKE DETECTORS IN EVERY ELECTRICAL, MECHANICAL AND TELEPHONE ROOM, THE ELEVATOR MACHINE ROOMS AND THE "
+             "ELEVATOR LOBBIES; DUCT DETECTOR PER NYC MC 606. " + fa_recall_text() + "\n"
              "4. SPRINKLER WATERFLOW AND VALVE TAMPER SUPERVISED BY THE FACP (903.4); EXTERIOR WATERFLOW BELL AT THE FDC.\n"
              "5. GROUP B, M AND A-2 PORTIONS ARE BELOW THEIR 907.2 THRESHOLDS (OCCUPANT LOAD, FIRE AREA), SO NO "
              "SEPARATE SYSTEMS ARE TRIGGERED.\n6. DWELLING UNITS: 120 V PHOTOELECTRIC COMBINATION SMOKE/CO ALARMS LISTED "

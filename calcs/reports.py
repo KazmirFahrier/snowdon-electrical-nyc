@@ -262,6 +262,17 @@ def bod():
       f"120 % of the {pv['panel_bus']} A HDP bus ({1.2 * pv['panel_bus']:,.0f} A, 705.12(B)(3)(2)). Con Edison "
       "interconnection under its SIR process; rapid shutdown per 690.12.\n")
     w("## 10. Fire alarm (design intent)\n")
+    # elevator recall detectors (devices.json): a lobby smoke detector, or a heat detector where the landing is open to
+    # the outdoors (E-301 note 3)
+    land = [f for f in DEV["fire_alarm"] if f.get("outdoors") or "elevator lobby" in f["note"]]
+    hd_out = [f for f in land if f.get("outdoors")]
+    recall = (f"Each of the {len(land)} elevator landings has a recall detector on its own level: a smoke detector in "
+              "the elevator lobby" + (
+                  f" at {len(land) - len(hd_out)}, and at the {len(hd_out)} landings that open onto "
+                  + SS.join(sorted({f"{D.ROOMS[f['outdoors']]['name'].lower()} {f['outdoors']}" for f in hd_out}))
+                  + ", outdoors, where smoke detectors are not suitable (NFPA 72 17.7.1.8), a weatherproof 194 F heat "
+                  "detector on the hoistway wall above the door (ASME A17.1 2.27.3.2.1; NFPA 72 21.3.9, 17.6.2.1)"
+                  if hd_out else "") + ".")
     ft = SS.SCO_FT
     near = (f" Every alarm on a unit's cooktop story is within 20 ft of the cooktop ({min(ft):.0f} to {max(ft):.0f} "
             "ft), so the UL 217 8th edition listing is required (907.2.11.6)." if SS.SCO_OK else "")
@@ -269,7 +280,7 @@ def bod():
       "system without notification appliances reporting to a central station, smoke detectors in electrical, "
       "mechanical and telephone rooms, elevator machine rooms and elevator lobbies, plus waterflow and tamper "
       "supervision. No manual boxes in R-2 public areas (907.2 exception 2). The B, M and A-2 portions stay below their "
-      "907.2 triggers. Elevator-lobby detectors are at all 14 landings, each on its own level. Units have 120 V "
+      f"907.2 triggers. {recall} Units have 120 V "
       "photoelectric combination smoke/CO alarms listed to UL 217 (8th edition or later) and UL 2034 (BC 907.2.11.6, "
       "915.5.3), with battery backup, interconnected within each unit (907.2.11, 915) on unit circuits, one on each "
       f"story of the two-story units ({', '.join(sorted(D.LOFTS))}; 907.2.11.1 item 3), not less than 6 ft from "
@@ -446,6 +457,8 @@ def qa():
     vd_br = ["roof heat-pump"] * bool(roof) + ["LP-EM"] * bool(em_vd)
     lp = SS.ltg_power()
     em = SS.em_coverage()
+    land = [f for f in DEV["fire_alarm"] if f.get("outdoors") or "elevator lobby" in f["note"]]
+    n_hd = sum(1 for f in land if f.get("outdoors"))
     items = [
         ("Every sheet carries the title block, sheet number, date and the note \"Portfolio study - not for "
          "construction\".", True),
@@ -469,8 +482,9 @@ def qa():
         (f"Egress lighting on the emergency source with 1 fc average / 0.1 fc minimum / 40:1, checked point by point "
          f"in LTG-01 for {SS.join(em['checked'])}; stairs and exterior landings at the "
          f"{len(em['doors'])} exterior exit doors on LP-EM.", em["ok"]),
-        ("Fire alarm devices per BC 907.2.9 in every required room, elevator-lobby detectors at all 14 landings; "
-         "smoke/CO alarms on every story of every unit; CO detectors per BC 915.1.2 over the garage.", True),
+        (f"Fire alarm devices per BC 907.2.9 in every required room, elevator recall detectors at all {len(land)} "
+         f"landings" + (f" ({n_hd} weatherproof heat detectors where the landing is open to the outdoors)" if n_hd else "")
+         + "; smoke/CO alarms on every story of every unit; CO detectors per BC 915.1.2 over the garage.", True),
         ("EV: 4 stations and 12 EV-capable spaces with circuits on EVP.", True),
         ("Interference check run against the linked HVAC, plumbing and structural models; open items carried in the "
          "COORD-01 issue log.", True),

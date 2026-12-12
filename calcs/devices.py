@@ -19,7 +19,9 @@ Fire alarm basis (2022 NYC Building Code, read December 2026):
   * Sprinkler waterflow and valve supervisory switches report to the FACP (903.4); one exterior
     waterflow alarm device at the Fire Department connection (903.4.2).
   * Elevator recall (ASME A17.1 2.27.3.2) from the lobby and machine-room detectors; heat detectors in
-    the hydraulic elevator machine rooms only where sprinklered (shunt trip not used for hydraulic).
+    the hydraulic elevator machine rooms only where sprinklered (shunt trip not used for hydraulic). A landing
+    open to the outdoors (the roof landings on the green roof) gets a weatherproof heat detector instead of a
+    lobby smoke detector (A17.1 2.27.3.2.1 as modified by BC Appendix K; NFPA 72 21.3.9).
 Run: python3 calcs/devices.py -> data/devices.json
 """
 import json
@@ -64,7 +66,61 @@ for num, note in (("P05", "electrical/meter room"), ("P02", "elevator 1 machine 
     fa("SD", ROOMS[num]["level"] if num != "107" else "L1 - Block 37", x, y, f"smoke detector, {note} (907.2.9 item 1/3)")
     if num in ("P02", "P03"):
         fa("HD", "Parking", x + 2.5, y, "heat detector, machine room (sprinklered), ASME A17.1 2.8.3")
-# elevator lobbies: in front of every elevator door (14 landings), 5 ft out, on the landing's own level
+# wall lines and widths of the linked architectural model: the hoistway wall at a landing (door_face)
+GLAZ = json.load(open(os.path.join(ROOT, "data", "export_glazing.json")))
+
+
+def landing_room(x, y, z):
+    """The room at a landing point: its outline takes in (x, y) and its space takes in the landing floor at z (its
+    level within 1.5 ft of z, or z + 1 ft inside its height); the room whose level is nearest z. None where no room
+    is drawn there."""
+    import numpy as np
+    import lighting as L
+    best = None
+    for n, r in ROOMS.items():
+        z0 = D.LEVEL_ELEV.get(r["level"], -1e9)
+        if not (abs(z0 - z) <= 1.5 or z0 < z + 1.0 < z0 + (r.get("height") or 0.0)):
+            continue
+        if L.inside(np.array([x]), np.array([y]), L.loops_xy(n))[0] and \
+                (best is None or abs(z0 - z) < abs(D.LEVEL_ELEV[ROOMS[best]["level"]] - z)):
+            best = n
+    return best
+
+
+def outdoors(num):
+    """A room open to the weather: its occupancy in the architectural model is Outdoor Public or Outdoor Private."""
+    return bool(num) and str((ROOMS[num]["params"].get("Occupancy") or [None, ""])[1]).startswith("Outdoor")
+
+
+def door_face(s, dx, dy):
+    """How far the landing-side face of an elevator door's wall is from the door point along (dx, dy): the farthest of
+    the door's own box and the walls of its level (data/export_glazing.json) that run along the door within 2 ft of
+    its point, span it and stand above its head."""
+    x, y, z = s["loc"]["pt"]
+    (bx0, by0, _), (bx1, by1, _) = s["bbox"]
+    face = max((cx - x) * dx + (cy - y) * dy for cx in (bx0, bx1) for cy in (by0, by1))
+    for w in GLAZ["walls"]:
+        (ax, ay, _), (ex, ey, _) = w["pts"][0], w["pts"][-1]
+        ln = math.hypot(ex - ax, ey - ay)
+        if w["level"] != s["level"] or w.get("curve") != "Line" or ln < 1.0 or w["bbox"][1][2] < z + 8.0:
+            continue
+        ux, uy = (ex - ax) / ln, (ey - ay) / ln
+        off, t = (ax - x) * dx + (ay - y) * dy, (x - ax) * ux + (y - ay) * uy
+        if abs(ux * dx + uy * dy) < 0.05 and abs(off) < 2.0 and 0.0 <= t <= ln:
+            face = max(face, off + w["width"] / 2)
+    return face
+
+
+# elevator lobbies: a recall detector at every elevator landing (14 landings), on the landing's own level. In a lobby,
+# a smoke detector 5 ft out from the door. A landing that opens onto an outdoor room (the two roof landings, on green
+# roof R100: no enclosure, ceiling or roof over them) is open to the weather, below 32 F in winter, where smoke
+# detectors are not suitable (NFPA 72 17.7.1.8). There the recall detector is a weatherproof heat detector, the
+# "other automatic fire detector in environments not suitable for smoke detectors" of ASME A17.1 2.27.3.2.1 as
+# modified by BC Appendix K, and the "other automatic fire detection" of NFPA 72 21.3.9 (2016 edition, as modified
+# by BC Appendix Q: 21.3.3). It is on the hoistway wall above the door (FA_OFF in place.py: 9 ft above the level,
+# over the 7 ft door), its center 0.3 ft off the wall face, and rated 194 F: sun heats the housing well above the
+# outdoor air, and the rating must be at least 20 F above the highest expected ambient (NFPA 72 17.6.2.1). The device
+# records its outdoor room ("outdoors"); sheetset.py writes the notes from it.
 for s in ARCH["specialty"]:
     if s["family"].startswith("Elevator Door"):
         x, y, z = s["loc"]["pt"]
@@ -74,10 +130,17 @@ for s in ARCH["specialty"]:
         hx, hy = min((ROOMS[e]["pt"] for e in ("E1", "E2")), key=lambda p: math.hypot(p[0] - x, p[1] - y))[:2]
         if (hx - x) * dx + (hy - y) * dy > 0:
             dx, dy = -dx, -dy
-        note = "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)"
-        if s["level"] == "R2":
-            note += "; if the roof landing is open to the outdoors, a heat detector per NFPA 72 21.3"
-        fa("SD", s["level"], x + 5 * dx, y + 5 * dy, note, z=z)
+        room = landing_room(x + 5 * dx, y + 5 * dy, z)
+        if outdoors(room):
+            off = door_face(s, dx, dy) + 0.3
+            fa("HD", s["level"], x + off * dx, y + off * dy,
+               # within the 120 characters of SNW_DeviceNote (place.py), the code first and the room last
+               f"heat detector, weatherproof, 194 F, over the door: recall (ASME A17.1 2.27.3.2.1) at the landing open "
+               f"to {ROOMS[room]['name'].lower()} {room}", z=z)
+            FA[-1]["outdoors"] = room
+        else:
+            fa("SD", s["level"], x + 5 * dx, y + 5 * dy,
+               "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)", z=z)
 # sprinkler floor control valves in stair S3, one on the floor landing of each level: waterflow + tamper. The floor
 # landing is the end of the stair at that level's S3 door, as lighting.py stair_points() finds it: the north end on
 # every level but the street level, where the S3 doors (S31A, S31B) are at the south end and on L1 - Block 43
