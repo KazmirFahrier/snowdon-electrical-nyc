@@ -549,7 +549,10 @@ if want("SNW Wiring Device"):
     t.Commit()
     finish(fd, "SNW Wiring Device")
 
-LC_CTRL = [("Switch", "S"), ("Dimmer", "SD"), ("LV station", "LV"), ("Occupancy sensor", "OS")]
+# Photosensor: ceiling sensor of a daylight-responsive channel (calcs/daylight.py, NYCECC C405.2.4), placed by
+# calcs/place.py in the sidelit zone it serves
+LC_CTRL = [("Switch", "S"), ("Dimmer", "SD"), ("LV station", "LV"), ("Occupancy sensor", "OS"), ("Photosensor", "PS")]
+SENSORS = ("Occupancy sensor", "Photosensor")      # ceiling sensors: no switch S
 if want("SNW Lighting Control"):
     from Autodesk.Revit.DB import Category, BuiltInCategory
     fd = app.NewFamilyDocument(os.path.join(TPL, "Electrical Fixture.rft"))
@@ -560,7 +563,7 @@ if want("SNW Lighting Control"):
         fm.NewType("tmp")
     pnote = fm.AddParameter(SDEF["SNW_DeviceNote"], GroupTypeId.IdentityData, True)
     vis = {k: fm.AddParameter("Show " + k, GroupTypeId.Visibility, SpecTypeId.Boolean.YesNo, False)
-           for k in ("s", "dim", "lv", "os")}
+           for k in ("s", "dim", "lv", "os", "ps")}
     ext = extrude(fd, rect_loop(-0.15, 0.0, 0.15, 0.1, 0.0), 0.0, 0.33)
     fd.Regenerate()
     hide_in_plan(ext)
@@ -569,15 +572,20 @@ if want("SNW Lighting Control"):
     sym(fd, sk, [seg(-0.3, 0.05, 0.3, 0.05), seg(0.3, 0.05, 0.3, 1.2)], vis["dim"])        # dimmer: underline + bar
     sym(fd, sk, box(-0.4, 0.05, 0.4, 1.15), vis["lv"])                                     # LV station: boxed S
     sym(fd, sk, circ(0, 0, 0.5) + circ(0, 0, 0.2) + [seg(-0.5, 0, -0.2, 0), seg(0.2, 0, 0.5, 0)], vis["os"])
+    # photosensor: circle with a letter P (stem and bowl), 0.9 ft across like the occupancy sensor (annotate.py CONTROL)
+    sym(fd, sk, circ(0, 0, 0.45) + [seg(-0.08, -0.22, -0.08, 0.22),
+                                    Arc.Create(XYZ(-0.08, 0.1, 0), 0.12, 1.5 * math.pi, 2.5 * math.pi, XYZ.BasisX,
+                                               XYZ.BasisY)], vis["ps"])
     t.Commit()
     t = tx(fd, "lcd types")
     tm = fm.get_Parameter(BuiltInParameter.ALL_MODEL_TYPE_MARK)
     for name, mark in LC_CTRL:
         fm.NewType(name)
-        fm.Set(vis["s"], 0 if name == "Occupancy sensor" else 1)
+        fm.Set(vis["s"], 0 if name in SENSORS else 1)
         fm.Set(vis["dim"], 1 if name == "Dimmer" else 0)
         fm.Set(vis["lv"], 1 if name == "LV station" else 0)
         fm.Set(vis["os"], 1 if name == "Occupancy sensor" else 0)
+        fm.Set(vis["ps"], 1 if name == "Photosensor" else 0)
         if tm is not None:
             fm.Set(tm, mark)
     for ft in list(fm.Types):

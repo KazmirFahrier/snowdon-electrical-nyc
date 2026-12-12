@@ -186,6 +186,8 @@ for i, f in enumerate(FA):
 # its centerline is at 46 in and its top at 48 in, the top of the accessible reach range (ICC A117.1 309.3; E-701
 # detail 2).
 CTRL_OFF = 44 / 12.0
+CTRL_NOTE = 250       # a control's note is its room's whole control string, daylight clause included (lighting.py);
+#                       no schedule shows the notes of lighting controls, so they are not cut to 120 like the others
 CTRL_DONE = set()
 for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["number"], controls="dimmer") for u in LT["units"]]:
     num = s["number"]
@@ -208,18 +210,91 @@ for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["num
             typ = "Switch"
         else:
             typ = "LV station"
-        el(f"ctrl:{num}", "control", "SNW Lighting Control", typ, ROOMS[num]["level"], cx, cy, CTRL_OFF, rot,
-           SNW_DeviceNote=ctl[:120])
+        # 44 in above the room's floor: its level plus its base offset (Retail 108 stands 3'-6" below its level)
+        zf = L.daylight.room_base(ROOMS[num], L.LEVEL_ELEV)
+        off = CTRL_OFF + (zf - L.LEVEL_Z[ROOMS[num]["level"]] if zf is not None else 0.0)
+        el(f"ctrl:{num}", "control", "SNW Lighting Control", typ, ROOMS[num]["level"], cx, cy, round(off, 3), rot,
+           SNW_DeviceNote=ctl[:CTRL_NOTE])
         CTRL_DONE.add(num)
         break
     ctl = s.get("controls", "")
-    if ("occupancy" in ctl or "vacancy" in ctl) and "integral" not in ctl and s.get("points"):
-        n = max(1, math.ceil(ROOMS[num]["area"] / 600.0)) if "zones" in ctl else 1
-        pts = s["points"]
-        for j in range(n):
-            x, y = pts[int((j + 0.5) * len(pts) / n)]
-            el(f"os:{num}:{j}", "control", "SNW Lighting Control", "Occupancy sensor", ROOMS[num]["level"],
-               x + 2.0, y, s.get("mount_ft", 9.0), SNW_DeviceNote=ctl[:120])
+    for j, (x, y) in enumerate(L.sensor_points(s) if num in ROOMS else []):
+        el(f"os:{num}:{j}", "control", "SNW Lighting Control", "Occupancy sensor", ROOMS[num]["level"],
+           x, y, s.get("mount_ft", 9.0), SNW_DeviceNote=ctl[:CTRL_NOTE])
+# A space with no door of its own gets its LV station where people come in. Mezzanine dining 200 opens onto the top
+# landing of the cafe stair (lighting.py CAFE_STAIR), so its station goes on its own wall nearest that landing: the
+# manual dimming control within the room (C405.2.3.1) and the daylight calibration from within the space (C405.2.4.1
+# items 3 and 4). Only parts of the room outline that run along the face of a wall of the linked model count (a room
+# separation line holds no station), 0.5 ft clear of their ends, and the station sits 44 in above the room's floor.
+_GLZ = json.load(open(os.path.join(ROOT, "data", "export_glazing.json")))
+
+
+def wall_edges(num, z):
+    """Parts (a, b) of the outline of room num that lie along the face of a wall of the linked model standing on the
+    floor at elevation z (a wall that spans from the floor up to 4 ft above it)."""
+    walls = []
+    for w in _GLZ.get("walls", []):
+        bb, pts = w.get("bbox"), w.get("tess") or w.get("pts")
+        if not bb or not pts or not (bb[0][2] <= z + 4.0 and bb[1][2] > z + 0.05):
+            continue
+        hw = 0.25 if w.get("kind") == "Curtain" else (w.get("width") or 0.0) / 2
+        walls += [((p[0], p[1]), (q[0], q[1]), hw) for p, q in zip(pts[:-1], pts[1:])]
+    out = []
+    for loop in L.loops_xy(num):
+        for i in range(len(loop)):
+            a, b = loop[i], loop[(i + 1) % len(loop)]
+            ln = math.hypot(b[0] - a[0], b[1] - a[1])
+            if ln < 1.0:
+                continue
+            ux, uy = (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
+            mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+            for p, q, hw in walls:
+                wl = math.hypot(q[0] - p[0], q[1] - p[1])
+                if wl < 1e-6:
+                    continue
+                wx, wy = (q[0] - p[0]) / wl, (q[1] - p[1]) / wl
+                t = (mx - p[0]) * wx + (my - p[1]) * wy
+                if abs(ux * wy - uy * wx) < 0.05 and -0.1 <= t <= wl + 0.1 and \
+                        abs(abs((mx - p[0]) * wy - (my - p[1]) * wx) - hw) < 0.15:
+                    out.append((a, b))
+                    break
+    return out
+
+
+for s in LT["spaces"]:
+    num = s["number"]
+    if num in CTRL_DONE or num == "P01" or num not in ROOMS:
+        continue
+    st = L.CAFE_STAIR
+    z = L.daylight.room_base(ROOMS[num], L.LEVEL_ELEV)
+    if z is None or abs(L.LEVEL_Z[st["top"]] - z) > 0.5:
+        continue
+    (lx0, lx1), (ly0, ly1) = st["landing"]
+    lx, ly = (lx0 + lx1) / 2, (ly0 + ly1) / 2
+    best = None
+    for a, b in wall_edges(num, z):
+        ln = math.hypot(b[0] - a[0], b[1] - a[1])
+        ux, uy = (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
+        t = max(0.5, min(ln - 0.5, (lx - a[0]) * ux + (ly - a[1]) * uy))
+        px, py = a[0] + t * ux, a[1] + t * uy
+        dist = math.hypot(lx - px, ly - py)
+        if best is None or dist < best[0]:
+            best = (dist, px, py)
+    if best is None or best[0] > max(lx1 - lx0, ly1 - ly0):
+        continue
+    px, py, rot, _, _ = wall_snap(num, best[1], best[2])
+    el(f"ctrl:{num}", "control", "SNW Lighting Control", "LV station", ROOMS[num]["level"], px, py,
+       round(CTRL_OFF + z - L.LEVEL_Z[ROOMS[num]["level"]], 3), rot, SNW_DeviceNote=s.get("controls", "")[:CTRL_NOTE])
+    CTRL_DONE.add(num)
+# ceiling photosensors of the daylight-responsive channels (lighting.json daylight, calcs/daylight.py): one in each
+# channel's zone, at the luminaire mounting height like the occupancy sensors
+for dz in LT.get("daylight", []):
+    for j, ps in enumerate(dz["sensors"]):
+        el(f"ps:{dz['number']}:{j}", "control", "SNW Lighting Control", "Photosensor", ROOMS[dz["number"]]["level"],
+           ps["x"], ps["y"], ps["mount_ft"],
+           SNW_DeviceNote=(f"photosensor, {ps['kind']} sidelit daylight zone {ps['channel']} "
+                           f"({', '.join(L.daylight.FACADE[f] for f in ps['facades'])} glazing): dims the luminaires "
+                           "in that zone (C405.2.4.1)")[:CTRL_NOTE])
 
 # ------------------------------------------------------------------------------------------------ panels
 FAMILY = {"switchboard": "SNW Switchboard MSB", "distribution": "SNW Distribution Switchboard HDP",

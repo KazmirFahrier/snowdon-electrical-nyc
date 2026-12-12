@@ -235,7 +235,7 @@ def bod():
       f"({p['eq410_w']:,.0f} W), so {p['extra_used_w']:,.0f} W (C405.3.2.2.1). Total interior lighting power "
       f"{p['tclp_w']:,.0f} W against {p['allowance_total_w']:,.0f} W ({p['pct_of_allowance']:.1f} %). "
       "Controls per NYCECC C405.2: occupant sensors, time "
-      "switches, daylight zones at the storefronts and office perimeters, bi-level garage and corridor luminaires, "
+      f"switches, {daylight_text()}, bi-level garage and corridor luminaires, "
       "separate display controls, exterior astronomical time switch with setback. Demand-responsive control "
       "(C405.2.8): the office and retail general lighting (Group B and M, about 11,900 ft2, over the 10,000 ft2 "
       "exception) dims to 80 % or less within 15 minutes on a Con Edison demand-response signal through the building "
@@ -310,6 +310,33 @@ def bod():
       "heat-pump water heaters, realistic HRU (ERV) loads of about 0.25 kVA, and NYC-specific metering and fire-alarm "
       "taps.\n")
     write("specs/SPEC-01-basis-of-design.md", L)
+
+
+def daylight_text(spec=False):
+    """Daylight-responsive control from lighting.json daylight (calcs/daylight.py): the SPEC-01 phrase, or (spec)
+    Section 26 51 00 item 2.8."""
+    dl = LT.get("daylight", [])
+    req = sorted(d["number"] for d in dl if d["status"] == "required")
+    ex = sorted(d["number"] for d in dl if d["status"] == "exempt")
+    if spec:
+        if not req:
+            return "2.8 Daylight-responsive controls: none required (C405.2.4; LTG-01)."
+        n_ch = sum(len(d["channels"]) for d in dl if d["status"] == "required")
+        return (f"2.8 Daylight-responsive controls (NYCECC C405.2.4.1) in {SS.join(req)}: ceiling photosensors (type "
+                f"PS) on the networked room controllers, one for each daylight channel ({n_ch} in all: the primary "
+                "and the secondary sidelit zones of a space on separate channels; zones, channels and photosensor "
+                "locations in LTG-01, dashed on the lighting plans). Dim the channel's luminaires continuously to "
+                "15 % of full output or lower and off. Calibration from within the space by authorized personnel only "
+                "(password-protected setup of the room controller at its LV station, with ready access). Daylight "
+                "control never raises the lighting above the occupancy sensors' unoccupied level. The zones assume "
+                "glazing with a visible transmittance of 0.20 or more (C405.2.4.2 item 6), to be confirmed against "
+                "the architectural glazing submittals.")
+    out = (f"daylight-responsive dimming in {SS.join(req)} (primary and secondary sidelit zones on separate channels, "
+           "each channel with a ceiling photosensor, calibrated by authorized personnel only, C405.2.4)"
+           if req else "no daylight-responsive control required (C405.2.4)")
+    if ex:
+        out += f", the first-floor Group A-2 and M sidelit zones of {SS.join(ex)} exempt (C405.2.4 exception 2)"
+    return out
 
 
 def track_text():
@@ -430,7 +457,8 @@ def sections():
            "2.6 Demand response (NYCECC C405.2.8): networked lighting controls in the offices and retail accept a "
            "demand-response signal from the building management system and dim general lighting to 80 % or less "
            "within 15 minutes (C405.2.8.1).",
-           track_text() + "\n",
+           track_text(),
+           daylight_text(spec=True) + "\n",
            "## Part 3 Execution\n",
            f"3.1 Lay-in luminaires (types {SS.join(lay_in)}): fasten to the ceiling grid with bolts, screws, rivets or "
            "listed clips, the grid supported from the structure (410.36(B)); in addition, as a project requirement and "
