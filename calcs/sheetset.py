@@ -288,7 +288,7 @@ VIEWS.append(dict(name="E-102.4 LIGHTING - MEZZANINE DINING 200 AND CAFE STAIR L
 # no plan is called typical. The street level is split across three levels, as on E-102. The cafe stair landing M1
 # has one device, the elevator 1 lobby smoke detector, at the same plan point as the one on L1 - Block 35, so a
 # small M1 view shows it apart from the Block 35 plan. The full floors (levels 2 to 5 and the roof) share the E-301.1
-# crop in x, so their grids line up from sheet to sheet; the roof crop runs 2 ft past the north walls of R2 (y 44.0).
+# crop in x, so their grids line up from sheet to sheet; the roof crop runs 1 ft past the north walls of R2 (y 44.0).
 # The garage crop is 1 ft narrower each side than E-101's: on E-302 the plan sits right of the stamp (LAYOUT).
 # The views keep the default view range (b5_views.py: cut 29 ft above the level), which takes in every device.
 FA_FLOOR = crop(-110.4, -29.6, 70.6, 41.7, 2)
@@ -297,11 +297,11 @@ FA_PLANS = [("E-301", "L4", FA_FLOOR, "LEVEL 4"),
            [("E-302", lvl, cr, title) for lvl, cr, _, title in AREAS["STR"]] + \
            [("E-303", "L2", FA_FLOOR, "LEVEL 2"), ("E-303", "L3", FA_FLOOR, "LEVEL 3"),
             ("E-303", "M1", crop(-100.5, 18.5, -89.0, 34.5), "CAFE STAIR LANDING (M1)"),
-            ("E-304", "L5", FA_FLOOR, "LEVEL 5"), ("E-304", "R2", FA_FLOOR[:3] + [46.0], "ROOF (R2)")]
+            ("E-304", "L5", FA_FLOOR, "LEVEL 5"), ("E-304", "R2", FA_FLOOR[:3] + [45.0], "ROOF (R2)")]
 for _i, (_sh, _lvl, _cr, _title) in enumerate(FA_PLANS):
     _n = sum(1 for p in FA_PLANS[:_i + 1] if p[0] == _sh)
     VIEWS.append(dict(name=f"{_sh}.{_n} FIRE ALARM - {_title}", title=f"FIRE ALARM PLAN - {_title}", level=_lvl,
-                      crop=_cr, scale=96, kind="fa", sheet=_sh))
+                      crop=list(_cr), scale=96, kind="fa", sheet=_sh))
 # the sheet of each level's fire alarm plan (riser rows, FA notes)
 FA_SHEET = {}
 for _v in VIEWS:
@@ -1056,6 +1056,9 @@ def fa_sheet_note(sheet):
         add("WF AND TS: WATERFLOW AND VALVE TAMPER SWITCHES AT THE SPRINKLER FLOOR CONTROL VALVE ON THE FLOOR LANDING "
             "OF STAIR S3 (E-301 NOTE 4)." + (" BELL: EXTERIOR WATERFLOW ALARM AT THE FIRE DEPARTMENT CONNECTION."
                                              if "BELL" in kinds else ""))
+    if "HD" in kinds:
+        add("HD: HEAT DETECTOR IN EACH ELEVATOR MACHINE ROOM, BESIDE ITS SMOKE DETECTOR; THE MACHINE ROOMS ARE "
+            "SPRINKLERED.")
     if "SCO" in kinds:
         add("SCO: SMOKE/CO ALARMS IN THE DWELLING UNITS, ON THE UNIT CIRCUITS, NOT ON THE FACP (E-301 NOTE 6)."
             + "".join(f" {'UNITS' if len(u) > 1 else 'UNIT'} {join(u).upper()} ({fa_levels_text([lo])}) "
@@ -1436,7 +1439,8 @@ SHEETS = [
 # mezzanine view E-102.4 is under view 1, lined up with it. The fire alarm sheets: E-302 has the street views at the
 # E-102 places, raised to the top of the sheet, and the garage under them, right of the stamp (its box starts at
 # x 9.98, the stamp ends at 9.9), with the note block left of it; E-303 and E-304 have two full floors each at the
-# x of E-301.1, the lower one clear above the stamp, and the M1 landing view and the notes on the right.
+# x of E-301.1, the lower one clear above the stamp, with the grids at the same places on both sheets, and the M1
+# landing view and the notes on the right.
 BORDER = (1.252, 1.5, 35.502, 29.0)
 VP_MARGIN = (1.007, 1.007, 1.507, 1.507)                  # left, bottom, right, top (in)
 VP_MARGIN_KEY = {"E-401.1": (1.529, 1.007, 1.508, 1.535)}
@@ -1449,7 +1453,7 @@ LAYOUT = {
     "E-301.1": (14.38, 21.5), "E-301.2": (9.0, 8.9),
     "E-302.1": (22.69, 8.6), "E-302.2": (7.05, 22.65), "E-302.3": (18.12, 22.76), "E-302.4": (29.51, 22.57),
     "E-303.1": (14.38, 22.95), "E-303.2": (14.38, 9.7), "E-303.3": (31.6, 25.9),
-    "E-304.1": (14.38, 22.95), "E-304.2": (14.38, 9.76),
+    "E-304.1": (14.38, 22.95), "E-304.2": (14.38, 9.78),
     "E-401.1": (9.58, 15.5),
     "E-501.1": (18.5, 18.0), "E-502.1": (18.0, 16.0),
     "E-701.1": (10.1, 20.0), "E-701.2": (27.0, 20.0),
@@ -1462,9 +1466,12 @@ LABELS = {v["name"].split()[0]: [0.26, -0.315] for v in VIEWS if v["name"].split
 # note blocks (x, top y, width); every block ends at x 35.2 or less, clear of the title block at 35.502
 NOTE_POS = {"E-101": (1.8, 8.6, 16.0), "E-201": (1.8, 8.6, 16.0), "E-102": (19.0, 11.4, 16.0), "E-202": (1.8, 11.2, 16.0),
             "E-103": (21.5, 26.0, 13.6), "E-203": (21.5, 26.0, 13.6), "E-104": (1.8, 11.6, 16.0),
-            "E-204": (1.8, 11.6, 16.0), "E-301": (19.5, 13.8, 15.6), "E-302": (1.8, 15.2, 7.9),
-            "E-303": (27.6, 21.7, 7.5), "E-304": (27.6, 28.6, 7.5), "E-401": (18.3, 27.0, 16.8), "E-501": (19.0, 8.8, 16.0),
+            "E-204": (1.8, 11.6, 16.0), "E-301": (19.5, 13.8, 15.6), "E-401": (18.3, 27.0, 16.8), "E-501": (19.0, 8.8, 16.0),
             "E-701": (1.8, 11.0, 18.0)}
+
+# the note blocks of the fire alarm plan sheets after E-301 (fa_sheet_note): E-302 left of the garage plan, E-303
+# under the M1 view, E-304 at the top right
+NOTE_POS.update({"E-302": (1.8, 15.2, 7.9), "E-303": (27.6, 21.7, 7.5), "E-304": (27.6, 28.6, 7.5)})
 
 
 def vp_ext(key):
@@ -1531,7 +1538,8 @@ if len(_fa_el) != len(FA):
     LAYOUT_WARN.append("fire alarm: %d devices in devices.json, %d in place.json" % (len(FA), len(_fa_el)))
 for _e in _fa_el:
     _on = [v for v in _fa_views if on_view(_e, v)]
-    _lab = [v for v in _on if v["crop"][0] + 1 < _e["x"] < v["crop"][2] - 1 and v["crop"][1] + 1 < _e["y"] < v["crop"][3] - 1]
+    _lab = [v for v in _on if v["crop"][0] + 1 < _e["x"] < v["crop"][2] - 1
+            and v["crop"][1] + 1 < _e["y"] < v["crop"][3] - 1]
     _what = "%s %s on %s at (%.2f, %.2f)" % (_e["key"], _e["type"], _e["level"], _e["x"], _e["y"])
     if len(_on) != 1 or len(_lab) != 1:
         LAYOUT_WARN.append("fire alarm %s: on %d fire alarm plans (%s), labelled on %d" % (
