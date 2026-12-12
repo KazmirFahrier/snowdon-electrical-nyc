@@ -1668,7 +1668,12 @@ def fixture_note():
     other = [u for u in DES["units"] if u["number"] not in units]
     if other and units:
         lv = sorted({u["level"] for u in DES["units"] if u["number"] in units})
-        parts.append(f"TYPE L IS SHOWN IN UNITS {num_range(units)} ({', '.join(lv)}); THE OTHER {len(other)} DWELLING "
+        # the units' loft stories with luminaires (lighting.py: the loft of 405 on L5)
+        lofts = sorted({(e["key"].split(":")[1], e["level"]) for e in lums if e["key"].startswith("unit_ltg:")
+                        and e["level"] not in lv})
+        parts.append(f"TYPE L IS SHOWN IN UNITS {num_range(units)} ({', '.join(lv)})"
+                     + "".join(f" AND IN THE LOFT STORY OF UNIT {n} ({lvl})" for n, lvl in lofts)
+                     + f"; THE OTHER {len(other)} DWELLING "
                      "UNITS FOLLOW THE TYPICAL LAYOUTS IN LTG-01, THEIR LIGHTING CARRIED AS ALLOWANCE LOADS ON THE UNIT "
                      "PANEL SCHEDULES.")
     trk = track_text()
@@ -1812,7 +1817,7 @@ E204_NOTES = ([f"UNITS {join(sorted(d['room'] for d in BASIN2)).upper()}: THE BA
     "THE SHOWER, WITH A DISCONNECT SWITCH AT THE UNIT, AND THE ERV ABOVE THE BATHROOM CEILING, AS HRU403 AND HRU407 "
     "ARE IN UNITS 403 AND 407; THE ERV IS ON THE SMOKE/CO ALARMS, ERV CIRCUIT WITH THE SMOKE/CO ALARMS OF BOTH STORIES "
     "(FIRE ALARM PLANS).",
-    "UNIT 405 LOFT STORY ({LOFTV}, ITS FLOOR 2'-4\" BELOW LEVEL 5): RECEPTACLES ALONG THE WHOLE FLOOR LINE OF THE "
+    "UNIT 405 LOFT STORY ({LOFTV}, {LOFTAT}): RECEPTACLES ALONG THE WHOLE FLOOR LINE OF THE "
     "LOFT, FROM THE TOP OF THE STAIR ROUND TO IT AGAIN, NO POINT OF IT MORE THAN 6 FT FROM ONE (210.52(A)(1)); WALL "
     "RECEPTACLES +18 IN ABOVE THE LOFT FLOOR. THE GUARD AT THE OPEN EDGE OF THE LOFT IS WALL SPACE (210.52(A)(2)(3)), "
     "SERVED BY FLOOR BOXES 1 FT FROM IT, WITHIN THE 18 IN THAT LETS A FLOOR RECEPTACLE COUNT (210.52(A)(3)). ALL "
@@ -1842,14 +1847,14 @@ E204_NOTES = "".join(f"\n{5 + k}. {s_}" for k, s_ in enumerate(E204_NOTES)).repl
 import lofts as LF  # noqa: E402
 
 
-def on_pwr(level, x, y):
-    """True when a power view of `level` takes in plan point (x, y)."""
-    return any(v["kind"] == "pwr" and level in view_levels(v) and v["crop"][0] <= x <= v["crop"][2] and
-               v["crop"][1] <= y <= v["crop"][3] for v in VIEWS)
+def on_plan(kind, level, x, y):
+    """The plan views of `kind` that show `level` and take in plan point (x, y): their keys."""
+    return [v["name"].split()[0] for v in VIEWS if v["kind"] == kind and level in view_levels(v) and
+            v["crop"][0] <= x <= v["crop"][2] and v["crop"][1] <= y <= v["crop"][3]]
 
 
 UNIT_LV = sorted({u["level"] for u in D.UNITS}, key=LEVEL_ORDER.index)
-DRAWN_LV = [lv for lv in UNIT_LV if any(on_pwr(lv, *D.ROOMS[u["number"]]["pt"][:2]) for u in D.UNITS
+DRAWN_LV = [lv for lv in UNIT_LV if any(on_plan("pwr", lv, *D.ROOMS[u["number"]]["pt"][:2]) for u in D.UNITS
                                         if u["level"] == lv)]
 assert DRAWN_LV == [U405["level"]], "power note 4 is written for one drawn unit level"
 UNDRAWN_LV = [lv for lv in UNIT_LV if lv not in DRAWN_LV]
@@ -1859,14 +1864,17 @@ for f in FA:
     if f["kind"] == "SCO" and m and next(u for u in D.UNITS if u["number"] == m.group(1))["level"] in DRAWN_LV:
         LOFT_UP.setdefault(f["level"], set()).add(m.group(1))
 LOFT_DRAWN = sorted(n for us in LOFT_UP.values() for n in us
-                    if n in LF.DRAWN and on_pwr(LF.FLOORS[n]["level"], *LF.at_line(n, 0.0)[:2]))
+                    if n in LF.DRAWN and on_plan("pwr", LF.FLOORS[n]["level"], *LF.at_line(n, 0.0)[:2]))
 LOFT_AS = sorted(n for us in LOFT_UP.values() for n in us if n not in LOFT_DRAWN)
-assert LOFT_DRAWN == ["405"], f"power note 4 and E-204 note {{LOFT}} are written for the loft of unit 405: {LOFT_DRAWN}"
-LOFT_VIEW = next(v["name"].split()[0] for v in VIEWS if v["kind"] == "pwr" and v["level"] == LF.FLOORS["405"]["level"]
-                 and on_pwr(v["level"], *LF.at_line("405", 0.0)[:2]))
+assert LOFT_DRAWN == ["405"], f"power note 4 and the loft notes are written for the loft of unit 405: {LOFT_DRAWN}"
+# the views of that loft (E-104.3, E-204.3) and where its floor is
+LOFT_F = LF.FLOORS["405"]
+LOFT_VIEW, LOFT_VIEW_L = (on_plan(k, LOFT_F["level"], *LF.at_line("405", 0.0)[:2])[0] for k in ("pwr", "ltg"))
+LOFT_AT = f"ITS FLOOR {ft_in(-LOFT_F['off'])} BELOW LEVEL {LOFT_F['level'][1:]}"
 AS_405 = (f"THE LOFT {'STORIES OF UNITS' if len(LOFT_AS) > 1 else 'STORY OF UNIT'} {join(LOFT_AS)} AS THAT OF UNIT "
           "405") if LOFT_AS else ""
-NO_PWR = [f"THE UNITS ON LEVEL{'S' * (len(UNDRAWN_LV) > 1)} {join([lv[1:] for lv in UNDRAWN_LV])}"] if UNDRAWN_LV else []
+NO_PWR = ([f"THE UNITS ON LEVEL{'S' * (len(UNDRAWN_LV) > 1)} {join([lv[1:] for lv in UNDRAWN_LV])}"]
+          if UNDRAWN_LV else [])
 PWR_NOTE4 = (
     "4. EQUIPMENT CONNECTIONS: HOUSE AND TENANT EQUIPMENT ON THE EQUIPMENT CONNECTION SCHEDULE E-601; THE CIRCUITS OF "
     f"EVERY DWELLING UNIT ON THE UNIT PANEL SCHEDULES. THE OUTLETS AND CONNECTIONS OF THE LEVEL "
@@ -1968,7 +1976,7 @@ NOTES = {
              "SYSTEMS.\n2. TEST THE ELECTRODE SYSTEM AND REPORT THE RESISTANCE; A SUPPLEMENTAL ELECTRODE IS NOT REQUIRED FOR "
              "A CONCRETE-ENCASED ELECTRODE.\nRISER NOTES R1-R6: SEE DETAIL 1. MOUNTING HEIGHT NOTES: SEE DETAIL 2.",
 }
-E204_NOTES = E204_NOTES.replace("{LOFTV}", LOFT_VIEW).replace(
+E204_NOTES = E204_NOTES.replace("{LOFTV}", LOFT_VIEW).replace("{LOFTAT}", LOFT_AT).replace(
     "{LOFTAS}", f"{AS_405}, ON {join([f'U-{n}' for n in LOFT_AS])}." if AS_405 else "")
 NOTES["E-204"] = NOTES["pwr"] + E204_NOTES          # the power notes, then the dwelling-unit notes of E-204
 
@@ -1984,10 +1992,12 @@ if TRK_NOTE:
     NOTES["ltg"] += "\n" + TRK_NOTE
 # E-104: the lighting notes and one on the loft story of unit 405 (E-104.3)
 LOFT_LTG = next(u for u in LT["units"] if u["number"] == "405")
-LOFT_VIEW_L = LOFT_VIEW.replace("E-2", "E-1")
+LOFT_MH = {round(m[1] - LOFT_F["off"], 3) for m, st in zip(LOFT_LTG["mount"], LOFT_LTG["story"]) if st == "loft"}
+assert len(LOFT_MH) == 1, "the loft luminaires of unit 405 are all at one height"
 NOTES["E-104"] = NOTES["ltg"] + (
-    f"\n{NOTES['ltg'].count(chr(10)) + 1}. UNIT 405 LOFT STORY ({LOFT_VIEW_L}, ITS FLOOR 2'-4\" BELOW LEVEL 5): "
-    f"{LOFT_LTG['story'].count('loft')} TYPE L LUMINAIRES 8'-6\" ABOVE THE LOFT FLOOR, ONE OVER THE STAIR LANDING, "
+    f"\n{NOTES['ltg'].count(chr(10)) + 1}. UNIT 405 LOFT STORY ({LOFT_VIEW_L}, {LOFT_AT}): "
+    f"{LOFT_LTG['story'].count('loft')} TYPE L LUMINAIRES {ft_in(LOFT_MH.pop())} ABOVE THE LOFT FLOOR, ONE OVER THE "
+    "STAIR LANDING, "
     "ON A U-405 CIRCUIT OF THEIR OWN, DIMMED FROM THE TOP AND THE FOOT OF THE LOFT STAIR BY A MULTI-LOCATION DIMMER "
     "PAIR THAT DIMS OVER THE FULL RANGE AT EACH (210.70(A)(2)(3), (4)); THE STORY BELOW (E-104.2) ON THE DIMMER AT THE "
     "ENTRY. NO LUMINAIRE OF THE STORY BELOW IS OVER THE STAIR."

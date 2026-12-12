@@ -271,8 +271,9 @@ for u in LT["units"]:
     if len(grps) < 2 and len(pts) > 1:
         grps = [pts[: len(pts) // 2], pts[len(pts) // 2:]]
     for k, grp in enumerate(grps):
-        ckt(f"U-{num}", f"Lighting {k + 1}", luminaire_va(u["type"]) * len(grp), 1, 15, "ltg",
-            [dict(src="unit_ltg", unit=num, i=i) for i in grp], prot="AFCI", volts=120)
+        ckt(f"U-{num}", f"Lighting {k + 1}" + (" (loft)" if story[grp[0]] == "loft" else ""),
+            luminaire_va(u["type"]) * len(grp), 1, 15, "ltg", [dict(src="unit_ltg", unit=num, i=i) for i in grp],
+            prot="AFCI", volts=120)
 ext_panel = "LP-H"
 EXIT_SIGNS = LT.get("exit_signs", [])
 for it in LT["exterior"]["items"]:
@@ -417,9 +418,9 @@ for u in D.UNITS:
         kind = ("ltg" if c["desc"].startswith("Lighting") else "rec" if "ecept" in c["desc"] or "SA" in c["desc"]
                 or "Laundry" in c["desc"] else "hvac" if "Heat pump" in c["desc"] or "ERV" in c["desc"] else "appl")
         ckt(p, c["desc"], c["va"], c["poles"], c["a"], kind, elems, prot=c.get("prot", ""), note=c.get("note", ""))
-    # a unit of the detailed floor whose loft story is not drawn (406): the loft is laid out as the drawn one (405, E-104
-    # and E-204 notes), so its panel gets the same loft circuits, without modeled outlets: the loft luminaires on a
-    # lighting circuit of their own and the loft receptacles on AFCI circuits of their own
+    # a unit of the detailed floor whose loft story is not drawn (406): the loft is laid out as the drawn one (405,
+    # E-104 and E-204 notes), so its panel gets the same loft circuits, without modeled outlets: the loft luminaires on
+    # a lighting circuit of their own and the loft receptacles on AFCI circuits of their own
     if u["number"] in detailed_units and u["number"] in D.LOFTS and u["number"] not in LOFTS.DRAWN:
         n_l = sum(1 for c in PANELS[p]["circuits"] if c["desc"].startswith("Lighting"))
         ckt(p, f"Lighting {n_l + 1} (loft)", REF_LOFT_LTG * luminaire_va("L"), 1, 15, "ltg", [], prot="AFCI",

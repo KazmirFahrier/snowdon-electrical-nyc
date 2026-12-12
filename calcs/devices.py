@@ -651,13 +651,15 @@ for num in LF.DRAWN:
     n = math.ceil(total / 12.0)
     at = [total / n * (k + 0.5) for k in range(n)]
     probe = [k * 0.25 for k in range(int(total / 0.25) + 1)] + [total]
-    assert max(min(abs(p - a) for a in at) for p in probe) <= 6.0, f"loft {num}: floor line point over 6 ft from a receptacle"
+    assert max(min(abs(p - a) for a in at) for p in probe) <= 6.0, \
+        f"loft {num}: floor line point over 6 ft from a receptacle"
     for s in at:
         x, y, edge, (ux, uy) = LF.at_line(num, s)
         nx, ny = uy, -ux                    # toward the loft: right of the line's direction
         if edge == "wall":
-            pw("DUP", f["level"], x, y, f"U-{num}", "duplex receptacle, AFCI/TR, loft story (210.12, 406.12, 210.52(A))",
-               num, rot=round(math.atan2(-nx, ny), 5), off=round(f["z"] + LOFT_REC_FT - lz, 4))
+            pw("DUP", f["level"], x, y, f"U-{num}",
+               "duplex receptacle, AFCI/TR, loft story (210.12, 406.12, 210.52(A))", num,
+               rot=round(math.atan2(-nx, ny), 5), off=round(f["z"] + LOFT_REC_FT - lz, 4))
         else:
             pw("FBOX", f["level"], x + nx * 1.0, y + ny * 1.0, f"U-{num}",
                "floor box, duplex receptacle, AFCI/TR, loft story, within 18 in of the guard (210.52(A)(2)(3), (A)(3))",

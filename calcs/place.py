@@ -304,7 +304,7 @@ for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["num
            x, y, s.get("mount_ft", 9.0), SNW_DeviceNote=ctl[:CTRL_NOTE])
 # The loft story of unit 405 (lofts.DRAWN): its luminaires (Lighting 2 of the unit panel, panels.py) on a pair of
 # multi-location dimmers, a master and a companion that each dim over the full range (210.70(A)(2)(4)): one at the top
-# of the loft stair, on the exterior wall of the landing, and one at its foot, on the exterior wall west of the first
+# of the loft stair, on the exterior wall of the landing, and one at its foot, on the party wall west of the first
 # step, so the stair lighting is controlled at each floor level (210.70(A)(2)(3)). Each 44 in above its floor.
 import lofts as LOFTS  # noqa: E402
 LOFT_CTRL = {"405": [("top", "loft", 3.094, -15.40, math.pi / 2), ("foot", "unit", -19.76, -14.80, -math.pi / 2)]}

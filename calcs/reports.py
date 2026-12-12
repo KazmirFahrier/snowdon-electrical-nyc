@@ -176,7 +176,8 @@ def bod():
     w(f"| **Service** | | **{S['service_va'] / 1000:.1f}** |")
     w("\nThe building is all electric (LL154): heat pumps, heat-pump water heaters, induction ranges, electric dryers "
       "and an all-electric kitchen. Unit feeders are sized by 220.82 (each unit about "
-      f"{min(u['demand_va'] for u in S['units']) / 1000:.0f} to {max(u['demand_va'] for u in S['units']) / 1000:.0f} kVA, "
+      f"{min(u['demand_va'] for u in S['units']) / 1000:.0f} to "
+      f"{max(u['demand_va'] for u in S['units']) / 1000:.0f} kVA, "
       f"{min(u['feeder_ocpd'] for u in S['units'])} to {max(u['feeder_ocpd'] for u in S['units'])} A).\n")
     w("## 5. Distribution\n")
     w("| Feeder | Serves | OCPD A | Conductors | VD % (to panel) | Fault kA |\n|---|---|---:|---|---:|---:|")

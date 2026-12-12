@@ -600,7 +600,7 @@ MSB_ISC, _ = nec.ptp_fault(UTIL_FAULT, SERVICE_LEN, SVC_SIZE, V, True, SVC_SETS)
 GEC = nec.gec_for(SVC_SIZE, SVC_SETS)
 
 FEEDERS = []
-# Residential meter center MC-R (21 meter positions with 125 A / 150 A main breakers), from the MSB
+# Residential meter center MC-R (a meter position for each unit, with the unit feeder breaker sized above), from the MSB
 mcr_load = DU_DEMAND
 mcr_ocpd = nec.std_ocpd_at_least(mcr_load / (SQ3 * V))
 mcr_sets = 1 if mcr_ocpd <= 400 else math.ceil(mcr_ocpd / 380)

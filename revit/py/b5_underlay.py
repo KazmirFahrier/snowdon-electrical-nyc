@@ -32,6 +32,17 @@ if not ONLY_LEVELS:
     except Exception as ex:
         RESULT["sheetset_levels"] = "not read, fixed list used: %s" % str(ex)[:160]
 RESULT["levels"] = LEVELS
+# How far below its level the background view of a level reaches: 0, or the lowest "bottom" of the plan views of that
+# level in data/sheetset.json (E-104.3 and E-204.3: 3 ft below L5, for the loft floor of unit 405, 2'-4" below the
+# level). Read whatever 'levels' says; if it cannot be read every view stops at its level, as before.
+BOTTOM = {}
+try:
+    for sv in json.load(open(os.path.join(r"C:\Users\Public\RVT", "data", "sheetset.json")))["views"]:
+        if float(sv.get("bottom", 0.0)) < BOTTOM.get(sv["level"], 0.0):
+            BOTTOM[sv["level"]] = float(sv["bottom"])
+except Exception as ex:
+    RESULT["sheetset_bottom"] = "not read, 0 used: %s" % str(ex)[:160]
+RESULT["bottom"] = BOTTOM
 HIDE_MODEL = set()
 for n in ("OST_Entourage", "OST_Planting", "OST_Parking", "OST_Topography", "OST_Toposolid", "OST_Site", "OST_Roads",
           "OST_Hardscape", "OST_LightingFixtures", "OST_ElectricalFixtures", "OST_ElectricalEquipment",
@@ -67,12 +78,20 @@ try:
         v.Name = "SNW-E Underlay - " + name
         v.DetailLevel = ViewDetailLevel.Coarse
         v.CropBoxActive = False
-        vr = v.GetViewRange()
-        for plane, off in ((PlanViewPlane.TopClipPlane, 10.0), (PlanViewPlane.CutPlane, 4.0),
-                           (PlanViewPlane.BottomClipPlane, 0.0), (PlanViewPlane.ViewDepthPlane, 0.0)):
-            vr.SetLevelId(plane, L.Id)
-            vr.SetOffset(plane, off)
-        v.SetViewRange(vr)
+        for bot in ([BOTTOM[name], 0.0] if BOTTOM.get(name) else [0.0]):
+            vr = v.GetViewRange()
+            for plane, off in ((PlanViewPlane.TopClipPlane, 10.0), (PlanViewPlane.CutPlane, 4.0),
+                               (PlanViewPlane.BottomClipPlane, bot), (PlanViewPlane.ViewDepthPlane, bot)):
+                vr.SetLevelId(plane, L.Id)
+                vr.SetOffset(plane, off)
+            try:
+                v.SetViewRange(vr)
+                break
+            except Exception as ex:
+                if not bot:
+                    raise
+                # the deeper range did not take: the view stops at its level, as before, and the log says so
+                RESULT.setdefault("bottom_failed", {})[name] = str(ex)[:160]
         hidden = 0
         for c in ad.Settings.Categories:
             cid = c.Id.Value
