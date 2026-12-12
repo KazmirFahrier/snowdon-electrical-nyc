@@ -310,15 +310,19 @@ def daylight_text(spec=False):
     if spec:
         if not req:
             return "2.8 Daylight-responsive controls: none required (C405.2.4; LTG-01)."
+        n_ch = sum(len(d["channels"]) for d in dl if d["status"] == "required")
         return (f"2.8 Daylight-responsive controls (NYCECC C405.2.4.1) in {SS.join(req)}: ceiling photosensors (type "
-                "PS) on the networked room controllers, one for the primary and one for the secondary sidelit zone "
-                "channel of each space (zones and channels in LTG-01, dashed on the lighting plans). Dim the zone's "
-                "luminaires continuously to 15 % of full output or lower and off; calibration from within the space "
-                "at its LV station, with ready access; daylight control never raises the lighting above the occupancy "
-                "sensors' unoccupied level. The zones assume glazing with a visible transmittance of 0.20 or more "
-                "(C405.2.4.2 item 6), to be confirmed against the architectural glazing submittals.")
+                f"PS) on the networked room controllers, one for each daylight channel ({n_ch} in all: the primary "
+                "and the secondary sidelit zones of a space on separate channels; zones, channels and photosensor "
+                "locations in LTG-01, dashed on the lighting plans). Dim the channel's luminaires continuously to "
+                "15 % of full output or lower and off. Calibration from within the space by authorized personnel only "
+                "(password-protected setup of the room controller at its LV station, with ready access). Daylight "
+                "control never raises the lighting above the occupancy sensors' unoccupied level. The zones assume "
+                "glazing with a visible transmittance of 0.20 or more (C405.2.4.2 item 6), to be confirmed against "
+                "the architectural glazing submittals.")
     out = (f"daylight-responsive dimming in {SS.join(req)} (primary and secondary sidelit zones on separate channels, "
-           "each with a ceiling photosensor, C405.2.4)" if req else "no daylight-responsive control required (C405.2.4)")
+           "each channel with a ceiling photosensor, calibrated by authorized personnel only, C405.2.4)"
+           if req else "no daylight-responsive control required (C405.2.4)")
     if ex:
         out += f", the first-floor Group A-2 and M sidelit zones of {SS.join(ex)} exempt (C405.2.4 exception 2)"
     return out

@@ -238,7 +238,9 @@ for s in LT["spaces"]:
         for k, grp in enumerate(chunk_by_va(pts, va, MAX_LTG_VA)):
             ckt(panel, f"Lighting {num} {s['name']}" + (f" ({k + 1})" if len(pts) * va > MAX_LTG_VA else ""),
                 va * len(grp), 1, 20, "ltg", [dict(src="ltg", space=num, i=i) for i in grp],
-                note=MR_NOTE if s["name"] == "Machine RM" else s["controls"][:60])
+                # the room's whole control string, daylight clause included (lighting.py); no schedule prints it,
+                # b4_circuits.py writes it into the circuit Comments (250 characters), so it is not cut mid-word
+                note=MR_NOTE if s["name"] == "Machine RM" else s["controls"])
 for s in LT["stairs"]:
     loads = [(p["level"], p["x"], p["y"], p["z_off"], luminaire_va("G")) for p in s["points"]]
     grps = em_groups(loads)

@@ -12,6 +12,7 @@ Run: python3 calcs/lighting.py     (writes data/lighting.json)
 import json
 import math
 import os
+import re
 import sys
 
 import numpy as np
@@ -461,6 +462,11 @@ def perimeter_points(num, spacing, offset):
 # types that open to the exterior.
 OUTSIDE_DOORS = {"S11B", "101D"}
 EXTERIOR_ROOMS = {"103", "104"}      # covered dining and the pocket park: rooms in the model, but outside the walls
+# outdoor rooms for the daylight zones (daylight.py): glazing that faces one of them is exterior glazing. The street
+# level ones above, and every room the model names as outdoor space (the L5 green roofs 503 and 505 and patio 507A,
+# the roof's green roof R100 and bandstand R101); "Park" as a whole word, so the parking garage is not one
+OUTDOOR_NAME = re.compile(r"\b(Green Roof|Patio|Park|Outdoor|Bandstand|Terrace|Balcony)\b", re.I)
+DAYLIGHT_OUTDOOR = EXTERIOR_ROOMS | {n for n, r in ROOMS.items() if OUTDOOR_NAME.search(r.get("name") or "")}
 LUM = {t["tag"]: t for t in json.load(open(os.path.join(ROOT, "data", "luminaires.json")))}
 LEVEL_ELEV = {lv["name"]: lv["elev"] for lv in ARCH["levels"]}
 
@@ -818,7 +824,7 @@ if __name__ == "__main__":
     # sidelit daylight zones (C405.2.4, daylight.py) of the spaces next to fenestration; what they mean for each space
     # (control required, exempt, under the thresholds, no zone) is added to its controls
     DL = daylight.analyse(list(DESIGN.values()), ROOMS, LEVEL_ELEV, ARCH, LUM, {k: t["w"] for k, t in TYPES.items()},
-                          EXTERIOR_ROOMS, sensor_points)
+                          DAYLIGHT_OUTDOOR, sensor_points)
     for d in DL:
         d["clause"] = daylight.clause(d)
         DESIGN[d["number"]]["controls"] += "; " + d["clause"]
@@ -871,7 +877,9 @@ if __name__ == "__main__":
     for d in DL:
         print(f"daylight {d['number']}: {d['status']}, primary {d['primary']['area']:.0f} ft2 {d['primary']['watts']} W, "
               f"secondary {d['secondary']['area']:.0f} ft2 {d['secondary']['watts']} W, "
-              f"{len(d['sensors'])} photosensors")
+              f"{len(d['sensors'])} photosensors" + "".join(
+                  f"; {ps['channel']} at {ps['x']}, {ps['y']}, +{ps['mount_ft']} ft"
+                  + (f" (under the floor of {ps['under']})" if ps.get("under") else "") for ps in d["sensors"]))
         for w_ in d.get("warnings", []):
             print(f"DAYLIGHT WARNING {d['number']}: {w_}", file=sys.stderr)
     for i in ext["items"]:

@@ -981,15 +981,20 @@ def daylight_note():
            "the floor to the top of the glazing, the primary zone runs H into the space and the secondary zone on to "
            "2 H; both reach 0.5 H past each side of the glazing and stop at full-height walls. ")
     if req:
-        off = [d for d in req if d["number"] not in drawn]
+        off = sorted(d["number"] for d in req if d["number"] not in drawn)
+        one = sorted(d["number"] for d in req if {c["kind"] for c in d["channels"]} == {"primary"})
         out += (f"Daylight-responsive control (C405.2.4) is required in {rooms(req)}. "
-                + (f"{join([d['number'] for d in off])} {'are' if len(off) > 1 else 'is'} on no plan in this set; "
-                   f"{'their' if len(off) > 1 else 'its'} zones and photosensors are in LTG-01. " if off else "")
-                + "The luminaires wholly or partly in the primary zone are on one dimming channel and those in the "
-                "secondary zone on another. Each channel has a ceiling photosensor (PS) in its zone. The channels dim "
-                "continuously to 15 % of full output or less and off, do not raise the unoccupied level set by the "
-                "occupancy sensors, and are calibrated from within the space at its LV station, with ready access "
-                "(C405.2.4.1 items 2 to 7). ")
+                + (f"{join(off)} {'are' if len(off) > 1 else 'is'} on no plan in this set: LTG-01 shows "
+                   f"{'their' if len(off) > 1 else 'its'} zones, channels and photosensors on plan figures. "
+                   if off else "")
+                + "The luminaires wholly or partly in the primary zone are on their own dimming channel, separate "
+                "from those in the secondary zone"
+                + (f" ({join(one)}: primary channel only, {'their' if len(one) > 1 else 'its'} secondary zone has no "
+                   "luminaires)" if one else "")
+                + ". Each channel has a ceiling photosensor (PS) in its zone. The channels dim "
+                "continuously to 15 % of full output or less and off. They do not raise the unoccupied level set by "
+                "the occupancy sensors. Only authorized personnel can calibrate them, from within the space at its LV "
+                "station (password-protected setup, ready access) (C405.2.4.1 items 2 to 7). ")
         mixed = {}
         for d in req:
             for c in d["channels"]:
@@ -1012,6 +1017,10 @@ def daylight_note():
             occ.setdefault(d["occupancy"], []).append(d)
         out += (f"Exempt as sidelit zones on the first floor above grade in Groups A-2 and M (C405.2.4 exception 2): "
                 + join([f"{rooms(ds)} ({o})" for o, ds in sorted(occ.items())]) + ". ")
+    upper = [d for d in dl if d.get("above_first") and d["status"] != "no zone"]
+    if upper:
+        out += (f"{rooms(upper)} ({join(sorted({d['occupancy'] for d in upper}))}) {'are' if len(upper) > 1 else 'is'} "
+                "on a floor above the street level, so exception 2 is not applied. ")
     under = [d for d in dl if d["status"] == "not required"]
     if under:
         out += ("Not required, 75 W or less in the primary zones and 150 W or less in all (C405.2.4 items 1, 2): "
@@ -1085,12 +1094,37 @@ def on_view(e, v):
 # location point inside the crop: the rule b5_views.py and annotate.py tag rooms by): the zone boundaries away from
 # the walls as dashed lines, and a label in each zone that names it and says what it means for the controls
 # (daylight.py region labels). A label sits inside its zone where it fits, clear of the symbols, the track runs and
-# their limiters, the zone lines and the other labels, and of the column grid lines where a spot allows; the zones of
-# a room too small for their label share one label beside them, outside every zone, with a thin leader to each.
+# their limiters, the zone lines and the other labels, and of the column grid lines where a spot allows, and never over
+# a wall of the linked plan (wall_bands: its mask would hide the wall); the zones of a room too small for their label
+# share one label beside them, outside every zone, with a thin leader to each.
 # b5_views.py draws them (labels in masked 3/32" text hanging from their top centre); annotate.py keeps the tags and
 # room tags off the labels, the leaders and the zone lines.
 DL_TEXT = "3/32m"
 DL_WARN = []                       # labels that found no clear spot (layout check)
+# walls of the linked architecture as the plans show them (b5_underlay.py: the background view of a level is cut
+# DL_CUT above it, with the view depth at the level): a wall shows where it stands across that range. A label keeps
+# off the wall bands (location line +- half the width; curtain walls 0.5 ft deep), so no mask of a label hides a wall
+DL_CUT = 4.0
+_GLZ = json.load(open(os.path.join(ROOT, "data", "export_glazing.json")))
+DL_WALLS = _GLZ.get("walls", [])
+DL_LEVEL_Z = {lv["name"]: lv["elevation"] for lv in _GLZ.get("levels", [])}
+
+
+def wall_bands(level, box):
+    """Wall bands shown on the plan of `level` within box: [(p, q, half width)], arcs by their tessellation."""
+    z = DL_LEVEL_Z.get(level)
+    out = []
+    for w in DL_WALLS if z is not None else ():
+        bb, pts = w.get("bbox"), w.get("tess") or w.get("pts")
+        if not bb or not pts or not (bb[0][2] <= z + DL_CUT + 1e-6 and bb[1][2] > z + 0.05):
+            continue
+        hw = 0.25 if w.get("kind") == "Curtain" else (w.get("width") or 0.0) / 2
+        for p, q in zip(pts[:-1], pts[1:]):
+            p, q = (p[0], p[1]), (q[0], q[1])
+            if hw > 0 and (min(p[0], q[0]) - hw < box[2] and max(p[0], q[0]) + hw > box[0]
+                           and min(p[1], q[1]) - hw < box[3] and max(p[1], q[1]) + hw > box[1]):
+                out.append((p, q, hw))
+    return out
 
 
 def clip_seg(p, q, b):
@@ -1202,6 +1236,10 @@ def daylight_plans():
                 bb = (dr["bbox"][0][0], dr["bbox"][0][1], dr["bbox"][1][0], dr["bbox"][1][1])
                 if A.overlap(bb, crop):
                     doors.add(bb, "door", dr.get("id"))
+        bands = A.Index(max(2.0, 24.0 * s))                 # wall bands of the plan's own level: no label on them
+        band = wall_bands(v["level"], crop)
+        for k_, (p, q, hw_) in enumerate(band):
+            bands.add(A.grow(A.bbox([p, q]), hw_), "band", k_)
         floors = []                                         # rooms: a label beside its zones sits on one
         for r in D.ARCH["rooms"]:
             if r["level"] in lv and r.get("loops"):
@@ -1235,9 +1273,20 @@ def daylight_plans():
         def size(lines):
             return (max(A.text_w(t) for t in lines) + 1.0) * s / 2, A.NOTE_H * len(lines) * s / 2
 
+        def on_wall(g):
+            """True when the text of a label (g less its pad) lies over a wall band by more than half a point: the
+            label's mask would hide that part of the wall."""
+            t = A.grow(g, -(pad + 0.5 * s))
+            for it in bands.hits(t):
+                p, q, hw_ = band[it[2]]
+                if A.seg_hits_box(p, q, A.grow(t, hw_)):
+                    return True
+            return False
+
         def clear(g, use_soft):
             return (inner[0] <= g[0] and inner[1] <= g[1] and g[2] <= inner[2] and g[3] <= inner[3]
-                    and not any(True for _ in hard.hits(g)) and not (use_soft and any(True for _ in soft.hits(g))))
+                    and not any(True for _ in hard.hits(g)) and not (use_soft and any(True for _ in soft.hits(g)))
+                    and not on_wall(g))
 
         def put(rec, lines, cx, cy, hw, hh, leaders=()):
             b = (cx - hw, cy - hh, cx + hw, cy + hh)

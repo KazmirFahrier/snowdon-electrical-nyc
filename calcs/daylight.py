@@ -9,30 +9,37 @@ schematic opening cuts are the facade model's windows; louvers, and the cuts tha
 glazed panels and doors of its curtain walls (opaque, solar and empty panels are not fenestration) and the glazed
 exterior doors that are not curtain-wall doors (full-lite storefront doors, the revolving door). A unit belongs to a
 space when it overlaps the space in height, the space is within 3 ft on one side of it and the other side is
-outdoors: no other room, or one of the outdoor rooms (lighting.py EXTERIOR_ROOMS).
+outdoors: no other room, or one of the outdoor rooms (lighting.py DAYLIGHT_OUTDOOR: the pocket park, the covered
+dining, the green roofs, the patio and the bandstand).
 
-Zones (C405.2.4.2), for each unit, with H the height from the floor (the space's level) to the top of the unit,
-capped at the top of the space: the primary sidelit zone runs from the wall face H into the space and 0.5 H past
-each edge of the unit (item 1); the secondary zone runs on from H to 2 H with the same width (item 3). Both stop at
-the nearest full-height wall: a point counts only if the straight line from it to the unit stays inside the room
-outline (room boundaries run on the wall faces; columns and holes under 3 ft across do not stop the zone). A unit
-counts when its fenestration, taken together with the units whose primary zones touch its own, is at least
-24 ft2 (item 4), and when its projection factor (Equation 4-4, C402.5.3) from the exterior soffits of the model is
-1.0 or less facing within 45 degrees of north, 1.5 or less otherwise (item 7). The bottom of the glazing for B is
-the lowest glazing of the window, door or curtain wall the unit is part of. Taken as given: no building or landform
-near enough to block the daylight (item 5: the windows face the streets and the pocket park), visible transmittance
-0.20 or more (item 6, Section 26 51 00 item 2.8), and plan north as true north. Zones of different units are merged;
-a point in a primary zone of any unit is primary.
+Zones (C405.2.4.2), for each unit, with H the height from the floor to the top of the unit, capped at the top of the
+space. The floor is the room's own base (its level plus its Base Offset: mezzanine 200 stands on M1, 2'-7" below its
+level L2), except where FLOOR gives the floor at the glazing. The primary sidelit zone runs from the wall face H
+into the space and 0.5 H past each edge of the unit (item 1); the secondary zone runs on from H to 2 H with the same
+width (item 3). Both stop at the nearest full-height wall: a point counts only if the straight line from it to the
+unit stays inside the room outline (room boundaries run on the wall faces; columns and holes under 3 ft across do
+not stop the zone). A unit counts when its fenestration, taken together with the units whose primary zones touch its
+own, is at least 24 ft2 (item 4), and when its projection factor (Equation 4-4, C402.5.3) from the exterior soffits
+of the model is 1.0 or less facing within 45 degrees of north, 1.5 or less otherwise (item 7). The bottom of the
+glazing for B is the lowest glazing of the window, door or curtain wall the unit is part of. Taken as given: no
+building or landform near enough to block the daylight (item 5: the windows face the streets and the pocket park),
+visible transmittance 0.20 or more (item 6, Section 26 51 00 item 2.8), and plan north as true north. Zones of
+different units are merged; a point in a primary zone of any unit is primary.
 
 A luminaire is in a zone when any part of its body (as b2_families.py draws it and place.py turns it) is in the
 zone, the primary zone first; the code does not say whether a luminaire partly inside counts, so it does, for the
 thresholds as well. General lighting only: display track heads and exit signs are not general lighting (C405.1).
 Daylight-responsive control is required where the general lighting in the primary sidelit zones is over 75 W or in
-all sidelit zones over 150 W (C405.2.4 items 1, 2), except for sidelit zones on the first floor above grade in
-Group A-2 and Group M occupancies (exception 2). Channels (C405.2.4.1): primary separate from secondary (item 2) and
-each cardinal facade separate (item 8), except that up to 100 W of a zone may go with the zone of another
-orientation (item 8 exceptions 1 and 2). One ceiling photosensor per channel, in the zone it serves, clear of the
-luminaires, the occupancy sensors and the walls, nearest the middle of the channel's luminaires.
+all sidelit zones over 150 W (C405.2.4 items 1, 2), except for sidelit zones on the first floor above grade in Group
+A-2 and Group M occupancies (exception 2): the street-level spaces on the L1 levels (FIRST_FLOOR). Mezzanine 200 has
+its own floor on M1, 11'-5" above the floor of cafe 101 that it overlooks, and a larger floor area than the cafe, so
+it is taken as a floor of its own, not part of the first floor: exception 2 is not applied to it (the conservative
+reading). Channels (C405.2.4.1): primary separate from secondary (item 2) and each cardinal facade separate (item
+8), except that up to 100 W of a zone may go with the zone of another orientation (item 8 exceptions 1 and 2). One
+ceiling photosensor per channel, in the zone it serves, clear of the luminaires, the occupancy sensors and the
+walls, nearest the middle of the channel's luminaires, at the luminaire mounting height as the occupancy sensors;
+where the floor of another room covers the spot lower than that (the north part of lobby 106 under the L2 corridor),
+on the ceiling under that floor's structure, PS_STRUCT below the floor.
 """
 import json
 import math
@@ -54,6 +61,12 @@ PRIMARY_W, SIDELIT_W = 75.0, 150.0  # C405.2.4 items 1 and 2
 MIXED_W = 100.0             # C405.2.4.1 item 8 exceptions 1 and 2
 # exception 2: sidelit zones on the first floor above grade in Group A-2 and Group M occupancies
 FIRST_FLOOR = ("L1 - Block 35", "L1 - Block 37", "L1 - Block 43")
+# the floor at the glazing where it is not the room's base (level + Base Offset), ft: retail 108 steps down about
+# 2 ft behind its storefront (the 2 ft walls at y -6.5): the room base (-3'-6") is the floor of the back part, and the
+# front part, where the storefront glazing is, has its floor at the storefront door sills (-1'-4", the top of the
+# threshold panels; its walls and storefronts start at -1'-8")
+FLOOR = {"108": -1.33}
+PS_STRUCT = 2.0             # ft: a photosensor under the floor of another room sits this far below that floor
 OCCUPANCY = {"101": "A-2", "102": "A-2", "200": "A-2", "105": "M", "108": "M", "109": "M", "301": "B", "401": "B",
              "501": "B", "106": "R-2"}
 EXEMPT_GROUPS = ("A-2", "M")
@@ -485,7 +498,7 @@ def room_units(num, room, rooms, units, level_elev, outdoor):
     base = (room["params"].get("Base Offset") or [0.0])[0] or 0.0
     z_lo = level_elev[room["level"]] + base
     z_hi = z_lo + (room.get("height") or 10.0)
-    floor = level_elev[room["level"]]
+    floor = FLOOR.get(num, z_lo)              # H is measured from the room's own floor, not from its level
     others = []
     for n, r in rooms.items():
         if n == num or n in outdoor or not r.get("loops"):
@@ -563,6 +576,30 @@ def unit_zones(u, g, loops, segs):
     pf[idx[vis & (t <= H)]] = True
     sf[idx[vis & (t > H)]] = True
     return pf.reshape(prim.shape), sf.reshape(sec.shape), T
+
+
+def room_base(r, level_elev):
+    """Elevation of a room's floor: its level plus its Base Offset (None for a level not in the list)."""
+    lv = level_elev.get(r["level"])
+    return None if lv is None else lv + ((r["params"].get("Base Offset") or [0.0])[0] or 0.0)
+
+
+def ps_mount(num, room, rooms, level_elev, x, y, mount):
+    """Mounting height of a ceiling photosensor at x, y, ft above its space's level, and the room whose floor sets it
+    (None): the luminaire mounting height, or PS_STRUCT below the floor of another room that covers the spot lower
+    than that (the photosensor sits on the ceiling under that floor's structure)."""
+    lvl = level_elev[room["level"]]
+    z_lo = room_base(room, level_elev)
+    over = []
+    for n, r in rooms.items():
+        fo = room_base(r, level_elev) if n != num and r.get("loops") else None
+        if fo is not None and z_lo + 1.0 < fo < lvl + mount + PS_STRUCT and \
+                inside(np.array([x]), np.array([y]), loops_of(r))[0]:
+            over.append((fo, n))
+    if not over:
+        return round(mount, 2), None
+    fo, n = min(over)
+    return round(fo - PS_STRUCT - lvl, 2), n
 
 
 def analyse_room(s, room, rooms, units, level_elev, outdoor, lum, watts, sofs, os_pts):
@@ -720,8 +757,9 @@ def analyse_room(s, room, rooms, units, level_elev, outdoor, lum, watts, sofs, o
                 else:
                     pick = (mx, my)
                 warn.append(f"photosensor of daylight channel {c['id']}: no clear spot, put nearest its luminaires")
+            mount, under = ps_mount(num, room, rooms, level_elev, pick[0], pick[1], s["mount_ft"])
             sensors.append(dict(channel=c["id"], kind=c["kind"], facades=c["facades"], x=round(pick[0], 2),
-                                y=round(pick[1], 2), mount_ft=s["mount_ft"]))
+                                y=round(pick[1], 2), mount_ft=mount, under=under))
             c["sensor"] = len(sensors) - 1
     # drawing: zone lines (not along the walls) and the label regions. A label is short, to fit between the
     # luminaires on a 1/8" plan: the zone (PRIMARY or SECONDARY, with its facades where a kind has more than one
@@ -789,8 +827,12 @@ def analyse_room(s, room, rooms, units, level_elev, outdoor, lum, watts, sofs, o
                          small=sum(1 for u in us if u["pf"] <= u["pf_max"] and u["prim"].any() and not u["counts"]),
                          shaded=sum(1 for u in us if u["pf"] > u["pf_max"]),
                          hidden=sum(1 for u in us if not u["prim"].any())))
+    # every unit, for the LTG-01 figures: its ends, H, facade and whether it counts
+    glazing = [dict(a=[round(u["a"][0], 2), round(u["a"][1], 2)], b=[round(u["b"][0], 2), round(u["b"][1], 2)],
+                    H=round(u["H"], 2), facade=u["facing"], kind=u["kind"], counts=u["counts"]) for u in rus]
     return dict(number=num, name=s["name"], level=room["level"], occupancy=occ, floor_elev=round(floor, 3),
-                status=status, exempt=exempt,
+                status=status, exempt=exempt, glazing=glazing,
+                above_first=occ in EXEMPT_GROUPS and room["level"] not in FIRST_FLOOR,   # exception 2 not applied
                 primary=dict(area=round(float(P.sum()) * CELL * CELL, 1),
                              lums=[L_["i"] for L_ in lums if L_["zone"] == "primary"], watts=pw),
                 secondary=dict(area=round(float(SEC.sum()) * CELL * CELL, 1),
@@ -815,8 +857,14 @@ def why_none(d):
 def clause(d):
     """The daylight part of a space's control string (lighting.json spaces[].controls)."""
     if d["status"] == "required":
-        return ("daylight dimming: primary and secondary sidelit zones on separate channels, ceiling photosensors "
-                "(C405.2.4)")
+        kinds = sorted({c["kind"] for c in d["channels"]})
+        if len(kinds) > 1:
+            return ("daylight dimming: primary and secondary sidelit zones on separate channels, ceiling photosensors "
+                    "(C405.2.4)")
+        if len(d["channels"]) > 1:
+            return (f"daylight dimming: {kinds[0]} sidelit zones on a channel for each facade, ceiling photosensors "
+                    "(C405.2.4)")
+        return f"daylight dimming: {kinds[0]} sidelit zone on its own channel, ceiling photosensor (C405.2.4)"
     if d["status"] == "exempt":
         return (f"no daylight control: sidelit zones on the first floor above grade in Group {d['occupancy']} "
                 "(C405.2.4 exception 2)")
