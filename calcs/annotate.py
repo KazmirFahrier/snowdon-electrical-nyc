@@ -113,7 +113,7 @@ ROUND = {"B": 0.33, "E": 0.17, "H": 0.75, "J": 0.3, "L": 0.58}   # b2_families.p
 WIRING = {"Duplex": (-0.4, 0.0, 0.4, 1.1), "GFCI": (-0.4, 0.0, 0.4, 1.4), "Controlled": (-0.5, 0.0, 0.5, 1.1),
           "Floor box": (-0.6, -0.6, 0.6, 0.6)}
 CONTROL = {"Switch": (-0.2, 0.0, 0.2, 1.0), "Dimmer": (-0.3, 0.0, 0.3, 1.2), "LV station": (-0.4, 0.0, 0.4, 1.15),
-           "Occupancy sensor": (-0.5, -0.5, 0.5, 0.5)}
+           "Occupancy sensor": (-0.5, -0.5, 0.5, 0.5), "Photosensor": (-0.45, -0.45, 0.45, 0.45)}
 FA_BOX = {"round": (-0.25, -0.25, 0.25, 0.25), "box_s": (-0.25, -0.15, 0.25, 0.15), "box_m": (-0.6, -0.15, 0.6, 0.15),
           "box_l": (-1.25, -0.25, 1.25, 0.25)}
 FA_SHAPE = {"DD": "box_s", "WF": "box_s", "TS": "box_s", "STA": "box_s", "FACP": "box_l", "ANN": "box_m"}
@@ -327,7 +327,7 @@ def circuit_text(place):
 class View:
     """One plan view: obstacles, walls and the placement of its text."""
 
-    def __init__(self, spec, place, rooms, ckt, zones, tracks=(), doors=(), grids=()):
+    def __init__(self, spec, place, rooms, ckt, zones, tracks=(), doors=(), grids=(), daylight=()):
         self.spec = spec
         self.kind = spec["kind"]
         self.level = spec["level"]
@@ -394,6 +394,17 @@ class View:
             lx, ly, lab = tr["label"]
             hw = (text_w(lab) + 1.0) * self.s / 2
             self.take((lx - hw, ly - NOTE_H * self.s, lx + hw, ly), "trk:" + tr["room"])
+        # sidelit daylight zones (sheetset.py DAYLIGHT), drawn by b5_views.py on this view: the zone labels are text,
+        # their leaders and the dashed zone lines are lines, so no tag, room tag or leader is placed on them
+        for dz in (daylight if self.kind == "ltg" else ()):
+            if dz["view"] == spec["name"].split()[0]:
+                own = "daylight:" + dz["room"]
+                for lb in dz["labels"]:
+                    self.take(tuple(lb["box"]), own)
+                    for ld in lb.get("leaders", ()):
+                        self.idx.add(bbox([ld[:2], ld[2:]]), "line", own, (tuple(ld[:2]), tuple(ld[2:])))
+                for ln in dz["lines"]:
+                    self.idx.add(bbox([ln[:2], ln[2:]]), "line", own, (tuple(ln[:2]), tuple(ln[2:])))
         # doors of the linked architecture (the box takes in the leaf and its swing): room tags keep off them
         self.doors = Index(max(2.0, 24.0 * self.s))
         for dr in doors:
@@ -990,7 +1001,8 @@ GRID_NAME = re.compile(r"^([0-9]+|[A-Z](\.[0-9])?)$")   # the column grids b5_un
 
 def place(out):
     """Add "annot" to every plan view of the sheet set (sheetset.py OUT) and label points to its zones. The display
-    track runs (out["tracks"]) and the linked doors and column grids are obstacles as View describes."""
+    track runs (out["tracks"]), the daylight zone labels (out["daylight"]) and the linked doors and column grids are
+    obstacles as View describes."""
     place_ = json.load(open(os.path.join(DATA, "place.json")))
     arch = json.load(open(os.path.join(DATA, "export_Architectural.json")))
     rooms = [r for r in arch["rooms"] if r.get("loops") and r.get("area", 0) > 0]
@@ -999,7 +1011,8 @@ def place(out):
     summary = []
     tagged, off_view = set(), []
     for spec in out["views"]:
-        v = View(spec, place_, rooms, ckt, out.get("zones", []), out.get("tracks", []), arch.get("doors", []), grids)
+        v = View(spec, place_, rooms, ckt, out.get("zones", []), out.get("tracks", []), arch.get("doors", []), grids,
+                 out.get("daylight", []))
         spec["annot"] = v.run()
         tagged.update(spec["annot"]["tags"])
         off_view.extend((spec["name"].split()[0], k) for k in v.off_view)

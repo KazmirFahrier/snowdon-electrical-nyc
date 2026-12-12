@@ -186,6 +186,8 @@ for i, f in enumerate(FA):
 # its centerline is at 46 in and its top at 48 in, the top of the accessible reach range (ICC A117.1 309.3; E-701
 # detail 2).
 CTRL_OFF = 44 / 12.0
+CTRL_NOTE = 250       # a control's note is its room's whole control string, daylight clause included (lighting.py);
+#                       no schedule shows the notes of lighting controls, so they are not cut to 120 like the others
 CTRL_DONE = set()
 for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["number"], controls="dimmer") for u in LT["units"]]:
     num = s["number"]
@@ -209,17 +211,22 @@ for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["num
         else:
             typ = "LV station"
         el(f"ctrl:{num}", "control", "SNW Lighting Control", typ, ROOMS[num]["level"], cx, cy, CTRL_OFF, rot,
-           SNW_DeviceNote=ctl[:120])
+           SNW_DeviceNote=ctl[:CTRL_NOTE])
         CTRL_DONE.add(num)
         break
     ctl = s.get("controls", "")
-    if ("occupancy" in ctl or "vacancy" in ctl) and "integral" not in ctl and s.get("points"):
-        n = max(1, math.ceil(ROOMS[num]["area"] / 600.0)) if "zones" in ctl else 1
-        pts = s["points"]
-        for j in range(n):
-            x, y = pts[int((j + 0.5) * len(pts) / n)]
-            el(f"os:{num}:{j}", "control", "SNW Lighting Control", "Occupancy sensor", ROOMS[num]["level"],
-               x + 2.0, y, s.get("mount_ft", 9.0), SNW_DeviceNote=ctl[:120])
+    for j, (x, y) in enumerate(L.sensor_points(s) if num in ROOMS else []):
+        el(f"os:{num}:{j}", "control", "SNW Lighting Control", "Occupancy sensor", ROOMS[num]["level"],
+           x, y, s.get("mount_ft", 9.0), SNW_DeviceNote=ctl[:CTRL_NOTE])
+# ceiling photosensors of the daylight-responsive channels (lighting.json daylight, calcs/daylight.py): one in each
+# channel's zone, at the luminaire mounting height like the occupancy sensors
+for dz in LT.get("daylight", []):
+    for j, ps in enumerate(dz["sensors"]):
+        el(f"ps:{dz['number']}:{j}", "control", "SNW Lighting Control", "Photosensor", ROOMS[dz["number"]]["level"],
+           ps["x"], ps["y"], ps["mount_ft"],
+           SNW_DeviceNote=(f"photosensor, {ps['kind']} sidelit daylight zone {ps['channel']} "
+                           f"({', '.join(L.daylight.FACADE[f] for f in ps['facades'])} glazing): dims the luminaires "
+                           "in that zone (C405.2.4.1)")[:CTRL_NOTE])
 
 # ------------------------------------------------------------------------------------------------ panels
 FAMILY = {"switchboard": "SNW Switchboard MSB", "distribution": "SNW Distribution Switchboard HDP",

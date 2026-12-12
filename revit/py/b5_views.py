@@ -228,6 +228,73 @@ def draw_track(view, tr):
     return len(segs)
 
 
+def ann_boxes(view, pad=0.15):
+    """Boxes (model ft, grown by pad) of the tags, text notes and room tags already in the view; a tag with a
+    leader by its text only (head_box), as ann_spans_y."""
+    d.Regenerate()
+    out = []
+    for col in (FilteredElementCollector(d, view.Id).OfClass(IndependentTag),
+                FilteredElementCollector(d, view.Id).OfClass(TextNote),
+                FilteredElementCollector(d, view.Id).OfCategory(BuiltInCategory.OST_RoomTags)
+                .WhereElementIsNotElementType()):
+        for el in col:
+            bb = el.get_BoundingBox(view)
+            if bb is None:
+                continue
+            b = (bb.Min.X, bb.Min.Y, bb.Max.X, bb.Max.Y)
+            try:
+                b = head_box(el, bb) or b
+            except Exception:
+                pass                            # the whole box, leader and all
+            out.append((b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad))
+    return out
+
+
+def seg_gaps(p, q, boxes, keep=0.3):
+    """The pieces of segment pq outside the boxes (Liang-Barsky), each at least keep ft long: [(x0, y0, x1, y1)]."""
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    pieces = [(0.0, 1.0)]
+    for b in boxes:
+        t0, t1, hit = 0.0, 1.0, True
+        for pv, qv in ((-dx, p[0] - b[0]), (dx, b[2] - p[0]), (-dy, p[1] - b[1]), (dy, b[3] - p[1])):
+            if abs(pv) < 1e-12:
+                if qv < 0:
+                    hit = False
+                    break
+            else:
+                tt = qv / pv
+                if pv < 0:
+                    t0 = max(t0, tt)
+                else:
+                    t1 = min(t1, tt)
+        if hit and t0 < t1:
+            pieces = [r for a, c in pieces for r in ((a, min(c, t0)), (max(a, t1), c)) if r[1] - r[0] > 1e-9]
+    n = math.hypot(dx, dy)
+    return [(p[0] + dx * a, p[1] + dy * a, p[0] + dx * c, p[1] + dy * c) for a, c in pieces if (c - a) * n >= keep]
+
+
+def draw_daylight(view, dz):
+    """The sidelit daylight zones of one room on a lighting plan (sheetset.json 'daylight', calcs/daylight.py): the
+    zone labels (masked 3/32" text, centred, hanging from their top centre) with a thin leader where the label sits
+    beside its zones, then the zone boundaries as dashed lines, broken where they would cross a tag or text. Returns
+    the number of line pieces drawn."""
+    for lb in dz["labels"]:
+        text(view, lb["at"][0], lb["at"][1], "\n".join(lb["text"]), "3/32m", "C")
+        for x0_, y0_, x1_, y1_ in lb.get("leaders", []):
+            dline(view, x0_, y0_, x1_, y1_, "thin")
+    try:
+        boxes = ann_boxes(view)
+    except Exception as ex:
+        LOG_ERR.append("daylight gaps %s: %s" % (dz["room"], str(ex)[:120]))
+        boxes = []
+    n = 0
+    for x0_, y0_, x1_, y1_ in dz["lines"]:
+        for a in seg_gaps((x0_, y0_), (x1_, y1_), boxes):
+            if dline(view, a[0], a[1], a[2], a[3], "dash") is not None:
+                n += 1
+    return n
+
+
 # ------------------------------------------------------------------------------------------------ filters
 t = tx("filters")
 for f in list(FilteredElementCollector(d).OfClass(ParameterFilterElement)):
@@ -649,8 +716,16 @@ for spec in S["views"]:
             if tr["level"] in shown and x0 < tr["run"][0] < x1 and y0 < tr["run"][1] < y1:
                 if attempt("track %s %s" % (key, tr["room"]), draw_track, v, tr) is not None:
                     ntrk += 1
+    # sidelit daylight zones of the rooms this view tags (sheetset.json "daylight"), drawn last so their lines break
+    # at every tag and text; a room that fails is logged and the view goes on (fail-soft)
+    ndl = 0
+    if spec["kind"] == "ltg":
+        for dz in S.get("daylight", []):
+            if dz["view"] == key and attempt("daylight %s %s" % (key, dz["room"]), draw_daylight, v, dz) is not None:
+                ndl += 1
     t.Commit()
-    made[key] = dict(id=v.Id.Value, tags=ntag, rooms=nroom, link_view=(lvw.Name if lvw else None), tracks=ntrk)
+    made[key] = dict(id=v.Id.Value, tags=ntag, rooms=nroom, link_view=(lvw.Name if lvw else None), tracks=ntrk,
+                     daylight=ndl)
 
 # ------------------------------------------------------------------------------------------------ drafting views
 def scale_state(v):

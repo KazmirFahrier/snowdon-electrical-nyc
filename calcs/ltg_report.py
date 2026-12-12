@@ -69,6 +69,132 @@ def grid_fig(num, grid, pts, title, fname, unit="fc", em=False):
     plt.close(fig)
 
 
+GLAZING = {"window": "windows", "storefront": "storefront / curtain-wall glazing", "door": "glass doors"}
+
+
+def daylight_section(w):
+    """Daylight-responsive controls (C405.2.4): how the sidelit zones were found, the glazing and the zones of every
+    lighting space next to exterior glazing, the threshold check, the channels and their photosensors
+    (lighting.json "daylight", calcs/daylight.py; the zones are dashed on the lighting plans, sheetset.py)."""
+    dl = LT.get("daylight", [])
+    if not dl:
+        return
+    req = [d for d in dl if d["status"] == "required"]
+    plans = {}
+    _sp = os.path.join(ROOT, "data", "sheetset.json")
+    if os.path.exists(_sp):
+        for dz in json.load(open(_sp)).get("daylight", []):
+            plans.setdefault(dz["room"], dz["view"])
+    fac = L.daylight.FACADE
+    w("## Daylight-responsive controls (C405.2.4)\n")
+    w("Sidelit daylight zones (C405.2.4.2) were worked out for every lighting space next to exterior glazing, from "
+      "the glazing of the linked architectural model: windows, the glazed panels of the storefronts and curtain "
+      "walls, and glazed doors are fenestration; opaque and solar panels and louvers are not. With H the height from "
+      "the floor to the top of the glazing, the primary zone runs H into the space and the secondary zone on to 2 H, "
+      "both 0.5 H past each side of the glazing (items 1 and 3); a zone stops at the nearest full-height wall (a point "
+      "counts only where the straight line from it to the glazing stays in the room), the zones of a space are "
+      "merged, and a point in any primary zone is primary. Glazing counts when it has 24 ft2 or more (item 4), "
+      "glazing whose primary zones touch taken as one, and when the projection factor of any overhang (Equation 4-4) "
+      "is 1.0 or less facing within 45 degrees of north and 1.5 or less otherwise (item 7). Taken as given and to be "
+      "confirmed with the architect: no building or landform close enough to block the daylight (item 5; the "
+      "glazing faces the streets and the pocket park), visible transmittance 0.20 or more (item 6), and plan north as "
+      "true north. A luminaire wholly or partly in a zone counts in it, the primary zone first; general lighting "
+      "only (display track and exit signs are not general lighting). Dwelling units are outside C405.2 (C405.1 "
+      "exception) and interior exit stairways need no lighting controls (C405.2 exception 2), so neither is part of "
+      "this check.\n")
+    w("### Glazing\n")
+    w("| Space | Facade | Glazing | Units (counted) | Width ft | Head ft | Area ft2 | Projection factor (limit) |")
+    w("|---|---|---|---:|---:|---:|---:|---:|")
+    for d in dl:
+        for f in d["fenestration"]:
+            why = [t for n, t in ((f["small"], "under 24 ft2"), (f["shaded"], "shaded"),
+                                  (f["hidden"], "no floor in view")) if n]
+            h0, h1 = f["head_ft"]
+            head = f"{h0:.1f}" if abs(h1 - h0) < 0.05 else f"{h0:.1f} to {h1:.1f}"
+            w(f"| {d['number']} {d['name']} | {fac[f['facade']]} | {GLAZING.get(f['kind'], f['kind'])} | "
+              f"{f['units']} ({f['counted']}{'; ' + ', '.join(why) if why else ''}) | {f['width_ft']:.1f} | "
+              f"{head} | {f['area_ft2']:.1f} | {f['pf_max']:.2f} ({f['pf_limit']:.1f}) |")
+    w("\n### Zones, threshold check and controls\n")
+    w("| Space | Occupancy, level | Primary zone | Secondary zone | C405.2.4 (over 75 W primary or 150 W in all) | "
+      "Control |")
+    w("|---|---|---|---|---|---|")
+
+    def zone(z, d):
+        return f"{z['area']:,.0f} ft2; {len(z['lums'])} x {d['type']}, {z['watts']:.0f} W" if z["area"] > 0 else "-"
+
+    for d in dl:
+        pw, sw = d["primary"]["watts"], d["secondary"]["watts"]
+        if d["status"] == "required":
+            over = [t for ok, t in ((pw > 75, f"{pw:.0f} W primary"), (pw + sw > 150, f"{pw + sw:.0f} W in all")) if ok]
+            chk = "required: " + " and ".join(over)
+            parts = []
+            for c in d["channels"]:
+                mix = ""
+                if len(c["facades"]) > 1:
+                    mix = " (" + ", ".join(f"{fac[f]} {c['by_facade'][f]:.0f} W" for f in c["facades"]) + ")"
+                parts.append(f"{c['id']}: {len(c['lums'])} x {d['type']}, {c['watts']:.0f} W{mix}, PS")
+            ctl = "; ".join(parts)
+        elif d["status"] == "exempt":
+            chk = (f"exempt: first floor above grade, Group {d['occupancy']} (exception 2); {pw:.0f} W primary, "
+                   f"{pw + sw:.0f} W in all")
+            ctl = "none (exempt)"
+        elif d["status"] == "not required":
+            chk = f"not required: {pw:.0f} W primary, {pw + sw:.0f} W in all"
+            ctl = "none (not required)"
+        else:
+            chk = "no zone: " + L.daylight.why_none(d)
+            ctl = "-"
+        w(f"| {d['number']} {d['name']} | {d['occupancy'] or '-'}, {d['level']} | {zone(d['primary'], d)} | "
+          f"{zone(d['secondary'], d)} | {chk} | {ctl} |")
+    if not req:
+        w("")
+        return
+    w("\nWhere control is required, the luminaires in the primary zone are on one dimming channel and those in the "
+      "secondary zone on another (C405.2.4.1 item 2), each channel with a ceiling photosensor (PS) in the zone it "
+      "controls, at the luminaire mounting height, clear of the luminaires, the occupancy sensors and the walls, "
+      "nearest the middle of the channel's luminaires. The channels dim continuously to 15 % of full output or lower "
+      "and switch off (items 5 and 6); they are calibrated from within the space at its LV station (the networked "
+      "room controller), which has ready access (items 3 and 4); once the occupancy sensors have set the unoccupied "
+      "level, daylight control goes on adjusting but does not raise the lighting above it (item 7).\n")
+    mixed, used = {}, set()
+    for d in req:
+        for c in d["channels"]:
+            if len(c["facades"]) > 1:
+                small = [f for f in c["facades"] if c["by_facade"][f] <= 100]
+                main = [f for f in c["facades"] if f not in small] or c["facades"][:1]
+                for f in small:
+                    if f not in main:
+                        mixed.setdefault(d["number"], []).append(
+                            f"the {fac[f]} {c['kind']} zone ({c['by_facade'][f]:.0f} W) is on channel {c['id']} with "
+                            f"the {' and '.join(fac[m] for m in main)} {c['kind']} zone")
+                        used.add(1 if c["kind"] == "primary" else 2)
+    if mixed:
+        ex = sorted(used)
+        w("Cardinal orientations (item 8): " + "; ".join(f"in {n} " + " and ".join(v) for n, v in mixed.items())
+          + f", as exception{'s' if len(ex) > 1 else ''} {' and '.join(str(e) for e in ex)} "
+          f"allow{'' if len(ex) > 1 else 's'} for 100 W or less of a zone.\n")
+    on = [f"{d['number']} ({plans[d['number']]})" for d in req if d["number"] in plans]
+    off = [d["number"] for d in req if d["number"] not in plans]
+    tail = ""
+    if off:
+        tail = (f"; {' and '.join(off)} {'are' if len(off) > 1 else 'is'} on no lighting plan in this set, and "
+                f"{'their' if len(off) > 1 else 'its'} photosensors are placed in the Revit model only")
+    shown = " and ".join([", ".join(on[:-1]), on[-1]] if len(on) > 1 else on) or "no space"
+    w(f"Zones and photosensors are drawn on the lighting plans for {shown}{tail}.\n")
+
+
+def daylight_check():
+    """The functional test line for the daylight-responsive controls (C405.2.4.1), from lighting.json daylight."""
+    req = [d for d in LT.get("daylight", []) if d["status"] == "required"]
+    if not req:
+        return "Daylight-responsive controls: none required (see the daylight section)."
+    return (f"Daylight-responsive controls in {', '.join(d['number'] for d in req)}: each photosensor dims only the "
+            "luminaires of its channel in the zones table (primary and secondary separately); light on the sensor "
+            "dims them continuously to 15 % or less and then off; calibration is set from the LV station in the "
+            "space; with the space unoccupied and the lighting at its setback level, daylight does not raise it; no "
+            "luminaire outside the zones responds.")
+
+
 def main():
     figs = []
     for num, fname in (("401", "LTG-office-401.png"), ("108", "LTG-retail-108.png"), ("P01", "LTG-garage-P01.png")):
@@ -233,6 +359,7 @@ def main():
       "lighting controls, which take a Con Edison demand-response signal through the building management system and "
       "dim to 80 % or less of full or trimmed output within 15 minutes, then return to normal at the end of the event "
       "(C405.2.8.1).\n")
+    daylight_section(w)
     w("## Functional testing checklist (C408.3.1), to be completed by the approved agency\n")
     eli = PN.get("ELI-1", {})
     inv_in = (f"the inverter's non-automatic input switch (the input is protected by the {eli.get('mains_a', 30)} A "
@@ -245,8 +372,7 @@ def main():
         "Corridors and stairs: bi-level sensors reduce output at least 50 % after 15 minutes; full output on loss of "
         f"normal power (UL 924 relay) - test by opening {inv_in}.",
         "Time switches: correct date, time and holiday schedule; override limited to 2 hours per 5,000 ft2 zone.",
-        "Daylight-responsive controls: primary sidelit zones dim the correct luminaires; calibration at the "
-        "design light level; no luminaires outside the zone respond.",
+        daylight_check(),
         "Garage: zones of 3,600 ft2 or less reduce at least 30 % when unoccupied; perimeter zones within 20 ft of "
         "openings reduce 50 % in daylight.",
         "Display lighting on its own control, separate from general lighting; each track run has its permanent "

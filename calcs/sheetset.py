@@ -426,6 +426,12 @@ y = -1.8 * row
 L(lg, 0.0, y, 1.1, y, "med")
 R(lg, 1.1, y - 0.4, 1.9, y + 0.4, "med")
 T(lg, 4.5, y + 0.25, "CL  PERMANENT CURRENT LIMITER ON EACH TRACK RUN, RATING IN W (TRK, EQ. 4-9 ITEM 2)")
+# sidelit daylight zone boundary, dashed as b5_views.py draws it on the lighting plans (DAYLIGHT), and its labels
+row += 1
+y = -1.8 * row
+L(lg, 0.0, y, 3.0, y, "dash")
+T(lg, 4.5, y + 0.25, "SIDELIT DAYLIGHT ZONE BOUNDARY (C405.2.4.2), LABELED PRIMARY OR SECONDARY ZONE AND:")
+T(lg, 4.5, y - 0.37, "DIMMED (BY THE PS IN THE ZONE), EXEMPT OR NOT REQUIRED; SEE LIGHTING NOTE 2")
 row += 2
 X2 = 34.0
 r2 = 0
@@ -468,6 +474,10 @@ def dev_sym(v, x, y, kind):
         C(v, x, y + 0.5, 0.2)
         s(-0.5, 0.5, -0.2, 0.5)
         s(0.2, 0.5, 0.5, 0.5)
+    if kind == "PS":            # photosensor: circle with a letter P, as b2_families.py draws it
+        C(v, x, y + 0.5, 0.45)
+        s(-0.08, 0.28, -0.08, 0.72)
+        C(v, x - 0.08, y + 0.6, 0.12, 1.5 * math.pi, 2.5 * math.pi)
 
 
 DEVS = [("DUP", "DUPLEX RECEPTACLE, 20 A 125 V, +18 IN AFF (TAMPER-RESISTANT IN DWELLINGS, 406.12)"),
@@ -477,7 +487,8 @@ DEVS = [("DUP", "DUPLEX RECEPTACLE, 20 A 125 V, +18 IN AFF (TAMPER-RESISTANT IN 
         ("S", "WALL SWITCH, +46 IN AFF"),
         ("SD", "DIMMER, 0-10 V, +46 IN AFF"),
         ("LV", "LOW-VOLTAGE LIGHTING CONTROL STATION (NETWORKED ROOM CONTROLLER), +46 IN AFF"),
-        ("OS", "CEILING OCCUPANCY SENSOR, DUAL TECHNOLOGY (C405.2.1)")]
+        ("OS", "CEILING OCCUPANCY SENSOR, DUAL TECHNOLOGY (C405.2.1)"),
+        ("PS", "CEILING PHOTOSENSOR: DIMS THE LUMINAIRES OF ITS DAYLIGHT ZONE (C405.2.4.1)")]
 for k, txt in DEVS:
     y = -1.8 * (r2 + 1)
     dev_sym(lg, X2 + 1.5, y - 0.5, k)
@@ -948,8 +959,71 @@ for _n in EQUIP_P05:
     WS_HT.setdefault(ws_height(_n), []).append(_n)
 WS_HEIGHTS = ", ".join(f"{ft_in(h)} AT {join(ns).upper()}" for h, ns in sorted(WS_HT.items(), reverse=True))
 MON_TXT = monitoring_text()
-# lighting note 2: the rooms whose controls include daylight zones (lighting.py SPACES)
-DAYLIT = join(sorted({s["number"] for s in LT["spaces"] if "daylight" in s.get("controls", "")})).upper()
+
+
+def daylight_note():
+    """Lighting note 2, daylight part, from lighting.json daylight (calcs/daylight.py) and the zones on the plans
+    (DAYLIGHT): how the sidelit zones are drawn, the spaces with daylight-responsive control and how it works, and
+    why each other space next to glazing has none. Sheet case."""
+    dl = LT.get("daylight", [])
+    drawn = {dz["room"] for dz in DAYLIGHT}
+
+    def rooms(ds):
+        by = {}
+        for d in ds:
+            by.setdefault(d["name"], []).append(d["number"])
+        return join([f"{n}{'s' if len(v) > 1 and n.endswith('Unit') else ''} {join(v)}" for n, v in by.items()])
+
+    req = [d for d in dl if d["status"] == "required"]
+    out = ("Sidelit daylight zones (C405.2.4.2) of the windows, glazed storefront and curtain-wall panels and glass "
+           "doors of 24 ft2 or more (item 4; glazing whose primary zones touch taken as one), dashed on the plans and "
+           "labeled PRIMARY or SECONDARY and DIMMED, EXEMPT or NOT REQUIRED: the primary zone runs from the glazing "
+           "1.0 times the height from the floor to the top of the glazing, the secondary zone on to 2.0 times, both "
+           "0.5 times that height past each side of the glazing and stopped by full-height walls. ")
+    if req:
+        off = [d for d in req if d["number"] not in drawn]
+        out += (f"Daylight-responsive control (C405.2.4) in {rooms(req)}"
+                + (f" ({join([d['number'] for d in off])} {'are' if len(off) > 1 else 'is'} on no plan in this set: "
+                   f"{'their' if len(off) > 1 else 'its'} zones and photosensors are in LTG-01)" if off else "")
+                + ": the luminaires wholly or partly in the primary zone on one dimming channel and those in the "
+                "secondary zone on another, each channel with a ceiling photosensor (PS) in its zone; continuous "
+                "dimming to 15 % of full output or less and off; where occupancy sensors have set the unoccupied "
+                "level, daylight control does not raise it; calibrated from within the space at its LV station, "
+                "with ready access (C405.2.4.1 items 2 to 7). ")
+        mixed = {}
+        for d in req:
+            for c in d["channels"]:
+                if len(c["facades"]) > 1:
+                    main = max(c["facades"], key=lambda f: c["by_facade"][f])
+                    for f in c["facades"]:
+                        if f != main:
+                            mixed.setdefault((f, main), {}).setdefault(d["number"], []).append(
+                                f"{c['by_facade'][f]:.0f} W {c['kind']}")
+        for (f, main), by in mixed.items():
+            txt = {n: join(v) for n, v in by.items()}
+            for t_ in sorted(set(txt.values())):
+                ns = sorted(n for n, v in txt.items() if v == t_)
+                out += (f"In {join(ns)} the {FACE[f]} zones, {t_}, are on the {FACE[main]} channels: 100 W or "
+                        "less (C405.2.4.1 item 8 exceptions). ")
+    exempt = [d for d in dl if d["status"] == "exempt"]
+    if exempt:
+        occ = {}
+        for d in exempt:
+            occ.setdefault(d["occupancy"], []).append(d)
+        out += (f"Exempt, first floor above grade in Groups A-2 and M (C405.2.4 exception 2): "
+                + join([f"{rooms(ds)} ({o})" for o, ds in sorted(occ.items())]) + ". ")
+    under = [d for d in dl if d["status"] == "not required"]
+    if under:
+        out += ("Not required, 75 W or less in the primary zones and 150 W or less in all (C405.2.4 items 1, 2): "
+                + join([f"{rooms([d])}, {d['primary']['watts']:.0f} W primary and "
+                        f"{d['primary']['watts'] + d['secondary']['watts']:.0f} W in all" for d in under]) + ". ")
+    none = [d for d in dl if d["status"] == "no zone"]
+    if none:
+        out += "No daylight zone: " + join([f"{rooms([d])}, {d['clause'].split(': ', 1)[-1]}" for d in none]) + ". "
+    return sheet_case(out + "Zone areas, watts, luminaires and channels: LTG-01.")
+
+
+FACE = {"N": "north", "E": "east", "S": "south", "W": "west"}
 # lighting note 5: the display track runs and their current limiters, as drawn on the plans (TRACKS)
 ACC = LT.get("accent", [])
 TRK_NOTE = ("5. RETAIL DISPLAY TRACK, TYPE E HEADS: " + "; ".join(
@@ -1003,6 +1077,280 @@ def on_view(e, v):
     (the 'not on' filters) and crops the view; annotate.py tags by the same rule."""
     x0, y0, x1, y1 = v["crop"]
     return e["level"] in view_levels(v) and x0 <= e["x"] <= x1 and y0 <= e["y"] <= y1
+
+
+# ------------------------------------------------------------------------------------------------ daylight zones
+# Sidelit daylight zones on the lighting plans (lighting.json daylight, calcs/daylight.py; NYCECC 103.2.2 item 14,
+# the location of the daylight zones on the floor plans). A lighting view draws the zones of each room it tags (its
+# location point inside the crop: the rule b5_views.py and annotate.py tag rooms by): the zone boundaries away from
+# the walls as dashed lines, and a label in each zone that names it and says what it means for the controls
+# (daylight.py region labels). A label sits inside its zone where it fits, clear of the symbols, the track runs and
+# their limiters, the zone lines and the other labels, and of the column grid lines where a spot allows; the zones of
+# a room too small for their label share one label beside them, outside every zone, with a thin leader to each.
+# b5_views.py draws them (labels in masked 3/32" text hanging from their top centre); annotate.py keeps the tags and
+# room tags off the labels, the leaders and the zone lines.
+DL_TEXT = "3/32m"
+
+
+def clip_seg(p, q, b):
+    """Segment pq clipped to box b (Liang-Barsky), or None."""
+    t0, t1 = 0.0, 1.0
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    for pv, qv in ((-dx, p[0] - b[0]), (dx, b[2] - p[0]), (-dy, p[1] - b[1]), (dy, b[3] - p[1])):
+        if abs(pv) < 1e-12:
+            if qv < 0:
+                return None
+        else:
+            t = qv / pv
+            if pv < 0:
+                t0 = max(t0, t)
+            else:
+                t1 = min(t1, t)
+    if t1 - t0 < 1e-9:
+        return None
+    return (p[0] + dx * t0, p[1] + dy * t0), (p[0] + dx * t1, p[1] + dy * t1)
+
+
+def crosses(p, q, a, b):
+    """True when segments pq and ab cross."""
+    def side(o, u, w):
+        return (u[0] - o[0]) * (w[1] - o[1]) - (u[1] - o[1]) * (w[0] - o[0])
+    return side(a, b, p) * side(a, b, q) < 0 and side(p, q, a) * side(p, q, b) < 0
+
+
+def lead_ends(r, inset, hard):
+    """Where a leader from a daylight zone label outside zone region r may end (numpy array of points): a 0.25 ft
+    grid inside the region, at least inset from its edges and clear of the symbols and text in hard; the deepest
+    of them where none is inset deep, the region's anchor where the region has no grid point at all."""
+    import numpy as np
+    import annotate as A
+    segs = A.loop_segs(r["loops"])
+    bx = A.bbox([p for lp in r["loops"] for p in lp])
+
+    def edge_d(x, y):
+        out = float("inf")
+        for (ax, ay), (bx_, by) in segs:
+            dx, dy = bx_ - ax, by - ay
+            L2 = dx * dx + dy * dy
+            t = 0.0 if L2 < 1e-12 else max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / L2))
+            out = min(out, math.hypot(x - ax - t * dx, y - ay - t * dy))
+        return out
+
+    pts = []
+    for i in range(int(math.ceil(bx[0] / 0.25)), int(math.floor(bx[2] / 0.25)) + 1):
+        for j in range(int(math.ceil(bx[1] / 0.25)), int(math.floor(bx[3] / 0.25)) + 1):
+            x, y = i * 0.25, j * 0.25
+            if A.in_loops(x, y, r["loops"]) and not any(it[3] is None for it in hard.hits((x, y, x, y))):
+                pts.append((edge_d(x, y), x, y))
+    deep = [(x, y) for d_, x, y in pts if d_ >= inset]
+    if not deep and pts:
+        m = max(d_ for d_, _, _ in pts)
+        deep = [(x, y) for d_, x, y in pts if d_ >= m - 1e-9]
+    return np.array(deep or [tuple(r["anchor"])], dtype=float)
+
+
+def daylight_plans():
+    """sheetset.json "daylight": one record for each lighting view and room with zones: view key, room, status,
+    lines [[x0, y0, x1, y1]] and labels [{text: [lines], at: [x, top y], box: [x0, y0, x1, y1], leaders: [[x0, y0,
+    x1, y1]]}], model ft."""
+    import numpy as np
+    import annotate as A
+    pt = {r["number"]: r["pt"] for r in D.ARCH["rooms"]}
+    grids = [g for g in D.ARCH.get("grids", []) if A.GRID_NAME.match(g.get("name") or "")]
+    arooms = [r for r in D.ARCH["rooms"] if r.get("loops") and r.get("area", 0) > 0]      # as annotate.place
+    aroom = {r["number"]: r for r in arooms}
+    ckt = A.circuit_text(PLACE)
+    out = []
+    for v in VIEWS:
+        if v["kind"] != "ltg":
+            continue
+        key = v["name"].split()[0]
+        x0, y0, x1, y1 = crop = v["crop"]
+        lv = view_levels(v)
+        mine = [dz for dz in LT.get("daylight", []) if dz["level"] in lv and dz["regions"]
+                and x0 < pt[dz["number"]][0] < x1 and y0 < pt[dz["number"]][1] < y1]
+        if not mine:
+            continue
+        s = v["scale"] / 864.0                              # model ft per sheet point (annotate View.s)
+        m = 3.0 * s
+        inner = (x0 + m, y0 + m, x1 - m, y1 - m)           # annotate View.inner
+        pad = A.PAD * s
+        step = 0.25 if v["scale"] <= 48 else 0.5
+        hard = A.Index(max(2.0, 24.0 * s))                  # what a label may not touch
+        soft = A.Index(max(2.0, 24.0 * s))                  # column grid lines: kept off where a spot allows
+        walls = A.Index(max(2.0, 24.0 * s))                 # room outlines: a label beside its zones stays off them
+        for e in PLACE["elements"]:
+            if e["level"] in lv and e["cat"] in ("luminaire", "control", "panel"):
+                b = A.bbox(A.corners(e, A.local_rect(e)))
+                if A.overlap(b, crop):
+                    hard.add(A.grow(b, 0.5 * s), "sym", e["key"])
+        for tr in TRACKS:
+            if tr["level"] in lv and x0 < tr["run"][0] < x1 and y0 < tr["run"][1] < y1:
+                p, q = tuple(tr["run"][:2]), tuple(tr["run"][2:])
+                hard.add(A.bbox([p, q]), "line", "trk", (p, q))
+                hard.add(A.grow(A.bbox(tr["box"]), 0.5 * s), "sym", "trk")
+                lx, ly, lab = tr["label"]
+                hw = (A.text_w(lab) + 1.0) * s / 2
+                hard.add((lx - hw, ly - A.NOTE_H * s, lx + hw, ly), "text", "trk")
+        for g in grids:
+            p, q = tuple(g["p0"][:2]), tuple(g["p1"][:2])
+            soft.add(A.bbox([p, q]), "grid", g["name"], (p, q))
+        doors = A.Index(max(2.0, 24.0 * s))                 # door leaves and swings: a label beside its zones keeps off
+        for dr in D.ARCH.get("doors", []):
+            if dr.get("level") in lv and dr.get("bbox"):
+                bb = (dr["bbox"][0][0], dr["bbox"][0][1], dr["bbox"][1][0], dr["bbox"][1][1])
+                if A.overlap(bb, crop):
+                    doors.add(bb, "door", dr.get("id"))
+        floors = []                                         # rooms: a label beside its zones sits on one
+        for r in D.ARCH["rooms"]:
+            if r["level"] in lv and r.get("loops"):
+                floors.append((A.bbox([p for lp in r["loops"] for p in lp]), r["loops"]))
+                for p, q in A.loop_segs(r["loops"]):
+                    walls.add(A.bbox([p, q]), "wall", r["number"], (p, q))
+        recs, regs = [], []
+        for dz in mine:
+            rec = dict(view=key, room=dz["number"], status=dz["status"], lines=[], labels=[])
+            for ln in dz["lines"]:
+                for p, q in zip(ln[:-1], ln[1:]):
+                    c = clip_seg(p, q, crop)
+                    if c:
+                        rec["lines"].append([round(c[0][0], 3), round(c[0][1], 3), round(c[1][0], 3),
+                                             round(c[1][1], 3)])
+                        hard.add(A.bbox(c), "line", "dl:" + dz["number"], c)
+            recs.append(rec)
+            for r in dz["regions"]:
+                regs.append((rec, r, A.loop_segs(r["loops"])))
+        # the room tags first, where annotate.View puts them with the zone lines in the way but no zone label yet:
+        # the labels and leaders keep off them, so the final pass (annotate.place) puts them in the same spots
+        tmp = A.View(v, PLACE, arooms, ckt, [], TRACKS, D.ARCH.get("doors", []), grids,
+                     [dict(view=key, room=rec["room"], labels=[], lines=rec["lines"]) for rec in recs])
+        tmp.place_rooms()
+        for num, rp in tmp.out["rooms"].items():
+            for b in tmp.room_boxes(aroom[num], rp[0], rp[1]):
+                hard.add(A.grow(b, A.ROOM_GAP * s), "room", "room:" + num)
+            if len(rp) == 4:
+                hard.add(A.bbox([rp[:2], rp[2:]]), "line", "room:" + num, (tuple(rp[:2]), tuple(rp[2:])))
+
+        def size(lines):
+            return (max(A.text_w(t) for t in lines) + 1.0) * s / 2, A.NOTE_H * len(lines) * s / 2
+
+        def clear(g, use_soft):
+            return (inner[0] <= g[0] and inner[1] <= g[1] and g[2] <= inner[2] and g[3] <= inner[3]
+                    and not any(True for _ in hard.hits(g)) and not (use_soft and any(True for _ in soft.hits(g))))
+
+        def put(rec, lines, cx, cy, hw, hh, leaders=()):
+            b = (cx - hw, cy - hh, cx + hw, cy + hh)
+            hard.add(b, "text", "dl:" + rec["room"])
+            for ld in leaders:
+                hard.add(A.bbox([ld[:2], ld[2:]]), "line", "dl:" + rec["room"], (tuple(ld[:2]), tuple(ld[2:])))
+            rec["labels"].append(dict(text=list(lines), at=[round(cx, 3), round(cy + hh, 3)],
+                                      box=[round(c, 3) for c in b], leaders=[[round(c, 3) for c in ld] for ld in leaders]))
+
+        # 1. each zone's label inside it, nearest its anchor (the deepest point of the zone, daylight.py)
+        left = []
+        for rec, r, rs in sorted(regs, key=lambda t: -t[1]["area"]):
+            hw, hh = size(r["label"])
+            bx = A.bbox([p for lp in r["loops"] for p in lp])
+            ax, ay = r["anchor"]
+            cands = []
+            i0, i1 = int(math.ceil((bx[0] + hw + pad - ax) / step)), int(math.floor((bx[2] - hw - pad - ax) / step))
+            j0, j1 = int(math.ceil((bx[1] + hh + pad - ay) / step)), int(math.floor((bx[3] - hh - pad - ay) / step))
+            for i in range(i0, i1 + 1):
+                for j in range(j0, j1 + 1):
+                    cands.append((i * i + j * j, ax + i * step, ay + j * step))
+            cands.sort()
+            spot = None
+            for use_soft in (True, False):
+                for _, cx, cy in cands:
+                    g = (cx - hw - pad, cy - hh - pad, cx + hw + pad, cy + hh + pad)
+                    if clear(g, use_soft) and all(A.in_loops(x_, y_, r["loops"]) for x_, y_ in
+                                                  ((g[0], g[1]), (g[2], g[1]), (g[2], g[3]), (g[0], g[3]))) \
+                            and not any(A.seg_hits_box(p, q, g) for p, q in rs):
+                        spot = (cx, cy)
+                        break
+                if spot:
+                    break
+            if spot:
+                put(rec, r["label"], spot[0], spot[1], hw, hh)
+            else:
+                left.append((rec, r))
+        # 2. the zones left: one label for each room and label text, outside every zone, off the walls and doors,
+        # with a leader to each of its zones ending 1/8 in on the sheet inside it (lead_ends). The label sits on a
+        # room's floor; failing that on floor inside the building that no room takes (a stair, a vestibule:
+        # enclosed, room outlines on three sides of each corner of it at least), not over a notch in the outline
+        # or outside. Cost: leader lengths, 20 ft more for each wall a
+        # leader crosses (the label stays in its own room where it can), 50 ft for text, 1000 ft for a room tag (it
+        # would move off the leader), 10 ft for a symbol or a line of another room or a track. Leaders up to
+        # 1 1/2 in on the sheet, then 4 1/2 in.
+        def enclosed(g):
+            for x_, y_ in ((g[0], g[1]), (g[2], g[1]), (g[2], g[3]), (g[0], g[3])):
+                x_, y_ = x_ + 1e-3, y_ + 1e-3                # off the outline vertices
+                if sum(any(crosses((x_, y_), q, it[3][0], it[3][1]) for it in walls.hits(A.bbox([(x_, y_), q])))
+                       for q in ((x1, y_), (x0, y_), (x_, y1), (x_, y0))) < 3:
+                    return False
+            return True
+
+        groups = {}
+        for rec, r in left:
+            groups.setdefault((rec["room"], tuple(r["label"])), (rec, []))[1].append(r)
+        rbox = [A.bbox([p for lp in r2["loops"] for p in lp]) for _, r2, _ in regs]
+        for (room, lines), (rec, rr) in groups.items():
+            hw, hh = size(lines)
+            ends = [lead_ends(r, 9.0 * s, hard) for r in rr]
+            zb = A.bbox([p for r in rr for lp in r["loops"] for p in lp])
+            best = None
+            for lim, any_floor in ((108.0 * s, False), (108.0 * s, True), (324.0 * s, False), (324.0 * s, True)):
+                i0, i1 = int(math.floor((zb[0] - lim - hw) / step)), int(math.ceil((zb[2] + lim + hw) / step))
+                j0, j1 = int(math.floor((zb[1] - lim - hh) / step)), int(math.ceil((zb[3] + lim + hh) / step))
+                for i in range(i0, i1 + 1):
+                    for j in range(j0, j1 + 1):
+                        cx, cy = i * step, j * step
+                        g = (cx - hw - pad, cy - hh - pad, cx + hw + pad, cy + hh + pad)
+                        if not clear(g, False) or any(True for _ in walls.hits(g)) or any(True for _ in doors.hits(g)):
+                            continue
+                        if not any(A.overlap(fb, g) and A.in_loops(cx, cy, fl) for fb, fl in floors) and not (
+                                any_floor and enclosed(g)):
+                            continue
+                        near = [k_ for k_, b_ in enumerate(rbox) if A.overlap(b_, g)]
+                        if any(A.in_loops(x_, y_, regs[k_][1]["loops"]) for k_ in near
+                               for x_, y_ in ((g[0], g[1]), (g[2], g[1]), (g[2], g[3]), (g[0], g[3]), (cx, cy))) \
+                                or any(A.seg_hits_box(p, q, g) for k_ in near for p, q in regs[k_][2]):
+                            continue
+                        leaders, cost = [], 0.0
+                        for E in ends:
+                            ex, ey = E[:, 0], E[:, 1]
+                            lf, rt = ex < cx - hw, ex > cx + hw
+                            sx = np.where(lf, cx - hw, np.where(rt, cx + hw, cx))
+                            sy = np.where(lf | rt, cy, np.where(ey < cy, cy - hh, cy + hh))
+                            ln = np.hypot(ex - sx, ey - sy)
+                            k_ = int(np.argmin(ln))
+                            if ln[k_] > lim:
+                                cost = None
+                                break
+                            a_, b_ = (float(sx[k_]), float(sy[k_])), (float(ex[k_]), float(ey[k_]))
+                            leaders.append([a_[0], a_[1], b_[0], b_[1]])
+                            cost += float(ln[k_])
+                            for it in hard.hits(A.bbox([a_, b_])):
+                                if it[3] is None:
+                                    if A.seg_hits_box(a_, b_, it[0]):
+                                        cost += {"text": 50.0, "room": 1000.0}.get(it[1], 10.0)
+                                elif it[2] != "dl:" + room and crosses(a_, b_, it[3][0], it[3][1]):
+                                    cost += 10.0
+                            for it in walls.hits(A.bbox([a_, b_])):
+                                if crosses(a_, b_, it[3][0], it[3][1]):
+                                    cost += 20.0
+                        if cost is not None and (best is None or cost < best[0] - 1e-9):
+                            best = (cost, cx, cy, leaders)
+                if best is not None:
+                    break
+            assert best is not None, f"no spot for the daylight zone label {lines} of {room} on {key}"
+            put(rec, lines, best[1], best[2], hw, hh, best[3])
+        out.extend(recs)
+    return out
+
+
+DAYLIGHT = daylight_plans()
+DL_NOTE = daylight_note()          # lighting note 2 (NOTES below)
 
 
 def off_plan_luminaires():
@@ -1207,10 +1555,8 @@ NOTES = {
     "E-001": [(22.4, 28.2, CRIT, "3/32", 12.6), (22.4, 15.6, CODES, "3/32", 12.6)],
     "ltg": "LIGHTING NOTES\n1. LUMINAIRE TYPES, LUMENS, WATTS AND EFFICACY: SEE LIGHTING FIXTURE SCHEDULE ON E-601; IES FILES "
            "SNW-<TYPE>.IES (RVT-01).\n2. CONTROLS PER NYCECC C405.2: OCCUPANCY / VACANCY SENSORS, TIME SWITCH, 0-10 V "
-           f"DIMMING, NETWORKED ROOM CONTROLLERS AT LV STATIONS. DAYLIGHT-RESPONSIVE CONTROL (C405.2.4) IN {DAYLIT} BY "
-           "THEIR ROOM CONTROLLERS. THE SIDELIT DAYLIGHT ZONES (C405.2.4.2), THEIR PHOTOSENSORS AND THE LUMINAIRES IN "
-           "EACH ZONE ARE NOT SHOWN ON THIS ISSUE: OPEN ITEM, TO BE DRAWN FROM THE WINDOW SIZES AND HEAD HEIGHTS BEFORE "
-           "FILING. DEMAND-RESPONSIVE CONTROL (C405.2.8): GENERAL LIGHTING IN THE OFFICES (301, 401, 501) AND RETAIL "
+           f"DIMMING, NETWORKED ROOM CONTROLLERS AT LV STATIONS. {DL_NOTE} DEMAND-RESPONSIVE CONTROL (C405.2.8): "
+           "GENERAL LIGHTING IN THE OFFICES (301, 401, 501) AND RETAIL "
            "(105, 108, 109) DIMS TO 80 % OR LESS WITHIN 15 MIN ON A UTILITY DEMAND-RESPONSE SIGNAL.\n3. SHADED "
            f"LUMINAIRES ARE FED FROM LP-EM (CENTRAL INVERTER ELI-1): {em_text(True)}. "
            f"{exit_text(True)}, ON LP-EM (BC 1013.1, 1013.5). MINIMUM 1 FC AVERAGE, 0.1 FC AT ANY POINT ALONG THE EGRESS "
@@ -1411,7 +1757,7 @@ for _w in LAYOUT_WARN:
     print("LAYOUT WARNING:", _w, file=sys.stderr)
 
 OUT = dict(stamp=STAMP, views=VIEWS, zones=ZONES, drafting=DRAFT, sheets=SHEETS, layout=LAYOUT, notes=NOTES,
-           note_pos=NOTE_POS, labels=LABELS, border=BORDER, tracks=TRACKS,
+           note_pos=NOTE_POS, labels=LABELS, border=BORDER, tracks=TRACKS, daylight=DAYLIGHT,
            project=dict(name="SNOWDON TOWERS - ELECTRICAL", number="SNW-E-2026",
                         address="BROOKLYN, NY (ASSUMED SITE)", client="PORTFOLIO STUDY",
                         status=STAMP, issue="2026-12-11"))

@@ -43,6 +43,8 @@ MARKS = {
                             "Disconnect": ("DS", "Disconnect switch"), "Floor box": ("FBL", "Floor box (load connection)"),
                             "Allowance": ("AL", "Load allowance (schedule only)")},
 }
+# daylight-responsive control (calcs/daylight.py): the photosensor type of the lighting control family (b2_families)
+MARKS["SNW Lighting Control"]["Photosensor"] = ("PS", "Ceiling photosensor, daylight-responsive dimming")
 t = Transaction(d, "type marks")
 fho = t.GetFailureHandlingOptions()
 fho.SetFailuresPreprocessor(swallower())

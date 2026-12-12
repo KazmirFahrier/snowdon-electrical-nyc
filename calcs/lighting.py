@@ -17,6 +17,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
+import daylight  # noqa: E402
 import illum  # noqa: E402
 import nycecc  # noqa: E402
 from photometry import TYPES, ies_path  # noqa: E402
@@ -42,13 +43,13 @@ SPACES = {
     "107": ("Electrical/mechanical room", "F", 8.5, 2.5, 30.0, 0, "LP-H",
             "occupancy sensor: manual on, off within 15 min (C405.2.1.1)", "street"),
     "106": ("Lobby", "H", 14.0, 0.0, 10.0, 0, "LP-H", "time switch, dimming (C405.2.2, C405.2.3)", "street"),
-    "105": ("Sales area", "A", 9.5, 2.5, 30.0, 0, "RP-105",
-            "occupancy sensor + time switch, daylight zone at storefront, accent on own control", "street"),
-    "108": ("Sales area", "C", 14.0, 2.5, 30.0, 0, "RP-108",
-            "occupancy sensor + time switch, daylight zone at storefront, accent on own control", "street"),
-    "109": ("Sales area", "C", 13.0, 2.5, 30.0, 0, "RP-109",
-            "occupancy sensor + time switch, daylight zone at storefront, accent on own control", "street"),
-    "101": ("Dining area, family", "H", 11.0, 2.5, 15.0, 0, "KP-101", "time switch, dimming, daylight zone", "street"),
+    "105": ("Sales area", "A", 9.5, 2.5, 30.0, 0, "RP-105", "occupancy sensor + time switch, accent on own control",
+            "street"),
+    "108": ("Sales area", "C", 14.0, 2.5, 30.0, 0, "RP-108", "occupancy sensor + time switch, accent on own control",
+            "street"),
+    "109": ("Sales area", "C", 13.0, 2.5, 30.0, 0, "RP-109", "occupancy sensor + time switch, accent on own control",
+            "street"),
+    "101": ("Dining area, family", "H", 11.0, 2.5, 15.0, 0, "KP-101", "time switch, dimming", "street"),
     "102": ("Food preparation area", "F", 9.5, 3.0, 50.0, 0, "KP-101", "manual-on occupancy sensor", "street"),
     # mezzanine pendants hang below the W16/W18 beams (bottom 8.75 ft above the mezzanine floor, COORD-01)
     "200": ("Dining area, family", "H", 7.5, 2.5, 15.0, 0, "KP-101", "time switch, dimming", "street"),
@@ -57,11 +58,13 @@ SPACES = {
     "302": ("Corridor", "G", 9.0, 0.0, 10.0, 0, "LP-H", "occupancy sensor, 50 % reduction", ""),
     "402": ("Corridor", "G", 9.0, 0.0, 10.0, 0, "LP-H", "occupancy sensor, 50 % reduction", "typical"),
     "502": ("Corridor", "G", 9.0, 0.0, 10.0, 0, "LP-H", "occupancy sensor, 50 % reduction", ""),
-    "301": ("Office, open plan", "C", 9.0, 2.5, 35.0, 0, "OP-301", "occupancy zones <= 600 ft2, daylight zones, dimming", ""),
-    "401": ("Office, open plan", "C", 9.0, 2.5, 35.0, 0, "OP-401", "occupancy zones <= 600 ft2, daylight zones, dimming",
-            "office"),
-    "501": ("Office, open plan", "C", 9.0, 2.5, 35.0, 0, "OP-501", "occupancy zones <= 600 ft2, daylight zones, dimming", ""),
+    "301": ("Office, open plan", "C", 9.0, 2.5, 35.0, 0, "OP-301", "occupancy zones <= 600 ft2, dimming", ""),
+    "401": ("Office, open plan", "C", 9.0, 2.5, 35.0, 0, "OP-401", "occupancy zones <= 600 ft2, dimming", "office"),
+    "501": ("Office, open plan", "C", 9.0, 2.5, 35.0, 0, "OP-501", "occupancy zones <= 600 ft2, dimming", ""),
 }
+# daylight-responsive control (C405.2.4) is not part of the strings above: daylight.py works out the sidelit zones
+# of every space next to fenestration from the model glazing, and the main block adds what it found to the space's
+# controls (required and shown on the plans, exempt, under the thresholds, or no zone)
 # means-of-egress illumination on the central inverter (BC 1008.3, 1008.3.5): space -> every n-th luminaire of the
 # layout is on LP-EM through a UL 924 relay (1 = all). P05 holds the service disconnect and utility 107 the central
 # inverter ELI-1 and panel LP-EM: both are electrical equipment rooms (BC 1008.3.3 item 1). Retail 108 has an
@@ -96,10 +99,6 @@ TRACK_INSET = 3.0
 # rounded up to 50 W; TRK is the limiters' wattage limit (Equation 4-9 TRK item 2)
 PF_LED = 0.9
 LIMITER_STEP = 50
-# glazed facade edges for the primary sidelit daylight zones (from the model elevations): room -> sides
-GLAZED = {"105": ["S"], "108": ["S"], "109": ["S", "E"], "101": ["S"], "301": ["W", "N"], "401": ["W", "N"],
-          "501": ["W", "N"], "106": ["S"]}
-WINDOW_HEAD = 9.0   # ft: primary sidelit zone depth = window head height (C405.2.4.2)
 # fixed layouts: P05 luminaires over the working spaces, in two rows clear of the switchboards and meter centers
 # (110.26(D)): one over the 6 ft MSB/HDP working space, one over the aisle in front of the meter centers
 FIXED = {"P05": [(57.2, -24.4), (57.2, -16.8), (63.6, -16.8), (57.2, -9.2), (63.6, -9.2), (57.2, -1.6),
@@ -799,11 +798,30 @@ def entrance_sconces(signs, marks):
     return out
 
 
+def sensor_points(s):
+    """Ceiling occupancy sensors of a space (place.py keys os:<room>:<j>), 2 ft east of a luminaire of its layout: in
+    the open offices ("occupancy zones") one for each 600 ft2 share of the layout, elsewhere one; none where the
+    sensors are integral to the luminaires or the space has no occupancy or vacancy sensor."""
+    ctl = s.get("controls", "")
+    pts = s.get("points") or []
+    if not ("occupancy" in ctl or "vacancy" in ctl) or "integral" in ctl or not pts:
+        return []
+    n = max(1, math.ceil(ROOMS[s["number"]]["area"] / 600.0)) if "occupancy zones" in ctl else 1
+    return [(pts[int((j + 0.5) * len(pts) / n)][0] + 2.0, pts[int((j + 0.5) * len(pts) / n)][1]) for j in range(n)]
+
+
 DESIGN = {}
 
 if __name__ == "__main__":
     for num in SPACES:
         DESIGN[num] = design_space(num)
+    # sidelit daylight zones (C405.2.4, daylight.py) of the spaces next to fenestration; what they mean for each space
+    # (control required, exempt, under the thresholds, no zone) is added to its controls
+    DL = daylight.analyse(list(DESIGN.values()), ROOMS, LEVEL_ELEV, ARCH, LUM, {k: t["w"] for k, t in TYPES.items()},
+                          EXTERIOR_ROOMS, sensor_points)
+    for d in DL:
+        d["clause"] = daylight.clause(d)
+        DESIGN[d["number"]]["controls"] += "; " + d["clause"]
     cafe_row, cafe_egr = cafe_stair()
     st = stairs() + [cafe_row]
     acc = [accent(n) for n in ("105", "108", "109")]
@@ -829,7 +847,7 @@ if __name__ == "__main__":
                accent_w=acc_w, general_w=general, trk_w=trk, tclp_w=tclp, allowance_w=round(allow, 1),
                retail_extra_used_w=round(used, 1), allowance_total_w=round(allow_total, 1),
                pct_of_allowance=round(100 * tclp / allow_total, 1), pct_general=round(100 * general / allow, 1),
-               egress=egr, exit_signs=signs, units=units, exterior=ext)
+               egress=egr, exit_signs=signs, units=units, exterior=ext, daylight=DL)
     json.dump(out, open(os.path.join(ROOT, "data", "lighting.json"), "w"), indent=1)
     print(f"{'room':6} {'space':28} {'typ'} {'n':>3} {'W':>5} {'W/ft2':>6} {'allow':>6} {'avg':>5} {'min':>5} "
           f"{'tgt':>4}")
@@ -850,5 +868,9 @@ if __name__ == "__main__":
               f"-> {e['complies']}")
     print("units", [(u["number"], u["count"]) for u in units])
     print(f"exterior {ext['total_w']} W vs {ext['total_allowance']} W -> {ext['complies']}")
+    for d in DL:
+        print(f"daylight {d['number']}: {d['status']}, primary {d['primary']['area']:.0f} ft2 {d['primary']['watts']} W, "
+              f"secondary {d['secondary']['area']:.0f} ft2 {d['secondary']['watts']} W, "
+              f"{len(d['sensors'])} photosensors")
     for i in ext["items"]:
         print("  ", i["area"], i["count"], i["watts"], i["allowance"])
