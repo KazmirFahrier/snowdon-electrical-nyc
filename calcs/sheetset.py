@@ -975,21 +975,21 @@ def daylight_note():
         return join([f"{n}{'s' if len(v) > 1 and n.endswith('Unit') else ''} {join(v)}" for n, v in by.items()])
 
     req = [d for d in dl if d["status"] == "required"]
-    out = ("Sidelit daylight zones (C405.2.4.2) of the windows, glazed storefront and curtain-wall panels and glass "
-           "doors of 24 ft2 or more (item 4; glazing whose primary zones touch taken as one), dashed on the plans and "
-           "labeled PRIMARY or SECONDARY and DIMMED, EXEMPT or NOT REQUIRED: the primary zone runs from the glazing "
-           "1.0 times the height from the floor to the top of the glazing, the secondary zone on to 2.0 times, both "
-           "0.5 times that height past each side of the glazing and stopped by full-height walls. ")
+    out = ("Sidelit daylight zones (C405.2.4.2) are dashed on the plans and labeled PRIMARY or SECONDARY and DIMMED, "
+           "EXEMPT or NOT REQUIRED. They are drawn for windows, glazed storefront and curtain-wall panels and glass "
+           "doors of 24 ft2 or more (item 4); glazing whose primary zones touch counts as one. With H the height from "
+           "the floor to the top of the glazing, the primary zone runs H into the space and the secondary zone on to "
+           "2 H; both reach 0.5 H past each side of the glazing and stop at full-height walls. ")
     if req:
         off = [d for d in req if d["number"] not in drawn]
-        out += (f"Daylight-responsive control (C405.2.4) in {rooms(req)}"
-                + (f" ({join([d['number'] for d in off])} {'are' if len(off) > 1 else 'is'} on no plan in this set: "
-                   f"{'their' if len(off) > 1 else 'its'} zones and photosensors are in LTG-01)" if off else "")
-                + ": the luminaires wholly or partly in the primary zone on one dimming channel and those in the "
-                "secondary zone on another, each channel with a ceiling photosensor (PS) in its zone; continuous "
-                "dimming to 15 % of full output or less and off; where occupancy sensors have set the unoccupied "
-                "level, daylight control does not raise it; calibrated from within the space at its LV station, "
-                "with ready access (C405.2.4.1 items 2 to 7). ")
+        out += (f"Daylight-responsive control (C405.2.4) is required in {rooms(req)}. "
+                + (f"{join([d['number'] for d in off])} {'are' if len(off) > 1 else 'is'} on no plan in this set; "
+                   f"{'their' if len(off) > 1 else 'its'} zones and photosensors are in LTG-01. " if off else "")
+                + "The luminaires wholly or partly in the primary zone are on one dimming channel and those in the "
+                "secondary zone on another. Each channel has a ceiling photosensor (PS) in its zone. The channels dim "
+                "continuously to 15 % of full output or less and off, do not raise the unoccupied level set by the "
+                "occupancy sensors, and are calibrated from within the space at its LV station, with ready access "
+                "(C405.2.4.1 items 2 to 7). ")
         mixed = {}
         for d in req:
             for c in d["channels"]:
@@ -1010,7 +1010,7 @@ def daylight_note():
         occ = {}
         for d in exempt:
             occ.setdefault(d["occupancy"], []).append(d)
-        out += (f"Exempt, first floor above grade in Groups A-2 and M (C405.2.4 exception 2): "
+        out += (f"Exempt as sidelit zones on the first floor above grade in Groups A-2 and M (C405.2.4 exception 2): "
                 + join([f"{rooms(ds)} ({o})" for o, ds in sorted(occ.items())]) + ". ")
     under = [d for d in dl if d["status"] == "not required"]
     if under:
