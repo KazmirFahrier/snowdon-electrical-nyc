@@ -1,7 +1,7 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b3_place.py",
- "seconds": 14.53,
+ "seconds": 71.71,
  "result": {
   "distribution": [
    "120/208 1PH 3W",
@@ -55,13 +55,39 @@
    "Transformer",
    "X-Ray"
   ],
-  "placed": 1318,
+  "placed": 1310,
   "missing_symbols": {},
   "errors": [],
-  "n_errors": 0
+  "n_errors": 0,
+  "demand_notes": [
+   "MSB",
+   "MC-R",
+   "U-202",
+   "U-203",
+   "U-204",
+   "U-205",
+   "U-303",
+   "U-304",
+   "U-306",
+   "U-307",
+   "U-308",
+   "U-309",
+   "U-403",
+   "U-404",
+   "U-405",
+   "U-406",
+   "U-407",
+   "U-408",
+   "U-409",
+   "U-410",
+   "U-504",
+   "U-506",
+   "U-507",
+   "KP-101"
+  ]
  },
  "log_tail": [
-  "deleted 1318 previous elements",
+  "deleted 1310 previous elements",
   "saved"
  ]
 }

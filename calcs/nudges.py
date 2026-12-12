@@ -106,10 +106,20 @@ for name, off in sorted(C.get("panel_fixes", {}).items()):
         if not inside:
             refused.append(key)
             continue
+        # It must also stay on a wall of that room: the panel's insertion point (its back, on the wall face) and
+        # points 0.6 ft to each side along the wall lie within 0.2 ft of the room outline. A slide past the end of
+        # the wall into an open part of the same room (a unit entry, say) passes the test above but hangs the panel
+        # on nothing.
+        ux, uy = math.cos(e["rot"]), math.sin(e["rot"])
+        bx, by = e["x"] + off[0], e["y"] + off[1]
+        segs = [(a, b) for lp in loops(room) for a, b in zip(lp, lp[1:] + lp[:1])]
+        if any(min(d_seg(bx + s * ux, by + s * uy, a, b) for a, b in segs) > 0.2 for s in (-0.6, 0.0, 0.6)):
+            refused.append(key)
+            continue
     add(key, e, [off[0], off[1], 0.0])
     moved.append((key, off))
 json.dump(N, open(NPATH, "w"), indent=1, sort_keys=True)
-print(f"moved {len(moved)}, no clear position {len(stuck)}: {stuck}; refused, would leave the panel's room "
+print(f"moved {len(moved)}, no clear position {len(stuck)}: {stuck}; refused, would leave the panel's room or wall "
       f"{len(refused)}: {refused}; nudges.json holds {len(N)}")
 for k, o in moved:
     print("  ", k, [round(v, 2) for v in o])

@@ -2,9 +2,9 @@
 
 Portfolio study - not for construction.
 
-Each circuit in the Revit model (`revit/py/b6_qa.py`) is matched by panel and circuit name to the circuit list behind CALC-01 (`data/place.json`). Branch-circuit loads must agree within 0.5 %; feeder circuits are compared by name only, because Revit carries the downstream connected load on a feeder and CALC-01 carries the demand load. Spares are not modeled as circuits. Where the model export carries the overcurrent device rating, it must equal the CALC-01 rating, and no LP-EM branch circuit may be above 15 A. The phase of each pole is read from the circuit number (slots 1-2 on A, 3-4 on B, 5-6 on C); the EVP two-pole circuits must sit on A-B, B-C and C-A as in CALC-01, and its heaviest line current must not exceed the CALC-01 value. A phase or rating problem counts as a difference.
+Each circuit in the Revit model (`revit/py/b6_qa.py`) is matched by panel and circuit name to the circuit list behind CALC-01 (`data/place.json`). Branch-circuit loads must agree within 0.5 %; feeder circuits are compared by name only, because Revit carries the downstream connected load on a feeder and CALC-01 carries the demand load. Spares are matched by panel, poles and rating. Each schedule total must be the plain sum of its circuit loads, and E-601 note 1 must name every panel whose total is above its main rating. Each schedule view must show every slot of its circuits and spares, Supply From, no MCB rating on a panel without a main breaker, and the CALC-01 demand on a panel whose total is above its main. Where the model export carries the overcurrent device rating, it must equal the CALC-01 rating, and no LP-EM branch circuit may be above 15 A. The phase of each pole is read from the circuit number (slots 1-2 on A, 3-4 on B, 5-6 on C); the EVP two-pole circuits must sit on A-B, B-C and C-A as in CALC-01, and its heaviest line current must not exceed the CALC-01 value. A phase or rating problem counts as a difference.
 
-Panels: 38. Circuits in CALC-01 (no spares): 585. Circuits in the model: 585. Panels with a difference: 0.
+Panels: 38. Circuits in CALC-01 (no spares): 584. Circuits in the model: 584. Spares in CALC-01: 1; in the model: 1. Panels with a difference: 0. Sheet-note differences: 0.
 
 | Panel | Circuits CALC-01 | Circuits model | Branch VA CALC-01 | Branch VA model | Largest circuit difference | Ratings differing | OK |
 |---|---|---|---|---|---|---|---|
@@ -12,8 +12,8 @@ Panels: 38. Circuits in CALC-01 (no spares): 585. Circuits in the model: 585. Pa
 | EVP | 16 | 16 | 115,200 | 115,200 | 0.00 % | 0 | yes |
 | HDP | 8 | 8 | 63,406 | 63,406 | 0.00 % | 0 | yes |
 | KP-101 | 23 | 23 | 122,029 | 122,029 | 0.48 % | 0 | yes |
-| LP-EM | 26 | 26 | 4,177 | 4,175 | 10.00 % | 0 | yes |
-| LP-H | 28 | 28 | 25,266 | 25,264 | 0.34 % | 0 | yes |
+| LP-EM | 27 | 27 | 4,293 | 4,290 | 10.00 % | 0 | yes |
+| LP-H | 27 | 27 | 25,150 | 25,148 | 0.34 % | 0 | yes |
 | MC-C | 7 | 7 | 0 | 0 | 0.00 % | 0 | yes |
 | MC-R | 21 | 21 | 0 | 0 | 0.00 % | 0 | yes |
 | MP-H | 11 | 11 | 44,452 | 44,452 | 0.00 % | 0 | yes |
@@ -36,13 +36,13 @@ Panels: 38. Circuits in CALC-01 (no spares): 585. Circuits in the model: 585. Pa
 | U-308 | 18 | 18 | 36,360 | 36,360 | 0.00 % | 0 | yes |
 | U-309 | 18 | 18 | 37,526 | 37,526 | 0.00 % | 0 | yes |
 | U-403 | 18 | 18 | 36,476 | 36,476 | 0.00 % | 0 | yes |
-| U-404 | 18 | 18 | 35,216 | 35,216 | 0.00 % | 0 | yes |
+| U-404 | 17 | 17 | 34,856 | 34,856 | 0.00 % | 0 | yes |
 | U-405 | 18 | 18 | 39,236 | 39,236 | 0.00 % | 0 | yes |
-| U-406 | 18 | 18 | 36,376 | 36,376 | 0.00 % | 0 | yes |
+| U-406 | 18 | 18 | 36,016 | 36,016 | 0.00 % | 0 | yes |
 | U-407 | 18 | 18 | 38,696 | 38,696 | 0.00 % | 0 | yes |
 | U-408 | 18 | 18 | 37,856 | 37,856 | 0.00 % | 0 | yes |
-| U-409 | 18 | 18 | 35,376 | 35,376 | 0.00 % | 0 | yes |
-| U-410 | 18 | 18 | 36,596 | 36,596 | 0.00 % | 0 | yes |
+| U-409 | 18 | 18 | 35,016 | 35,016 | 0.00 % | 0 | yes |
+| U-410 | 18 | 18 | 36,236 | 36,236 | 0.00 % | 0 | yes |
 | U-504 | 18 | 18 | 36,370 | 36,370 | 0.00 % | 0 | yes |
 | U-506 | 19 | 19 | 39,910 | 39,910 | 0.00 % | 0 | yes |
 | U-507 | 19 | 19 | 39,740 | 39,740 | 0.00 % | 0 | yes |
@@ -69,3 +69,46 @@ Two-pole circuits on A-B/B-C/C-A: model 6/5/5, CALC-01 6/5/5. Line currents in t
 | EVSE P09 | 26,28 | AB |
 | EVSE P08 | 29,31 | CA |
 | EVSE P07 | 34,36 | BC |
+
+## Schedule views
+
+| Panel | Template | Width (in) | Slots shown |
+|---|---|---|---|
+| ELI-1 | SNW Branch Panel - No Main | 13.75 | 52 |
+| EVP | SNW Branch Panel | 13.75 | 52 |
+| HDP | SNW Switchboard | 12.00 | 27 |
+| KP-101 | SNW Branch Panel - 54 Slots | 13.75 | 64 |
+| LP-EM | SNW Branch Panel - No Main | 13.75 | 52 |
+| LP-H | SNW Branch Panel | 13.75 | 52 |
+| MC-C | SNW Switchboard | 12.00 | 27 |
+| MC-R | SNW Switchboard | 12.00 | 27 |
+| MP-H | SNW Branch Panel | 13.75 | 52 |
+| MSB | SNW Switchboard - Service | 12.00 | 27 |
+| OP-301 | SNW Branch Panel | 13.75 | 52 |
+| OP-401 | SNW Branch Panel | 13.75 | 52 |
+| OP-501 | SNW Branch Panel | 13.75 | 52 |
+| RP-105 | SNW Branch Panel | 13.75 | 52 |
+| RP-108 | SNW Branch Panel | 13.75 | 52 |
+| RP-109 | SNW Branch Panel | 13.75 | 52 |
+| RP-H | SNW Branch Panel | 13.75 | 52 |
+| U-202 | SNW Branch Panel | 13.75 | 52 |
+| U-203 | SNW Branch Panel | 13.75 | 52 |
+| U-204 | SNW Branch Panel | 13.75 | 52 |
+| U-205 | SNW Branch Panel | 13.75 | 52 |
+| U-303 | SNW Branch Panel | 13.75 | 52 |
+| U-304 | SNW Branch Panel | 13.75 | 52 |
+| U-306 | SNW Branch Panel | 13.75 | 52 |
+| U-307 | SNW Branch Panel | 13.75 | 52 |
+| U-308 | SNW Branch Panel | 13.75 | 52 |
+| U-309 | SNW Branch Panel | 13.75 | 52 |
+| U-403 | SNW Branch Panel | 13.75 | 52 |
+| U-404 | SNW Branch Panel | 13.75 | 52 |
+| U-405 | SNW Branch Panel | 13.75 | 52 |
+| U-406 | SNW Branch Panel | 13.75 | 52 |
+| U-407 | SNW Branch Panel | 13.75 | 52 |
+| U-408 | SNW Branch Panel | 13.75 | 52 |
+| U-409 | SNW Branch Panel | 13.75 | 52 |
+| U-410 | SNW Branch Panel | 13.75 | 52 |
+| U-504 | SNW Branch Panel | 13.75 | 52 |
+| U-506 | SNW Branch Panel | 13.75 | 52 |
+| U-507 | SNW Branch Panel | 13.75 | 52 |

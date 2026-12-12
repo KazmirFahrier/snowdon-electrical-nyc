@@ -134,6 +134,8 @@ DEDIC = {"MSB": (12.0, 3.0, 7.5 + PAD), "HDP": (6.0, 2.0, 7.5 + PAD), "MC-R": (8
          "MC-C": (4.0, 1.0, 7.0 + PAD), "LP-H": (1.67, 0.5, 6.5), "MP-H": (1.67, 0.5, 6.5)}
 zones = []
 for z in S["zones"]:
+    if z.get("outline"):                    # an equipment outline drawn on E-401 (FA-SW), not a working space
+        continue
     pts = z["pts"]
     loop = CurveLoop()
     for a, b in zip(pts, pts[1:] + pts[:1]):
@@ -276,7 +278,9 @@ for z in zones:
 
     base = ws_hits((0.0, 0.0))
     body = solids(d.GetElement(ElementId(System.Int64(PL["panel:" + name])))) if ("panel:" + name) in PL else []
-    for a in (1.0, -1.0, 1.5, -1.5, 2.0, -2.0, 2.5, -2.5, 3.0, -3.0, 4.0, -4.0):
+    # nearest first, in 3 in steps: a short wall segment (a unit entry between a closet and the door) may leave
+    # only a few inches of play
+    for a in [s_ * k_ * 0.25 for k_ in range(1, 17) for s_ in (1.0, -1.0)]:
         off = (ux * a, uy * a, 0.0)
         if not clear_at([ds], off, FOREIGN):
             continue

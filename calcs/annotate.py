@@ -706,6 +706,15 @@ class View:
     # -------------------------------------------------------------------------------------------- zones
     def place_zone_label(self, z):
         s = self.s
+        if z.get("outline"):                # an equipment outline (FA-SW): its name in the middle of the outline
+            poly = [tuple(p) for p in z["pts"]]
+            x = sum(p[0] for p in poly) / len(poly)
+            y = sum(p[1] for p in poly) / len(poly)
+            hw, hh = (text_w(z["label"], ZONE_PT) + 1.0) * s / 2, (ZONE_PITCH + 1.0) * s / 2
+            self.take((x - hw, y - hh, x + hw, y + hh), "zone:" + z["name"])
+            z["label_at"] = [round(x, 3), round(y + hh - 0.5 * s, 3)]
+            z["label_text"] = z["label"]
+            return
         name, rest = z["label"].split(" WORKING SPACE ", 1)
         lines = [name, "WORKING SPACE"] + rest.split(" x ")
         w = max(text_w(t, ZONE_PT) for t in lines) + 1.0

@@ -1,7 +1,7 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b6_coord.py",
- "seconds": 19.22,
+ "seconds": 71.16,
  "result": {
   "p05_clear_height_ft": 15.92,
   "fixes": 0,
@@ -9,7 +9,16 @@
    "ltg:105:4",
    "ltg:105:5"
   ],
-  "panel_fixes": {},
+  "panel_fixes": {
+   "U-309": [
+    2.75,
+    0.0
+   ],
+   "U-410": [
+    2.75,
+    0.0
+   ]
+  },
   "checked": 860,
   "clashes": 12,
   "zones": [
@@ -40,6 +49,11 @@
    ],
    [
     "MP-H",
+    "working space 110.26(A)",
+    0
+   ],
+   [
+    "FA-SW",
     "working space 110.26(A)",
     0
    ],
@@ -141,7 +155,7 @@
    [
     "U-309",
     "dedicated space 110.26(E)(1)(a)",
-    0
+    1
    ],
    [
     "U-403",
@@ -181,7 +195,7 @@
    [
     "U-410",
     "dedicated space 110.26(E)(1)(a)",
-    0
+    1
    ],
    [
     "U-504",

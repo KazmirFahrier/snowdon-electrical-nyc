@@ -1,8 +1,49 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b4_circuits.py",
- "seconds": 34.33,
+ "seconds": 123.11,
  "result": {
+  "schedule_templates": {
+   "ELI-1": "SNW Branch Panel - No Main",
+   "EVP": "SNW Branch Panel",
+   "HDP": "SNW Switchboard",
+   "KP-101": "SNW Branch Panel - 54 Slots",
+   "LP-EM": "SNW Branch Panel - No Main",
+   "LP-H": "SNW Branch Panel",
+   "MC-C": "SNW Switchboard",
+   "MC-R": "SNW Switchboard",
+   "MP-H": "SNW Branch Panel",
+   "MSB": "SNW Switchboard - Service",
+   "OP-301": "SNW Branch Panel",
+   "OP-401": "SNW Branch Panel",
+   "OP-501": "SNW Branch Panel",
+   "RP-105": "SNW Branch Panel",
+   "RP-108": "SNW Branch Panel",
+   "RP-109": "SNW Branch Panel",
+   "RP-H": "SNW Branch Panel",
+   "U-202": "SNW Branch Panel",
+   "U-203": "SNW Branch Panel",
+   "U-204": "SNW Branch Panel",
+   "U-205": "SNW Branch Panel",
+   "U-303": "SNW Branch Panel",
+   "U-304": "SNW Branch Panel",
+   "U-306": "SNW Branch Panel",
+   "U-307": "SNW Branch Panel",
+   "U-308": "SNW Branch Panel",
+   "U-309": "SNW Branch Panel",
+   "U-403": "SNW Branch Panel",
+   "U-404": "SNW Branch Panel",
+   "U-405": "SNW Branch Panel",
+   "U-406": "SNW Branch Panel",
+   "U-407": "SNW Branch Panel",
+   "U-408": "SNW Branch Panel",
+   "U-409": "SNW Branch Panel",
+   "U-410": "SNW Branch Panel",
+   "U-504": "SNW Branch Panel",
+   "U-506": "SNW Branch Panel",
+   "U-507": "SNW Branch Panel"
+  },
+  "template_errors": [],
   "evp_moves": [
    "34,36 30->34"
   ],
@@ -11,13 +52,19 @@
    "CA": 5,
    "BC": 5
   },
-  "circuits": 585,
+  "circuits": 584,
   "failed": 0,
   "fails": [],
   "schedules": 38
  },
  "log_tail": [
-  "circuits made 585 failed 0",
-  "spares MP-H 0 of 1"
+  "circuits made 584 failed 0",
+  "template SNW Branch Panel edits ['widen']",
+  "template SNW Branch Panel - 54 Slots edits ['slots 54', 'widen']",
+  "template SNW Branch Panel - No Main edits ['no main', 'widen']",
+  "template SNW Switchboard edits ['rows 21', 'main label']",
+  "template SNW Switchboard - Service edits ['rows 21', 'main label', 'supply from']",
+  "templates used 38 errors 0",
+  "spares MP-H 1 of 1 slots [[27, 29, 31]]"
  ]
 }

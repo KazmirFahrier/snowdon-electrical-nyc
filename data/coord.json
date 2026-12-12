@@ -238,6 +238,11 @@
    "hits": []
   },
   {
+   "equipment": "FA-SW",
+   "kind": "working space 110.26(A)",
+   "hits": []
+  },
+  {
    "equipment": "MSB",
    "kind": "dedicated space 110.26(E)(1)(a)",
    "hits": [],
@@ -354,7 +359,18 @@
   {
    "equipment": "U-309",
    "kind": "dedicated space 110.26(E)(1)(a)",
-   "hits": [],
+   "hits": [
+    {
+     "link": "Snowdon Towers Sample HVAC",
+     "link_id": 1437617,
+     "link_cat": "Ducts",
+     "link_name": "Tees",
+     "link_z": [
+      10.67,
+      11.0
+     ]
+    }
+   ],
    "level": "L3"
   },
   {
@@ -402,7 +418,18 @@
   {
    "equipment": "U-410",
    "kind": "dedicated space 110.26(E)(1)(a)",
-   "hits": [],
+   "hits": [
+    {
+     "link": "Snowdon Towers Sample HVAC",
+     "link_id": 1466622,
+     "link_cat": "Ducts",
+     "link_name": "Tees",
+     "link_z": [
+      10.66,
+      11.0
+     ]
+    }
+   ],
    "level": "L4"
   },
   {
@@ -470,5 +497,14 @@
   "ltg:105:4": [],
   "ltg:105:5": []
  },
- "panel_fixes": {}
+ "panel_fixes": {
+  "U-309": [
+   2.75,
+   0.0
+  ],
+  "U-410": [
+   2.75,
+   0.0
+  ]
+ }
 }

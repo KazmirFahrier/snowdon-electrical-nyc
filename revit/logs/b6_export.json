@@ -1,11 +1,9 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b6_export.py",
- "seconds": 18.92,
+ "seconds": 60.0,
  "result": {
-  "dwg_E-401": true,
-  "dwg_E-501": true,
-  "png": 9,
+  "pdf": true,
   "files": [
    "Architectural.json",
    "E-401.dwg",
@@ -15,6 +13,7 @@
    "Electrical.json",
    "HVAC.json",
    "Plumbing.json",
+   "RVT-01 SNW Electrical Template.0001.rte",
    "RVT-01 SNW Electrical Template.rte",
    "SNW-E Electrical Drawing Set.pdf",
    "Site.json",

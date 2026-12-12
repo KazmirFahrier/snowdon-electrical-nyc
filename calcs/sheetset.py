@@ -296,7 +296,8 @@ VIEWS.append(dict(name="E-401.1 ELECTRICAL ROOM P05", title="ENLARGED PLAN - MAI
 # under the floor-standing gear is added in ws_height() below, and b6_coord DEDIC adds the same pad.
 ZONES = []
 EQUIP_P05 = {"MSB": (12.0, 3.0, 6.0, 7.5), "HDP": (6.0, 2.0, 3.0, 7.5), "MC-R": (8.0, 1.0, 3.0, 7.0),
-             "MC-C": (4.0, 1.0, 3.0, 7.0), "LP-H": (1.67, 0.5, 3.0, 6.5), "MP-H": (1.67, 0.5, 3.0, 6.5)}
+             "MC-C": (4.0, 1.0, 3.0, 7.0), "LP-H": (1.67, 0.5, 3.0, 6.5), "MP-H": (1.67, 0.5, 3.0, 6.5),
+             "FA-SW": (2.5, 0.67, 3.0, 6.5)}
 
 
 def ft_in(ft):
@@ -329,6 +330,20 @@ for e in PLACE["elements"]:
         ZONES.append(dict(name=e["params"]["panel_name"], depth=ws, pts=[[round(a, 3), round(b, 3)] for a, b in pts],
                           label=f"{e['params']['panel_name']} WORKING SPACE {ft_in(ws)} DEEP x {w:.1f} FT WIDE x "
                                 f"{ft_in(ws_height(e['params']['panel_name']))} HIGH"))
+
+# Fire alarm meter and 30 A fused switch (E-501): service equipment ahead of the main (230.82(5)), on the west wall
+# between MSB and HDP so it is grouped with the MSB service section (230.72(A)). It is not a model element, so E-401
+# draws its outline (outline=True: solid, labelled with its name, skipped by b6_coord) and its working space,
+# which annotate.py labels and b6_coord checks like the others.
+_w, _dep, _ws, _ht = EQUIP_P05["FA-SW"]
+_x0, _yc = 51.125, -10.5                                   # wall face (MSB and HDP backs) and the switch center
+ZONES.append(dict(name="FA-SW", depth=_dep, outline=True,
+                  pts=[[_x0, _yc - _w / 2], [_x0 + _dep, _yc - _w / 2], [_x0 + _dep, _yc + _w / 2], [_x0, _yc + _w / 2]],
+                  label="FA-SW"))
+ZONES.append(dict(name="FA-SW", depth=_ws,
+                  pts=[[_x0 + _dep, _yc - _w / 2], [_x0 + _dep + _ws, _yc - _w / 2], [_x0 + _dep + _ws, _yc + _w / 2],
+                       [_x0 + _dep, _yc + _w / 2]],
+                  label=f"FA-SW WORKING SPACE {ft_in(_ws)} DEEP x {_w:.1f} FT WIDE x {ft_in(ws_height('FA-SW'))} HIGH"))
 
 # retail display track runs (lighting.json accent) for the lighting plans: the run line through its type E heads,
 # and the permanent current limiter (CL) of the run as a 0.8 ft square at its south (or west) end with its rating
@@ -1228,7 +1243,11 @@ NOTES = {
              "THE EQUIPMENT OR TO THE STRUCTURAL CEILING; SEE COORD-01 FOR THE MODEL CHECK.\n5. ILLUMINATION OF WORKING "
              "SPACES (110.26(D)) BY TYPE F LUMINAIRES; NOT CONTROLLED BY AUTOMATIC MEANS ONLY.\n6. MSB, HDP, MC-R AND MC-C ARE "
              "FLOOR-STANDING ON 4 IN HOUSEKEEPING PADS; LP-H AND MP-H WALL-MOUNTED, TOP BREAKER HANDLE NOT OVER 6'-7\" "
-             "(240.24(A)).",
+             "(240.24(A)).\n7. FA-SW (OUTLINE ONLY, NOT IN THE MODEL): FIRE ALARM METER AND 30 A FUSED SWITCH, CLASS J "
+             "FUSES, 200 kA, SERVICE EQUIPMENT AHEAD OF THE MAIN (230.82(5); E-501), WALL-MOUNTED BETWEEN MSB AND HDP AND "
+             "GROUPED WITH THE MSB (230.72(A)), HANDLE NOT OVER 6'-7\"; WORKING SPACE AS NOTE 1. THE CON EDISON SERVICE "
+             "END BOX AND CT COMPARTMENT ARE THE SERVICE SECTION OF THE MSB LINEUP. THE DAS (ENERGY MONITORING, E-501) "
+             "IS WALL-MOUNTED IN P05 CLEAR OF ALL WORKING AND DEDICATED SPACES.",
     "E-501": ("ONE-LINE NOTES\n1. AVAILABLE FAULT CURRENT: 200 kA SYMMETRICAL AT THE SERVICE TERMINATION, CON EDISON EO-2080 "
              "NETWORK DESIGN VALUE. VALUES AT EACH BUS ARE POINT-TO-POINT RESULTS FROM CALC-01 (FAULT SHEET) AND SET "
              "THE EQUIPMENT RATINGS SHOWN (110.9, 110.10). MARK THE SERVICE EQUIPMENT WITH THE AVAILABLE FAULT CURRENT AND "

@@ -514,7 +514,7 @@ for spec in S["views"]:
         for z in S["zones"]:
             pts = z["pts"] + [z["pts"][0]]
             for a, b in zip(pts[:-1], pts[1:]):
-                dline(v, a[0], a[1], b[0], b[1], "dash")
+                dline(v, a[0], a[1], b[0], b[1], "thin" if z.get("outline") else "dash")
             if z.get("label_at") and z.get("label_text"):
                 text(v, z["label_at"][0], z["label_at"][1], z["label_text"], "1/16", "C")
                 continue
@@ -545,9 +545,11 @@ def scale_state(v):
 
 
 def scale_named(st, want, label):
-    """True if state st shows the name at the drawn ratio 1:want. A predefined imperial scale is listed as
-    12" = 1'-0" and so on, and a custom one as Custom, so an "=" means Revit went back to the predefined scale."""
-    return st[0] == want and st[1] == label and st[2] == 1 and "=" not in (st[3] or "")
+    """True if state st shows the name at the drawn ratio 1:want. The View Scale list still reads 12" = 1'-0"
+    once the ratio is back at 1, but the display name is what the view title and the sheet Scale field print
+    (checked on the 2026-12-11 export: NOT TO SCALE on E-301, E-501 and E-701), so only the ratio, the name and
+    the flag are tested."""
+    return st[0] == want and st[1] == label and st[2] == 1
 
 
 def scale_name(v, want, label):
@@ -645,7 +647,7 @@ for spec in S["drafting"]:
     # optional: diagrams and details show NOT TO SCALE instead of 12" = 1'-0". Own transaction after the content.
     # It commits only with the view back at its drawn ratio and the name set; anything else rolls it back to the
     # view as drawn. The state is read after the commit or rollback, so RESULT views[key]["scale_name"] is what
-    # the sheet gets: [1, "NOT TO SCALE", 1, "Custom"] when it worked. Any other state is logged.
+    # the sheet gets: [1, "NOT TO SCALE", 1, '12" = 1'-0"'] when it worked. Any other state is logged.
     if spec.get("scale_name"):
         want, label = int(spec["scale"]), spec["scale_name"]
         t = tx("scale name " + key)

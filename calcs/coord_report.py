@@ -23,7 +23,9 @@ SECOND_RUN = 74         # after the layout corrections, before the coordination 
 THIRD_RUN = (21, 32)    # clashes and moves after the first round of coordination moves (audit log 28)
 FOURTH_RUN = (12, 37)   # after the second round and the L2 corridor ceiling (audit log 28)
 FIFTH_RUN = 17          # once the retail track heads and the stair luminaires were modeled (audit log 35)
-P05 = {"MSB", "MC-R", "MC-C", "HDP", "LP-H", "MP-H"}
+SIXTH_RUN = 12          # after the west track run in 105 moved (audit log 35)
+SEVENTH_RUN = 13        # after the sheet-review fixes moved unit panels and fixtures (audit log 41)
+P05 = {"MSB", "MC-R", "MC-C", "HDP", "LP-H", "MP-H", "FA-SW"}
 
 
 def short(link):
@@ -102,10 +104,11 @@ w(f"Elements checked: {C['checked']}. Hard clashes: {FIRST_RUN} in the first run
   f"layout was corrected (audit log, item 15); {THIRD_RUN[0]} after the first round of coordination moves "
   f"({THIRD_RUN[1]} moves); {FOURTH_RUN[0]} after the second round and the L2 corridor ceiling held at 8.5 ft under "
   f"the joists ({FOURTH_RUN[1]} moves; audit log, item 28); {FIFTH_RUN} once the retail track heads and the stair "
-  f"luminaires were modeled, and {len(cl)} after the west track run in 105 moved 6 in east, clear of a joist, and one "
-  f"head slid 6 in along its track ({len(NUDGE)} moves in all: {n_l} luminaires, {n_w} wall-mounted items and "
-  f"devices, {n_p} panels, plus the track run; audit log, item 35). Dedicated spaces checked: "
-  f"{len(z_p05) // 2 + len(z_other)}.")
+  f"luminaires were modeled, and {SIXTH_RUN} after the west track run in 105 moved 6 in east, clear of a joist, and "
+  f"one head slid 6 in along its track (audit log, item 35). After the sheet-review fixes moved unit panels and "
+  f"fixtures the check found {SEVENTH_RUN}, and {len(cl)} once an exterior entrance light was lowered 1 ft (audit log, "
+  f"item 41; {len(NUDGE)} moves in all: {n_l} luminaires and the track run, {n_w} wall-mounted items and devices, "
+  f"{n_p} panel{'' if n_p == 1 else 's'}). Dedicated spaces checked: {sum(1 for z in zones if z['kind'].startswith('dedicated'))}.")
 w("")
 w("## Hard clashes by element and linked category")
 w("")
@@ -129,6 +132,11 @@ for z in z_p05:
     names = "; ".join(sorted(set(f"{h['link_cat']}: {h['link_name']}" for h in z["hits"])))[:240] or "none"
     w(f"| {z['equipment']} | {z['kind']} | {len(z['hits'])} | {names} |")
 w("")
+if any(z["equipment"] == "FA-SW" for z in z_p05):
+    w("FA-SW, the fire alarm meter and 30 A fused service switch ahead of the main, is drawn on E-401 but not modeled; "
+      "its working space is checked like the others. A fused switch has no dedicated space under 110.26(E), which "
+      "covers switchboards, switchgear, panelboards and motor control centers.")
+    w("")
 hit_other = [z for z in z_other if z["hits"]]
 w(f"Other panelboards and the inverter: {len(z_other)} dedicated spaces checked, {len(hit_other)} with an intrusion.")
 w("")

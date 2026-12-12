@@ -1,10 +1,13 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b6_qa.py",
- "seconds": 0.3,
+ "seconds": 3.53,
  "result": {
-  "circuits": 585,
-  "panels": 38
+  "circuits": 584,
+  "spares": 1,
+  "panels": 38,
+  "views": 38,
+  "view_errors": []
  },
  "log_tail": []
 }
