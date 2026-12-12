@@ -178,15 +178,16 @@ for s in LT["spaces"]:
         el(f"ltg:{num}:{i}", "luminaire", "SNW Luminaire", f"Type {t}", s["level"], x, y, m["off"], m.get("rot", rot),
            SNW_Emergency=1 if num in EM and i % EM[num] == 0 else 0)
 for u in LT["units"]:
-    # level and height of each (lighting.py unit_layout): the unit story on its level, the loft of unit 405 on L5, its
-    # luminaires 8'-6" above the loft floor (L5 -2'-4")
+    # level and height of each (lighting.py unit_layout, unit_mount): the unit story on its level, the loft of unit 405
+    # on L5; each on the furred ceiling or the structure over it, or a pendant 8'-6" above its floor in a two-story
+    # space
     for i, (x, y) in enumerate(u["points"]):
         lvl, off = u["mount"][i] if "mount" in u else ("L4", 8.5)
         el(f"unit_ltg:{u['number']}:{i}", "luminaire", "SNW Luminaire", f"Type {u['type']}", lvl, x, y, off)
 
-# The luminaires that lighting.py does not mount one by one (the dwelling unit luminaires, at one height above their
-# level: SETTLE) are mounted here by the same rule: where the body would reach above what is over it (the 8'-0" furred
-# ceilings of the units), it is lowered until its top is at the underside, a surface type on the ceiling.
+# The dwelling unit luminaires (SETTLE), which lighting.py mounts by their own rule (unit_mount), are checked here
+# against the same rule as the others: where the body would reach above what is over it, it is lowered until its top
+# is at the underside (none is: SETTLED, printed below).
 HEIGHT_TOL = 0.02
 SETTLE = ("unit_ltg:",)
 SETTLED = []
@@ -197,57 +198,47 @@ def centre(e, rect):
     return pts, sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
 
 
-UNIT_ON = {}                        # unit luminaire key -> what it is on: a ceiling of the model, or "" (its own)
 for e in [e for e in ELEMS if e["key"].startswith(SETTLE)]:
     rect, depth = body(e)
     pts, cx, cy = centre(e, rect)
     z = L.LEVEL_Z[e["level"]] + e["off"]
     fz, _ = OH.floor_at(cx, cy, floor_ref(e["level"], cx, cy))
     head, what = OH.head_at(cx, cy, fz, pts)
-    UNIT_ON[e["key"]] = ""
     if head is not None and z + depth > head + HEIGHT_TOL:
         e["off"] = round(head - depth - L.LEVEL_Z[e["level"]], 3)
         SETTLED.append((e["key"], round(head - depth - z, 2), what))
-        UNIT_ON[e["key"]] = what
 
 # The ceiling of each room, for its ceiling devices (the ceiling fire alarm devices below, the occupancy sensors;
-# daylight.ps_mount for the photosensors, overhead.on_ceiling): a ceiling of the model over the device where there is
-# one; else CEILING_Z, the ceiling the room's luminaires need where the model has none (the face of its recessed
-# luminaires or the top of its surface ones: lighting.py ceiling_plane for the spaces, the type L luminaires for the
-# dwelling units, the lowest of those not on a ceiling of the model); else the structure (a room open to it: pendant
-# or track luminaires, or none). The dwelling units without luminaires on the plans follow the typical layouts of
-# LTG-01, so theirs is the typical unit's ceiling, that height above their floor. A two-story room (the architect's
-# occupancy "Residential Two Story": the loft units) has its ceiling devices on the structure over them, the loft
-# floor or the roof deck: no ceiling of the model or of its luminaires spans its upper volume.
-TWO_STORY = {n for n, r in ROOMS.items()
-             if "two story" in str(((r.get("params") or {}).get("Occupancy") or ["", ""])[1]).lower()}
+# daylight.ps_mount for the photosensors; overhead.ceiling_at, on_ceiling): a ceiling of the model over the device
+# where there is one; else CEILING_Z, the design ceiling of a room whose luminaires are recessed where the model has
+# no ceiling (lighting.py ceiling_plane: a lay-in ceiling at their face, which the design requires and LTG-01 and the
+# lighting notes state with its height: kitchen 102 and retail 105); else the structure, the underside of the deck or
+# slab over the device between the beams and joists (every other room is open to the structure: its luminaires are
+# pendants, chain-hung, track, or on the structure). There is no typical ceiling: in a dwelling unit a smoke or CO
+# alarm is on the furred ceiling over it where there is one, else on the deck or slab.
 CEILING_Z = {s["number"]: s["ceiling_z"] for s in LT["spaces"] if s.get("ceiling_z") is not None}
-_UNIT_H = []
-for u in LT["units"]:
-    num = u["number"]
-    tops = [L.LEVEL_Z[e["level"]] + e["off"] + body(e)[1] for e in ELEMS
-            if e["key"].startswith(f"unit_ltg:{num}:") and not UNIT_ON.get(e["key"], "").startswith("ceiling ")]
-    if tops and num not in TWO_STORY and num in ROOMS:
-        CEILING_Z[num] = round(min(tops), 3)
-        _UNIT_H.append(CEILING_Z[num] - L.daylight.room_base(ROOMS[num], L.LEVEL_ELEV))
-UNIT_CEILING = round(float(np.median(_UNIT_H)), 3) if _UNIT_H else None
-for num in D.DU_NUMBERS:
-    if num not in CEILING_Z and num not in TWO_STORY and num in ROOMS and UNIT_CEILING is not None:
-        CEILING_Z[num] = round(L.daylight.room_base(ROOMS[num], L.LEVEL_ELEV) + UNIT_CEILING, 3)
 
 
-def spot_ok(level, room, rect):
+def spot_ok(level, room, rect, keep=None):
     """Where a ceiling device may move to come clear of a beam or joist: its body inside its room (where it has one)
-    and out of the walls of the linked plan of its level."""
+    and out of the walls of the linked plan of its level; for a dwelling unit alarm (devices.py alarm_spot: keep), its
+    body inside the outline it stays in (the loft floor it is under or over) and its center clear of the areas it
+    keeps out of (boxes [x0, y0, x1, y1, ft]: the cooktop's area of exclusion, the doors inside the unit)."""
     loops = L.loops_xy(room) if room in ROOMS and ROOMS[room].get("loops") else None
+    keep = keep or {}
+    within, avoid = keep.get("within"), keep.get("avoid", [])
 
     def ok(x, y):
         if WL.in_wall(level, x, y, 0.0, rect):
             return False
-        if loops is None:
-            return True
         c = OH.foot(x, y, 0.0, rect, shrink=0.0)
-        return bool(L.inside(np.array([p[0] for p in c]), np.array([p[1] for p in c]), loops).all())
+        cx, cy = np.array([p[0] for p in c]), np.array([p[1] for p in c])
+        if within and not L.inside(cx, cy, within).all():
+            return False
+        if any(math.hypot(max(x0 - x, 0.0, x - x1), max(y0 - y, 0.0, y - y1)) < d - 1e-6
+               for x0, y0, x1, y1, d in avoid):
+            return False
+        return loops is None or bool(L.inside(cx, cy, loops).all())
     return ok
 
 
@@ -358,42 +349,41 @@ for i, d in enumerate(DEV["power"]):
 
 # ------------------------------------------------------------------------------------------------ fire alarm
 # Heights above the floor under the device (floor_ref, then overhead.floor_at for a raised floor). The ceiling devices
-# (FA_CEILING: spot smoke and heat detectors, smoke/CO alarms, CO detectors and their visual appliances) go on the
-# ceiling of their room (CEILING_Z, overhead.on_ceiling), the top of the body at it: NFPA 72 (2016) puts spot smoke
-# detectors on the ceiling or on a sidewall within 12 in of it (17.7.3.2.1) and smoke alarms on a wall no farther than
-# 12 in from the ceiling (29.8.3.3), and spot heat detectors go on the ceiling or 4 to 12 in down a sidewall
-# (17.6.3.1.3.1 in the 2013 text). In a room open to the structure that is the deck or slab between the beams and
-# joists. devices.py puts a CO detector in the middle of its room, away from the walls, so it is a ceiling device too,
-# and its amber visual appliance goes on the same ceiling beside it, within 10 ft of it (the E-301 notes; checked
-# below). The others are FA_OFF above that floor, or lower where what is over them, or the room's ceiling, is lower.
-FA_OFF = {"SD": 9.0, "HD": 9.0, "SCO": 8.5, "DD": 1.0, "WF": 7.0, "TS": 6.5, "FACP": 2.0, "ANN": 5.0, "BELL": 10.0,
-          "CO": 9.0, "STA": 7.5}
-FA_CEILING = ("SD", "HD", "SCO", "CO", "STA")
+# (FA_CEILING: spot smoke and heat detectors, the dwelling unit smoke/CO alarms) go on the ceiling of their room
+# (overhead.ceiling_at, on_ceiling), the top of the body at it: NFPA 72 (2016) puts spot smoke detectors on the ceiling
+# or on a sidewall within 12 in of it (17.7.3.2.1) and smoke alarms on the ceiling or on a wall no farther than 12 in
+# from it (29.8.3.3), and spot heat detectors go on the ceiling or 4 to 12 in down a sidewall (17.6.3.1.3.1). The
+# ceiling of the room is a ceiling of the model over the device, else the design ceiling of a room with recessed
+# luminaires (CEILING_Z), else the structure: the deck or slab between the beams and joists (17.7.3.2.4.2), moved off a
+# beam or joist line where needed (spot_ok: in its room, clear of the walls and, for a unit alarm, of the areas
+# devices.py keeps it out of). The CO detectors and their amber visual appliances (FA_WALL) are wall devices, placed
+# with the panels in (wall_pairs, below). The others are FA_OFF above that floor, or lower where what is over them,
+# or the room's design ceiling, is lower: among them the weatherproof heat detectors of the two roof landings open to
+# the outdoors (devices.py 'outdoors'), on the hoistway wall over the elevator door with nothing over them (wall=1).
+FA_OFF = {"SD": 9.0, "HD": 9.0, "SCO": 8.5, "DD": 1.0, "WF": 7.0, "TS": 6.5, "FACP": 2.0, "ANN": 5.0, "BELL": 10.0}
+FA_CEILING = ("SD", "HD", "SCO")
+FA_WALL = ("CO", "STA")
 for i, f in enumerate(FA):
     e = dict(cat="fa", family="SNW Fire Alarm Device", type=f["kind"])
     rect, depth = body(e)
     x, y, lvl = f["x"], f["y"], f["level"]
     room = L.room_at(lvl, x, y)
-    if f["kind"] in FA_CEILING:
+    if f["kind"] in FA_CEILING and not f.get("outdoors"):
         m = OH.on_ceiling(x, y, rect, floor_ref(lvl, x, y), depth, plane=CEILING_Z.get(room),
-                          ok=spot_ok(lvl, room, rect), outdoor=room in L.DAYLIGHT_OUTDOOR, h=FA_OFF[f["kind"]])
+                          ok=spot_ok(lvl, room, rect, f.get("keep")), outdoor=room in L.DAYLIGHT_OUTDOOR,
+                          h=FA_OFF[f["kind"]])
         if m["moved"]:
             CEILING_MOVES.append((f"fa:{i}", round(m["x"] - x, 2), round(m["y"] - y, 2)))
         x, y, z = m["x"], m["y"], m["z"]
+    elif f["kind"] in FA_WALL:
+        # held here, in device order, and put on its wall by wall_pairs once the panels are placed
+        z = OH.floor_at(x, y, floor_ref(lvl, x, y))[0] + f["cl_in"] / 12.0 - depth / 2
     else:
         z = OH.mount(x, y, 0.0, rect, floor_ref(lvl, x, y), FA_OFF[f["kind"]], depth, zone=False)["z"]
         if CEILING_Z.get(room) is not None:
             z = min(z, CEILING_Z[room] - depth)
     el(f"fa:{i}", "fa", "SNW Fire Alarm Device", f["kind"], lvl, x, y, round(z - L.LEVEL_Z[lvl], 3), 0.0,
-       SNW_DeviceNote=f["note"][:120])
-# every CO detector has a visual appliance (STA) within CO_STA ft of it, measured in 3-D
-CO_STA = 10.0
-_FA_EL = [e for e in ELEMS if e["cat"] == "fa"]
-for co in [e for e in _FA_EL if e["type"] == "CO"]:
-    pc = (co["x"], co["y"], L.LEVEL_Z[co["level"]] + co["off"])
-    d = min((math.dist(pc, (st["x"], st["y"], L.LEVEL_Z[st["level"]] + st["off"])) for st in _FA_EL
-             if st["type"] == "STA"), default=math.inf)
-    assert d <= CO_STA, f"{co['key']}: CO detector {d:.1f} ft from the nearest visual appliance (STA), over {CO_STA}"
+       SNW_DeviceNote=f["note"][:120], **({"wall": 1} if f.get("outdoors") else {}))
 
 # ------------------------------------------------------------------------------------------------ lighting controls
 # The SNW Lighting Control body is 4 in tall above its insertion point (b2_families). Inserted 44 in above the floor,
@@ -451,11 +441,11 @@ for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["num
 _GLZ = json.load(open(os.path.join(ROOT, "data", "export_glazing.json")))
 
 
-def wall_edges(num, z):
+def wall_edges(num, z, only=None):
     """Parts (a, b) of the outline of room num that lie along the face of a wall of the linked model standing on the
-    floor at elevation z (a wall that spans from the floor up to 4 ft above it)."""
+    floor at elevation z (a wall that spans from the floor up to 4 ft above it); only: those walls alone."""
     walls = []
-    for w in _GLZ.get("walls", []):
+    for w in (_GLZ.get("walls", []) if only is None else only):
         bb, pts = w.get("bbox"), w.get("tess") or w.get("pts")
         if not bb or not pts or not (bb[0][2] <= z + 4.0 and bb[1][2] > z + 0.05):
             continue
@@ -583,6 +573,110 @@ for p in P.PANELS.values():
     el(f"panel:{name}", "panel", fam, "Standard", p["level"], x, y, 0.0, rot, panel_name=name, mains=p["bus_a"],
        mcb=p["mains_a"] if p["mcb"] else 0, aic_ka=p["aic_ka"] or 10, distribution=dist, note=p["note"])
 
+# ------------------------------------------------------------------------------------------------ CO on the walls
+# Each CO detector and its amber visual appliance (devices.py: wall=1, cl_in) go on a solid wall of their room, the
+# STA CO_PAIR ft along the wall from the detector, at the spot nearest the middle of their HVAC zone of the room
+# (devices.py x, y; hvac_zones) where both are: on a part of the room outline along the face of a wall that is not a curtain wall or storefront and stands
+# at least WALL_UP over the floor (wall_edges); CO_END from the end of that part; backed by the wall and out of it on
+# the plan; CO_CLEAR from the leaf and swing of every door, from every window and from every curtain wall; and CO_GAP
+# from the plan symbols of the other devices, controls, fire alarm devices, panels and wall-mounted luminaires. Each
+# faces its room (family +Y), its center cl_in above the floor under it.
+CO_PAIR = 3.0           # ft along the wall from the CO detector to its STA
+CO_END = 1.0            # ft from a corner or the end of a wall
+CO_CLEAR = 1.0          # ft from a door's leaf and swing, a window, a curtain wall
+CO_GAP = 1.5            # ft from the plan symbol of another device
+WALL_UP = 8.0           # ft: the wall stands at least this high over the floor (the STA lens tops out at 7'-2")
+_CURTAIN = [(WL._wall_rects(w), w["bbox"]) for w in _GLZ.get("walls", []) if w.get("kind") == "Curtain"]
+
+
+def _box(x, y, rot, rect, grow=0.0):
+    c = WL.sym_corners(x, y, rot, rect)
+    return (min(p[0] for p in c) - grow, min(p[1] for p in c) - grow, max(p[0] for p in c) + grow,
+            max(p[1] for p in c) + grow)
+
+
+def _gap(a, b):
+    return math.hypot(max(a[0] - b[2], b[0] - a[2], 0.0), max(a[1] - b[3], b[1] - a[3], 0.0))
+
+
+def wall_spot_ok(lvl, num, z, x, y, rot, rect, others):
+    """True where a wall device (rect, facing rot) at (x, y) hangs on a wall of room num clear of the doors, windows,
+    curtain walls and the other symbols (others: plan boxes) of its level (wall_pairs)."""
+    if WL.in_wall(lvl, x, y, rot, rect) or not WL.backed(lvl, x, y, rot, rect) or not in_front(num, x, y, rot):
+        return False
+    b = _box(x, y, rot, rect)
+    if WL.in_door(lvl, x, y, rot, rect, tol=-CO_CLEAR):
+        return False
+    for wi in _GLZ.get("windows", []):
+        (wx0, wy0, wz0), (wx1, wy1, wz1) = wi["bbox"]
+        if wz0 < z + WALL_UP and wz1 > z and _gap(b, (wx0, wy0, wx1, wy1)) < CO_CLEAR:
+            return False
+    for rects, bb in _CURTAIN:
+        if bb[0][2] < z + WALL_UP and bb[1][2] > z and \
+                any(_gap(b, rb) < CO_CLEAR for _, rb in rects):
+            return False
+    return all(_gap(b, o) >= CO_GAP for o in others)
+
+
+def wall_pairs():
+    """Put each CO detector and its STA (consecutive in devices.py) on a wall of their room (see above)."""
+    fa = [e for e in ELEMS if e["cat"] == "fa"]
+    pairs = [(a, b) for a, b in zip(fa, fa[1:]) if a["type"] == "CO" and b["type"] == "STA"]
+    for co, sta in pairs:
+        f = FA[int(co["key"].split(":")[1])]
+        lvl, num = co["level"], L.room_at(co["level"], f["x"], f["y"])
+        z = L.daylight.room_base(ROOMS[num], L.LEVEL_ELEV)
+        tall = [w for w in _GLZ.get("walls", []) if w.get("bbox") and w.get("kind") != "Curtain" and
+                w["bbox"][0][2] <= z + 4.0 and w["bbox"][1][2] >= z + WALL_UP]
+        others = [_box(e["x"], e["y"], e["rot"], local_rect(e)) for e in ELEMS
+                  if e["level"] == lvl and e["key"] not in (co["key"], sta["key"])
+                  and e["params"].get("Comments") != "SCHEDULE LOAD"
+                  and (e["cat"] in ("device", "control", "fa", "panel", "load")
+                       or e["key"].startswith(("exit:", "ext:ent:", "stair:")))]
+        rc, rs = local_rect(co), local_rect(sta)
+        best = None
+        for a, b in wall_edges(num, z, tall):
+            ln = math.hypot(b[0] - a[0], b[1] - a[1])
+            ux, uy = (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
+            _, _, rot, (nx, ny), _ = wall_snap(num, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+            t = CO_END
+            while t <= ln - CO_END + 1e-6:
+                for sg in (1, -1):
+                    ts = t + sg * CO_PAIR
+                    if not CO_END - 1e-6 <= ts <= ln - CO_END + 1e-6:
+                        continue
+                    px, py = a[0] + ux * t, a[1] + uy * t
+                    cx, cy = px + nx * (-rc[1] + 0.02), py + ny * (-rc[1] + 0.02)
+                    sx, sy = a[0] + ux * ts + nx * (-rs[1] + 0.02), a[1] + uy * ts + ny * (-rs[1] + 0.02)
+                    score = math.hypot((cx + sx) / 2 - f["x"], (cy + sy) / 2 - f["y"])
+                    if best is not None and score >= best[0]:
+                        continue
+                    if wall_spot_ok(lvl, num, z, cx, cy, rot, rc, others) and \
+                            wall_spot_ok(lvl, num, z, sx, sy, rot, rs, others + [_box(cx, cy, rot, rc)]):
+                        best = (score, cx, cy, sx, sy, rot)
+                t += 0.25
+        assert best is not None, f"{co['key']}: no wall of room {num} takes its CO detector and STA"
+        _, cx, cy, sx, sy, rot = best
+        for e, x, y in ((co, cx, cy), (sta, sx, sy)):
+            fz, _ = OH.floor_at(x, y, floor_ref(lvl, x, y))
+            fe = FA[int(e["key"].split(":")[1])]
+            e.update(x=round(x, 3), y=round(y, 3), rot=round(rot, 4),
+                     off=round(fz + fe["cl_in"] / 12.0 - body(e)[1] / 2 - L.LEVEL_Z[lvl], 3))
+            e["params"]["wall"] = 1
+            CO_WALL.append(e["key"])
+
+
+CO_WALL = []
+wall_pairs()
+# every CO detector has a visual appliance (STA) within CO_STA ft of it, measured in 3-D (1 RCNY 915-01(g)(1))
+CO_STA = 10.0
+_FA_EL = [e for e in ELEMS if e["cat"] == "fa"]
+for co in [e for e in _FA_EL if e["type"] == "CO"]:
+    pc = (co["x"], co["y"], L.LEVEL_Z[co["level"]] + co["off"])
+    d = min((math.dist(pc, (st["x"], st["y"], L.LEVEL_Z[st["level"]] + st["off"])) for st in _FA_EL
+             if st["type"] == "STA"), default=math.inf)
+    assert d <= CO_STA, f"{co['key']}: CO detector {d:.1f} ft from the nearest visual appliance (STA), over {CO_STA}"
+
 # ------------------------------------------------------------------------------------------------ circuits
 CLASS = {"ltg": "Lighting", "rec": "Power", "hvac": "HVAC", "motor": "HVAC", "kitchen": "Power", "appl": "Power",
          "ev": "Power", "other": "Other", "feeder": "Power", "pv": "Other", "spare": "Other"}
@@ -678,16 +772,27 @@ for e in ELEMS:
         print(f"place.py: {e['key']} ({e['type']}) symbol is in a wall of the linked plan")
 
 # Mounting height check (LTG-01): no luminaire, occupancy sensor, photosensor or fire alarm device may reach above
-# what is over it or sit below the floor under it, and every ceiling device is on the ceiling of its room. The floor
-# is that of its room or level there (floor_ref) with a raised floor taken in (overhead.floor_at); what is over it is
-# the lowest floor, roof, deck, ceiling or framing member over its body (overhead.head_at, the members where they are
-# over the body, no joist zone; in an outdoor space a ceiling of any level), above the ceiling for a recessed
-# luminaire whose face is in a ceiling of the model. The ceiling of a ceiling device's room (CEILING_DEV): the ceiling
-# of the model over it, else the ceiling its room's luminaires need (CEILING_Z), else the underside of the deck or
-# slab over it, clear of the beams and joists. Any element that fails stops the build, listed.
+# what is over it or sit below the floor under it, and every ceiling device and surface luminaire is on the ceiling
+# of its room. The floor is that of its room or level there (floor_ref) with a raised floor taken in
+# (overhead.floor_at); what is over it is the lowest floor, roof, deck, ceiling or framing member over its body
+# (overhead.head_at, the members where they are over the body, no joist zone; in an outdoor space a ceiling of any
+# level), above the ceiling for a recessed luminaire whose face is in a ceiling of the model. The ceiling of a room
+# (overhead.ceiling_at) is a ceiling of the model over the device, else the design ceiling of a room whose luminaires
+# are recessed (CEILING_Z), else the structure: the underside of the deck or slab between the beams and joists, or the
+# bottom of a beam over it. A ceiling device (CEILING_DEV) or a surface luminaire (lighting.mode "surface", not one
+# hung on a wall: WALL_KEYS) fails where its top is anywhere else: in the air (nothing over it, or below its ceiling)
+# or on the deck against the chord of a joist. A type L luminaire under structure more than lighting.UNIT_PENDANT over
+# its floor (a two-story space) is a pendant, its bottom lighting.UNIT_MH above the floor. A CO detector on a wall
+# (CO_WALL) has its center at least as high as a light switch and its top CO_BELOW under the ceiling; an amber CO
+# visual appliance on a wall has its whole lens STA_LENS above the floor (NFPA 72 18.5.5.1); both hang on a wall. Any
+# element that fails stops the build, listed.
 CEILING_DEV = ("Occupancy sensor", "Photosensor") + FA_CEILING
+STA_LENS = (80 / 12.0, 96 / 12.0)      # ft above the floor, the whole lens of a wall-mounted visual appliance
+SWITCH_CL = 46 / 12.0                  # ft: a light switch's center (E-701.2)
+CO_BELOW = 0.5                         # ft: a wall CO detector at least 6 in below the ceiling (System Sensor CO1224T)
 HEIGHT_FAIL = []
 HEIGHT_CHECKED = [e for e in ELEMS if e["cat"] in ("luminaire", "fa") or e["type"] in ("Occupancy sensor", "Photosensor")]
+ON_CEILINGS = {}                       # ceiling devices and surface luminaires: what their top is on (printed below)
 for e in HEIGHT_CHECKED:
     rect, depth = body(e)
     pts, cx, cy = centre(e, rect)
@@ -696,29 +801,45 @@ for e in HEIGHT_CHECKED:
     room = L.room_at(e["level"], cx, cy)
     outdoor = room in L.DAYLIGHT_OUTDOOR
     head, what = OH.head_at(cx, cy, fz, pts, outdoor=outdoor)
-    if e["cat"] == "luminaire" and L.TYPES[e["type"].replace("Type ", "")]["mount"] == "recessed" and \
-            what.startswith("ceiling ") and abs(z - head) <= HEIGHT_TOL:
+    tag = e["type"].replace("Type ", "") if e["cat"] == "luminaire" else None
+    if tag and L.mode(tag) == "recessed" and what.startswith("ceiling ") and abs(z - head) <= HEIGHT_TOL:
         head, what = OH.head_at(cx, cy, fz, pts, ceilings=False, outdoor=outdoor)
+    tell = f"{e['key']} ({e['type']}, {e['level']})"
+    surface = tag is not None and L.mode(tag) == "surface" and not e["key"].startswith(WALL_KEYS)
     if z < fz - HEIGHT_TOL:
-        HEIGHT_FAIL.append(f"{e['key']} ({e['type']}, {e['level']}): insertion {z:.2f} ft is {fz - z:.2f} ft below "
-                           f"the floor under it ({fz:.2f} ft)")
+        HEIGHT_FAIL.append(f"{tell}: insertion {z:.2f} ft is {fz - z:.2f} ft below the floor under it ({fz:.2f} ft)")
     elif head is not None and z + depth > head + HEIGHT_TOL:
-        HEIGHT_FAIL.append(f"{e['key']} ({e['type']}, {e['level']}): top {z + depth:.2f} ft is {z + depth - head:.2f} "
-                           f"ft above the underside of {what} ({head:.2f} ft)")
-    elif e["type"] in CEILING_DEV and e["cat"] in ("fa", "control"):
-        plane = CEILING_Z.get(room)
-        if head is not None and what.startswith("ceiling "):
-            top, on = head, what
-        elif plane is not None and plane > fz + OH.MIN_GAP:
-            top, on = (plane, "the ceiling its room's luminaires need") if head is None or plane <= head else \
-                (head, what)
+        HEIGHT_FAIL.append(f"{tell}: top {z + depth:.2f} ft is {z + depth - head:.2f} ft above the underside of {what} "
+                           f"({head:.2f} ft)")
+    elif (e["type"] in CEILING_DEV and e["cat"] in ("fa", "control") and not e["params"].get("wall")) or surface:
+        top, on, kind = OH.ceiling_at(cx, cy, fz, pts, CEILING_Z.get(room), outdoor)
+        if tag == "L" and kind not in ("ceiling", None) and top - fz > L.UNIT_PENDANT:
+            ON_CEILINGS[e["key"]] = "pendant"
+            if abs(z - fz - L.UNIT_MH) > HEIGHT_TOL:
+                HEIGHT_FAIL.append(f"{tell}: a pendant under {on} {top - fz:.2f} ft over its floor, its bottom "
+                                   f"{z - fz:.2f} ft above the floor, not {L.UNIT_MH}")
+        elif kind is None:
+            HEIGHT_FAIL.append(f"{tell}: nothing over it, its top {z + depth:.2f} ft is in the air")
+        elif kind == "joist":
+            HEIGHT_FAIL.append(f"{tell}: on the deck against the chord of a joist ({on})")
+        elif abs(z + depth - top) > HEIGHT_TOL:
+            HEIGHT_FAIL.append(f"{tell}: top {z + depth:.2f} ft is not on the ceiling of its room, {on} "
+                               f"({top:.2f} ft): in the air")
         else:
-            top, on = OH.head_at(cx, cy, fz, pts, joists=False, outdoor=outdoor)
-            if top is not None and any(m["joist"] for m in OH.members_at(cx, cy, fz, pts, top)):
-                HEIGHT_FAIL.append(f"{e['key']} ({e['type']}, {e['level']}): on the deck under a joist chord")
-        if top is not None and abs(z + depth - top) > HEIGHT_TOL:
-            HEIGHT_FAIL.append(f"{e['key']} ({e['type']}, {e['level']}): top {z + depth:.2f} ft is not on the ceiling "
-                               f"of its room, {on} ({top:.2f} ft)")
+            ON_CEILINGS[e["key"]] = kind
+    elif e["key"] in CO_WALL:
+        if not WL.backed(e["level"], e["x"], e["y"], e["rot"], rect):
+            HEIGHT_FAIL.append(f"{tell}: not on a wall")
+        if e["type"] == "STA" and not (STA_LENS[0] - HEIGHT_TOL <= z - fz and
+                                       z + depth - fz <= STA_LENS[1] + HEIGHT_TOL):
+            HEIGHT_FAIL.append(f"{tell}: lens {12 * (z - fz):.0f} to {12 * (z + depth - fz):.0f} in above the floor, "
+                               "not within 80 to 96 in (NFPA 72 18.5.5.1)")
+        ceil = min(v for v in (head, CEILING_Z.get(room)) if v is not None) if head is not None or \
+            CEILING_Z.get(room) is not None else None
+        if e["type"] == "CO" and (z + depth / 2 - fz < SWITCH_CL - HEIGHT_TOL or
+                                  (ceil is not None and ceil - (z + depth) < CO_BELOW - HEIGHT_TOL)):
+            HEIGHT_FAIL.append(f"{tell}: center {12 * (z + depth / 2 - fz):.0f} in above the floor: below a light "
+                               "switch or within 6 in of the ceiling")
 for msg in HEIGHT_FAIL:
     print(f"place.py: HEIGHT {msg}")
 assert not HEIGHT_FAIL, f"{len(HEIGHT_FAIL)} elements above what is over them or below their floor (listed above)"
@@ -741,6 +862,9 @@ if __name__ == "__main__":
     print(f"{len(CEILING_MOVES)} ceiling devices moved clear of the beams and joists to the deck between them:",
           ", ".join(f"{k} ({dx:+.2f}, {dy:+.2f})" for k, dx, dy in CEILING_MOVES))
     print(f"mounting height check: {len(HEIGHT_CHECKED)} luminaires, sensors and fire alarm devices, "
-          f"{len(HEIGHT_FAIL)} above what is over them or below their floor; {len(SETTLED)} placed at one height "
-          "lowered to what is over them" +
+          f"{len(HEIGHT_FAIL)} above what is over them, below their floor or off their ceiling; {len(SETTLED)} placed "
+          "at one height lowered to what is over them" +
           (": " + ", ".join(f"{k} ({dz:+.2f} ft, {w})" for k, dz, w in SETTLED) if SETTLED else ""))
+    from collections import Counter as _C
+    print("ceiling devices and surface luminaires on:", dict(_C(ON_CEILINGS.values())),
+          f"; {len(CO_WALL)} CO detectors and visual appliances on walls")

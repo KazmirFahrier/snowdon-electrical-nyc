@@ -12,10 +12,12 @@ Fire alarm basis (2022 NYC Building Code, read December 2026):
   * 907.2.11 smoke alarms in every dwelling unit (sleeping areas, each story), hardwired with battery
     backup, interconnected; 915 carbon monoxide alarms (combination smoke/CO units used, 915.5.3).
     Photoelectric, listed to UL 217 (8th edition or later, required within 20 ft of a cooking appliance,
-    907.2.11.6) and UL 2034 (915.5.3); not less than 6 ft from a cooking appliance (907.2.11.3 item 3).
+    907.2.11.6) and UL 2034 (915.5.3); not less than 6 ft from a cooking appliance (907.2.11.3 item 3), and here
+    10 ft, out of the area of exclusion of NFPA 72 29.8.3.4(4) (alarm_spot).
   * 915.1.2 and 1 RCNY 915-01: the building has a fire alarm system and contains A-2, B and M occupancies, so
     CO detectors with sounder bases, monitored at the FACP, go in the A-2 and M spaces over the enclosed garage
-    (915-01(c)(3)), each with an amber visual appliance within 10 ft (915-01(g)).
+    (915-01(c)(3)), one in every HVAC zone of each (NFPA 720 5.8.5.3.1(2) as 1 RCNY 3616-08 modifies it; 915-01(e)),
+    each with an amber visual appliance within 10 ft (915-01(g)).
   * Sprinkler waterflow and valve supervisory switches report to the FACP (903.4); one exterior
     waterflow alarm device at the Fire Department connection (903.4.2).
   * Elevator recall (ASME A17.1 2.27.3.2) from the lobby and machine-room detectors; heat detectors in
@@ -49,8 +51,12 @@ def centroid(num):
 FA = []
 
 
-def fa(kind, level, x, y, note, z=None):
-    FA.append(dict(kind=kind, level=level, x=round(x, 2), y=round(y, 2), note=note, z=z))
+def fa(kind, level, x, y, note, z=None, **kw):
+    """A fire alarm device. kw: wall=1 and cl_in (height of its center above the floor, in) for a wall device that
+    place.py puts on a wall of its room (the CO detectors and their visual appliances); keep (dict within, avoid) for a
+    dwelling unit alarm, the outline it stays inside and the areas it keeps out of when place.py moves it off a joist
+    line (alarm_spot)."""
+    FA.append(dict(kind=kind, level=level, x=round(x, 2), y=round(y, 2), note=note, z=z, **kw))
 
 
 # FACP and annunciator at the residential lobby (FDNY response point), riser to every floor
@@ -161,64 +167,164 @@ for lvl in ("Parking", "L1 - Block 43", "L2", "L3", "L4", "L5"):
 fa("BELL", "L1 - Block 43", 66.0, -30.0, "exterior waterflow alarm at the FDC (903.4.2)")
 # duct detectors: HRUs are under 2,000 cfm (500 cfm each); corridor make-up ERV 2,400 cfm on the roof
 fa("DD", "R2", 50.0, 14.0, "duct smoke detector, corridor make-up air unit > 2,000 cfm (MC 606.2.1)")
-# CO detection (BC 915.1.2, 1 RCNY 915-01): A-2 and M spaces on the floor above the enclosed garage P01
-for num in ("101", "102", "105", "108", "109"):
-    x, y = centroid(num)
+# CO detection (BC 915.1.2; 1 RCNY 915-01(c)(3)): in the A-2 and M spaces on the floor above the enclosed garage P01,
+# installed per NFPA 720 (2015) as 1 RCNY 3616-08 modifies it (915-01(e)), which puts a detector "in every HVAC zone
+# of the space requiring detection" (5.8.5.3.1(2)): one CO detector with a sounder base, monitored at the FACP
+# (915-01(f)), in each HVAC zone of the room (CO_ZONES, hvac_zones), each with an amber visual appliance marked CARBON
+# MONOXIDE within 10 ft of it (915-01(g)). Both are on a wall of the room: three of the rooms are open to the
+# structure, 11 to 24 ft over their floors (101, 108, 109), and the other two have the lay-in design ceiling of their
+# recessed luminaires (102, 105; LTG-01), and one rule serves all five. place.py puts the pair on a solid wall of the
+# room as near the middle of its zone (x, y here) as it finds a spot clear of the doors, the glazing and the other
+# devices, the STA 3 ft along the wall from the detector. The detector is CO_CL_IN above the floor to its center, at
+# least as high as a light switch (46 in, E-701.2) and more than 6 in below the ceiling, as the installation
+# instructions of a typical listed system CO detector allow (System Sensor CO1224T: wall mounting); the STA's whole
+# lens is 80 to 96 in above the floor (NFPA 72 18.5.5.1), STA_CL_IN to its center. E-701.2 shows both heights.
+CO_CL_IN, STA_CL_IN = 60, 84
+CO_ROOMS = ("101", "102", "105", "108", "109")
+
+
+def hvac_zones(num):
+    """The HVAC zones of room num: [(unit, (x, y))], one for each heat recovery unit of the HVAC model named for the
+    room (HRU105A, HRU105B, ...: each has its own supply and return air systems), (x, y) the middle of the part of the
+    room nearer that unit than any other; the room centroid where one unit or none is named for it (one zone)."""
+    import numpy as np
+    import lighting as L
+    units = sorted((m, e["loc"]["pt"][:2]) for e in HVAC["mech_equipment"]
+                   for m in [(e["params"].get("Mark") or [""])[0]] if re.fullmatch(rf"HRU{num}[A-Z]?", m or ""))
+    if len(units) < 2:
+        return [(units[0][0] if units else None, centroid(num))]
+    loops = L.loops_xy(num)
+    xs, ys = [p[0] for lp in loops for p in lp], [p[1] for lp in loops for p in lp]
+    X, Y = np.meshgrid(np.arange(min(xs), max(xs), 0.5), np.arange(min(ys), max(ys), 0.5))
+    X, Y = X.ravel(), Y.ravel()
+    m = L.inside(X, Y, loops)
+    X, Y = X[m], Y[m]
+    near = np.argmin(np.array([np.hypot(X - ux, Y - uy) for _, (ux, uy) in units]), axis=0)
+    return [(mk, (round(float(X[near == i].mean()), 2), round(float(Y[near == i].mean()), 2)))
+            for i, (mk, _) in enumerate(units)]
+
+
+CO_ZONES = {num: hvac_zones(num) for num in CO_ROOMS}
+for num in CO_ROOMS:
     lvl = ROOMS[num]["level"]
-    fa("CO", lvl, x, y, f"CO detector with sounder base on the FACP, room {num} over garage P01 (915-01(c)(3), (f))")
-    fa("STA", lvl, x + 3.0, y, f"amber CO visual appliance within 10 ft, marked CARBON MONOXIDE (915-01(g))")
+    for unit, (x, y) in CO_ZONES[num]:
+        note = (f"CO detector, sounder base, on FACP; wall, {CO_CL_IN} in AFF to center; room {num} "
+                + (f"({unit} zone) over garage" if len(CO_ZONES[num]) > 1 else "over garage P01") + " (915-01(c)(3), (f))")
+        assert len(note) <= 120, note
+        fa("CO", lvl, x, y, note, wall=1, cl_in=CO_CL_IN, zone=unit)
+        fa("STA", lvl, x, y, "amber CO visual appliance, wall, lens 80-96 in AFF, within 10 ft of the CO detector, "
+                             "marked CARBON MONOXIDE (915-01(g))", wall=1, cl_in=STA_CL_IN, zone=unit)
 
 
-def clear_of_cooktop(num, level, x, y, need=7.0):
-    """Photoelectric smoke alarms not less than 6 ft (7 ft used) from a cooking appliance (907.2.11.3 item 3):
-    keep the point if it is clear, else take the nearest point in the room that is. Alarms within 20 ft of a
-    cooking appliance must be listed to UL 217 8th edition or later (907.2.11.6); every unit alarm is."""
+# Dwelling unit smoke/CO alarms (alarm_spot): the spot nearest the middle of the story that keeps
+#   - out of the 10 ft area of exclusion around the unit's cooktop (NFPA 72 29.8.3.4(4)), or, on a story where that
+#     leaves no spot, more than 6 ft from it, as photoelectric alarms may be (the exception to 29.8.3.4(4); BC
+#     907.2.11.3 item 3), 7 ft used; within 20 ft of a cooking appliance an alarm must be listed to UL 217 8th edition
+#     or later (907.2.11.6), and every unit alarm is;
+#   - 3 ft (36 in) from the door of the bathroom, and from every other door and opening inside the unit (BC 907.2.11.4;
+#     NFPA 72 29.8.3.4(5));
+#   - 1.5 ft from the walls, and 1 ft from the body of a unit luminaire on the same ceiling (lighting.json).
+# The 36 in from the supply registers of the unit's air system, and out of their direct airflow (29.8.3.4(6)), is a
+# requirement the E-301 notes put on the register layout: the HVAC model has no register locations.
+COOK_FAR = 10.0         # ft from the cooktop, NFPA 72 29.8.3.4(4)
+COOK_NEAR = 7.0         # ft: more than 6 ft, the exception to 29.8.3.4(4) and BC 907.2.11.3 item 3
+BATH_CLEAR = 3.0        # ft from a bathroom door (BC 907.2.11.4, 29.8.3.4(5)): every door and opening inside the unit
+WALL_CLEAR = 1.5        # ft from the walls (and from the edge of a loft floor the alarm is under or over)
+LUM_CLEAR = 1.0         # ft from the body of a unit luminaire
+_LT_UNITS = {u["number"]: u for u in json.load(open(os.path.join(ROOT, "data", "lighting.json")))["units"]} \
+    if os.path.exists(os.path.join(ROOT, "data", "lighting.json")) else {}
+
+
+def inner_doors(num, level):
+    """Plan boxes (leaf and swing) of the doors and openings inside unit num on `level`: both sides of the door in
+    the unit, so the bathroom door and the openings between its parts, not its entry doors."""
     import numpy as np
     import lighting as L
     loops = L.loops_xy(num)
-    tops = [c for c in COOKTOPS if c["level"] == level and c.get("bbox")
-            and L.inside(np.array([c["loc"]["pt"][0]]), np.array([c["loc"]["pt"][1]]), loops)[0]]
-
-    def gap(px, py):
-        g = 99.0
-        for c in tops:
-            (x0, y0, _), (x1, y1, _) = c["bbox"]
-            g = min(g, math.hypot(max(x0 - px, 0, px - x1), max(y0 - py, 0, py - y1)))
-        return g
-    if gap(x, y) >= need:
-        return x, y
-    xs, ys = [p[0] for p in loops[0]], [p[1] for p in loops[0]]
-    X, Y = np.meshgrid(np.arange(min(xs), max(xs), 0.5), np.arange(min(ys), max(ys), 0.5))
-    X, Y = X.ravel(), Y.ravel()
-    ok = L.inside(X, Y, loops) & (L.dist_all(X, Y, loops) >= 1.5)
-    best = min(((math.hypot(px - x, py - y), px, py) for px, py in zip(X[ok], Y[ok]) if gap(px, py) >= need),
-               default=None)
-    return (round(best[1], 2), round(best[2], 2)) if best else (x, y)
-
-
-def entry_door(num, level):
+    out = []
     for d in ARCH["doors"]:
-        mark = ((d["params"].get("Mark") or [None, ""])[1]) or ""
-        if d["level"] == level and mark.startswith(num) and (d.get("loc") or {}).get("pt"):
-            return d["loc"]["pt"][0], d["loc"]["pt"][1]
-    return None
+        p = (d.get("loc") or {}).get("pt")
+        if d["level"] != level or not p or not d.get("bbox"):
+            continue
+        rot = d["loc"].get("rot") or 0.0
+        sides = [(p[0] + s * math.cos(a), p[1] + s * math.sin(a))
+                 for a in (rot, rot + math.pi / 2) for s in (2.0, -2.0)]
+        if all(L.inside(np.array([q[0]]), np.array([q[1]]), loops)[0] for q in sides):
+            (x0, y0, _), (x1, y1, _) = d["bbox"]
+            out.append([round(x0, 3), round(y0, 3), round(x1, 3), round(y1, 3)])
+    return out
+
+
+def alarm_spot(num, x, y, region=None, story="unit"):
+    """The smoke/CO alarm spot of dwelling unit num on one story: the point nearest (x, y) in the unit, and inside
+    region (loops: the outline of its loft floor, the alarm under or over it) where given, that keeps COOK_FAR from
+    the unit's cooktop (else COOK_NEAR, where no point of the story does), BATH_CLEAR from the doors inside the unit,
+    WALL_CLEAR from the walls and from the edge of the region, and LUM_CLEAR from the unit luminaires of that story
+    (lighting.json: story "unit" or "loft"). Returns (x, y, cooktop distance kept, keep: the region and the keep-out
+    boxes [x0, y0, x1, y1, ft] for place.py)."""
+    import numpy as np
+    import lighting as L
+    lvl = ROOMS[num]["level"]
+    loops = L.loops_xy(num)
+    tops = [[c["bbox"][0][0], c["bbox"][0][1], c["bbox"][1][0], c["bbox"][1][1]] for c in COOKTOPS
+            if c["level"] == lvl and c.get("bbox")
+            and L.inside(np.array([c["loc"]["pt"][0]]), np.array([c["loc"]["pt"][1]]), loops)[0]]
+    doors = inner_doors(num, lvl)
+    u = _LT_UNITS.get(num, {})
+    lums = [[px - 0.58, py - 0.58, px + 0.58, py + 0.58] for (px, py), st in zip(u.get("points", []),
+                                                                                  u.get("story", [])) if st == story]
+    xs, ys = [p[0] for lp in loops for p in lp], [p[1] for lp in loops for p in lp]
+    X, Y = np.meshgrid(np.arange(min(xs), max(xs), 0.25), np.arange(min(ys), max(ys), 0.25))
+    X, Y = X.ravel(), Y.ravel()
+
+    def gap(boxes):
+        g = np.full_like(X, 99.0)
+        for x0, y0, x1, y1 in boxes:
+            g = np.minimum(g, np.hypot(np.maximum.reduce([x0 - X, np.zeros_like(X), X - x1]),
+                                       np.maximum.reduce([y0 - Y, np.zeros_like(Y), Y - y1])))
+        return g
+    ok = L.inside(X, Y, loops) & (L.dist_all(X, Y, loops) >= WALL_CLEAR) & (gap(doors) >= BATH_CLEAR) & \
+        (gap(lums) >= LUM_CLEAR)
+    if region:
+        ok &= L.inside(X, Y, region) & (L.dist_all(X, Y, region) >= WALL_CLEAR)
+    cook = gap(tops)
+    for need in (COOK_FAR, COOK_NEAR):
+        m = ok & (cook >= need)
+        if m.any():
+            i = int(np.argmin(np.where(m, np.hypot(X - x, Y - y), np.inf)))
+            keep = dict(avoid=[b + [need] for b in tops] + [b + [BATH_CLEAR] for b in doors] +
+                        [[round(v, 3) for v in b] + [LUM_CLEAR] for b in lums])
+            if region:
+                keep["within"] = [[[round(p[0], 3), round(p[1], 3)] for p in lp] for lp in region]
+            return round(float(X[i]), 2), round(float(Y[i]), 2), need, keep
+    raise AssertionError(f"unit {num}: no spot for its {story} smoke/CO alarm")
 
 
 # dwelling units: photoelectric combination smoke/CO alarms listed to UL 217 (8th edition or later) and UL 2034,
-# 120 V with battery, interconnected (not on the FACP)
+# 120 V with battery, interconnected (not on the FACP), one on each story (907.2.11.1 item 3), each on
+# the ceiling over it (place.py: the furred ceiling where there is one, else the deck or slab between the joists). An
+# alarm is in the unit's main space, outside the bathroom, as near the middle of its story as alarm_spot allows. In a
+# two-story unit (D.LOFTS) the lower story's alarm is under the loft floor, on the ceiling under it or its underside,
+# not on the roof deck of the two-story space 21 to 26 ft up, and the loft story's alarm is over the loft floor, on the
+# loft's ceiling or deck (lofts.FLOORS: the outline of each loft floor).
+import lofts as _LF  # noqa: E402
 for u in D.UNITS:
     num, lvl = u["number"], u["level"]
-    x, y = clear_of_cooktop(num, lvl, ROOMS[num]["pt"][0], ROOMS[num]["pt"][1])
-    fa("SCO", lvl, x, y, f"photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit {num} (907.2.11.6, 915.5.3)")
-    if num in D.LOFTS:
-        # the loft is the unit's upper story: one alarm on that story (907.2.11.1 item 3), over the
-        # corridor-side half of the unit (halfway from the entry door to the unit center)
-        cx, cy = ROOMS[num]["pt"][0], ROOMS[num]["pt"][1]
-        door = entry_door(num, lvl)
-        lx, ly = ((cx + door[0]) / 2, (cy + door[1]) / 2) if door else (cx, cy)
-        lx, ly = clear_of_cooktop(num, lvl, lx, ly)
+    loft = [[(p[0], p[1]) for p in lp] for lp in _LF.FLOORS[num]["loops"]] if num in D.LOFTS else None
+    if loft:
+        # the middle of the loft floor, the alarm under it
+        tx = sum(p[0] for p in loft[0]) / len(loft[0])
+        ty = sum(p[1] for p in loft[0]) / len(loft[0])
+    else:
+        tx, ty = ROOMS[num]["pt"][0], ROOMS[num]["pt"][1]
+    x, y, cook, keep = alarm_spot(num, tx, ty, loft)
+    fa("SCO", lvl, x, y, f"photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, unit {num} (907.2.11.6, 915.5.3)"
+       + (", under the loft" if loft else ""), keep=keep, cook_ft=cook)
+    if loft:
+        # the loft is the unit's upper story: one alarm on that story (907.2.11.1 item 3), over the loft floor
+        lx, ly, cook, keep = alarm_spot(num, tx, ty, loft, "loft")
         fa("SCO", LEVEL_ABOVE[lvl], lx, ly, f"photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, loft story, "
-                                            f"unit {num} (907.2.11.1 item 3)")
+                                            f"unit {num} (907.2.11.1 item 3)", keep=keep, cook_ft=cook)
 
 # -----------------------------------------------------------------------------------------------
 # Power devices in the detailed areas

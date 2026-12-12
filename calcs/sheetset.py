@@ -992,12 +992,19 @@ def _cl(rows, tag):
 
 
 _SC = next((i["sconces"] for i in LT["exterior"]["items"] if i.get("sconces")), [])
+# the CO detectors and their amber visual appliances on the walls of the A-2 and M spaces over the garage, to their
+# centers as devices.json gives them (cl_in): the detector as its listed installation instructions allow, the whole
+# lens of the visual appliance 80 to 96 in above the floor (NFPA 72 18.5.5.1)
+_CL = {f["kind"]: f["cl_in"] for f in FA if f.get("cl_in")}
 HT = [("RECEPTACLE", 18), ("RECEPTACLE ABOVE COUNTER", 44), ("SWITCH / DIMMER / LV STATION", 46), ("THERMOSTAT (BY HVAC)", 44),
       ("FIRE ALARM ANNUNCIATOR", 60), ("PANELBOARD TOP CB HANDLE <= 6'-7\" (240.24(A))", 79),
       ("EXIT SIGN (BOTTOM >= 80 IN)", _cl(LT["exit_signs"], "X"))] + \
-    ([("WALL SCONCE (EXTERIOR)", _cl(_SC, "K"))] if _SC else [])
+    ([("WALL SCONCE (EXTERIOR)", _cl(_SC, "K"))] if _SC else []) + \
+    ([("CO DETECTOR, WALL (1 RCNY 915-01)", _CL["CO"])] if "CO" in _CL else []) + \
+    ([("AMBER CO VISUAL APPLIANCE, LENS 80-96 IN", _CL["STA"])] if "STA" in _CL else [])
+MH_STEP = min(1.2, 9.4 / len(HT))  # the floor line is 10 in long; labels alternate between two rows
 for i, (s, inch) in enumerate(HT):
-    xx = 0.4 + i * 1.2
+    xx = 0.4 + i * MH_STEP
     y = inch / 96.0 * 3.0           # 1 in on paper = 32 in of height
     L(mh, xx * IN, 0, xx * IN, y * IN, "thin")
     C(mh, xx * IN, y * IN, 0.06 * IN)
@@ -1029,6 +1036,61 @@ SCO_FT = sco_cooktop_ft()
 SCO_OK = bool(SCO_FT) and None not in SCO_FT and max(SCO_FT) <= 20
 SCO_20 = (f" EVERY ALARM ON A UNIT'S COOKTOP STORY IS WITHIN 20 FT OF THE COOKTOP ({min(SCO_FT):.0f} TO "
           f"{max(SCO_FT):.0f} FT), SO THE UL 217 8TH EDITION LISTING IS REQUIRED (907.2.11.6)." if SCO_OK else "")
+
+
+def sco_note():
+    """E-301 note 6: the dwelling unit smoke/CO alarms, where each one is (devices.py alarm_spot, place.py on_ceiling):
+    one on each story, on the ceiling over it (a furred ceiling, else the deck or slab between the joists; NFPA 72
+    29.8.3.4(11) sends a room with joists or beams to 17.7.3.2.4), the lower story of a two-story unit under its loft,
+    the cooktop, bathroom door and supply register distances (devices.json cook_ft)."""
+    need = sorted({f.get("cook_ft") for f in FA if f["kind"] == "SCO" and f.get("cook_ft")})
+    cook = ("OUT OF THE 10 FT AREA OF EXCLUSION AROUND THE COOKTOP (NFPA 72 29.8.3.4(4); NOT LESS THAN 6 FT, BC "
+            "907.2.11.3 ITEM 3)" if need == [10.0] else
+            "OUT OF THE 10 FT AREA OF EXCLUSION AROUND THE COOKTOP (NFPA 72 29.8.3.4(4)) OR, ON A STORY WHERE THAT "
+            f"LEAVES NO SPOT, NOT LESS THAN {min(need):.0f} FT FROM IT (PHOTOELECTRIC, THE EXCEPTION TO 29.8.3.4(4); "
+            "BC 907.2.11.3 ITEM 3)")
+    lofts = sheet_case(join(sorted(D.LOFTS)))
+    return ("DWELLING UNITS: 120 V PHOTOELECTRIC COMBINATION SMOKE/CO ALARMS LISTED TO UL 217 (8TH EDITION OR LATER) "
+            "AND UL 2034 (BC 907.2.11.6, 915.5.3), WITH BATTERY BACKUP, INTERCONNECTED WITHIN THE UNIT (907.2.11, "
+            "915), ONE ON EACH STORY (907.2.11.1 ITEM 3), IN THE UNIT'S MAIN SPACE OUTSIDE THE BATHROOM. EACH IS ON THE "
+            "CEILING OVER IT: THE FURRED CEILING WHERE THERE IS ONE, ELSE THE UNDERSIDE OF THE DECK OR SLAB BETWEEN THE "
+            f"JOISTS (NFPA 72 29.8.3.4(11), 17.7.3.2.4). IN THE TWO-STORY UNITS ({lofts}) THE LOWER STORY'S ALARM IS "
+            "UNDER THE LOFT, NOT ON THE DECK OF THE TWO-STORY SPACE, AND THE LOFT STORY'S IS ON THE CEILING OR DECK "
+            f"OVER THE LOFT. EACH ALARM IS {cook}, AND 3 FT OR MORE FROM THE BATHROOM DOOR AND EVERY OTHER DOOR OR "
+            "OPENING INSIDE THE UNIT (907.2.11.4; 29.8.3.4(5)). NO SUPPLY REGISTER OF THE UNIT'S AIR SYSTEM IS WITHIN "
+            "36 IN OF AN ALARM OR DISCHARGES TOWARD ONE (29.8.3.4(6)).")
+
+
+def co_note():
+    """E-301 note 7: CO detection, a detector in every HVAC zone of each room (devices.json zone) and both devices on
+    a wall at the heights of devices.json (cl_in, E-701.2)."""
+    co = [f for f in FA if f["kind"] == "CO"]
+    rooms = sorted({m.group(1) for f in co for m in [re.search(r"room (\d+)", f["note"])] if m})
+    zoned = {}
+    for f in co:
+        m = re.search(r"room (\d+)", f["note"])
+        if m and f.get("zone") and sum(1 for g in co if re.search(rf"room {m.group(1)}\b", g["note"])) > 1:
+            zoned.setdefault(m.group(1), []).append(f["zone"])
+    two = ""
+    if zoned:
+        n = " OR ".join({2: "TWO", 3: "THREE", 4: "FOUR"}.get(k, str(k)) for k in sorted({len(u) for u in zoned.values()}))
+        two = (f": {n} IN {sheet_case(join(sorted(zoned)))}, ONE FOR EACH OF THEIR HEAT RECOVERY UNITS ("
+               + "; ".join(sheet_case(join(sorted(u))) for _, u in sorted(zoned.items()))
+               + ", EACH WITH ITS OWN SUPPLY AND RETURN AIR SYSTEMS IN THE HVAC MODEL), EACH IN THE PART OF THE ROOM "
+               "NEARER ITS UNIT, ONE IN EACH OF THE OTHER ROOMS")
+    cl = {f["kind"]: f["cl_in"] for f in FA if f.get("cl_in")}
+    return ("CARBON MONOXIDE DETECTION (BC 915.1.2, 1 RCNY 915-01): THE BUILDING HAS A FIRE ALARM SYSTEM AND A-2, B AND M "
+            "OCCUPANCIES, SO CO DETECTORS WITH SOUNDER BASES, MONITORED AT THE FACP, ARE INSTALLED IN THE A-2 AND M "
+            f"SPACES ON THE FLOOR ABOVE THE ENCLOSED GARAGE ({', '.join(rooms)}), IN EVERY HVAC ZONE OF EACH (NFPA 720 "
+            f"5.8.5.3.1(2) AS 1 RCNY 3616-08 MODIFIES IT; 915-01(e)){two}. EACH DETECTOR HAS AN AMBER VISUAL APPLIANCE "
+            "WITHIN 10 FT MARKED CARBON MONOXIDE (915-01(g)). BOTH ARE ON A WALL OF THE ROOM, CLEAR OF DOORS, WINDOWS AND "
+            f"STOREFRONTS: THE DETECTOR {cl['CO']} IN ABOVE THE FLOOR TO ITS CENTER, AS ITS LISTED INSTALLATION "
+            "INSTRUCTIONS ALLOW ON A WALL (NOT LOWER THAN A LIGHT SWITCH, NOT WITHIN 6 IN OF THE CEILING); THE VISUAL "
+            f"APPLIANCE WITH ITS WHOLE LENS 80 TO 96 IN ABOVE THE FLOOR (NFPA 72 18.5.5.1), {cl['STA']} IN TO ITS "
+            "CENTER (E-701.2). SEE RISER.")
+
+
+SCO_NOTE, CO_NOTE = sco_note(), co_note()
 WS_HT = {}
 for _n in EQUIP_P05:
     WS_HT.setdefault(ws_height(_n), []).append(_n)
@@ -1210,9 +1272,11 @@ def fa_sheet_note(sheet):
     if kinds & {"CO", "STA"}:
         co = sorted({m.group(1) for f in FA if f["kind"] == "CO" and f["level"] in levels
                      for m in [re.search(r"room (\d+)", f["note"])] if m})
+        cl = {f["kind"]: f["cl_in"] for f in FA if f.get("cl_in")}
         add(f"CO: CARBON MONOXIDE DETECTOR WITH SOUNDER BASE ON THE FACP, IN THE A-2 AND M SPACES OVER THE ENCLOSED "
-            f"GARAGE ({join(co).upper()}). STA: AMBER CO VISUAL APPLIANCE MARKED CARBON MONOXIDE, WITHIN 10 FT OF THE "
-            "CO DETECTOR (E-301 NOTE 7).")
+            f"GARAGE ({join(co).upper()}), ONE IN EACH HVAC ZONE. STA: AMBER CO VISUAL APPLIANCE MARKED CARBON "
+            f"MONOXIDE, WITHIN 10 FT OF THE CO DETECTOR. BOTH ON A WALL: CO {cl.get('CO')} IN, STA {cl.get('STA')} IN "
+            "ABOVE THE FLOOR TO CENTER (E-301 NOTE 7, E-701.2).")
     if kinds & {"WF", "TS"}:
         add("WF AND TS: WATERFLOW AND VALVE TAMPER SWITCHES AT THE SPRINKLER FLOOR CONTROL VALVE ON THE FLOOR LANDING "
             "OF STAIR S3 (E-301 NOTE 4)." + (" BELL: EXTERIOR WATERFLOW ALARM AT THE FIRE DEPARTMENT CONNECTION."
@@ -1229,7 +1293,8 @@ def fa_sheet_note(sheet):
             f"ABOVE EACH DOOR, THE RECALL DETECTOR OF ITS LANDING, WHICH OPENS ONTO {rooms}, OUTDOORS, WHERE SMOKE "
             "DETECTORS ARE NOT SUITABLE (E-301 NOTE 3).")
     if "SCO" in kinds:
-        add("SCO: SMOKE/CO ALARMS IN THE DWELLING UNITS, ON THE UNIT CIRCUITS, NOT ON THE FACP (E-301 NOTE 6)."
+        add("SCO: SMOKE/CO ALARMS IN THE DWELLING UNITS, ON THE UNIT CIRCUITS, NOT ON THE FACP, EACH ON THE CEILING OR "
+            "DECK OVER IT (E-301 NOTE 6)."
             + "".join(f" {'UNITS' if len(u) > 1 else 'UNIT'} {join(u).upper()} ({fa_levels_text([lo])}) "
                       f"{'HAVE' if len(u) > 1 else 'HAS'} TWO STORIES: THE SCO OVER {'EACH' if len(u) > 1 else 'IT'} "
                       f"ON THE {fa_levels_text([up])} PLAN IS IN ITS UPPER (LOFT) STORY (907.2.11.1 ITEM 3)."
@@ -1934,15 +1999,7 @@ NOTES = {
              "ELEVATOR LOBBIES; DUCT DETECTOR PER NYC MC 606. " + fa_recall_text() + "\n"
              "4. SPRINKLER WATERFLOW AND VALVE TAMPER SUPERVISED BY THE FACP (903.4); EXTERIOR WATERFLOW BELL AT THE FDC.\n"
              "5. GROUP B, M AND A-2 PORTIONS ARE BELOW THEIR 907.2 THRESHOLDS (OCCUPANT LOAD, FIRE AREA), SO NO "
-             "SEPARATE SYSTEMS ARE TRIGGERED.\n6. DWELLING UNITS: 120 V PHOTOELECTRIC COMBINATION SMOKE/CO ALARMS LISTED "
-             "TO UL 217 (8TH EDITION OR LATER) AND UL 2034 (BC 907.2.11.6, 915.5.3), WITH BATTERY BACKUP, INTERCONNECTED "
-             f"WITHIN THE UNIT (907.2.11, 915); ONE ON EACH STORY OF THE TWO-STORY UNITS ({', '.join(sorted(D.LOFTS))}: "
-             "LOFT STORY, 907.2.11.1 ITEM 3); NOT LESS THAN 6 FT FROM COOKTOPS (907.2.11.3 ITEM 3, PHOTOELECTRIC)."
-             + SCO_20 + "\n7. CARBON MONOXIDE "
-             "DETECTION (BC 915.1.2, 1 RCNY 915-01): THE BUILDING HAS A FIRE ALARM SYSTEM AND A-2, B AND M OCCUPANCIES, "
-             "SO CO DETECTORS WITH SOUNDER BASES, MONITORED AT THE FACP, ARE INSTALLED IN THE A-2 AND M SPACES ON THE FLOOR "
-             "ABOVE THE ENCLOSED GARAGE (101, 102, 105, 108, 109), EACH WITH AN AMBER VISUAL APPLIANCE WITHIN 10 FT MARKED "
-             "CARBON MONOXIDE. SEE RISER.\n8. FACP POWER: DEDICATED BRANCH CIRCUIT FROM THE FIRE ALARM METER AND FUSED "
+             "SEPARATE SYSTEMS ARE TRIGGERED.\n6. " + SCO_NOTE + SCO_20 + "\n7. " + CO_NOTE + "\n8. FACP POWER: DEDICATED BRANCH CIRCUIT FROM THE FIRE ALARM METER AND FUSED "
              "SWITCH AHEAD OF THE SERVICE MAIN (E-501; NYC EC 760.41(A)(1)); SWITCH PAINTED RED, LOCKED ON AND MARKED FIRE "
              "ALARM CIRCUIT (NYC EC 760.41(D)(2), (E)). BATTERIES (FACP AND NAC/AUXILIARY POWER SUPPLIES) SIZED FOR 24 H "
              "SUPERVISORY FOLLOWED BY 15 MIN AT FULL LOAD (NYC EC 760.41(C)(2); 760.121(B)), FULL LOAD INCLUDING THE CO "
@@ -1958,7 +2015,8 @@ NOTES = {
              "THE ROOM; IT MUST OPEN OUTWARD WITH LISTED PANIC HARDWARE (RFI-01, COORD-01).\n4. DEDICATED ELECTRICAL SPACE "
              "(110.26(E)): NO DUCTS, PIPES OR EQUIPMENT FOREIGN TO THE ELECTRICAL INSTALLATION FROM THE FLOOR TO 6 FT ABOVE "
              "THE EQUIPMENT OR TO THE STRUCTURAL CEILING; SEE COORD-01 FOR THE MODEL CHECK.\n5. ILLUMINATION OF WORKING "
-             "SPACES (110.26(D)) BY TYPE F LUMINAIRES; NOT CONTROLLED BY AUTOMATIC MEANS ONLY.\n6. MSB, HDP, MC-R AND MC-C ARE "
+             f"SPACES (110.26(D)) BY TYPE {next(sp['type'] for sp in LT['spaces'] if sp['number'] == 'P05')} "
+             "LUMINAIRES; NOT CONTROLLED BY AUTOMATIC MEANS ONLY.\n6. MSB, HDP, MC-R AND MC-C ARE "
              "FLOOR-STANDING ON 4 IN HOUSEKEEPING PADS; LP-H AND MP-H WALL-MOUNTED, TOP BREAKER HANDLE NOT OVER 6'-7\" "
              "(240.24(A)).\n7. FA-SW (OUTLINE ONLY, NOT IN THE MODEL): FIRE ALARM METER AND 30 A FUSED SWITCH, CLASS J "
              "FUSES, 200 kA, SERVICE EQUIPMENT AHEAD OF THE MAIN (230.82(5); E-501), WALL-MOUNTED BETWEEN MSB AND HDP AND "
@@ -2015,16 +2073,49 @@ def note_kind(sheet):
 
 if TRK_NOTE:
     NOTES["ltg"] += "\n" + TRK_NOTE
+
+
+def ceilings_note():
+    """Lighting note: the design ceilings (lighting.json spaces ceiling_z: a lay-in ceiling at the face of the
+    recessed luminaires of a room the architectural model gives no ceiling), and how luminaires and ceiling devices
+    are mounted in the rooms open to the structure (LTG-01 Mounting heights); the dwelling unit pendants of the
+    two-story spaces (lighting.json units 'on')."""
+    import lighting as L
+    dc = []
+    for sp in LT["spaces"]:
+        if sp.get("ceiling_z") is None:
+            continue
+        h = sp["ceiling_z"] - L.daylight.room_base(L.ROOMS[sp["number"]], L.LEVEL_Z)
+        what = (", OF SMOOTH, NONABSORBENT, LIGHT-COLORED, WASHABLE TILES, AS THE HEALTH CODE REQUIRES OF A FOOD "
+                "PREPARATION AREA (NYC HEALTH CODE 81.17(e)(2))" if "Kitchen" in sp["name"] else "")
+        dc.append(f"{sheet_case(sp['name'] + ' ' + sp['number'])} AT {ft_in(h)} ABOVE THE FLOOR{what}")
+    pend = sorted(u["number"] for u in LT["units"] if any(o.startswith("pendant") for o in u.get("on", [])))
+    out = ("CEILINGS (LTG-01): WHERE THE ARCHITECTURAL MODEL HAS NO CEILING, THIS DESIGN REQUIRES A LAY-IN CEILING AT "
+           "THE FACE OF THE RECESSED LUMINAIRES IN " + "; ".join(dc) + ". EVERY OTHER ROOM WITHOUT A CEILING IN THE "
+           "MODEL IS OPEN TO THE STRUCTURE: ITS LUMINAIRES ARE PENDANT, CHAIN-HUNG (TYPE D, TO THE HEIGHT IN LTG-01), "
+           "ON TRACK, OR SURFACE-MOUNTED ON THE DECK BETWEEN THE JOISTS, AND ITS OCCUPANCY SENSORS, PHOTOSENSORS AND "
+           "SMOKE DETECTORS ARE ON THE DECK OR SLAB BETWEEN THE BEAMS AND JOISTS.")
+    if pend:
+        out += (f" IN THE TWO-STORY SPACES OF UNIT{'S' if len(pend) > 1 else ''} {sheet_case(join(pend))}, TYPE L "
+                f"HANGS AS A PENDANT {ft_in(L.UNIT_MH)} ABOVE THE FLOOR.")
+    return out
+
+
+NOTES["ltg"] += f"\n{NOTES['ltg'].count(chr(10)) + 1}. " + ceilings_note()
 # E-104: the lighting notes and one on the loft story of unit 405 (E-104.3)
 LOFT_LTG = next(u for u in LT["units"] if u["number"] == "405")
 LOFT_MH = {round(m[1] - LOFT_F["off"], 3) for m, st in zip(LOFT_LTG["mount"], LOFT_LTG["story"]) if st == "loft"}
 assert len(LOFT_MH) == 1, "the loft luminaires of unit 405 are all at one height"
+# what they are on (lighting.py unit_mount): the ceiling over the loft, else the deck
+LOFT_ON = {o.startswith("ceiling ") for o, st in zip(LOFT_LTG["on"], LOFT_LTG["story"]) if st == "loft"}
+assert len(LOFT_ON) == 1, "the loft luminaires of unit 405 are all on a ceiling or all on the deck"
 # the luminaires of the story below on the loft and stair circuit (lighting.py unit_layout: stair, stair_fc)
 LOFT_BELOW = [i for i in LOFT_LTG["stair"] if LOFT_LTG["story"][i] == "unit"]
 assert len(LOFT_BELOW) == 1, "E-104 note 6 is written for one luminaire of the story below on the loft stair circuit"
 NOTES["E-104"] = NOTES["ltg"] + (
     f"\n{NOTES['ltg'].count(chr(10)) + 1}. UNIT 405 LOFT STORY ({LOFT_VIEW_L}, {LOFT_AT}): "
-    f"{LOFT_LTG['story'].count('loft')} TYPE L LUMINAIRES {ft_in(LOFT_MH.pop())} ABOVE THE LOFT FLOOR, ONE OVER THE "
+    f"{LOFT_LTG['story'].count('loft')} TYPE L LUMINAIRES ON THE {'CEILING' if LOFT_ON.pop() else 'DECK'} OVER "
+    f"THE LOFT, {ft_in(LOFT_MH.pop())} ABOVE ITS FLOOR, ONE OVER THE "
     "STAIR LANDING. THEY AND THE LUMINAIRE OF THE STORY BELOW NEAR THE FOOT OF THE STAIR (E-104.2) ARE ON A U-405 "
     "CIRCUIT OF THEIR OWN. A MULTI-LOCATION DIMMER PAIR AT THE TOP AND THE FOOT OF THE STAIR CONTROLS THE CIRCUIT. "
     "EACH DIMMER DIMS OVER THE FULL RANGE (210.70(A)(2)(3), (4)). AT FULL OUTPUT EVERY TREAD HAS "

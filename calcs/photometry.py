@@ -30,11 +30,13 @@ TYPES = {
               mount="recessed", cct=3000),
     "C": dict(desc="LED linear pendant 4 ft, direct/indirect 70/30, 0-10 V dimming", lm=4400, w=34,
               dist=("dirind", 1.6, 1.0, 0.30), mount="pendant", cct=3500),
-    "D": dict(desc="LED vapor-tight linear 4 ft, garage, integral occupancy sensor (bi-level)", lm=5200, w=38,
-              dist=("direct", 1.6, 0.7), mount="surface", cct=4000),
+    # chain-hung: the garage and the back-of-house rooms (P02 to P05, 107) are open to the structure, whose underside
+    # steps from 10 to 16 ft over their floors (LTG-01 Mounting heights); the integral sensor is the garage's (C405.2.9)
+    "D": dict(desc="LED vapor-tight linear 4 ft; integral bi-level occupancy sensor in the garage", lm=5200, w=38,
+              dist=("direct", 1.6, 0.7), mount="chain-hung", cct=4000),
     "E": dict(desc="LED track head, retail accent, 25 deg", lm=1200, w=12, dist=("direct", 14.0, 14.0),
               mount="track", cct=3000),
-    "F": dict(desc="LED troffer 2x2, gasketed (kitchen, back of house)", lm=3400, w=26, dist=("direct", 1.2, 1.2),
+    "F": dict(desc="LED troffer 2x2, gasketed, lay-in (kitchen)", lm=3400, w=26, dist=("direct", 1.2, 1.2),
               mount="recessed", cct=4000),
     "G": dict(desc="LED surface wrap 4 ft, corridors and stairs, integral sensor (bi-level)", lm=2400, w=20,
               dist=("direct", 1.0, 0.8), mount="surface", cct=3500),
@@ -44,8 +46,9 @@ TYPES = {
               dist=("band", 75.0, 20.0), mount="ground", cct=3000),
     "K": dict(desc="LED wall sconce, exterior, full cutoff", lm=1800, w=16, dist=("direct", 2.0, 1.2),
               mount="wall", cct=3000),
-    "L": dict(desc="LED surface round, dwelling units, 0-10 V dimming", lm=1800, w=18, dist=("direct", 1.5, 1.5),
-              mount="surface", cct=3000),
+    # on the furred ceiling or the deck; a pendant at 8'-6" in the two-story spaces of the loft units (lighting.py)
+    "L": dict(desc="LED round, surface or pendant (two-story spaces), dwelling units, 0-10 V dimming", lm=1800, w=18,
+              dist=("direct", 1.5, 1.5), mount="surface/pendant", cct=3000),
     "X": dict(desc="LED exit sign, edge-lit, on central inverter", lm=0, w=2, dist=None, mount="ceiling/wall",
               cct=None),
 }

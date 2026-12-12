@@ -35,16 +35,21 @@ LLF = 0.85          # LLD 0.90 (L80 at 60,000 h, 50,000 h service) x LDD 0.95 (c
 #          panel, control intent, detailed area)
 # elevator machine rooms P02, P03: enclosed, under 300 ft2 (C405.2.1 item 17); switch at the point of entry
 MR_CONTROLS = "vacancy sensor: manual on, off within 15 min (C405.2.1.1); switch at the point of entry (NEC 620.23(B))"
+# The back-of-house rooms P02 to P05 and 107 are open to the structure (the architect's Ceiling Finish "Open"), the
+# slab 10 to 16 ft over their floors, where a lay-in ceiling would close off what is over the equipment (P05: the
+# dedicated electrical space up to the structural ceiling, NEC 110.26(E)): they have the garage's vapor-tight type D,
+# chain-hung at the design height (LTG-01 Mounting heights), without the garage's integral sensor (their controls
+# below).
 SPACES = {
     "P01": ("Parking area, interior", "D", 9.0, 0.0, 5.0, 1.0, "LP-H",
             "integral occupancy sensors reduce >= 30 % in zones <= 3,600 ft2 (C405.2.9); time switch", "garage"),
-    "P05": ("Electrical/mechanical room", "F", 9.0, 2.5, 30.0, 0, "LP-H",
+    "P05": ("Electrical/mechanical room", "D", 9.0, 2.5, 30.0, 0, "LP-H",
             "manual switch (C405.2 exception 1: automatic shutoff could endanger safety)", ""),
-    "P02": ("Electrical/mechanical room", "F", 9.0, 2.5, 30.0, 0, "LP-H", MR_CONTROLS, ""),
-    "P03": ("Electrical/mechanical room", "F", 9.0, 2.5, 30.0, 0, "LP-H", MR_CONTROLS, ""),
-    "P04": ("Storage room", "F", 9.0, 2.5, 15.0, 0, "LP-H", "occupancy sensor", ""),
+    "P02": ("Electrical/mechanical room", "D", 9.0, 2.5, 30.0, 0, "LP-H", MR_CONTROLS, ""),
+    "P03": ("Electrical/mechanical room", "D", 9.0, 2.5, 30.0, 0, "LP-H", MR_CONTROLS, ""),
+    "P04": ("Storage room", "D", 9.0, 2.5, 15.0, 0, "LP-H", "occupancy sensor", ""),
     # with a C405.2.1.1 sensor the room needs no time switch (C405.2.2) and no dimming (C405.2.3 item 11)
-    "107": ("Electrical/mechanical room", "F", 8.5, 2.5, 30.0, 0, "LP-H",
+    "107": ("Electrical/mechanical room", "D", 8.5, 2.5, 30.0, 0, "LP-H",
             "occupancy sensor: manual on, off within 15 min (C405.2.1.1)", "street"),
     "106": ("Lobby", "H", 14.0, 0.0, 10.0, 0, "LP-H", "time switch, dimming (C405.2.2, C405.2.3)", "street"),
     "105": ("Sales area", "A", 9.5, 2.5, 30.0, 0, "RP-105", "occupancy sensor + time switch, accent on own control",
@@ -109,10 +114,13 @@ ROUND_E = 0.17      # ft: radius of the type E head body (b2_families.py ROUND),
 # rounded up to 50 W; TRK is the limiters' wattage limit (Equation 4-9 TRK item 2)
 PF_LED = 0.9
 LIMITER_STEP = 50
-# fixed layouts: P05 luminaires over the working spaces, in two rows clear of the switchboards and meter centers
-# (110.26(D)): one over the 6 ft MSB/HDP working space, one over the aisle in front of the meter centers
-FIXED = {"P05": [(57.2, -24.4), (57.2, -16.8), (63.6, -16.8), (57.2, -9.2), (63.6, -9.2), (57.2, -1.6),
-                 (63.6, -1.6)]}
+# fixed layouts: P05 luminaires in two rows over the working spaces and the aisle between them, clear of the
+# switchboards and meter centers (110.26(D)), each a chain-hung type D running north-south, its body 0.5 to 1 ft east
+# of its point (local_rect): the west row over the 6 ft working space of the MSB (two) and, by the HDP, just east of
+# its 3 ft working space (one); the east row in the aisle at the west edge of the working spaces in front of the meter
+# centers and panelboards (MC-R; MC-C, MP-H and LP-H), clear of their plan labels. Five type D (5,200 lm each) give the
+# room more lumens than the seven 2x2 troffers of the earlier layout did, at 190 W (LTG-01: average and minimum).
+FIXED = {"P05": [(57.2, -21.0), (57.2, -13.0), (62.0, -16.0), (57.2, -4.0), (62.0, -4.0)]}
 # coordination moves found in the Revit model check (calcs/nudges.py -> data/nudges.json)
 _NP = os.path.join(ROOT, "data", "nudges.json")
 NUDGE = json.load(open(_NP)) if os.path.exists(_NP) else {}
@@ -143,13 +151,25 @@ def loops_xy(num):
 # 108, the beds of the green roof, the seating steps of the bandstand: overhead.floor_at). Where the body would reach
 # above the lowest thing overhead (the next floor, roof or structural deck, a ceiling, the bottom chords of a joist
 # bay or a beam: overhead.head_at), the luminaire goes no higher than that underside: a pendant on a shorter stem, a
-# recessed or surface type in or on the lower ceiling or soffit, its top at the underside (overhead.fit). A recessed
-# or surface type of a space is in or on the ceiling the model has over it, higher or lower than its design height
-# (the corridors of L3 to L5); where the model has no ceiling, its design height is the height of the ceiling it
-# needs. The stair and wall luminaires keep their design heights on their walls. The photometry takes each luminaire
-# at its own height and each grid point at the floor under it.
+# recessed or surface type in or on the lower ceiling or soffit, its top at the underside (overhead.fit). A surface
+# type is on a surface: the ceiling the model has over it (the corridors of L2 to L5), else the structure, its top at
+# the underside of the deck, slab or member over it (overhead.fit at_head=True); the dwelling unit type L, on the
+# furred ceiling or the deck between the joists, is a pendant in the two-story spaces of the loft units (unit_layout).
+# A recessed type is in the ceiling the model has over it; where the model has none, the recessed luminaires of the
+# space share one ceiling plane, the lowest their bodies allow (design_space), and that plane is the room's design
+# ceiling: a lay-in ceiling the design requires at their face (ceiling_plane; LTG-01 and the lighting notes name the
+# rooms and heights: kitchen 102, washable as NYC Health Code 81.17(e)(2) asks of food preparation rooms, and retail
+# 105). The back-of-house rooms open to the structure (P02 to P05, 107) and the garage have the chain-hung type D at
+# its design height, and pendants (C, H) and track (E) hang at theirs, capped under what is over them. The stair and
+# wall luminaires keep their design heights on their walls. The photometry takes each luminaire at its own height and
+# each grid point at the floor under it.
 LINEAR = ("A", "C", "D", "G")      # linear bodies run along the room's longer side (place.py)
-ON_CEILING = ("surface", "recessed")  # types that are on or in a ceiling: at the model's ceiling where it has one
+ON_CEILING = ("surface", "recessed")  # mountings on or in a ceiling (mode): at the model's ceiling where it has one
+
+
+def mode(tag):
+    """The mounting of type tag (luminaires.json mount) before any alternative: "surface" of "surface/pendant"."""
+    return TYPES[tag]["mount"].split("/")[0].split(";")[0].strip()
 WALL_REACH = 2.0                    # ft: the farthest a linear luminaire moves to come clear of a wall (design_space)
 _MOUNT = {}
 
@@ -170,27 +190,31 @@ def mount(tag, x, y, z_ref, h, rot=0.0, floor_min=None, on_ceiling=None, outdoor
     its body would reach above what is over it: dict(floor, z insertion elevation, h above the floor, what sets it
     ("" where the design height holds)). A surface or recessed type (on_ceiling, by default from its mounting) is on
     or in a ceiling of the model over it at whatever height that is, a recessed one with its face at the ceiling and
-    its body above it; h is then the height of the ceiling it needs where the model has none. outdoor: the luminaire
-    is in an outdoor space, where a ceiling of any level over it counts (overhead.head_at: the soffit over 103)."""
+    its body above it; where the model has none, a surface one is on the structure (its top at the underside of what
+    is over it) and a recessed one at h, the height of its room's design ceiling (design_space). outdoor: the
+    luminaire is in an outdoor space, where a ceiling of any level over it counts (overhead.head_at: the soffit over
+    103)."""
     if on_ceiling is None:
-        on_ceiling = TYPES[tag]["mount"] in ON_CEILING
+        on_ceiling = mode(tag) in ON_CEILING
     k = (tag, round(x, 3), round(y, 3), round(z_ref, 3), round(h, 3), round(rot, 4), floor_min, on_ceiling, outdoor)
     if k not in _MOUNT:
+        recessed = mode(tag) == "recessed"
         _MOUNT[k] = OH.mount(x, y, rot, local_rect(dict(cat="luminaire", family="SNW Luminaire", type=f"Type {tag}")),
-                             z_ref, h, LUM[tag]["D"], floor_min=floor_min, at_head="ceiling" if on_ceiling else False,
-                             outdoor=outdoor, recessed=on_ceiling and TYPES[tag]["mount"] == "recessed")
+                             z_ref, h, LUM[tag]["D"], floor_min=floor_min,
+                             at_head=("ceiling" if recessed else True) if on_ceiling else False,
+                             outdoor=outdoor, recessed=on_ceiling and recessed)
     return _MOUNT[k]
 
 
 def ceiling_plane(tag, mt):
-    """The ceiling a space's luminaires need where the model has none (absolute elevation, ft), or None: the lowest
-    face of its recessed luminaires or top of its surface ones among those not on a ceiling of the model (mounts mt).
-    The space's ceiling devices go on it (place.py: spot detectors, smoke alarms, CO detectors and their visual
-    appliances, occupancy sensors; daylight.ps_mount: photosensors). A pendant, track or wall type needs no ceiling."""
-    mode = TYPES[tag]["mount"]
-    if mode not in ON_CEILING:
+    """The design ceiling of a space (absolute elevation, ft), or None: where its luminaires are recessed and the model
+    has no ceiling over them, the lay-in ceiling the design requires at their face, the plane they share (mounts mt).
+    The space's ceiling devices go on it (place.py: spot detectors, smoke alarms, occupancy sensors; daylight.ps_mount:
+    photosensors), and its display track (accent). A surface, pendant, chain-hung, track or wall type needs no
+    ceiling: a room without a ceiling in the model and without recessed luminaires is open to the structure."""
+    if mode(tag) != "recessed":
         return None
-    zs = [m["z"] + (LUM[tag]["D"] if mode == "surface" else 0.0) for m in mt if not m["what"].startswith("ceiling ")]
+    zs = [m["z"] for m in mt if not m["what"].startswith("ceiling ")]
     return round(min(zs), 3) if zs else None
 
 
@@ -305,7 +329,7 @@ def design_space(num):
 
     def mounts(pts, rots=None):
         mt = [mount(tag, x, y, base, mh, a) for (x, y), a in zip(pts, rots or [rot] * len(pts))]
-        if TYPES[tag]["mount"] == "recessed" and mt:
+        if mode(tag) == "recessed" and mt:
             # recessed luminaires sit in one ceiling plane: the lowest of their heights, which clears what is over
             # each of them (a modeled ceiling, or the structure where the space's ceiling is not modeled)
             low = min(mt, key=lambda m: m["z"])
@@ -620,7 +644,8 @@ def accent(num):
     """Display track of one store: runs, heads, current limiters and the Equation 4-9 TRK wattage. Each run is at
     one height: the store's mounting height over the floor under each of its heads, or, where what is over the run's
     line is lower, with the heads' tops at the lowest underside over any part of it (the track passes under every beam
-    it crosses)."""
+    it crosses; where the store is open to the structure the track hangs on stems at that height). In a store with a
+    design ceiling (ceiling_plane: retail 105) the track is surface-mounted on that ceiling, the heads' tops at it."""
     r = ROOMS[num]
     d = DESIGN[num]
     n = math.ceil(r["area"] / 60.0)           # one track head per ~60 ft2 of sales floor
@@ -645,6 +670,9 @@ def accent(num):
             hd, w_ = min(caps)
             if z + LUM["E"]["D"] > hd + 1e-6:
                 z, what = hd - LUM["E"]["D"], w_
+        if d.get("ceiling_z") is not None:
+            # a store with a design ceiling (its recessed luminaires, ceiling_plane: 105): the track is on that ceiling
+            z, what = d["ceiling_z"] - LUM["E"]["D"], "design ceiling"
         off = round(z - LEVEL_Z[r["level"]], 3)
         out.append(dict(x0=x, y0=round(a, 2), x1=x, y1=round(b, 2), length_ft=round(b - a, 1), heads=h,
                         limiter_w=lim, off=off, lim=what))
@@ -703,9 +731,33 @@ TYPICAL_UNITS = ["403", "404", "405", "406", "407", "408", "409", "410"]
 UNIT_MOVES = {("405", 4): ((-14.05, -3.06), (-12.60, -3.60)), ("405", 5): ((-2.62, -3.06), (-1.00, -6.00)),
               ("409", 3): ((56.16, -3.03), (56.16, -4.10)), ("403", 7): ((-34.89, -2.74), (-36.60, -5.90)),
               ("405", 2): ((-14.05, -13.66), (-14.05, -18.45)), ("405", 3): ((-2.62, -13.66), (-2.16, -18.45))}
-UNIT_MH = 8.5           # ft above the floor under the luminaire (place.py lowers one to a ceiling lower than that)
+UNIT_MH = 8.5           # ft above the floor under the luminaire: the bottom of a type L pendant (UNIT_PENDANT)
+UNIT_PENDANT = 15.0     # ft: a type L luminaire under structure higher than this over its floor (the two-story
+#                         spaces of the loft units, 21 to 26 ft) is a pendant; elsewhere the structure of a unit is at
+#                         most 12'-10" over its floor and the luminaire is on it (unit_mount)
 STAIR_CLEAR = 1.0       # ft: no unit luminaire of the story below within this of a loft stair in plan
 STAIR_FC = 1.0          # fc on the tread runs of a stair within a dwelling unit, at least (NYC BC 1205.3.3)
+UNIT_R = 0.58           # ft: radius of the round type L plan symbol (b2_families.py, annotate.py ROUND)
+
+
+def unit_mount(lvl, x, y, ok):
+    """Where a type L luminaire at (x, y) on level lvl goes (LTG-01 Mounting heights; type L "surface/pendant"): on
+    the ceiling of the model over it (the 8'-0" furred ceilings of the units), else on the structure, the underside of
+    the deck or slab between the joists and beams (overhead.on_ceiling, moved off a joist or beam line as the ceiling
+    devices are; ok(x, y): where it may go), and where that structure is more than UNIT_PENDANT over its floor (the
+    two-story spaces), a pendant from it with its bottom UNIT_MH above the floor. Returns (x, y, offset above lvl,
+    what it is on)."""
+    rect = local_rect(dict(cat="luminaire", family="SNW Luminaire", type="Type L"))
+    z_ref = floor_ref(lvl, x, y)
+    fz, _ = OH.floor_at(x, y, z_ref)
+    top, what, kind = OH.ceiling_at(x, y, fz, OH.foot(x, y, 0.0, rect))
+    assert kind is not None, f"nothing over the type L luminaire at ({x}, {y}) on {lvl}"
+    if kind != "ceiling" and top - fz > UNIT_PENDANT:
+        return x, y, round(fz + UNIT_MH - LEVEL_Z[lvl], 4), f"pendant from {what}"
+    m = OH.on_ceiling(x, y, rect, z_ref, LUM["L"]["D"], ok=ok, h=UNIT_MH)
+    assert m["kind"] not in ("joist", None), \
+        f"type L luminaire at ({x}, {y}) on {lvl}: no spot on the deck clear of the joists within {OH.SHIFT} ft"
+    return m["x"], m["y"], round(m["z"] - LEVEL_Z[lvl], 4), m["what"]
 
 
 def tread_fc(num, lums):
@@ -744,7 +796,8 @@ def unit_layout(num):
     """The Type L luminaires of dwelling unit num: the 10 ft grid over the unit (3 ft in from its walls), with the
     UNIT_MOVES, and for a loft drawn (lofts.DRAWN: 405) the same grid over the loft floor without its stair landing,
     plus one over the landing, at the top of the stair. points: plan points; mount: [level, offset ft] of each, the
-    loft ones UNIT_MH above the loft floor; story: "unit" or "loft". stair: the luminaires that light the loft stair,
+    on a surface or pendants (unit_mount: on: what each is on); story: "unit" or "loft". stair: the luminaires that
+    light the loft stair,
     on a circuit of their own (Lighting 2 of the unit panel, panels.py) that the dimmers at the top and the foot of the
     stair control (place.py; 210.70(A)(2)(3)): the loft ones, then those of the story below nearest the foot of the
     stair, one by one, until every tread run has STAIR_FC (tread_fc; stair_fc: the least on each tread); the rest of
@@ -761,28 +814,39 @@ def unit_layout(num):
             pts[i] = (x1, y1)
     pts = nudged(f"unit_ltg:{num}", pts)
     lvl = ROOMS[num]["level"]
-    # radius of the round Type L plan symbol (b2_families.py, annotate.py ROUND), as place.py checks it
-    r = 0.58
-    for i, (x, y) in enumerate(pts):
+    r = UNIT_R                  # as place.py checks the plan symbol
+
+    def clear(lv, x, y, loops, stair):
         # no luminaire of the story below over or next to the loft stair, none in a wall of the plan (E-104.1)
-        assert not LF.on_stair(num, x, y, STAIR_CLEAR + r), f"unit {num} luminaire {i} at ({x}, {y}) is over its stair"
-        assert not WL.in_wall(lvl, x, y, 0.0, (-r, -r, r, r)), f"unit {num} luminaire {i} at ({x}, {y}) is in a wall"
-    mount = [[lvl, UNIT_MH]] * len(pts)
-    story = ["unit"] * len(pts)
+        return (bool(inside(np.array([x]), np.array([y]), loops)[0]) and not WL.in_wall(lv, x, y, 0.0, (-r, -r, r, r))
+                and not (stair and LF.on_stair(num, x, y, STAIR_CLEAR + r)))
+    for i, (x, y) in enumerate(pts):
+        assert clear(lvl, x, y, loops, True), f"unit {num} luminaire {i} at ({x}, {y}) is over its stair or in a wall"
+    mount, on, story = [], [], []
+    for i, (x, y) in enumerate(pts):
+        x, y, off, what = unit_mount(lvl, x, y, lambda px, py: clear(lvl, px, py, loops, True))
+        pts[i] = (x, y)
+        mount.append([lvl, off])
+        on.append(what)
+        story.append("unit")
     if num in LF.DRAWN:
         f = LF.FLOORS[num]
         loft = layout(LF.main_floor(num), "L", 10.0, 10.0, 3.0)
         lx0, ly0, lx1, ly1 = LF.LANDINGS[num]["box"]
         loft.append((round((lx0 + lx1) / 2, 2), round((ly0 + ly1) / 2, 2)))
+        loft = nudged(f"unit_ltg:{num}", [(0.0, 0.0)] * len(pts) + loft)[len(pts):]
         for x, y in loft:
             assert not WL.in_wall(f["level"], x, y, 0.0, (-r, -r, r, r)), \
                 f"unit {num} loft luminaire ({x}, {y}) in a wall"
-        pts += nudged(f"unit_ltg:{num}", [(0.0, 0.0)] * len(pts) + loft)[len(pts):]
-        mount += [[f["level"], round(f["z"] + UNIT_MH - LEVEL_Z[f["level"]], 4)]] * len(loft)
-        story += ["loft"] * len(loft)
+            lloops = [[(p[0], p[1]) for p in lp] for lp in f["loops"]]
+            x, y, off, what = unit_mount(f["level"], x, y, lambda px, py: clear(f["level"], px, py, lloops, False))
+            pts.append((x, y))
+            mount.append([f["level"], off])
+            on.append(what)
+            story.append("loft")
     out = dict(number=num, type="L", count=len(pts), watts=len(pts) * TYPES["L"]["w"],
                efficacy=round(TYPES["L"]["lm"] / TYPES["L"]["w"], 1), points=[[float(x), float(y)] for x, y in pts],
-               mount=mount, story=story)
+               mount=mount, on=on, story=story)
     if num in LF.DRAWN and num in LF.STAIRS:
         z0 = LF.room_floor(num)
         lums = [dict(x=x, y=y, z=LEVEL_Z[m[0]] + m[1] - z0, ies=ies_path("L"), rot=0.0, llf=LLF)
