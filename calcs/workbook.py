@@ -207,8 +207,8 @@ tn = sheet("Tenants", "Commercial tenants: NEC Part III (one Con Edison meter ea
             "HVAC VA (1.75 kVA/ton)", "Kitchen demand VA (220.56)",
             "Other motors + 25 % of largest motor-compressor VA (430.24, 440.33)", "Sign/misc VA",
             "Demand VA (track x 1.25)", "Amps 3-ph 208 V", "OCPD A (selected)", "Check"],
-           [8, 10, 9, 9, 10, 12, 10, 14, 12, 8, 11, 12, 11, 9, 11, 9, 9, 8])
-tn.row_dimensions[4].height = 100        # every header in full (seven lines in the narrow columns)
+           [8, 10, 9, 10, 10, 12, 12, 14, 12, 8, 11, 12, 14, 9, 11, 9, 10, 8])
+tn.row_dimensions[4].height = 100        # every header in full (up to seven lines)
 r = 5
 TEN_ROW = {}
 for t in D.TENANT:
@@ -216,7 +216,8 @@ for t in D.TENANT:
     rec = f"=MAX(G{r}*180,C{r}*1)" if t["use"] == "office" else f"=G{r}*180"
     put(tn, r, [t["panel"], t["use"], t["area"], nec.UNIT_LOAD[t["use"]], f"=C{r}*D{r}", t["track_va"],
                 t["receptacles"], rec, f"=MIN(H{r},10000)+0.5*MAX(0,H{r}-10000)", t["tons"], f"=J{r}*1750",
-                t["kitchen_demand_va"], t["other_va"], t["misc_va"], f"=E{r}+1.25*F{r}+I{r}+K{r}+L{r}+M{r}+N{r}",
+                t["kitchen_demand_va"], t["other_va"], t["misc_va"],
+                f"=ROUND(E{r}+1.25*F{r}+I{r}+K{r}+L{r}+M{r}+N{r},0)",
                 f"=O{r}/(SQRT(3)*208)", t["feeder_ocpd"], f'=IF(Q{r}>=P{r},"OK","CHECK")'],
         inputs=(3, 4, 6, 7, 10, 12, 13, 14, 17))
     r += 1

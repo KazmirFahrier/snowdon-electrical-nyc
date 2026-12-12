@@ -37,8 +37,7 @@ lighting load counted twice at the service, on the safe side). A storefront is a
 model, which the walls here leave out: the floor ends at the room outline drawn along the glass (along the 105
 storefront the model also has a chase wall on the glass line, which counts to its outside face, 3/4 in past the glass;
 the recessed 105 entry, outside the glass, does not). The room areas inside the walls stay the basis of the tenant
-heat pumps and receptacle allowances
-(design.py) and of the lighting power allowances (lighting.py, NYCECC C405.3).
+heat pumps and receptacle allowances (design.py) and of the lighting power allowances (lighting.py, NYCECC C405.3).
 
 The loft of unit 405 is drawn (E-104.3, E-204.3): its stair, landing and floor line (below) are read off the plans
 and the wall data, for the luminaires (lighting.py unit section), the receptacles (devices.py) and the controls

@@ -330,7 +330,8 @@ def tenant_record(panel, rooms, use, ft2_ton):
     # 220.12(A): the Table 220.12 unit load on the floor area of 220.11, from the outside dimensions of each floor of the
     # tenant space (lofts.space_area: to the outside face of its exterior walls and the far face of its demising walls,
     # as the dwelling units); 220.14(K) takes its 1 VA/ft2 on the same area. The conditioned area inside the walls (the
-    # room areas of the model) sizes the heat pump and the receptacle allowance of a tenant drawn by reference.
+    # room areas of the model) sizes the heat pump and the receptacle allowance (one yoke per 100 or 150 ft2, and 401's
+    # yokes per square foot in the offices drawn by reference to it).
     area = lofts.space_area(rooms)
     cond = sum(ROOMS[n]["area"] for n in rooms)
     ltg = nec.UNIT_LOAD[use] * area                      # 125 % included in the 2020 table values
