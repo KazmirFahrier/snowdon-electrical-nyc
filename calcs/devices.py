@@ -52,8 +52,9 @@ FA = []
 
 
 def fa(kind, level, x, y, note, z=None, **kw):
-    """A fire alarm device. kw: wall=1 and cl_in (height of its center above the floor, in) for a wall device that
-    place.py puts on a wall of its room (the CO detectors and their visual appliances); keep (dict within, avoid) for a
+    """A fire alarm device. kw: wall=1, cl_in (height of its center above the floor, in) and room (its room number) for
+    a wall device that place.py puts on a wall of its room (the CO detectors and their visual appliances: the middle
+    of an HVAC zone, x, y, may fall outside a notched zone's room); keep (dict within, avoid) for a
     dwelling unit alarm, the outline it stays inside and the areas it keeps out of when place.py moves it off a joist
     line (alarm_spot)."""
     FA.append(dict(kind=kind, level=level, x=round(x, 2), y=round(y, 2), note=note, z=z, **kw))
@@ -212,9 +213,9 @@ for num in CO_ROOMS:
                 + (f"({unit} zone) over garage" if len(CO_ZONES[num]) > 1 else "over garage P01")
                 + " (915-01(c)(3), (f))")
         assert len(note) <= 120, note
-        fa("CO", lvl, x, y, note, wall=1, cl_in=CO_CL_IN, zone=unit)
+        fa("CO", lvl, x, y, note, wall=1, cl_in=CO_CL_IN, zone=unit, room=num)
         fa("STA", lvl, x, y, "amber CO visual appliance, wall, lens 80-96 in AFF, within 10 ft of the CO detector, "
-                             "marked CARBON MONOXIDE (915-01(g))", wall=1, cl_in=STA_CL_IN, zone=unit)
+                             "marked CARBON MONOXIDE (915-01(g))", wall=1, cl_in=STA_CL_IN, zone=unit, room=num)
 
 
 # Dwelling unit smoke/CO alarms (alarm_spot): the spot nearest the middle of the story that keeps
@@ -222,9 +223,13 @@ for num in CO_ROOMS:
 #     leaves no spot, more than 6 ft from it, as photoelectric alarms may be (the exception to 29.8.3.4(4); BC
 #     907.2.11.3 item 3), 7 ft used; within 20 ft of a cooking appliance an alarm must be listed to UL 217 8th edition
 #     or later (907.2.11.6), and every unit alarm is;
+#   - in the unit's main space: the part of the story that the partitions inside the unit do not close off (main_space:
+#     the bathroom, the laundry and the closets are rooms of their own behind a door; the room outline of the model
+#     takes in the whole unit, its core included, because the core partitions are not room-bounding);
 #   - 3 ft (36 in) from the door of the bathroom, and from every other door and opening inside the unit (BC 907.2.11.4;
-#     NFPA 72 29.8.3.4(5));
-#   - 1.5 ft from the walls, and 1 ft from the body of a unit luminaire on the same ceiling (lighting.json).
+#     NFPA 72 29.8.3.4(5)), a cased opening under a header among them (openings);
+#   - 1.5 ft from the walls and from the partitions, and 1 ft from the body of a unit luminaire on the same ceiling
+#     (lighting.json).
 # The 36 in from the supply registers of the unit's air system, and out of their direct airflow (29.8.3.4(6)), is a
 # requirement the E-301 notes put on the register layout: the HVAC model has no register locations.
 COOK_FAR = 10.0         # ft from the cooktop, NFPA 72 29.8.3.4(4)
@@ -256,13 +261,109 @@ def inner_doors(num, level):
     return out
 
 
+GRID = 0.25             # ft: the grid of alarm_spot and main_space
+BARRIER = 0.1           # ft: a grid point this close to a partition is in it (main_space: no step across one)
+
+
+def partitions(num, story="unit"):
+    """The walls inside dwelling unit num that enclose rooms on one story (story "unit": the unit's own floor; "loft":
+    the loft floor of a two-story unit): the walls of lofts._walls (straight, standing 4 ft or more of the 8 ft over
+    the story's floor, so not a header over a cased opening) whose location line has its middle inside the unit's
+    room outline (the exterior, corridor and party walls are outside it, the outline at their faces). A wall runs
+    on through the doors in it (the export gives a wall's whole location line), so the partitions close the doorways
+    of the rooms they enclose."""
+    import numpy as np
+    import lighting as L
+    import lofts as LF
+    loops = L.loops_xy(num)
+    xs, ys = [p[0] for lp in loops for p in lp], [p[1] for lp in loops for p in lp]
+    z = LF.FLOORS[num]["z"] if story == "loft" else LF.room_floor(num)
+    return [w for w in LF._walls(z, (min(xs), min(ys), max(xs), max(ys)))
+            if L.inside(np.array([w["a"][0] + w["u"][0] * w["ln"] / 2]),
+                        np.array([w["a"][1] + w["u"][1] * w["ln"] / 2]), loops)[0]]
+
+
+def openings(num, story="unit"):
+    """Plan boxes [x0, y0, x1, y1] of the cased openings inside dwelling unit num on one story that the model gives as
+    a header, not as a door: a wall whose location line has its middle inside the unit's room outline and whose
+    bottom is 5 to 7.5 ft over the story's floor (the 7 ft headers over the alcove openings of the unit cores)."""
+    import numpy as np
+    import lighting as L
+    import lofts as LF
+    loops = L.loops_xy(num)
+    z = LF.FLOORS[num]["z"] if story == "loft" else LF.room_floor(num)
+    out = []
+    for w in LF._G.get("walls", []):
+        bb, pts = w.get("bbox"), w.get("pts")
+        if not bb or not pts or not z + 5.0 <= bb[0][2] <= z + 7.5:
+            continue
+        if L.inside(np.array([(pts[0][0] + pts[-1][0]) / 2]), np.array([(pts[0][1] + pts[-1][1]) / 2]), loops)[0]:
+            out.append([round(bb[0][0], 3), round(bb[0][1], 3), round(bb[1][0], 3), round(bb[1][1], 3)])
+    return out
+
+
+def wall_gap(X, Y, walls):
+    """Distance (ft) from the points X, Y to the nearest of walls (lofts._walls), 0 inside one."""
+    import numpy as np
+    g = np.full(X.shape, 99.0)
+    for w in walls:
+        (ax, ay), (ux, uy) = w["a"], w["u"]
+        t = (X - ax) * ux + (Y - ay) * uy
+        s = np.abs(-(X - ax) * uy + (Y - ay) * ux)
+        g = np.minimum(g, np.hypot(np.maximum.reduce([w["lo"] - t, np.zeros_like(t), t - w["hi"]]),
+                                   np.maximum(s - w["hw"], 0.0)))
+    return g
+
+
+def wall_box(w):
+    """Plan box [x0, y0, x1, y1] of a wall of lofts._walls (its band: the location line from lo to hi, +- hw)."""
+    (ax, ay), (ux, uy) = w["a"], w["u"]
+    c = [(ax + ux * a - uy * s, ay + uy * a + ux * s) for a in (w["lo"], w["hi"]) for s in (-w["hw"], w["hw"])]
+    return [round(min(p[0] for p in c), 3), round(min(p[1] for p in c), 3),
+            round(max(p[0] for p in c), 3), round(max(p[1] for p in c), 3)]
+
+
+def main_space(num, X, Y, story="unit", region=None):
+    """True at the grid points X, Y (2-D, GRID apart) in the main space of dwelling unit num on one story: of the
+    parts of the story (inside the unit's room outline, and over the loft floor `region` on the loft story) that
+    its partitions divide it into, stepping from grid point to grid point without crossing one, the largest. The
+    others are the rooms the partitions close off: the bathroom, the laundry, the closets (in unit 405 the bathroom
+    behind door 405A in the core, which the room outline takes in)."""
+    import numpy as np
+    from collections import deque
+    import lighting as L
+    free = L.inside(X.ravel(), Y.ravel(), L.loops_xy(num)).reshape(X.shape) & \
+        (wall_gap(X, Y, partitions(num, story)) > BARRIER)
+    if region and story == "loft":
+        free &= L.inside(X.ravel(), Y.ravel(), region).reshape(X.shape)
+    lab = np.full(X.shape, -1, dtype=int)
+    sizes = []
+    for i0, j0 in zip(*np.nonzero(free)):
+        if lab[i0, j0] >= 0:
+            continue
+        k, n, q = len(sizes), 0, deque([(i0, j0)])
+        lab[i0, j0] = k
+        while q:
+            i, j = q.popleft()
+            n += 1
+            for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                if 0 <= a < X.shape[0] and 0 <= b < X.shape[1] and free[a, b] and lab[a, b] < 0:
+                    lab[a, b] = k
+                    q.append((a, b))
+        sizes.append(n)
+    assert sizes, f"unit {num}: no {story} floor"
+    return lab == int(np.argmax(sizes))
+
+
 def alarm_spot(num, x, y, region=None, story="unit"):
-    """The smoke/CO alarm spot of dwelling unit num on one story: the point nearest (x, y) in the unit, and inside
-    region (loops: the outline of its loft floor, the alarm under or over it) where given, that keeps COOK_FAR from
-    the unit's cooktop (else COOK_NEAR, where no point of the story does), BATH_CLEAR from the doors inside the unit,
-    WALL_CLEAR from the walls and from the edge of the region, and LUM_CLEAR from the unit luminaires of that story
-    (lighting.json: story "unit" or "loft"). Returns (x, y, cooktop distance kept, keep: the region and the keep-out
-    boxes [x0, y0, x1, y1, ft] for place.py)."""
+    """The smoke/CO alarm spot of dwelling unit num on one story: the point nearest (x, y) in the unit's main space
+    on that story (main_space), and inside region (loops: the outline of its loft floor, the alarm under or over it)
+    where given, that keeps COOK_FAR from the unit's cooktop (else COOK_NEAR, where no point of the story does),
+    BATH_CLEAR from the doors and the cased openings inside the unit (inner_doors, openings), WALL_CLEAR from the
+    walls, from the partitions of the story and from the edge of the region, and LUM_CLEAR from the unit luminaires
+    of that story (lighting.json: story "unit" or "loft"). Returns (x, y, cooktop distance kept, keep: the region and
+    the keep-out boxes [x0, y0, x1, y1, ft] for place.py, the partitions among them, so a move off a joist line stays
+    in the main space: crossing a partition into a room it closes off takes more than OH.SHIFT ft)."""
     import numpy as np
     import lighting as L
     lvl = ROOMS[num]["level"]
@@ -270,12 +371,14 @@ def alarm_spot(num, x, y, region=None, story="unit"):
     tops = [[c["bbox"][0][0], c["bbox"][0][1], c["bbox"][1][0], c["bbox"][1][1]] for c in COOKTOPS
             if c["level"] == lvl and c.get("bbox")
             and L.inside(np.array([c["loc"]["pt"][0]]), np.array([c["loc"]["pt"][1]]), loops)[0]]
-    doors = inner_doors(num, lvl)
+    doors = inner_doors(num, lvl) + openings(num, story)
+    parts = partitions(num, story)
     u = _LT_UNITS.get(num, {})
     lums = [[px - 0.58, py - 0.58, px + 0.58, py + 0.58] for (px, py), st in zip(u.get("points", []),
                                                                                   u.get("story", [])) if st == story]
     xs, ys = [p[0] for lp in loops for p in lp], [p[1] for lp in loops for p in lp]
-    X, Y = np.meshgrid(np.arange(min(xs), max(xs), 0.25), np.arange(min(ys), max(ys), 0.25))
+    X, Y = np.meshgrid(np.arange(min(xs), max(xs), GRID), np.arange(min(ys), max(ys), GRID))
+    main = main_space(num, X, Y, story, region).ravel()
     X, Y = X.ravel(), Y.ravel()
 
     def gap(boxes):
@@ -284,8 +387,9 @@ def alarm_spot(num, x, y, region=None, story="unit"):
             g = np.minimum(g, np.hypot(np.maximum.reduce([x0 - X, np.zeros_like(X), X - x1]),
                                        np.maximum.reduce([y0 - Y, np.zeros_like(Y), Y - y1])))
         return g
-    ok = L.inside(X, Y, loops) & (L.dist_all(X, Y, loops) >= WALL_CLEAR) & (gap(doors) >= BATH_CLEAR) & \
-        (gap(lums) >= LUM_CLEAR)
+    # the partitions by their plan boxes, as place.py keeps a moved alarm clear of them (keep)
+    ok = main & L.inside(X, Y, loops) & (L.dist_all(X, Y, loops) >= WALL_CLEAR) & \
+        (gap([wall_box(w) for w in parts]) >= WALL_CLEAR) & (gap(doors) >= BATH_CLEAR) & (gap(lums) >= LUM_CLEAR)
     if region:
         ok &= L.inside(X, Y, region) & (L.dist_all(X, Y, region) >= WALL_CLEAR)
     cook = gap(tops)
@@ -293,8 +397,10 @@ def alarm_spot(num, x, y, region=None, story="unit"):
         m = ok & (cook >= need)
         if m.any():
             i = int(np.argmin(np.where(m, np.hypot(X - x, Y - y), np.inf)))
+            assert main[i], f"unit {num}: its {story} smoke/CO alarm is not in the main space"
             keep = dict(avoid=[b + [need] for b in tops] + [b + [BATH_CLEAR] for b in doors] +
-                        [[round(v, 3) for v in b] + [LUM_CLEAR] for b in lums])
+                        [[round(v, 3) for v in b] + [LUM_CLEAR] for b in lums] +
+                        [wall_box(w) + [WALL_CLEAR] for w in parts])
             if region:
                 keep["within"] = [[[round(p[0], 3), round(p[1], 3)] for p in lp] for lp in region]
             return round(float(X[i]), 2), round(float(Y[i]), 2), need, keep

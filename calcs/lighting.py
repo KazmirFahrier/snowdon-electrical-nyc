@@ -150,19 +150,22 @@ def loops_xy(num):
 # slab under the point where the floor is raised above that (the terrazzo of lobby 106, the storefront floor of retail
 # 108, the beds of the green roof, the seating steps of the bandstand: overhead.floor_at). Where the body would reach
 # above the lowest thing overhead (the next floor, roof or structural deck, a ceiling, the bottom chords of a joist
-# bay or a beam: overhead.head_at), the luminaire goes no higher than that underside: a pendant on a shorter stem, a
+# bay or a beam: overhead.head_at), the luminaire goes no higher than that underside: a pendant on a shorter cable, a
 # recessed or surface type in or on the lower ceiling or soffit, its top at the underside (overhead.fit). A surface
-# type is on a surface: the ceiling the model has over it (the corridors of L2 to L5), else the structure, its top at
-# the underside of the deck, slab or member over it (overhead.fit at_head=True); the dwelling unit type L, on the
-# furred ceiling or the deck between the joists, is a pendant in the two-story spaces of the loft units (unit_layout).
+# type is on a surface: type G of the corridors of L2 to L5 wholly under the ceiling the model has over it
+# (design_space stops the build if one is not); the dwelling unit type L on the furred ceiling wholly over it or the
+# deck between the joists, moved off a joist line or the edge of a ceiling (unit_mount), and a pendant in the
+# two-story spaces of the loft units (unit_layout).
 # A recessed type is in the ceiling the model has over it; where the model has none, the recessed luminaires of the
 # space share one ceiling plane, the lowest their bodies allow (design_space), and that plane is the room's design
 # ceiling: a lay-in ceiling the design requires at their face (ceiling_plane; LTG-01 and the lighting notes name the
 # rooms and heights: kitchen 102, washable as NYC Health Code 81.17(e)(2) asks of food preparation rooms, and retail
-# 105). The back-of-house rooms open to the structure (P02 to P05, 107) and the garage have the chain-hung type D at
-# its design height, and pendants (C, H) and track (E) hang at theirs, capped under what is over them. The stair and
-# wall luminaires keep their design heights on their walls. The photometry takes each luminaire at its own height and
-# each grid point at the floor under it.
+# 105). The plane also stays under the MEP over the room (mep_cap: the heat recovery unit HRU102 hung in kitchen 102,
+# the duct tees over the south row of 105), and no recessed luminaire is under hung equipment (design_space off_mep).
+# The back-of-house rooms open to the structure (P02 to P05, 107) and the garage have the chain-hung type D at its
+# design height, and pendants (C, H, on aircraft cable) and track (E) hang at theirs, capped under what is over them.
+# The stair and wall luminaires keep their design heights on their walls. The photometry takes each luminaire at its
+# own height and each grid point at the floor under it.
 LINEAR = ("A", "C", "D", "G")      # linear bodies run along the room's longer side (place.py)
 ON_CEILING = ("surface", "recessed")  # mountings on or in a ceiling (mode): at the model's ceiling where it has one
 
@@ -171,7 +174,53 @@ def mode(tag):
     """The mounting of type tag (luminaires.json mount) before any alternative: "surface" of "surface/pendant"."""
     return TYPES[tag]["mount"].split("/")[0].split(";")[0].strip()
 WALL_REACH = 2.0                    # ft: the farthest a linear luminaire moves to come clear of a wall (design_space)
+MEP_REACH = 4.0                     # ft: the farthest a recessed luminaire moves out from under hung MEP equipment
+HUNG = 7.0              # ft above the floor: MEP equipment whose bottom is this high or higher hangs over the room
+CEIL_GAP = 2.0 / 12     # ft: a design ceiling is at least this far under the MEP over it (its grid; lay-in access)
+# MEP over a room that the exports do not give (export_HVAC.json has the equipment, not the ducts), from the Revit
+# model check (COORD-01, data/coord.json): HVAC duct tees over the type A luminaires of the south row of retail 105
+# (ltg:105:4 and ltg:105:5) bottom out 8.89 ft above L1 - Block 37 (RFI-06, RFI-07). The design ceiling of the room
+# stays under them with the bodies of its luminaires (mep_cap).
+MEP_OVER = {"105": [dict(what="HVAC duct tees over the south row (COORD-01)", level="L1 - Block 37", bottom=8.89,
+                         label="the HVAC duct tees over its south row of luminaires (COORD-01)")]}
+_MEP_EQ = [dict(e, src=src) for src, key in (("HVAC", "mech_equipment"), ("Plumbing", "plumbing_equipment"))
+           for e in json.load(open(os.path.join(ROOT, "data", f"export_{src}.json"))).get(key, []) if e.get("bbox")]
 _MOUNT = {}
+
+
+def hung_mep(num, base):
+    """The HVAC and plumbing equipment of the linked models that hangs over room num, its floor at base: its plan box
+    meets the room outline and its bottom is HUNG or more above the floor (heat recovery unit HRU102 in kitchen 102; a
+    water heater on a wall is lower). The equipment of the floors above is in the list too: the callers keep what is
+    lower than the luminaires or the plane. [dict(box (x0, y0, x1, y1), bottom elevation, label, what)], lowest
+    first."""
+    out = []
+    for e in _MEP_EQ:
+        (x0, y0, z0), (x1, y1, _) = e["bbox"]
+        if z0 < base + HUNG:
+            continue
+        X, Y = np.meshgrid(np.linspace(x0, x1, 5), np.linspace(y0, y1, 5))
+        if inside(X.ravel(), Y.ravel(), loops_xy(num)).any():
+            mark = (e["params"].get("Mark") or [""])[0] or e["type"]
+            name = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", e["family"]).lower()
+            out.append(dict(box=(x0, y0, x1, y1), bottom=z0, label=f"{name} {mark}",
+                            what=f"{mark} ({e['src']} equipment, bottom {z0 - base:.2f} ft above the floor)"))
+    return sorted(out, key=lambda e: e["bottom"])
+
+
+def mep_cap(num, base, top, depth):
+    """(elevation, what sets it, its name for the sheets) of the highest design ceiling the MEP over room num allows,
+    its floor at base, or None: CEIL_GAP or more under the bottom of each hung equipment (hung_mep) lower than `top`
+    (the top of the recessed bodies in the plane the structure allows), and under the MEP of MEP_OVER, which is over
+    luminaires, by their body depth `depth` or CEIL_GAP, the more; rounded down to a whole inch above the floor."""
+    lims = [(e["bottom"] - CEIL_GAP, e["what"], e["label"]) for e in hung_mep(num, base) if e["bottom"] < top - 1e-6]
+    lims += [(LEVEL_Z[m["level"]] + m["bottom"] - max(CEIL_GAP, depth),
+              f"{m['what']}, bottom {LEVEL_Z[m['level']] + m['bottom'] - base:.2f} ft above the floor", m["label"])
+             for m in MEP_OVER.get(num, [])]
+    if not lims:
+        return None
+    z, what, label = min(lims)
+    return round(base + math.floor((z - base) * 12 + 1e-6) / 12, 4), what, label
 
 
 def space_rot(num, tag):
@@ -331,10 +380,57 @@ def design_space(num):
         mt = [mount(tag, x, y, base, mh, a) for (x, y), a in zip(pts, rots or [rot] * len(pts))]
         if mode(tag) == "recessed" and mt:
             # recessed luminaires sit in one ceiling plane: the lowest of their heights, which clears what is over
-            # each of them (a modeled ceiling, or the structure where the space's ceiling is not modeled)
+            # each of them (a modeled ceiling, or the structure where the space's ceiling is not modeled); a design
+            # ceiling also stays under the MEP over the room (mep_cap)
             low = min(mt, key=lambda m: m["z"])
+            if not low["what"].startswith("ceiling "):
+                cap = mep_cap(num, base, low["z"] + LUM[tag]["D"], LUM[tag]["D"])
+                if cap and cap[0] < low["z"] - 1e-6:
+                    low = dict(low, z=cap[0], what=cap[1])
             mt = [dict(m, z=low["z"], h=low["z"] - m["floor"], what=low["what"]) for m in mt]
         return mt
+
+    hung = hung_mep(num, base)
+
+    def off_mep(pts, rots):
+        """A recessed luminaire in a design ceiling whose body would reach into hung MEP equipment over it (hung_mep,
+        its bottom under the top of the bodies in the room's plane) moves to the nearest spot within MEP_REACH ft
+        where its body is clear of that equipment in plan, out of the walls and inside the room, 1 ft or more from
+        the walls and 3 ft or more from the other luminaires (as calcs/nudges.py moves them): the lay-in ceiling
+        under the equipment has no luminaire (ltg:102:8, off HRU102)."""
+        if mode(tag) != "recessed" or not hung or not pts:
+            return pts
+        mt = mounts(pts, rots)
+        if mt[0]["what"].startswith("ceiling "):
+            return pts
+        boxes = [e for e in hung if e["bottom"] < mt[0]["z"] + LUM[tag]["D"] - 1e-6]
+        rect = local_rect(dict(cat="luminaire", family="SNW Luminaire", type=f"Type {tag}"))
+
+        def under(x, y, a):
+            bx = OH._box(OH.foot(x, y, a, rect, shrink=0.0))
+            return next((e["what"] for e in boxes if bx[0] < e["box"][2] and e["box"][0] < bx[2] and
+                         bx[1] < e["box"][3] and e["box"][1] < bx[3]), None)
+        out = list(pts)
+        n = int(round(MEP_REACH / 0.25))
+        steps = sorted((i * i + j * j, i, j) for i in range(-n, n + 1) for j in range(-n, n + 1)
+                       if 0 < i * i + j * j <= n * n)
+        for k, (x, y) in enumerate(pts):
+            what = under(x, y, rots[k])
+            if what is None:
+                continue
+
+            def fits(px, py):
+                c = OH.foot(px, py, rots[k], rect, shrink=0.0)
+                return under(px, py, rots[k]) is None and not WL.in_wall(r["level"], px, py, rots[k], rect) and \
+                    bool(inside(np.array([p[0] for p in c]), np.array([p[1] for p in c]), loops).all()) and \
+                    dist_all(np.array([px]), np.array([py]), loops)[0] >= 1.0 and \
+                    all(math.hypot(px - ox, py - oy) >= 3.0 for j, (ox, oy) in enumerate(out) if j != k)
+            spot = next(((round(x + i * 0.25, 2), round(y + j * 0.25, 2)) for _, i, j in steps
+                         if fits(x + i * 0.25, y + j * 0.25)), None)
+            assert spot is not None, f"type {tag} luminaire {k} of {num} at ({x}, {y}) is under {what}: no spot " \
+                f"clear of it within {MEP_REACH} ft"
+            out[k] = spot
+        return out
 
     def check(pts, mt=None):
         """Illuminance and the target, minimum and egress tests of a layout: at the design height mh over the room's
@@ -350,10 +446,12 @@ def design_space(num):
         return ok, E, X, Y, st
 
     def clear(pts):
-        """(points, rotations) of a layout with its linear luminaires (LINEAR) clear of the walls of the linked plan:
-        one whose body is in a wall turns to run the other way where that clears it (along the north-south leg of an
-        L-shaped corridor), or else moves to the nearest spot within WALL_REACH ft where its body is clear of the
-        walls and inside the room, run either way (at a slanted wall)."""
+        """(points, rotations) of a layout with its linear luminaires (LINEAR) clear of the walls of the linked plan
+        and wholly inside the room: one whose body is in a wall turns to run the other way where that clears it
+        (along the north-south leg of an L-shaped corridor), or else moves to the nearest spot within WALL_REACH ft
+        where its body is clear of the walls and inside the room, run either way (at a slanted wall); one whose body
+        reaches out of the room past its outline (over the wall end the outline of corridor 502 steps round) moves to
+        the nearest such spot where it still runs its own way, else the other way."""
         rots = [rot] * len(pts)
         if tag not in LINEAR:
             return pts, rots
@@ -369,15 +467,18 @@ def design_space(num):
         steps = sorted((i * i + j * j, i, j) for i in range(-n, n + 1) for j in range(-n, n + 1)
                        if 0 < i * i + j * j <= n * n)
         for k, (x, y) in enumerate(pts):
-            if not WL.in_wall(r["level"], x, y, rot, rect):
+            if fits(x, y, rot):
                 out.append((x, y))
                 continue
-            if fits(x, y, turned):
+            in_wall = WL.in_wall(r["level"], x, y, rot, rect)
+            if in_wall and fits(x, y, turned):
                 rots[k] = turned
                 out.append((x, y))
                 continue
-            spot = next(((round(x + i * 0.25, 2), round(y + j * 0.25, 2), a) for _, i, j in steps
-                         for a in (rot, turned) if fits(x + i * 0.25, y + j * 0.25, a)), None)
+            order = [(i, j, a) for _, i, j in steps for a in (rot, turned)] if in_wall else \
+                [(i, j, rot) for _, i, j in steps] + [(i, j, turned) for _, i, j in steps]
+            spot = next(((round(x + i * 0.25, 2), round(y + j * 0.25, 2), a) for i, j, a in order
+                         if fits(x + i * 0.25, y + j * 0.25, a)), None)
             assert spot is not None, f"type {tag} luminaire {k} of {num} at ({x}, {y}): no spot clear of the walls"
             out.append(spot[:2])
             rots[k] = spot[2]
@@ -408,13 +509,24 @@ def design_space(num):
     # no longer meets the target that way, the spacing tightens on until it does
     for _ in range(0 if num in FIXED else 40):
         moved, rots = clear(nudged(f"ltg:{num}", pts))
+        moved = off_mep(moved, rots)
         if check(moved, mounts(moved, rots))[0]:
             break
         s *= 0.93
         inset = min(3.0, s / 2)
         pts = lay(s, inset) or pts
     pts, rots = clear(nudged(f"ltg:{num}", pts))
+    pts = off_mep(pts, rots)
     mt = mounts(pts, rots)
+    if mode(tag) == "surface":
+        # a surface type of a space (G: the corridors) goes only where a ceiling of the model is wholly over it:
+        # nothing moves it off a joist line or the edge of a ceiling, as unit_mount moves the dwelling unit type L
+        rect = local_rect(dict(cat="luminaire", family="SNW Luminaire", type=f"Type {tag}"))
+        for k, ((x, y), a, m) in enumerate(zip(pts, rots, mt)):
+            fp = OH.foot(x, y, a, rect)
+            kind = OH.ceiling_at(sum(p[0] for p in fp) / len(fp), sum(p[1] for p in fp) / len(fp), m["floor"], fp)[2]
+            assert kind == "ceiling", f"type {tag} luminaire {k} of {num} at ({x}, {y}) is surface-mounted but not " \
+                f"wholly under a ceiling of the model ({kind})"
     ok, E, X, Y, st = check(pts, mt)
     watts = len(pts) * t["w"]
     allow = nycecc.SBS_LPD[space] * area
@@ -427,6 +539,9 @@ def design_space(num):
                 points=[[float(x), float(y)] for x, y in pts], rot=round(rot, 4),
                 mounts=[dict(mount_row(m, r["level"]), **({"rot": round(a, 4)} if abs(a - rot) > 1e-6 else {}))
                         for m, a in zip(mt, rots)], ceiling_z=ceiling_plane(tag, mt),
+                ceiling_under=next((c[2] for c in [mep_cap(num, base, 1e9, LUM[tag]["D"])] if c and
+                                    ceiling_plane(tag, mt) is not None and abs(c[0] - ceiling_plane(tag, mt)) < 1e-3),
+                                   None),
                 grid=dict(x=X.round(1).tolist(), y=Y.round(1).tolist(), e=E.round(1).tolist()) if area_tag else None)
 
 
@@ -671,8 +786,12 @@ def accent(num):
             if z + LUM["E"]["D"] > hd + 1e-6:
                 z, what = hd - LUM["E"]["D"], w_
         if d.get("ceiling_z") is not None:
-            # a store with a design ceiling (its recessed luminaires, ceiling_plane: 105): the track is on that ceiling
-            z, what = d["ceiling_z"] - LUM["E"]["D"], "design ceiling"
+            # a store with a design ceiling (its recessed luminaires, ceiling_plane: 105): the track is on that ceiling,
+            # or under anything lower over its line (it passes under every beam it crosses)
+            zc, what = d["ceiling_z"], "design ceiling"
+            if caps and min(caps)[0] < zc:
+                zc, what = min(caps)
+            z = zc - LUM["E"]["D"]
         off = round(z - LEVEL_Z[r["level"]], 3)
         out.append(dict(x0=x, y0=round(a, 2), x1=x, y1=round(b, 2), length_ft=round(b - a, 1), heads=h,
                         limiter_w=lim, off=off, lim=what))
@@ -755,8 +874,9 @@ def unit_mount(lvl, x, y, ok):
     if kind != "ceiling" and top - fz > UNIT_PENDANT:
         return x, y, round(fz + UNIT_MH - LEVEL_Z[lvl], 4), f"pendant from {what}"
     m = OH.on_ceiling(x, y, rect, z_ref, LUM["L"]["D"], ok=ok, h=UNIT_MH)
-    assert m["kind"] not in ("joist", None), \
-        f"type L luminaire at ({x}, {y}) on {lvl}: no spot on the deck clear of the joists within {OH.SHIFT} ft"
+    assert m["kind"] not in ("joist", "edge", None), \
+        f"type L luminaire at ({x}, {y}) on {lvl}: no spot wholly under a ceiling or on the deck clear of the joists " \
+        f"within {OH.SHIFT} ft ({m['kind']})"
     return m["x"], m["y"], round(m["z"] - LEVEL_Z[lvl], 4), m["what"]
 
 

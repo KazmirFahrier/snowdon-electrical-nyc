@@ -1242,7 +1242,11 @@ def fa_recall_text():
             f"{f'{len(hd)} ' * many}{fa_levels_text(levels)} LANDING{'S' * many}. {'THESE OPEN' if many else 'IT OPENS'} "
             f"ONTO {rooms}, OUTDOORS, WHERE SMOKE DETECTORS ARE NOT SUITABLE (NFPA 72 17.7.1.8). EACH HEAT DETECTOR IS "
             "ON THE HOISTWAY WALL ABOVE THE DOOR, FIXED TEMPERATURE 194 F, SO SUN ON ITS HOUSING DOES NOT TRIP IT (ASME "
-            "A17.1 2.27.3.2.1; NFPA 72 21.3.9, 17.6.2.1).")
+            "A17.1 2.27.3.2.1; NFPA 72 21.3.9, 17.6.2.1). NO CEILING IS OVER "
+            f"{'THESE LANDINGS' if many else 'THE LANDING'}, SO THE DETECTOR CANNOT BE ON A CEILING OR 4 TO 12 IN "
+            "BELOW ONE (NFPA 72 17.6.3.1.3.1). THIS LOCATION IS AN ALTERNATIVE THAT NEEDS THE ACCEPTANCE OF THE "
+            "AUTHORITY HAVING JURISDICTION (FDNY). IF IT IS NOT ACCEPTED, A CANOPY GOES OVER THE DOOR, WITH THE "
+            "DETECTOR ON ITS UNDERSIDE (COORDINATE WITH THE ARCHITECT).")
 
 
 def fa_lofts(levels):
@@ -2089,13 +2093,21 @@ def ceilings_note():
         h = sp["ceiling_z"] - L.daylight.room_base(L.ROOMS[sp["number"]], L.LEVEL_Z)
         what = (", OF SMOOTH, NONABSORBENT, LIGHT-COLORED, WASHABLE TILES, AS THE HEALTH CODE REQUIRES OF A FOOD "
                 "PREPARATION AREA (NYC HEALTH CODE 81.17(e)(2))" if "Kitchen" in sp["name"] else "")
-        dc.append(f"{sheet_case(sp['name'] + ' ' + sp['number'])} AT {ft_in(h)} ABOVE THE FLOOR{what}")
+        # what the plane is under where the MEP over the room sets it (lighting.py mep_cap)
+        under = f", UNDER {sheet_case(sp['ceiling_under'])}" if sp.get("ceiling_under") else ""
+        dc.append(f"{sheet_case(sp['name'] + ' ' + sp['number'])} AT {ft_in(h)} ABOVE THE FLOOR{under}{what}")
     pend = sorted(u["number"] for u in LT["units"] if any(o.startswith("pendant") for o in u.get("on", [])))
-    out = ("CEILINGS (LTG-01): WHERE THE ARCHITECTURAL MODEL HAS NO CEILING, THIS DESIGN REQUIRES A LAY-IN CEILING AT "
-           "THE FACE OF THE RECESSED LUMINAIRES IN " + "; ".join(dc) + ". EVERY OTHER ROOM WITHOUT A CEILING IN THE "
-           "MODEL IS OPEN TO THE STRUCTURE: ITS LUMINAIRES ARE PENDANT, CHAIN-HUNG (TYPE D, TO THE HEIGHT IN LTG-01), "
-           "ON TRACK, OR SURFACE-MOUNTED ON THE DECK BETWEEN THE JOISTS, AND ITS OCCUPANCY SENSORS, PHOTOSENSORS AND "
-           "SMOKE DETECTORS ARE ON THE DECK OR SLAB BETWEEN THE BEAMS AND JOISTS.")
+    # where no room has a design ceiling, the sentence on them is left out (sheetset reads lighting.json as it is)
+    out = "CEILINGS (LTG-01): " + (
+        "WHERE THE ARCHITECTURAL MODEL HAS NO CEILING, THIS DESIGN REQUIRES A LAY-IN CEILING AT THE FACE OF THE "
+        "RECESSED LUMINAIRES IN " + "; ".join(dc) + ". A DESIGN CEILING IS 2 IN OR MORE UNDER THE HVAC OR PLUMBING "
+        "EQUIPMENT HUNG OVER ITS ROOM, AND ITS LAY-IN TILES GIVE ACCESS TO THAT EQUIPMENT. NO LUMINAIRE IS UNDER "
+        "EQUIPMENT THAT ITS BODY WOULD REACH. THE BODIES OF THE LUMINAIRES ARE UNDER THE DUCTS THE MODEL CHECK FOUND "
+        "OVER THEM (COORD-01). EVERY OTHER ROOM WITHOUT A CEILING IN THE MODEL IS OPEN TO THE STRUCTURE: " if dc else
+        "EVERY ROOM WITHOUT A CEILING IN THE MODEL IS OPEN TO THE STRUCTURE: ") + (
+        "ITS LUMINAIRES ARE PENDANT, CHAIN-HUNG (TYPE D, TO THE HEIGHT IN LTG-01), ON TRACK, OR SURFACE-MOUNTED ON THE "
+        "DECK BETWEEN THE JOISTS, AND ITS OCCUPANCY SENSORS, PHOTOSENSORS AND SMOKE AND HEAT DETECTORS ARE ON THE DECK "
+        "OR SLAB BETWEEN THE BEAMS AND JOISTS.")
     if pend:
         out += (f" IN THE TWO-STORY SPACES OF UNIT{'S' if len(pend) > 1 else ''} {sheet_case(join(pend))}, TYPE L "
                 f"HANGS AS A PENDANT {ft_in(L.UNIT_MH)} ABOVE THE FLOOR.")

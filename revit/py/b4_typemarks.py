@@ -98,6 +98,8 @@ for s in FilteredElementCollector(d).OfClass(FamilySymbol):
 t.Commit()
 d.Save()
 RESULT["types"] = n
+# the mountings as read from the luminaires.json on the VM (a stale copy shows here; rebuild.sh pushes it)
+RESULT["mounting_read"] = ", ".join("%s %s" % (l["tag"], l.get("mount")) for l in _LUMS)
 RESULT["mounting_set"] = mounted
 RESULT["mounting_unchanged"] = len(mount_same)
 RESULT["mounting_errors"] = mount_err

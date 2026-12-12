@@ -453,7 +453,12 @@ def sections():
     ]
     write("specs/26-24-16-panelboards.md", s2)
     lay_in = [k for k, t in TYPES.items() if t["mount"] == "recessed" and "2x" in t["desc"]]
+    # the support of each suspended type from its mounting (luminaires.json): pendants, the types that hang as a
+    # pendant where they must (type L, surface or pendant: the two-story spaces of the loft units), and chain-hung
     pend = [k for k, t in TYPES.items() if t["mount"] == "pendant"]
+    pend_alt = [k for k, t in TYPES.items() if "pendant" in t["mount"].split("/") and t["mount"] != "pendant"]
+    chain = [k for k, t in TYPES.items() if t["mount"] == "chain-hung"]
+    pend_units = sorted(u["number"] for u in LT["units"] if any(o.startswith("pendant") for o in u.get("on", [])))
     s3 = ["# Section 26 51 00 - Interior lighting\n", f"**{NOTE}.**\n", "## Part 1 General\n",
           "1.1 Summary: LED luminaires, drivers, emergency lighting on the central inverter, lighting controls.",
           "1.2 References: UL 1598, UL 8750, UL 924, IES LM-79/LM-80/TM-21, 2025 NYCECC C405.",
@@ -479,7 +484,12 @@ def sections():
            f"3.1 Lay-in luminaires (types {SS.join(lay_in)}): fasten to the ceiling grid with bolts, screws, rivets or "
            "listed clips, the grid supported from the structure (410.36(B)); in addition, as a project requirement and "
            "for seismic restraint where the building code requires it, two slack wires from each luminaire to the "
-           f"structure at opposite corners. Pendants (types {SS.join(pend)}) on aircraft cable from the structure.",
+           f"structure at opposite corners. Pendants (types {SS.join(pend)}"
+           + (f"; type {SS.join(pend_alt)} where it hangs as a pendant, in the two-story spaces of units "
+              f"{SS.join(pend_units)}" if pend_alt and pend_units else "")
+           + ") on aircraft cable from the structure."
+           + (f" Chain-hung luminaires (type {SS.join(chain)}) on chain from the structure (the deck or the joists, "
+              "not from ducts or pipes), the body at the LTG-01 height." if chain else ""),
            "3.2 Aim and lock retail accent heads after the merchandise is in place.",
            "3.3 Functional testing per C408.3.1 using the LTG-01 checklist; report to the owner within 90 days of "
            "the certificate of occupancy."]

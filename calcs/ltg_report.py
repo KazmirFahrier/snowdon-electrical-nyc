@@ -445,7 +445,8 @@ def design_ceilings():
         h = f"{hs[0]:.2f}" if len(hs) == 1 else f"{hs[0]:.2f} to {hs[-1]:.2f}"
         what = (", of smooth, nonabsorbent, light-colored, washable tiles, as NYC Health Code 81.17(e)(2) requires of "
                 "the ceilings of food preparation areas" if "Kitchen" in sp["name"] else "")
-        out.append(f"{sp['name'].lower()} {sp['number']} at {h} ft above the floor (type {sp['type']}){what}")
+        under = f", under {sp['ceiling_under']}" if sp.get("ceiling_under") else ""
+        out.append(f"{sp['name'].lower()} {sp['number']} at {h} ft above the floor (type {sp['type']}){under}{what}")
     return out
 
 
@@ -462,23 +463,34 @@ def mounting_section(w):
       "Offset), or the slab under it where the floor is raised above that (the terrazzo of lobby 106, the storefront "
       "floor of retail 108, the beds of the green roof, the seating steps of the bandstand). What is over it is the "
       "lowest of: the underside of the next floor, roof or structural deck whose outline takes in the luminaire, a "
-      "ceiling of its story whose extent does (over an outdoor space, a ceiling of any level: the Exterior Soffit of "
-      "the floors over covered dining 103), and the beams and joists over it, their depths from the framing type "
+      "ceiling of its story whose extent does (the export gives a ceiling as its box: a ceiling whose box takes in "
+      "whole rooms, as the corridor ceilings of L2 to L5 do, extends over those rooms only, not over the units beside "
+      "them; over an outdoor space, a ceiling of any level: the Exterior Soffit of the floors over covered dining "
+      "103), and the beams and joists over it, their depths from the framing type "
       "names (AISC W and C shapes, SJI joist designations; a beam that carries joists sits 2.5 in below their top "
-      "chord). A surface type (G, and the dwelling unit type L) is on a surface: the ceiling the model has over it "
-      "(the corridors of L2 to L5, the furred ceilings of the units), else the structure, the top of its body at the "
-      "underside of the deck or slab between the joists (one that falls on a joist line moves up to 3 ft to the deck "
-      f"beside it, as the ceiling devices do) or at the bottom of a beam. In the two-story spaces of the loft units, "
+      "chord). A surface type is on a surface. In the corridors of L2 to L5, type G is on the ceiling the model has "
+      "over the corridor, each luminaire wholly under it (lighting.py stops the build if one is not); in the stairs it "
+      "is on the wall (below). The dwelling unit type L is on the furred ceiling of the unit where it is wholly under "
+      "one, else on the structure, the top of its body at the underside of the deck or slab between the joists or at "
+      "the bottom of a beam: one that falls on a joist line, or on the edge of a furred ceiling, moves up to 3 ft, "
+      "wholly under the ceiling or onto the deck beside the joist, as the ceiling devices do. In the two-story spaces "
+      "of the loft units, "
       f"where the roof deck is more than {L.UNIT_PENDANT:.0f} ft over the floor, type L hangs as a pendant "
       f"{L.UNIT_MH:.1f} ft above the floor (E-601: surface/pendant). A recessed type (A, B, F) is in a ceiling: the "
       "ceiling the model has over it, its face at the ceiling and its body above it, higher or lower than its design "
       "height; where the model has none, the recessed luminaires of the room share one ceiling plane, the lowest their "
-      "bodies allow, and that plane is the room's design ceiling, a lay-in ceiling this design requires at their face "
-      "(stated in the lighting notes of E-101 to E-104 too): " + "; ".join(dc) + ". Every other room the model gives "
-      "no ceiling is open to the structure: the back-of-house rooms there (P02 to P05, 107) and the garage have type "
-      "D chain-hung from the structure to its design height (E-601: chain-hung), the pendants (C, H) hang on stems "
-      "at theirs and the track (E) at its height, each with its top no higher than what is over it, a pendant's stem "
-      "shortened until the top of the body is at the underside. A track run is one height: it is split where what is "
+      "bodies allow under the structure and the MEP over the room (2 in or more under the bottom of the HVAC or "
+      "plumbing equipment hung over it, with no luminaire under equipment its body would reach; their bodies under "
+      "the duct tees the model check found over a row of them, COORD-01), and that plane is the room's design "
+      "ceiling, a lay-in ceiling this design requires at their face" + (
+          " (stated in the lighting notes of E-101 to E-104 too): " + "; ".join(dc) + ". Every other room the model "
+          "gives no ceiling is open to the structure" if dc else
+          ". Every room the model gives no ceiling is open to the structure") +
+      ": the back-of-house rooms there (P02 to P05, 107) and the garage have type "
+      "D chain-hung from the structure to its design height (E-601: chain-hung), the pendants (C, H) hang on "
+      "aircraft cable at theirs and the track (E) at its height, each with its top no higher than what is over it, "
+      "a pendant's cable shortened until the top of the body is at the underside. A track run is one height: it is "
+      "split where what is "
       "over its line steps by more than 2 ft, each part with its own current limiter. The stair luminaires, the exit "
       "signs and the sconces keep their design heights on their walls, "
       "except where the clash check moved one. The heights are measured from the floor under each luminaire; "
@@ -487,9 +499,10 @@ def mounting_section(w):
     cl = {f["kind"]: f["cl_in"] for f in json.load(open(os.path.join(ROOT, "data", "devices.json")))["fire_alarm"]
           if f.get("cl_in")}
     w("The ceiling devices (spot smoke and heat detectors, the dwelling unit smoke/CO alarms, occupancy sensors, "
-      "photosensors) are on the ceiling of their room, the top of the device at it: the ceiling of the model over them "
-      "where there is one; else the design ceiling of a room whose luminaires are recessed (" +
-      ", ".join(d.split(" at ")[0] for d in dc) + ", above); else the structure, the underside of the deck or slab "
+      "photosensors) are on the ceiling of their room, the top of the device at it: the ceiling of the model wholly "
+      "over them where there is one; else the design ceiling of a room whose luminaires are recessed" +
+      (" (" + ", ".join(d.split(" at ")[0] for d in dc) + ", above)" if dc else "") +
+      "; else the structure, the underside of the deck or slab "
       "over them between the beams and joists: an open-web joist is not a ceiling, and a device that falls on a beam "
       "or joist line moves up to 3 ft to the deck beside it (NFPA 72 17.7.3.2.4, which 29.8.3.4(11) applies to smoke "
       "alarms). A room open to the structure has no ceiling its luminaires need: its devices are on the structure. In "
@@ -503,7 +516,8 @@ def mounting_section(w):
       "under it and what is over it, every ceiling device and surface luminaire against the ceiling of its room, and "
       "the wall CO devices against their wall and heights, and stops the build if one is below its floor, reaches "
       "above what is over it, or has its top anywhere but a ceiling of the model, a design ceiling or the structure "
-      "(in the air, or on the deck against a joist chord).\n")
+      "(in the air, on the deck against a joist chord, or at the edge of a ceiling with part of its body beside it), "
+      "or is a recessed luminaire whose face is at the edge of a ceiling of the model.\n")
     w("| Luminaires | Type, mounting | Qty | Design height, ft | Mounted, ft above the floor under each | "
       "Floor under, elevation ft | Not at the design height: what sets it |")
     w("|---|---|---:|---:|---:|---:|---|")
