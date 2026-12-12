@@ -122,9 +122,11 @@ def bod():
       f"({sum(u['area'] for u in S['units']):,.0f} ft2 including lofts), three office tenants "
       f"({sum(t['area'] for t in S['tenants'] if t['use'] == 'office'):,.0f} ft2), three retail tenants "
       f"({sum(t['area'] for t in S['tenants'] if t['use'] == 'retail'):,.0f} ft2), a cafe/restaurant with mezzanine "
-      f"and a 20-space garage. Areas are measured from the rooms in the architectural model. Scope: service, "
-      "distribution, lighting and controls, power, fire alarm design intent, emergency lighting. Out of scope: "
-      "medium voltage, telecom and security design, cost, DOB filing.\n")
+      "and a 20-space garage. The dwelling unit areas are measured from the outside dimensions of each floor of the "
+      "unit, the lofts included (NEC 220.11, 220.82(B)(1)), for the 3 VA/ft2 general lighting load; the heat pumps "
+      "are sized on the conditioned area inside the walls. The other areas are the rooms in the architectural model. "
+      "Scope: service, distribution, lighting and controls, power, fire alarm design intent, emergency lighting. Out "
+      "of scope: medium voltage, telecom and security design, cost, DOB filing.\n")
     w("## 2. Codes and standards\n")
     for c in ["2025 NYC Electrical Code (NFPA 70-2020 with NYC amendments), in full effect December 21, 2025",
               "2025 NYC Energy Conservation Code, commercial provisions (C401.2.1; the 2025 NYC ASHRAE 90.1 path, "

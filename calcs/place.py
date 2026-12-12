@@ -302,23 +302,6 @@ for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["num
     for j, (x, y) in enumerate(L.sensor_points(s) if num in ROOMS else []):
         el(f"os:{num}:{j}", "control", "SNW Lighting Control", "Occupancy sensor", ROOMS[num]["level"],
            x, y, s.get("mount_ft", 9.0), SNW_DeviceNote=ctl[:CTRL_NOTE])
-# The loft story of unit 405 (lofts.DRAWN): its luminaires (Lighting 2 of the unit panel, panels.py) on a pair of
-# multi-location dimmers, a master and a companion that each dim over the full range (210.70(A)(2)(4)): one at the top
-# of the loft stair, on the exterior wall of the landing, and one at its foot, on the party wall west of the first
-# step, so the stair lighting is controlled at each floor level (210.70(A)(2)(3)). Each 44 in above its floor.
-import lofts as LOFTS  # noqa: E402
-LOFT_CTRL = {"405": [("top", "loft", 3.094, -15.40, math.pi / 2), ("foot", "unit", -19.76, -14.80, -math.pi / 2)]}
-for num, spots in LOFT_CTRL.items():
-    lf = LOFTS.FLOORS[num]
-    for tag, story, x, y, rot in spots:
-        lvl = lf["level"] if story == "loft" else ROOMS[num]["level"]
-        zf = lf["z"] if story == "loft" else L.daylight.room_base(ROOMS[num], L.LEVEL_ELEV)
-        rect = local_rect(dict(cat="control", family="SNW Lighting Control", type="Dimmer"))
-        x, y, _ = off_wall(f"ctrl:{num}:{tag}", lvl, num, x, y, rot, rect)
-        el(f"ctrl:{num}:{tag}", "control", "SNW Lighting Control", "Dimmer", lvl, x, y,
-           round(zf + CTRL_OFF - L.LEVEL_Z[lvl], 3), rot,
-           SNW_DeviceNote=f"multi-location dimmer, {'top' if tag == 'top' else 'foot'} of the loft stair, loft "
-                          f"luminaires (210.70(A)(2)(3), (4))")
 # A space with no door of its own gets its LV station where people come in. Mezzanine dining 200 opens onto the top
 # landing of the cafe stair (lighting.py CAFE_STAIR), so its station goes on its own wall nearest that landing: the
 # manual dimming control within the room (C405.2.3.1) and the daylight calibration from within the space (C405.2.4.1
@@ -393,6 +376,24 @@ for dz in LT.get("daylight", []):
            SNW_DeviceNote=(f"photosensor, {ps['kind']} sidelit daylight zone {ps['channel']} "
                            f"({', '.join(L.daylight.FACADE[f] for f in ps['facades'])} glazing): dims the luminaires "
                            "in that zone (C405.2.4.1)")[:CTRL_NOTE])
+# The loft stair of unit 405 (lofts.DRAWN): the luminaires that light it, the loft ones and the one of the story below
+# at its foot (Lighting 2 of the unit panel, panels.py; lighting.py unit_layout: 1 fc on every tread, BC 1205.3.3), on
+# a pair of multi-location dimmers, a master and a companion that each dim over the full range (210.70(A)(2)(4)): one
+# at the top of the stair, on the exterior wall of the landing, and one at its foot, on the party wall west of the
+# first step, so the stair lighting is controlled at each floor level (210.70(A)(2)(3)). Each 44 in above its floor.
+import lofts as LOFTS  # noqa: E402
+LOFT_CTRL = {"405": [("top", "loft", 3.094, -15.40, math.pi / 2), ("foot", "unit", -19.76, -14.80, -math.pi / 2)]}
+for num, spots in LOFT_CTRL.items():
+    lf = LOFTS.FLOORS[num]
+    for tag, story, x, y, rot in spots:
+        lvl = lf["level"] if story == "loft" else ROOMS[num]["level"]
+        zf = lf["z"] if story == "loft" else L.daylight.room_base(ROOMS[num], L.LEVEL_ELEV)
+        rect = local_rect(dict(cat="control", family="SNW Lighting Control", type="Dimmer"))
+        x, y, _ = off_wall(f"ctrl:{num}:{tag}", lvl, num, x, y, rot, rect)
+        el(f"ctrl:{num}:{tag}", "control", "SNW Lighting Control", "Dimmer", lvl, x, y,
+           round(zf + CTRL_OFF - L.LEVEL_Z[lvl], 3), rot,
+           SNW_DeviceNote=f"multi-location dimmer, {'top' if tag == 'top' else 'foot'} of the loft stair, loft and "
+                          f"stair luminaires (210.70(A)(2)(3), (4))")
 
 # ------------------------------------------------------------------------------------------------ panels
 FAMILY = {"switchboard": "SNW Switchboard MSB", "distribution": "SNW Distribution Switchboard HDP",

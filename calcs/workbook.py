@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -158,7 +159,7 @@ for j, a in enumerate(extra, len(D.ASSUMPTIONS) + 1):
 # Units: 220.82
 # ------------------------------------------------------------------------------------------------
 un = sheet("Units", "Dwelling units: NEC 220.82 optional calculation (each unit), 120/208 V 1-phase 3-wire",
-           ["Unit", "Level", "Area ft2 (incl. loft)", "General ltg 3 VA/ft2 (220.14(J))", "Small appl. + laundry VA",
+           ["Unit", "Level", "Area ft2 (220.11)", "General ltg 3 VA/ft2 (220.14(J))", "Small appl. + laundry VA",
             "Appliances VA (range, dryer, WH, DW, disp., MW, refrigerator, ERV)", "Heat pump tons", "Heat pump + AHU VA (220.82(C)(2))",
             "General load VA", "220.82(B) demand VA", "Unit demand VA", "Amps at 208 V", "Feeder OCPD A (selected)",
             "Check OCPD >= amps"],
@@ -180,6 +181,19 @@ for i, a in enumerate(D.DU_APPL):
     un.cell(row=r + 3 + i, column=1, value=a[0])
     un.cell(row=r + 3 + i, column=2, value=a[1])
     un.cell(row=r + 3 + i, column=6, value=a[2])
+# the floor area basis beside the appliance list, in columns H to N: one row per line, no wider than those columns, so
+# the notes neither widen the printed page (fitToWidth) nor run onto a page of their own (a unit and its area joined by
+# a no-break space)
+_basis = [ln for t in [
+    "Column C: each floor of the unit from its outside dimensions (NEC 220.11, 220.82(B)(1)): to the outside face of "
+    "exterior and corridor walls and the far face of party walls, lofts of units " + ", ".join(sorted(D.LOFTS)) +
+    " included.",
+    "Column G and the unit's branch circuits: the conditioned area inside the walls (room area plus the loft floor "
+    "over the unit), ft2: " + ", ".join(f"{u['number']}\u00a0{u['area_cond']:,.0f}" for u in D.UNITS) + "."]
+    for ln in textwrap.wrap(t, 76)]
+un.cell(row=r + 2, column=8, value="Floor area basis:").font = BOLD
+for i, ln in enumerate(_basis):
+    un.cell(row=r + 3 + i, column=8, value=ln)
 
 # ------------------------------------------------------------------------------------------------
 # Tenants

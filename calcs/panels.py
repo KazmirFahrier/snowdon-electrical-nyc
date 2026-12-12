@@ -260,18 +260,19 @@ for a in LT["accent"]:
 for u in LT["units"]:
     num = u["number"]
     pts = list(range(len(u["points"])))
-    story = u.get("story") or ["unit"] * len(pts)
-    if "loft" in story:
-        # a unit drawn with its loft story (unit 405): the unit story and the loft on circuits of their own, the loft
-        # one under the dimmers at the top and the foot of the loft stair (place.py, 210.70(A)(2)(3))
-        grps = [g for st in ("unit", "loft")
-                for g in chunk_by_va([i for i in pts if story[i] == st], luminaire_va(u["type"]), 700.0)]
+    stair = set(u.get("stair", []))
+    if stair:
+        # a unit drawn with its loft story (unit 405): the luminaires that light the loft stair (the loft ones and
+        # those of the story below at its foot, lighting.py unit_layout) on a circuit of their own under the dimmers
+        # at the top and the foot of the stair (place.py, 210.70(A)(2)(3)), the rest of the unit on its own
+        grps = [g for on in (False, True)
+                for g in chunk_by_va([i for i in pts if (i in stair) == on], luminaire_va(u["type"]), 700.0)]
     else:
         grps = chunk_by_va(pts, luminaire_va(u["type"]), 700.0)        # 15 A dwelling circuits, two per unit
     if len(grps) < 2 and len(pts) > 1:
         grps = [pts[: len(pts) // 2], pts[len(pts) // 2:]]
     for k, grp in enumerate(grps):
-        ckt(f"U-{num}", f"Lighting {k + 1}" + (" (loft)" if story[grp[0]] == "loft" else ""),
+        ckt(f"U-{num}", f"Lighting {k + 1}" + (" (loft and stair)" if grp[0] in stair else ""),
             luminaire_va(u["type"]) * len(grp), 1, 15, "ltg", [dict(src="unit_ltg", unit=num, i=i) for i in grp],
             prot="AFCI", volts=120)
 ext_panel = "LP-H"
@@ -402,7 +403,7 @@ D_UNIT_APPL = {d["room"] for d in dev if d["circuit"].startswith("U-") and d.get
 # detailed floor that are not drawn
 import lofts as LOFTS  # noqa: E402
 REF_LOFT = LOFTS.DRAWN[0] if LOFTS.DRAWN else None
-REF_LOFT_LTG = sum(1 for u in LT["units"] if u["number"] == REF_LOFT for st in u.get("story", []) if st == "loft")
+REF_LOFT_LTG = sum(len(u.get("stair", [])) for u in LT["units"] if u["number"] == REF_LOFT)     # loft and stair
 REF_LOFT_REC = [i for i, d in enumerate(dev) if d["room"] == REF_LOFT and d["kind"] in ("DUP", "FBOX")
                 and d["level"] != D.ROOMS[REF_LOFT]["level"]] if REF_LOFT else []
 for u in D.UNITS:
@@ -419,12 +420,13 @@ for u in D.UNITS:
                 or "Laundry" in c["desc"] else "hvac" if "Heat pump" in c["desc"] or "ERV" in c["desc"] else "appl")
         ckt(p, c["desc"], c["va"], c["poles"], c["a"], kind, elems, prot=c.get("prot", ""), note=c.get("note", ""))
     # a unit of the detailed floor whose loft story is not drawn (406): the loft is laid out as the drawn one (405,
-    # E-104 and E-204 notes), so its panel gets the same loft circuits, without modeled outlets: the loft luminaires on
-    # a lighting circuit of their own and the loft receptacles on AFCI circuits of their own
+    # E-104 and E-204 notes), so its panel gets the same loft circuits, without modeled outlets: the loft and stair
+    # luminaires on a lighting circuit of their own (the loft ones and one at the foot of the stair, as 405's) and the
+    # loft receptacles on AFCI circuits of their own
     if u["number"] in detailed_units and u["number"] in D.LOFTS and u["number"] not in LOFTS.DRAWN:
         n_l = sum(1 for c in PANELS[p]["circuits"] if c["desc"].startswith("Lighting"))
-        ckt(p, f"Lighting {n_l + 1} (loft)", REF_LOFT_LTG * luminaire_va("L"), 1, 15, "ltg", [], prot="AFCI",
-            volts=120, note=f"loft story, as unit {REF_LOFT}")
+        ckt(p, f"Lighting {n_l + 1} (loft and stair)", REF_LOFT_LTG * luminaire_va("L"), 1, 15, "ltg", [],
+            prot="AFCI", volts=120, note=f"loft story and stair, as unit {REF_LOFT}")
         grps = [REF_LOFT_REC[j:j + MAX_REC] for j in range(0, len(REF_LOFT_REC), MAX_REC)]
         for k, grp in enumerate(grps):
             ckt(p, f"Receptacles {u['number']} loft" + (f" ({k + 1})" if len(grps) > 1 else ""), 180 * len(grp), 1, 20,

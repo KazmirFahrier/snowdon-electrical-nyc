@@ -493,6 +493,15 @@ def main():
     for s in LT["spaces"]:
         w(f"- {s['number']} {s['name']}: {s['controls']}.")
     w("- Dwelling units: manual dimmers in living areas (C405.2.3), 100 % high efficacy.")
+    for u in LT["units"]:
+        if u.get("stair_fc"):                   # a loft stair drawn (lighting.py unit_layout)
+            nb = sum(1 for i in u["stair"] if u["story"][i] == "unit")
+            w(f"- Unit {u['number']} loft stair ({len(u['stair_fc'])} treads): its {u['story'].count('loft')} loft "
+              f"luminaires and {nb} of the story below near its foot on a circuit of their own, on multi-location "
+              "dimmers at the top and the foot of the stair that dim over the full range (NEC 210.70(A)(2)(3), (4)). "
+              f"At full output the least illuminance on each tread run is {min(u['stair_fc']):.1f} to "
+              f"{max(u['stair_fc']):.1f} fc (1 fc required, NYC BC 1205.3.3; direct light, none through the loft "
+              "floor).")
     w("- Garage entrance: daylight transition zone reduced 50 % sunset to sunrise (C405.2.9).")
     bm = [s for s in LT["spaces"] if s["number"] in ("301", "401", "501", "105", "108", "109")]
     bm_ft2 = sum(s["area"] for s in bm)

@@ -420,15 +420,50 @@ UNIT_MOVES = {("405", 4): ((-14.05, -3.06), (-12.60, -3.60)), ("405", 5): ((-2.6
               ("405", 2): ((-14.05, -13.66), (-14.05, -18.45)), ("405", 3): ((-2.62, -13.66), (-2.16, -18.45))}
 UNIT_MH = 8.5           # ft above the floor under the luminaire (place.py lowers one to a ceiling lower than that)
 STAIR_CLEAR = 1.0       # ft: no unit luminaire of the story below within this of a loft stair in plan
+STAIR_FC = 1.0          # fc on the tread runs of a stair within a dwelling unit, at least (NYC BC 1205.3.3)
+
+
+def tread_fc(num, lums):
+    """[least direct illuminance on each tread run (fc, LLF)] of the loft stair of unit num, from the foot up
+    (lofts.treads), from the luminaires lums (x, y, z above the unit's floor): 3 points along each tread by 5 across
+    it, 6 in in from its sides. A luminaire lights a tread at least 0.5 ft below it (as surface_on), and one over the
+    loft floor does not light a tread through that floor (a ray that crosses its plane inside its outline)."""
+    import lofts as LF
+    f = LF.FLOORS[num]
+    zl = f["z"] - LF.room_floor(num)
+    along_x = LF.STAIRS[num]["foot"] in ("W", "E")
+    X, Y, Z, K = [], [], [], []
+    for k, (x0, y0, x1, y1, z) in enumerate(LF.treads(num)):
+        for a in (0.25, 0.5, 0.75):
+            for b in np.linspace(0.5, (y1 - y0 if along_x else x1 - x0) - 0.5, 5):
+                X.append(x0 + a * (x1 - x0) if along_x else x0 + b)
+                Y.append(y0 + b if along_x else y0 + a * (y1 - y0))
+                Z.append(z)
+                K.append(k)
+    X, Y, Z, K = (np.array(v, dtype=float) for v in (X, Y, Z, K))
+    E = np.zeros_like(X)
+    for lum in lums:
+        m = lum["z"] - Z > 0.5
+        if lum["z"] > zl:
+            t = (lum["z"] - zl) / np.maximum(lum["z"] - Z, 1e-6)
+            under = np.zeros_like(m)
+            for lp in f["loops"]:
+                under ^= illum.point_in_poly(lum["x"] + t * (X - lum["x"]), lum["y"] + t * (Y - lum["y"]), lp)
+            m &= ~((Z < zl) & under)
+        if m.any():
+            E[m] += illum.direct(X[m], Y[m], [lum], Z[m])
+    return [float(E[K == k].min()) for k in range(int(K.max()) + 1)]
 
 
 def unit_layout(num):
     """The Type L luminaires of dwelling unit num: the 10 ft grid over the unit (3 ft in from its walls), with the
     UNIT_MOVES, and for a loft drawn (lofts.DRAWN: 405) the same grid over the loft floor without its stair landing,
     plus one over the landing, at the top of the stair. points: plan points; mount: [level, offset ft] of each, the
-    loft ones UNIT_MH above the loft floor; story: "unit" or "loft". Lighting 1 of the unit panel takes the unit
-    story, Lighting 2 the loft, which the dimmers at the top and the foot of the loft stair control (panels.py,
-    place.py; 210.70(A)(2)(3))."""
+    loft ones UNIT_MH above the loft floor; story: "unit" or "loft". stair: the luminaires that light the loft stair,
+    on a circuit of their own (Lighting 2 of the unit panel, panels.py) that the dimmers at the top and the foot of the
+    stair control (place.py; 210.70(A)(2)(3)): the loft ones, then those of the story below nearest the foot of the
+    stair, one by one, until every tread run has STAIR_FC (tread_fc; stair_fc: the least on each tread); the rest of
+    the story below is Lighting 1."""
     import lofts as LF
     import walls as WL
     loops = loops_xy(num)
@@ -460,9 +495,25 @@ def unit_layout(num):
         pts += nudged(f"unit_ltg:{num}", [(0.0, 0.0)] * len(pts) + loft)[len(pts):]
         mount += [[f["level"], round(f["z"] + UNIT_MH - LEVEL_Z[f["level"]], 4)]] * len(loft)
         story += ["loft"] * len(loft)
-    return dict(number=num, type="L", count=len(pts), watts=len(pts) * TYPES["L"]["w"],
-                efficacy=round(TYPES["L"]["lm"] / TYPES["L"]["w"], 1), points=[[float(x), float(y)] for x, y in pts],
-                mount=mount, story=story)
+    out = dict(number=num, type="L", count=len(pts), watts=len(pts) * TYPES["L"]["w"],
+               efficacy=round(TYPES["L"]["lm"] / TYPES["L"]["w"], 1), points=[[float(x), float(y)] for x, y in pts],
+               mount=mount, story=story)
+    if num in LF.DRAWN and num in LF.STAIRS:
+        z0 = LF.room_floor(num)
+        lums = [dict(x=x, y=y, z=LEVEL_Z[m[0]] + m[1] - z0, ies=ies_path("L"), rot=0.0, llf=LLF)
+                for (x, y), m in zip(pts, mount)]
+        fx, fy = LF.foot_of(num)
+        below = sorted((i for i, st in enumerate(story) if st == "unit"),
+                       key=lambda i: math.hypot(pts[i][0] - fx, pts[i][1] - fy))
+        stair = [i for i, st in enumerate(story) if st == "loft"]
+        per = tread_fc(num, [lums[i] for i in stair])
+        while min(per) < STAIR_FC and len(below) > 1:
+            stair.append(below.pop(0))
+            per = tread_fc(num, [lums[i] for i in stair])
+        assert min(per) >= STAIR_FC, \
+            f"unit {num}: {min(per):.2f} fc on a tread of the loft stair, under {STAIR_FC} fc (BC 1205.3.3)"
+        out.update(stair=sorted(stair), stair_fc=[round(v, 2) for v in per])
+    return out
 
 
 # --------------------------------------------------------------------------------------------

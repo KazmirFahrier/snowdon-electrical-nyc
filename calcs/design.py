@@ -57,10 +57,15 @@ def bbox(loop):
 # ----------------------------------------------------------------------------------------------
 # Dwelling units
 # ----------------------------------------------------------------------------------------------
-# the loft stories of the two-story units (204, 405, 406), ft2: each loft floor of the model (export_floors.json) over
-# its unit, measured from the outside dimensions (220.11 of the 2020 NEC; 220.12 in the 2017 edition): lofts.py
+# Floor areas of the dwelling units, ft2 (lofts.py). The general lighting load of 220.14(J) (3 VA/ft2, in 220.82(B)(1)
+# and 220.84(C)(1)) goes by the floor area of each floor from the outside dimensions of the dwelling unit (220.11 of the
+# 2020 NEC; 220.12 in the 2017 edition): the unit's own story (lofts.unit_area) plus the loft story of a two-story unit
+# (204, 405, 406: LOFTS, the loft floor of the model over the unit). The heat pump and the allowance of lighting and
+# receptacle circuits of a unit go by its conditioned floor area inside the walls instead: the room area of the model
+# plus the loft floor over the unit inside its walls (LOFTS_IN).
 import lofts  # noqa: E402
 LOFTS = dict(lofts.AREAS)
+LOFTS_IN = dict(lofts.INSIDE)
 
 DU_NUMBERS = [n for n, r in ROOMS.items() if "Unit" in r["name"] and "Office" not in r["name"]]
 DU_NUMBERS.sort(key=lambda n: (int("".join(c for c in n if c.isdigit()))))
@@ -93,8 +98,9 @@ def du_tons(area):
 
 def unit_record(num):
     r = ROOMS[num]
-    area = r["area"] + LOFTS.get(num, 0.0)
-    tons = du_tons(area)
+    area = lofts.unit_area(num) + LOFTS.get(num, 0.0)        # 220.11: outside dimensions, each floor
+    cond = r["area"] + LOFTS_IN.get(num, 0.0)                 # conditioned floor area, inside the walls
+    tons = du_tons(cond)
     hp_va = tons * HP_KVA_PER_TON * 1000
     gen_ltg = nec.DWELLING_VA_FT2 * area
     sa = 2 * nec.SMALL_APPL_VA + nec.LAUNDRY_VA
@@ -110,7 +116,7 @@ def unit_record(num):
     ocpd = nec.std_ocpd_at_least(amps)
     ocpd = max(ocpd, 100)
     panel = 125 if ocpd <= 125 else 225
-    return dict(number=num, name=r["name"], level=r["level"], area=round(area, 1), tons=tons,
+    return dict(number=num, name=r["name"], level=r["level"], area=round(area, 1), area_cond=round(cond, 1), tons=tons,
                 gen_ltg_va=round(gen_ltg), sa_laundry_va=sa, appliance_va=appl, general_va=round(general),
                 demand_other_va=round(demand_other), hvac_va=round(hvac), demand_va=round(demand),
                 amps=round(amps, 1), feeder_ocpd=ocpd, panel_bus=panel, panel=f"U-{num}")
@@ -128,10 +134,13 @@ def hp_branch_len(u):
 
 def unit_branch_circuits(u):
     """Branch-circuit list for a unit panel (used for the panel schedule and for checking the panel)."""
-    area = u["area"]
+    area = u["area_cond"]           # the allowance by the conditioned floor area (unit_record)
     ckts = []
     n_ltg = max(2, math.ceil(area * 3.0 / 1440 * 0.5 + 0.5))     # 3 VA/ft2 split lighting/receptacles
     n_rec = max(2, math.ceil(area / 400.0))
+    # 210.11(B): the lighting and general-purpose receptacle circuits serve at least the 220.14(J) load of the unit's
+    # floor area from the outside dimensions
+    assert 120 * (15 * n_ltg + 20 * n_rec) >= nec.DWELLING_VA_FT2 * u["area"], f"{u['panel']}: too few circuits"
     for i in range(n_ltg):
         ckts.append(dict(desc=f"Lighting {i + 1}", va=round(area * 0.9 / n_ltg), poles=1, a=15,
                          wire="14", prot="AFCI", note="dimmers, 65 lm/W lamps (C405.3.3)"))

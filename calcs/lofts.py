@@ -9,13 +9,21 @@ unit's floor and 1 ft or more below the top of the room, at least half of whose 
 
 Floor area: NEC 220.11 (2020 edition, which the NYC Electrical Code adopts without amendment there; 220.12 in the 2017
 edition): "The floor area for each floor shall be calculated from the outside dimensions of the building, dwelling
-unit, or other area involved." The loft's area (outside_area) is the part of its floor over the unit (inside the
-unit's room outline, which leaves out the shafts beside it: the 406 loft floor as drawn also runs over the elevator 2
-core), taken out to the outside face of the walls that enclose it on the loft story, with the corner blocks where two
-of them meet; along its open side (the guard over the story below) it ends at the edge of the floor. An enclosing wall
-stands 4 ft or more within the 8 ft over the loft floor, and the loft floor lies within PROBE of its face with no
-other wall between them, so a shaft wall behind the unit's own wall (the concrete core of elevator 2 behind the 3 1/8 in
-chase walls of 204 and 406) is not one. Counted on a CELL raster.
+unit, or other area involved"; 220.82(B)(1) says the same for each floor of a dwelling unit. Every story of a unit is
+measured that way (design.py, the 3 VA/ft2 load of 220.14(J), 220.82(B)(1) and 220.84(C)(1)):
+  - the unit's own story (unit_area): the outline of its room (the outer loop, so the columns and chases standing
+    inside the unit count) out to the outside faces of the walls that enclose it;
+  - the loft (outside_area): the part of its floor over the unit (inside the unit's room outline, which leaves out the
+    shafts beside it: the 406 loft floor as drawn also runs over the elevator 2 core), out to the outside faces of the
+    walls that enclose it on the loft story; along its open side (the guard over the story below) it ends at the edge
+    of the floor.
+The outside face of every enclosing wall: exterior and corridor walls, and party walls to their far face, so a party
+wall counts with both units it separates; where two of them meet, the corner block too. An enclosing wall stands 4 ft
+or more within the 8 ft over the floor, and the floor lies within PROBE of its face with no other wall between them, so
+a shaft wall behind the unit's own wall (the concrete core of elevator 2 behind the 3 1/8 in chase walls of 204 and
+406) is not one, and a column pilaster in the wall line, which the room outline steps round, counts with the wall.
+Counted on a CELL raster. The conditioned floor area inside the walls (the room area of the model plus INSIDE, the
+loft floor over the unit) sizes the heat pump and the unit's branch-circuit allowances instead (design.py).
 
 The loft of unit 405 is drawn (E-104.3, E-204.3): its stair, landing and floor line (below) are read off the plans
 and the wall data, for the luminaires (lighting.py unit section), the receptacles (devices.py) and the controls
@@ -40,12 +48,14 @@ def _load(name):
 _A = _load("export_Architectural.json")
 _F = _load("export_floors.json")
 _G = _load("export_glazing.json")
+_S = _load("export_Structural.json")
 ROOMS = {r["number"]: r for r in _A.get("rooms", [])}
 LEVEL_Z = {lv["name"]: lv["elev"] for lv in _A.get("levels", [])}
 CELL = 0.05             # ft: raster of the area count
-PROBE = 0.6             # ft: how far behind a wall face the loft floor may start (column pilasters in the wall line)
-STORY = 8.0             # ft over the loft floor in which its walls stand
-STAND = 4.0             # ft: a wall that stands at least this much of STORY encloses the loft story
+PROBE = 1.0             # ft: how far behind a wall face the floor may start (column pilasters in the wall line: the
+#                         room outlines step 0.8 ft round those of the west walls of 202, 303 and 403)
+STORY = 8.0             # ft over the floor in which its walls stand
+STAND = 4.0             # ft: a wall that stands at least this much of STORY encloses the story
 JOIN = 1.5              # ft: two walls meet at a corner where their lines cross within this of both ends
 
 
@@ -101,8 +111,9 @@ def loft_floor(num):
     return found[0]
 
 
-def _walls(z):
-    """Straight walls standing STAND ft or more within the STORY ft over a floor at elevation z."""
+def _walls(z, box=None):
+    """Straight walls standing STAND ft or more within the STORY ft over a floor at elevation z (only those whose box
+    comes within 2 ft of the plan box (x0, y0, x1, y1), where one is given: the others take no cell of it)."""
     out = []
     for w in _G.get("walls", []):
         bb, pts = w.get("bbox"), w.get("pts")
@@ -110,6 +121,9 @@ def _walls(z):
         if not bb or not pts or w.get("curve") != "Line" or hw < 0.05:
             continue
         if min(bb[1][2], z + STORY) - max(bb[0][2], z) < STAND:
+            continue
+        if box and (bb[0][0] > box[2] + 2.0 or bb[1][0] < box[0] - 2.0 or bb[0][1] > box[3] + 2.0 or
+                    bb[1][1] < box[1] - 2.0):
             continue
         (ax, ay), (bx, by) = pts[0][:2], pts[-1][:2]
         ln = math.hypot(bx - ax, by - ay)
@@ -129,27 +143,31 @@ def _walls(z):
     return out
 
 
-def outside_area(num, floor=None):
-    """Loft floor area of unit num from the outside dimensions (module docstring): ft2."""
-    return float(outside_region(num, floor)[2].sum()) * CELL * CELL
+def outside_area(num, floor=None, clip=True):
+    """Floor area of the loft of unit num (or of the floor given) from the outside dimensions (module docstring):
+    ft2."""
+    return float(outside_region(num, floor, clip)[2].sum()) * CELL * CELL
 
 
-def outside_region(num, floor=None):
-    """(x cells, y cells, region, loft floor over the unit) of the loft of unit num on the CELL raster: the region the
-    outside dimensions take in (module docstring)."""
+def outside_region(num, floor=None, clip=True):
+    """(x cells, y cells, region, floor inside the walls) of the loft of unit num (or of the floor given: loops,
+    elevation z) on the CELL raster: the region the outside dimensions take in (module docstring). clip: only the part
+    of the floor inside the unit's room outline (a loft floor); else the floor's loops alone (the unit's own story)."""
     f = floor or loft_floor(num)
     lps = f["loops"]
     xs, ys = [p[0] for lp in lps for p in lp], [p[1] for lp in lps for p in lp]
     gx = np.arange(min(xs) - 2.0 + CELL / 2, max(xs) + 2.0, CELL)
     gy = np.arange(min(ys) - 2.0 + CELL / 2, max(ys) + 2.0, CELL)
     X, Y = np.meshgrid(gx, gy)
-    base = _pip(X, Y, lps) & _pip(X, Y, _loops(ROOMS[num]["loops"]))
+    base = _pip(X, Y, lps)
+    if clip:
+        base &= _pip(X, Y, _loops(ROOMS[num]["loops"]))
 
     def ij(qx, qy):
         return (np.clip(np.round((qy - gy[0]) / CELL).astype(int), 0, len(gy) - 1),
                 np.clip(np.round((qx - gx[0]) / CELL).astype(int), 0, len(gx) - 1))
 
-    walls = _walls(f["z"])
+    walls = _walls(f["z"], (gx[0], gy[0], gx[-1], gy[-1]))
     bands = []
     for w in walls:
         s = (X - w["a"][0]) * w["u"][0] + (Y - w["a"][1]) * w["u"][1]
@@ -220,15 +238,29 @@ def floor_area(f):
     return a
 
 
+def unit_floor(num):
+    """The floor of unit num's own story: the outer loop of its room outline (the largest), at the room's floor."""
+    lps = _loops(ROOMS[num]["loops"])
+    return dict(loops=[max(lps, key=lambda lp: abs(floor_area(dict(loops=[lp]))))], z=room_floor(num))
+
+
+def unit_area(num):
+    """Floor area of unit num's own story from the outside dimensions (module docstring), ft2."""
+    return round(outside_area(num, unit_floor(num), clip=False), 1)
+
+
 FLOORS = {n: loft_floor(n) for n in two_story_units()}
-AREAS = {n: round(outside_area(n, f), 1) for n, f in FLOORS.items()}
+_REGIONS = {n: outside_region(n, f) for n, f in FLOORS.items()}
+AREAS = {n: round(float(r[2].sum()) * CELL * CELL, 1) for n, r in _REGIONS.items()}       # outside dimensions
+INSIDE = {n: round(float(r[3].sum()) * CELL * CELL, 1) for n, r in _REGIONS.items()}      # inside the walls
 
 # ---------------------------------------------------------------------------------- the loft drawn: unit 405 (E-104.3)
 # What the export does not give is read off the plans of set r6 and the model data named.
 # The stair: the export has no stairs, so it is read off the enlarged plan of the story below (E-104.2): a straight
 # run x0 to x1 by y0 to y1, 3'-3 1/2" wide along the south face of the bathroom and kitchen core, rising from its foot
-# (the end named) on the living room floor (L4) to the landing of the loft floor at the other end.
-STAIRS = {"405": dict(x0=-16.68, x1=-0.17, y0=-16.43, y1=-13.14, foot="W")}
+# (the end named) on the living room floor (L4) to the landing of the loft floor at the other end, in `risers` equal
+# risers (the 19 nosing lines of E-104.2, 11 in apart: 18 treads, 6.95 in risers over the 11 ft to the loft floor).
+STAIRS = {"405": dict(x0=-16.68, x1=-0.17, y0=-16.43, y1=-13.14, foot="W", risers=19)}
 # The landing: the part of the loft floor outline (export_floors.json) beyond the top of the stair, x0, y0, x1, y1 (to
 # the face of the exterior wall), and the inner edge where it meets the rest of the loft (y = y1 for 405).
 LANDINGS = {"405": dict(box=(-0.156, -16.375, 3.094, -12.306), edge=("y", -12.306, 1.0))}
@@ -247,6 +279,31 @@ def on_stair(num, x, y, grow=0.0):
     """True when (x, y) is over unit num's loft stair (its plan box grown by `grow`)."""
     s = STAIRS.get(num)
     return bool(s) and s["x0"] - grow <= x <= s["x1"] + grow and s["y0"] - grow <= y <= s["y1"] + grow
+
+
+def treads(num):
+    """[(x0, y0, x1, y1, z)] of the treads of unit num's loft stair from the foot up: plan box and height of the tread
+    above the unit's floor, the risers equal from that floor to the loft floor (the last riser steps onto the
+    landing)."""
+    s = STAIRS[num]
+    n = s["risers"]
+    rise = FLOORS[num]["z"] - room_floor(num)
+    along_x = s["foot"] in ("W", "E")
+    lo, hi = (s["x0"], s["x1"]) if along_x else (s["y0"], s["y1"])
+    run = (hi - lo) / (n - 1)
+    out = []
+    for k in range(1, n):
+        a = lo + (k - 1) * run if s["foot"] in ("W", "S") else hi - k * run
+        box = (a, s["y0"], a + run, s["y1"]) if along_x else (s["x0"], a, s["x1"], a + run)
+        out.append((*box, k * rise / n))
+    return out
+
+
+def foot_of(num):
+    """Plan point at the foot of unit num's loft stair: the middle of its first riser."""
+    s = STAIRS[num]
+    return ({"W": s["x0"], "E": s["x1"]}.get(s["foot"], (s["x0"] + s["x1"]) / 2),
+            {"S": s["y0"], "N": s["y1"]}.get(s["foot"], (s["y0"] + s["y1"]) / 2))
 
 
 def clip(loop, axis, at, keep):
@@ -286,6 +343,39 @@ def floor_line(num):
     return [(a[0], a[1], b[0], b[1], a[2], math.hypot(b[0] - a[0], b[1] - a[1])) for a, b in zip(v, v[1:])]
 
 
+BEAM_CLEAR = 0.75       # ft from the line of a beam under the loft floor to a floor box in it, at least (9 in: the
+#                         flange of the W14X30 is 6 3/4 in wide, the deck box about 4 in square)
+BEAM_BAND = 3.0         # ft: the framing of the loft floor is that of the structural model within this of its top
+
+
+def beams(num):
+    """Plan lines [((x0, y0), (x1, y1))] of the framing under the loft floor of unit num: the members of the structural
+    model (export_Structural.json framing) whose line lies within BEAM_BAND of the top of the floor (the model keeps
+    the L5 beams over the unit at el. 45.0 ft, 1.83 ft over the loft floor of 405 at 43.17 ft) and whose plan box
+    meets the floor's."""
+    f = FLOORS[num]
+    xs, ys = [p[0] for lp in f["loops"] for p in lp], [p[1] for lp in f["loops"] for p in lp]
+    out = []
+    for m in _S.get("framing", []):
+        loc = m.get("loc") or {}
+        a, b = loc.get("p0"), loc.get("p1")
+        if not a or not b or max(abs(a[2] - f["z"]), abs(b[2] - f["z"])) > BEAM_BAND:
+            continue
+        if max(a[0], b[0]) < min(xs) or min(a[0], b[0]) > max(xs) or max(a[1], b[1]) < min(ys) or \
+                min(a[1], b[1]) > max(ys):
+            continue
+        out.append(((a[0], a[1]), (b[0], b[1])))
+    return out
+
+
+def seg_dist(x, y, a, b):
+    """Plan distance from (x, y) to the segment a-b."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    ln2 = dx * dx + dy * dy
+    t = 0.0 if ln2 < 1e-12 else min(1.0, max(0.0, ((x - a[0]) * dx + (y - a[1]) * dy) / ln2))
+    return math.hypot(x - a[0] - t * dx, y - a[1] - t * dy)
+
+
 def at_line(num, s):
     """(x, y, edge, unit vector along) of the point s ft along the floor line of the loft of unit num."""
     for x0, y0, x1, y1, edge, ln in floor_line(num):
@@ -298,4 +388,10 @@ def at_line(num, s):
 if __name__ == "__main__":
     for n, f in FLOORS.items():
         print(f"unit {n}: loft floor {f['id']} {f['type']} on {f['level']} at {f['off']:+.2f} ft (el. {f['z']:.2f}), "
-              f"{floor_area(f):.1f} ft2 as drawn, {AREAS[n]:.1f} ft2 from the outside dimensions (220.11)")
+              f"{floor_area(f):.1f} ft2 as drawn, {INSIDE[n]:.1f} ft2 over the unit inside its walls, {AREAS[n]:.1f} "
+              f"ft2 from the outside dimensions (220.11); the unit's own story {ROOMS[n]['area']:.1f} ft2 (room), "
+              f"{unit_area(n):.1f} ft2 from the outside dimensions")
+    for n, s in STAIRS.items():
+        t = treads(n)
+        print(f"unit {n}: loft stair, {s['risers']} risers of {t[0][4] * 12:.2f} in, {len(t)} treads of "
+              f"{(abs(t[0][2] - t[0][0]) if s['foot'] in 'WE' else abs(t[0][3] - t[0][1])) * 12:.2f} in")

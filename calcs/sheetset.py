@@ -1994,14 +1994,19 @@ if TRK_NOTE:
 LOFT_LTG = next(u for u in LT["units"] if u["number"] == "405")
 LOFT_MH = {round(m[1] - LOFT_F["off"], 3) for m, st in zip(LOFT_LTG["mount"], LOFT_LTG["story"]) if st == "loft"}
 assert len(LOFT_MH) == 1, "the loft luminaires of unit 405 are all at one height"
+# the luminaires of the story below on the loft and stair circuit (lighting.py unit_layout: stair, stair_fc)
+LOFT_BELOW = [i for i in LOFT_LTG["stair"] if LOFT_LTG["story"][i] == "unit"]
+assert len(LOFT_BELOW) == 1, "E-104 note 6 is written for one luminaire of the story below on the loft stair circuit"
 NOTES["E-104"] = NOTES["ltg"] + (
     f"\n{NOTES['ltg'].count(chr(10)) + 1}. UNIT 405 LOFT STORY ({LOFT_VIEW_L}, {LOFT_AT}): "
     f"{LOFT_LTG['story'].count('loft')} TYPE L LUMINAIRES {ft_in(LOFT_MH.pop())} ABOVE THE LOFT FLOOR, ONE OVER THE "
-    "STAIR LANDING, "
-    "ON A U-405 CIRCUIT OF THEIR OWN, DIMMED FROM THE TOP AND THE FOOT OF THE LOFT STAIR BY A MULTI-LOCATION DIMMER "
-    "PAIR THAT DIMS OVER THE FULL RANGE AT EACH (210.70(A)(2)(3), (4)); THE STORY BELOW (E-104.2) ON THE DIMMER AT THE "
-    "ENTRY. NO LUMINAIRE OF THE STORY BELOW IS OVER THE STAIR."
-    + (f" {AS_405}, ON {join([f'U-{n}' for n in LOFT_AS])}." if AS_405 else ""))
+    "STAIR LANDING. THEY AND THE LUMINAIRE OF THE STORY BELOW NEAR THE FOOT OF THE STAIR (E-104.2) ARE ON A U-405 "
+    "CIRCUIT OF THEIR OWN. A MULTI-LOCATION DIMMER PAIR AT THE TOP AND THE FOOT OF THE STAIR CONTROLS THE CIRCUIT. "
+    "EACH DIMMER DIMS OVER THE FULL RANGE (210.70(A)(2)(3), (4)). AT FULL OUTPUT EVERY TREAD HAS "
+    f"{min(LOFT_LTG['stair_fc']):.1f} FC OR MORE (1 FC REQUIRED, BC 1205.3.3; LTG-01). THE REST OF THE STORY BELOW IS "
+    "ON THE DIMMER AT THE ENTRY. NO LUMINAIRE OF THE STORY BELOW IS OVER THE STAIR."
+    + (f" THE LOFT {'STORIES AND STAIRS OF UNITS' if len(LOFT_AS) > 1 else 'STORY AND STAIR OF UNIT'} {join(LOFT_AS)} "
+       f"AS THOSE OF UNIT 405, ON {join([f'U-{n}' for n in LOFT_AS])}." if LOFT_AS else ""))
 NOTES["E-301"] += "\n" + fa_plans_note()
 # the other fire alarm plan sheets: a short note block each (fa_sheet_note), placed by NOTE_POS
 for _s in dict.fromkeys(v["sheet"] for v in VIEWS if v["kind"] == "fa"):
