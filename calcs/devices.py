@@ -311,12 +311,20 @@ for (tag, desc, va, poles, brk, note), (x, y, a) in zip(D.KITCHEN_OTHER, kx[len(
     kw = {"off": 8.0} if tag == "K9" else {}
     pw("JBOX", ROOMS["102"]["level"], x, y, "KP-101", f"{tag} {desc}: {va / 1000:.1f} kVA, {brk} A {poles}-pole", "102",
        **kw)
-# kitchen receptacles serve the counters and work tables along the walls, so they go above them at +44 in (E-701
-# detail 2: receptacle above counter). At the +18 in default they sat under the counters and sinks of the linked
-# model, which hid part of their symbols on E-202 (the receptacles behind the sinks on the north wall).
+# kitchen receptacles (GFCI, 210.8(B)(2)). Those on a wall with a counter or work table of the linked model in front
+# of them go above it at +44 in (E-701 detail 2: receptacle above counter); at the +18 in default they sat under the
+# counters and sinks, which hid part of their symbols on E-202 (the receptacles behind the sinks on the north wall).
+# The others (the north face of the core, the east wall) have no counter and stay at +18 in. KITCHEN_COUNTERS: plan
+# boxes (x0, y0, x1, y1) of the north counter and sink run and the two south work tables, read from the linked model
+# on E-202 (the export has no casework); a receptacle is at a counter when its wall point is within 0.25 ft of one.
+KITCHEN_COUNTERS = [(-99.07, 39.3, -71.0, 41.7), (-90.1, 25.45, -83.0, 28.0), (-82.2, 25.45, -70.52, 28.45)]
 for x, y, a in perim("102", 8.0, 1.0)[::2]:
-    pw("GFCI", ROOMS["102"]["level"], x, y, "KP-101", "GFCI duplex, kitchen, +44 in above the counter (210.8(B)(2))",
-       "102", off=round(44 / 12, 3))
+    wx, wy = wall_point("102", x, y)
+    if any(x0 - 0.25 <= wx <= x1 + 0.25 and y0 - 0.25 <= wy <= y1 + 0.25 for x0, y0, x1, y1 in KITCHEN_COUNTERS):
+        pw("GFCI", ROOMS["102"]["level"], x, y, "KP-101",
+           "GFCI duplex, kitchen, +44 in above the counter (210.8(B)(2))", "102", off=round(44 / 12, 3))
+    else:
+        pw("GFCI", ROOMS["102"]["level"], x, y, "KP-101", "GFCI duplex, kitchen (210.8(B)(2))", "102")
 
 # office 401: perimeter every 12 ft, floor boxes on a 20 ft grid, half controlled (C405.13)
 import lighting as L  # noqa: E402

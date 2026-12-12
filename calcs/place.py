@@ -83,8 +83,8 @@ def control_spot(key, num, typ, cx, cy, px, py, rot):
     """A wall control goes 2.5 ft along the wall from its door (cx, cy; px, py is the door's point on the wall), which
     can pass a corner into the next wall: the LV station of 107 and the dimmer of unit 409 were drawn in the wall
     beside the door. Such a control is kept clear of the walls (off_wall) where a move of up to 0.5 ft does it, else
-    it goes to the same spot on the other side of the door where that is clear of the walls and the door swing, else
-    to the nearest clear spot on either side."""
+    it goes to the same spot on the other side of the door where that is clear of the walls and the door swing, backed
+    by a wall and facing into its room, else to the nearest clear spot on either side."""
     lvl = ROOMS[num]["level"]
     rect = local_rect(dict(cat="control", family="SNW Lighting Control", type=typ))
     a = off_wall(key, lvl, num, cx, cy, rot, rect, log=False)
@@ -93,7 +93,8 @@ def control_spot(key, num, typ, cx, cy, px, py, rot):
     mx, my = 2 * px - cx, 2 * py - cy
     b = off_wall(key, lvl, num, mx, my, rot, rect, log=False)
     for pick, x0, y0 in ((a if a[2] and math.hypot(a[0] - cx, a[1] - cy) <= 0.5 else None, cx, cy),
-                         (b if b[2] is False and not WL.in_door(lvl, mx, my, rot, rect) else None, mx, my),
+                         (b if b[2] is False and not WL.in_door(lvl, mx, my, rot, rect) and
+                          WL.backed(lvl, mx, my, rot, rect) and in_front(num, mx, my, rot) else None, mx, my),
                          (a if a[2] else None, cx, cy), (b if b[2] else None, mx, my)):
         if pick is not None:
             WALL_MOVES.append((key, round(pick[0] - cx, 2), round(pick[1] - cy, 2)))
@@ -225,8 +226,18 @@ for i, d in enumerate(DEV["power"]):
                 x, y = x + nx * 0.27, y + ny * 0.27
         except Exception:
             rot = 0.0
+    rect = local_rect(dict(cat="device", family=fam, type=typ))
     if room in ROOMS and typ in FACING:
-        x, y, _ = off_wall(f"dev:{i}", d["level"], room, x, y, rot, local_rect(dict(cat="device", family=fam, type=typ)))
+        x, y, _ = off_wall(f"dev:{i}", d["level"], room, x, y, rot, rect)
+    elif room in ROOMS and fam == "SNW Load Connection" and WL.in_wall(d["level"], x, y, rot, rect):
+        # an equipment, motor or junction box connection keeps its rotation (0 unless devices.py gives one), but its
+        # symbol is kept out of the walls the same way: the facing devices.py gives, else that of the nearest wall
+        # of its room (wall_snap), only gives the way out
+        try:
+            way = d["rot"] if "rot" in d else wall_snap(room, x, y)[2]
+            x, y, _ = off_wall(f"dev:{i}", d["level"], room, x, y, way, rect)
+        except Exception as ex:
+            print(f"place.py: dev:{i} ({typ}) not moved out of the walls: {ex}")
     el(f"dev:{i}", "device", fam, typ, d["level"], x, y, off, rot, SNW_DeviceNote=d["note"][:120])
 
 # ------------------------------------------------------------------------------------------------ fire alarm
@@ -396,6 +407,21 @@ for p in P.PANELS.values():
 # LP-EM branch circuits are on 15 A Class J fuses (700.32): no branch may be rated above them
 assert all(c["a"] <= P.EM_A for c in CIRCUITS if c["panel"] == "LP-EM" and c["kind"] != "feeder"), "LP-EM rating"
 
+# Symbols still drawn in a wall of the linked plan of their level (a check, it does not stop the build): what
+# off_wall and control_spot could not move, and anything placed on a wall that is not moved at all. The load
+# connections that only stand for a circuit in a row in front of their panel (SCHEDULE LOAD) are left out.
+IN_WALL = []
+for e in ELEMS:
+    if e["params"].get("Comments") == "SCHEDULE LOAD":
+        continue
+    try:
+        hit = WL.in_wall(e["level"], e["x"], e["y"], e["rot"], local_rect(e))
+    except Exception:
+        hit = False
+    if hit:
+        IN_WALL.append(e)
+        print(f"place.py: {e['key']} ({e['type']}) symbol is in a wall of the linked plan")
+
 OUT = dict(elements=ELEMS, circuits=CIRCUITS,
            panels=[dict(name=p["name"], fed_from=p["fed_from"], phases=p["phases"], mains=p["bus_a"],
                         mcb=p["mains_a"], aic_ka=p["aic_ka"], family=p["family"], room=PANEL_ROOMS.get(p["name"]))
@@ -407,3 +433,5 @@ if __name__ == "__main__":
     print(Counter((e["family"], e["type"]) for e in ELEMS if e["cat"] in ("device", "load", "control")))
     print(f"{len(WALL_MOVES)} wall devices and controls moved out of the walls of the linked plans:",
           ", ".join(f"{k} ({dx:+.2f}, {dy:+.2f})" for k, dx, dy in WALL_MOVES))
+    print(f"{len(IN_WALL)} symbols still in a wall of the linked plans" +
+          (": " + ", ".join(f"{e['key']} ({e['type']})" for e in IN_WALL) if IN_WALL else ""))
