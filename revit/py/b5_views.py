@@ -98,12 +98,14 @@ for k, inch in SIZES.items():
 
 
 def masked_type(nm, inch):
-    """An opaque copy of the 3/32" type for the text notes on the plans (circuit labels, EV marks, fire alarm labels,
-    track limiter ratings): the halftone walls and grid lines of the linked plan are masked under them, as the tags'
-    own masks do. The border offset, which the mask reaches past the text, is cut to 1/256 in (0.3 pt), less than the
-    1 1/2 pt calcs/annotate.py keeps between text and symbols or other text and the 1/2 pt it keeps between a leader
+    """An opaque copy of the 3/32" type for the text notes on the plans that calcs/annotate.py places (circuit labels,
+    EV marks, fire alarm labels): the halftone walls and grid lines of the linked plan are masked under them, as the
+    tags' own masks do. The border offset, which the mask reaches past the text, is cut to 1/256 in (0.3 pt), less
+    than the 1 1/2 pt annotate keeps between text and symbols or other text and the 1/2 pt it keeps between a leader
     and text, so no mask covers a symbol, a label or a leader. If the offset cannot be cut, the type is not used: a
-    mask with the template's offset (5/64 in) would cover the symbols and tags next to the labels."""
+    mask with the template's offset (5/64 in) would cover the symbols and tags next to the labels. The track limiter
+    ratings (draw_track) keep the transparent type: their point is fixed in sheetset.py, not checked against the
+    symbols, and 'CL 200 W' of Retail 105 run 1 reaches the corner of a type A troffer, which a mask would cut."""
     tt = existing.get(nm) or base.Duplicate(nm)
     tt.get_Parameter(BuiltInParameter.TEXT_SIZE).Set(inch / 12.0)
     tt.get_Parameter(BuiltInParameter.TEXT_FONT).Set("Arial")
@@ -222,7 +224,7 @@ def draw_track(view, tr):
     for p, q in zip(pts[:-1], pts[1:]):
         dline(view, p[0], p[1], q[0], q[1], "med")
     lx, ly, s = tr["label"]
-    text(view, lx, ly, s, "3/32m", "C")
+    text(view, lx, ly, s, "3/32", "C")         # transparent: no mask over the troffer next to 105 run 1 (masked_type)
     return len(segs)
 
 

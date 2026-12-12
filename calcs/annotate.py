@@ -24,8 +24,9 @@ crosses a wall, or leaves its element's room, costs extra, so tags stay in the r
 
 A leader is modelled as Revit draws a straight attached leader: from the end of the tag line nearest the element,
 at the tag head, to the element (its insertion point or its symbol centre; both are tested). A spot whose leader
-would cross text is not used. Where the element is below a two-line block, the note line can go on top, so the
-leader leaves the tag line clear of it. Once placed, a leader is an obstacle for the text placed after it.
+would cross text is not used, nor, while another spot is clear, one whose leader runs through another luminaire
+(the block would read as that luminaire's). Where the element is below a two-line block, the note line can go on
+top, so the leader leaves the tag line clear of it. Once placed, a leader is an obstacle for the text placed after it.
 Anything still overlapping, or a leader still crossing text, is counted in annot["conflicts"] (0 on every view
 when this was written).
 
@@ -488,6 +489,17 @@ class View:
                     seen.add((kind, owner))
         return c
 
+    def leader_on_luminaire(self, segs, own):
+        """True when a leader runs through another luminaire's symbol. The block then sits on that luminaire and
+        reads as its label: the X and LP-EM/26 of exit sign exit:21 on E-101.1 sat on the S2 stair light G, with
+        the leader down through the G. place_block uses such a spot only when no other spot is clear."""
+        for p, q in segs:
+            for bb, kind, owner, seg in self.idx.hits(bbox([p, q])):
+                if kind == "sym" and owner != own and self.ident.get(owner, ("",))[0] == "luminaire" and \
+                        seg_hits_box(p, q, bb):
+                    return True
+        return False
+
     def line_boxes(self, cx, cy, hh, lines):
         """Box of each line of a block centred on (cx, cy) with half height hh; lines top first."""
         s = self.s
@@ -598,7 +610,7 @@ class View:
             if self.in_view(b) and not self.blocked(b, own=own_inside[2]):
                 return own_inside[0], own_inside[1], lines, [], True
         home = self.home(sym, level)
-        best = None
+        best = spare = None
         cands = self.candidates(sym, hw, hh, normal, rings)
         for cost, g, x, y in cands:
             if best is not None and cost >= best[0]:
@@ -614,10 +626,15 @@ class View:
                     continue
                 order, segs = lay
                 c += self.leader_cost(segs, own)
+                if self.leader_on_luminaire(segs, own):    # kept only for when no other spot is clear
+                    if spare is None or c < spare[0]:
+                        spare = (c, x, y, order, segs)
+                    continue
             elif own is not None and self.nearer_other(x, y, sym, own):
                 c += AMBIG_COST                        # no leader, and nearer another symbol than its own
             if best is None or c < best[0]:
                 best = (c, x, y, order, segs)
+        best = best or spare
         if best is not None:
             return best[1], best[2], best[3], best[4], True
         # nothing clear: the spot with the least overlap among the near rings
