@@ -1193,12 +1193,15 @@ SVC_CAP = svc_capacity()
 
 
 def summary():
+    # service_a is stored unrounded: the sheets, SPEC-01 and the MSB schedule note print it to the ampere, and a value
+    # stored to 0.1 A was rounded twice (2,362.53 A stored as 2,362.5 printed 2,362 A in the E-001 design criteria, the
+    # E-601 demand note and SPEC-01, while the E-601 service demand note and CALC-01 printed 2,363 A)
     s = dict(
         assumptions=ASSUMPTIONS,
         units=UNITS, tenants=TENANT, house=HOUSE_ROWS, feeders=FEEDERS,
         n_du=N_DU, du_connected_va=round(DU_CONNECTED), f_220_84=F_220_84, du_demand_va=round(DU_DEMAND),
         tenant_demand_va=round(TENANT_DEMAND), house_demand_va=round(HOUSE_DEMAND), hdp_demand_va=round(hdp_load),
-        service_va=round(SERVICE_VA), service_a=round(SERVICE_A, 1), service_ocpd=SVC_OCPD,
+        service_va=round(SERVICE_VA), service_a=SERVICE_A, service_ocpd=SVC_OCPD,
         service_sets=SVC_SETS, service_size=SVC_SIZE, service_vd=round(SVC_VD, 2), msb_isc=round(MSB_ISC),
         msb_bus=MSB_BUS, gec=GEC, util_fault=UTIL_FAULT, service_len=SERVICE_LEN,
         dob_plan_review=SVC_CAP["plan_review"], svc_capacity=SVC_CAP,

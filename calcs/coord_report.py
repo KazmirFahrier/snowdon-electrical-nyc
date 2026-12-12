@@ -254,6 +254,61 @@ for key, items in sorted(by_el.items(), key=lambda kv: (-len(kv[1]), kv[0])):
                        " / ".join(["Electrical"] + trades), "Open"))
     n += 1
 
+
+def hood_rfi():
+    """The kitchen hood (calcs/design.py HOOD, the E-202 kitchen hood note): the plumbing fixtures the linked plumbing
+    model puts in the room under the hood, where the cook line is, and the hood, grease duct and fans the linked HVAC
+    model does not have. None when the linked models agree with the hood."""
+    hood = json.load(open(os.path.join(ROOT, "data", "design.json"))).get("kitchen", {}).get("hood")
+    if not hood:
+        return None
+    arch = json.load(open(os.path.join(ROOT, "data", "export_Architectural.json")))
+    room = next(r for r in arch["rooms"] if r["number"] == hood["room"])
+    z0 = next(lv["elev"] for lv in arch["levels"] if lv["name"] == room["level"])
+    z1 = z0 + (room.get("height") or 10.0)
+    bx = hood["box"]
+    mep = json.load(open(os.path.join(ROOT, "data", "export_mep.json")))["links"]
+
+    def under(e):
+        (ax, ay, az), (bx_, by, bz) = e["bbox"]
+        return bx_ > bx[0] and ax < bx[2] and by > bx[1] and ay < bx[3] and bz > z0 and az < z1
+
+    def name(e):
+        s = e["family"] if "floor sink" in str(e["family"]).lower() else e["type"]
+        return str(s).replace("Plumb_", "").replace("_TM", "").replace(" Connection", "").lower()
+
+    fix = sorted(set(name(e) for e in mep.get("Plumbing", []) if e["kind"] == "plumbing_fixture" and e.get("bbox")
+                     and under(e)))
+    hvac = [e for e in mep.get("HVAC", []) if e["kind"] == "mech_equipment" and any(
+        k in (str(e["family"]) + " " + str(e["type"])).lower() for k in ("hood", "kitchen", "make-up", "makeup"))]
+    if not fix and hvac:
+        return None
+    said = []
+    if fix:
+        said.append("the linked plumbing model puts the " + (fix[0] if len(fix) < 2 else ", ".join(fix[:-1]) +
+                    " and " + fix[-1]) + " in the alcove, under the hood, where the cook line is")
+    if not hvac:
+        said.append("the linked HVAC model has no Type I hood, grease duct, hood exhaust fan (K10) or make-up air "
+                    "unit (K11)")
+    act = []
+    if fix:
+        act.append("Architect to confirm the kitchen layout, the cook line under the hood in the alcove, and move the "
+                   "sinks out of the alcove; plumbing to follow.")
+    if not hvac:
+        act.append("HVAC to add the hood, its grease duct, K10 and K11, controlled as the E-202 kitchen hood note "
+                   "describes, and to take the heat and moisture of the ventless dishwasher K5 into the kitchen HVAC "
+                   "design (MC 507.3).")
+    return (f"Type I hood over the west alcove of cafe kitchen {hood['room']} (E-202 kitchen hood note: the cook line "
+            "K1 to K4 under it, no other connection or receptacle): " + "; ".join(said) + ".", hood["room"],
+            "NYC MC 506.5.6, 507.2, 507.3, 508.1", " ".join(act),
+            " / ".join((["Architect", "Plumbing"] if fix else []) + ([] if hvac else ["HVAC"])), "Open")
+
+
+_hood = hood_rfi()
+if _hood:
+    issues.append((f"RFI-{n:02d}",) + _hood)
+    n += 1
+
 w("## Issue log")
 w("")
 w("| No. | Issue | Location | Reference | Action | By | Status |")
