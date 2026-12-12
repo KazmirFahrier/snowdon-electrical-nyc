@@ -23,7 +23,8 @@ def swallower():
     return o
 d = [x for x in app.Documents if x.Title.startswith("SNW-E")][0]
 LUM = {"Type %s" % l["tag"]: (l["tag"], l["desc"]) for l in json.load(open(r"C:\Users\Public\RVT\data\luminaires.json"))}
-FA = {"SD": "Smoke detector, photoelectric, addressable", "HD": "Heat detector, fixed temperature 135 F, addressable",
+FA = {"SD": "Smoke detector, photoelectric, addressable",
+      "HD": "Heat detector, fixed temperature, addressable: 135 F in machine rooms, 194 F weatherproof at open landings",
       "DD": "Duct smoke detector with remote test station", "WF": "Sprinkler waterflow switch (monitor module)",
       "TS": "Sprinkler valve tamper switch (monitor module)",
       "FACP": "Fire alarm control panel, addressable, central-station communicator", "ANN": "Remote annunciator, LCD",

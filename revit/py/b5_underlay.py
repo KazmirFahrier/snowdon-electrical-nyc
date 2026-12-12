@@ -4,6 +4,8 @@
 # casework, furniture and grids only. The link is unloaded while its file is open, then reloaded.
 import clr
 clr.AddReference("RevitAPI")
+import os
+import json
 import re
 from System.Collections.Generic import List
 from Autodesk.Revit.DB import (Grid, FilteredElementCollector, RevitLinkType, ModelPathUtils, BasicFileInfo, Transaction,
@@ -14,8 +16,22 @@ lt = [t for t in FilteredElementCollector(d).OfClass(RevitLinkType) if "Architec
 path = ModelPathUtils.ConvertModelPathToUserVisiblePath(lt.GetExternalFileReference().GetAbsolutePath())
 RESULT["path"] = path
 RESULT["workshared"] = BasicFileInfo.Extract(path).IsWorkshared
-# M1 (el. 5.5 ft, cut at 9.5 ft) is the underlay of E-102.4: the cafe stair landing and the L2 walls of dining 200
-LEVELS = ARGS.get("levels") or ["Parking", "L1 - Block 35", "L1 - Block 37", "L1 - Block 43", "M1", "L4"]
+# One view for each level that has a plan view on the sheets. The fire alarm plans (E-301 to E-304) cover every level
+# with fire alarm devices, so L2, L3, L5 and R2 have plans too. M1 (el. 5.5 ft, cut at 9.5 ft) is the underlay of
+# E-102.4 and E-303.3: the cafe stair landing and the L2 walls of dining 200. The levels of the plan views in
+# data/sheetset.json are added to the list, so a plan on a new level gets its view without an edit here. 'levels' in
+# ARGS makes only those and leaves the other underlay views as they are.
+ONLY_LEVELS = ARGS.get("levels")
+LEVELS = list(ONLY_LEVELS or ["Parking", "L1 - Block 35", "L1 - Block 37", "L1 - Block 43", "M1", "L2", "L3", "L4",
+                              "L5", "R2"])
+if not ONLY_LEVELS:
+    try:
+        for sv in json.load(open(os.path.join(r"C:\Users\Public\RVT", "data", "sheetset.json")))["views"]:
+            if sv["level"] not in LEVELS:
+                LEVELS.append(sv["level"])
+    except Exception as ex:
+        RESULT["sheetset_levels"] = "not read, fixed list used: %s" % str(ex)[:160]
+RESULT["levels"] = LEVELS
 HIDE_MODEL = set()
 for n in ("OST_Entourage", "OST_Planting", "OST_Parking", "OST_Topography", "OST_Toposolid", "OST_Site", "OST_Roads",
           "OST_Hardscape", "OST_LightingFixtures", "OST_ElectricalFixtures", "OST_ElectricalEquipment",
@@ -36,11 +52,16 @@ try:
     t = Transaction(ad, "SNW underlay views")
     t.Start()
     for v in list(FilteredElementCollector(ad).OfClass(ViewPlan)):
-        if v.Name.startswith("SNW-E Underlay"):
+        if v.Name.startswith("SNW-E Underlay") and (not ONLY_LEVELS or v.Name[len("SNW-E Underlay - "):] in LEVELS):
             ad.Delete(v.Id)
     made = {}
+    missing = []
     for name in LEVELS:
-        L = lv[name]
+        L = lv.get(name)
+        if L is None:
+            # no such level in the link: its plans fall back to the sample's own plan, which b5_views.py logs
+            missing.append(name)
+            continue
         v = ViewPlan.Create(ad, vft.Id, L.Id)
         v.ViewTemplateId = ElementId.InvalidElementId
         v.Name = "SNW-E Underlay - " + name
@@ -76,5 +97,6 @@ try:
     ad.Save()
     ad.Close(False)
     RESULT["views"] = made
+    RESULT["missing_levels"] = missing
 finally:
     RESULT["reload"] = str(lt.Reload().LoadResult)
