@@ -265,10 +265,10 @@ def daylight_section(w):
           + (f"; the secondary zone of {', '.join(one)} holds no luminaires, so "
              f"{'they have' if len(one) > 1 else 'it has'} a primary channel only" if one else "")
           + ". Each channel has a ceiling photosensor (PS) in the zone it controls, clear of the luminaires, the "
-          "occupancy sensors and the walls, nearest the middle of the channel's luminaires. It is on the ceiling of its "
-          "space, as the occupancy sensors are: the ceiling the model has over its spot; else the design ceiling of a "
-          "space whose luminaires are recessed; else the underside of the deck or slab over it, between the beams and "
-          "joists (Mounting heights)"
+          "occupancy sensors and the walls, nearest the middle of the channel's luminaires. It is on the ceiling of "
+          "its space, as the occupancy sensors are: the ceiling the model has over its spot; else the design ceiling "
+          "of a space whose luminaires are recessed; else the underside of the deck or slab over it, between the "
+          "beams and joists (Mounting heights)"
           + (" (" + "; ".join(f"{ps['channel']}: +{ps['mount_ft']:.2f} ft above its level, its top at "
                               f"{ps['under']}" for n, ps in under) + ")" if under else "")
           + ". The channels dim continuously to 15 % of full output or lower and switch off (items 5 and 6). Only "
@@ -496,14 +496,14 @@ def mounting_section(w):
       "a dwelling unit the smoke/CO alarm is on the furred ceiling over it where there is one, else on the deck or "
       f"slab; in the two-story units ({', '.join(sorted(D.LOFTS))}) the lower story's alarm is on the ceiling or deck "
       "under the loft, not on the roof deck high over the two-story space, and the loft story's is on the ceiling or "
-      "deck over the loft floor (E-301 note 6). The CO detectors and their amber visual appliances are on walls, the detector "
-      f"{cl.get('CO')} in and the visual appliance {cl.get('STA')} in above the floor to their centers, its lens 80 to "
-      "96 in (E-301 note 7, E-701.2); the other fire alarm devices are at their wall heights, under the room's "
-      "ceiling. calcs/place.py checks every luminaire, sensor and fire alarm device it places against the floor under "
-      "it and what is over it, every ceiling device and surface luminaire against the ceiling of its room, and the "
-      "wall CO devices against their wall and heights, and stops the build if one is below its floor, reaches above "
-      "what is over it, or has its top anywhere but a ceiling of the model, a design ceiling or the structure (in the "
-      "air, or on the deck against a joist chord).\n")
+      "deck over the loft floor (E-301 note 6). The CO detectors and their amber visual appliances are on walls, the "
+      f"detector {cl.get('CO')} in and the visual appliance {cl.get('STA')} in above the floor to their centers, its "
+      "lens 80 to 96 in (E-301 note 7, E-701.2); the other fire alarm devices are at their wall heights, under the "
+      "room's ceiling. calcs/place.py checks every luminaire, sensor and fire alarm device it places against the floor "
+      "under it and what is over it, every ceiling device and surface luminaire against the ceiling of its room, and "
+      "the wall CO devices against their wall and heights, and stops the build if one is below its floor, reaches "
+      "above what is over it, or has its top anywhere but a ceiling of the model, a design ceiling or the structure "
+      "(in the air, or on the deck against a joist chord).\n")
     w("| Luminaires | Type, mounting | Qty | Design height, ft | Mounted, ft above the floor under each | "
       "Floor under, elevation ft | Not at the design height: what sets it |")
     w("|---|---|---:|---:|---:|---:|---|")

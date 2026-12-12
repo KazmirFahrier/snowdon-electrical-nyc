@@ -36,10 +36,10 @@ LLF = 0.85          # LLD 0.90 (L80 at 60,000 h, 50,000 h service) x LDD 0.95 (c
 # elevator machine rooms P02, P03: enclosed, under 300 ft2 (C405.2.1 item 17); switch at the point of entry
 MR_CONTROLS = "vacancy sensor: manual on, off within 15 min (C405.2.1.1); switch at the point of entry (NEC 620.23(B))"
 # The back-of-house rooms P02 to P05 and 107 are open to the structure (the architect's Ceiling Finish "Open"), the
-# slab 10 to 16 ft over their floors, where a lay-in ceiling would close off what is over the equipment (P05: the
-# dedicated electrical space up to the structural ceiling, NEC 110.26(E)): they have the garage's vapor-tight type D,
-# chain-hung at the design height (LTG-01 Mounting heights), without the garage's integral sensor (their controls
-# below).
+# deck or slab 10 to 16 ft over their floors, where a lay-in ceiling would close off what is over the equipment (P05:
+# the dedicated electrical space up to the structural ceiling, NEC 110.26(E)): they have the garage's vapor-tight
+# type D, chain-hung at the design height (LTG-01 Mounting heights), without the garage's integral sensor (their
+# controls below).
 SPACES = {
     "P01": ("Parking area, interior", "D", 9.0, 0.0, 5.0, 1.0, "LP-H",
             "integral occupancy sensors reduce >= 30 % in zones <= 3,600 ft2 (C405.2.9); time switch", "garage"),
@@ -795,13 +795,12 @@ def tread_fc(num, lums):
 def unit_layout(num):
     """The Type L luminaires of dwelling unit num: the 10 ft grid over the unit (3 ft in from its walls), with the
     UNIT_MOVES, and for a loft drawn (lofts.DRAWN: 405) the same grid over the loft floor without its stair landing,
-    plus one over the landing, at the top of the stair. points: plan points; mount: [level, offset ft] of each, the
-    on a surface or pendants (unit_mount: on: what each is on); story: "unit" or "loft". stair: the luminaires that
-    light the loft stair,
-    on a circuit of their own (Lighting 2 of the unit panel, panels.py) that the dimmers at the top and the foot of the
-    stair control (place.py; 210.70(A)(2)(3)): the loft ones, then those of the story below nearest the foot of the
-    stair, one by one, until every tread run has STAIR_FC (tread_fc; stair_fc: the least on each tread); the rest of
-    the story below is Lighting 1."""
+    plus one over the landing, at the top of the stair. points: plan points; mount: [level, offset ft] of each, on a
+    surface or a pendant (unit_mount); on: what each is on; story: "unit" or "loft". stair: the luminaires that light
+    the loft stair, on a circuit of their own (Lighting 2 of the unit panel, panels.py) that the dimmers at the top
+    and the foot of the stair control (place.py; 210.70(A)(2)(3)): the loft ones, then those of the story below
+    nearest the foot of the stair, one by one, until every tread run has STAIR_FC (tread_fc; stair_fc: the least on
+    each tread); the rest of the story below is Lighting 1."""
     import lofts as LF
     import walls as WL
     loops = loops_xy(num)

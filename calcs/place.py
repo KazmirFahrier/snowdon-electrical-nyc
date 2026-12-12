@@ -576,11 +576,12 @@ for p in P.PANELS.values():
 # ------------------------------------------------------------------------------------------------ CO on the walls
 # Each CO detector and its amber visual appliance (devices.py: wall=1, cl_in) go on a solid wall of their room, the
 # STA CO_PAIR ft along the wall from the detector, at the spot nearest the middle of their HVAC zone of the room
-# (devices.py x, y; hvac_zones) where both are: on a part of the room outline along the face of a wall that is not a curtain wall or storefront and stands
-# at least WALL_UP over the floor (wall_edges); CO_END from the end of that part; backed by the wall and out of it on
-# the plan; CO_CLEAR from the leaf and swing of every door, from every window and from every curtain wall; and CO_GAP
-# from the plan symbols of the other devices, controls, fire alarm devices, panels and wall-mounted luminaires. Each
-# faces its room (family +Y), its center cl_in above the floor under it.
+# (devices.py x, y; hvac_zones) where both are: on a part of the room outline along the face of a wall that is not a
+# curtain wall or storefront and stands at least WALL_UP over the floor (wall_edges); CO_END from the end of that
+# part; backed by the wall and out of it on the plan; CO_CLEAR from the leaf and swing of every door, from every
+# window and from every curtain wall; and CO_GAP from the plan symbols of the other devices, controls, fire alarm
+# devices, panels and wall-mounted luminaires. Each faces its room (family +Y), its center cl_in above the floor
+# under it.
 CO_PAIR = 3.0           # ft along the wall from the CO detector to its STA
 CO_END = 1.0            # ft from a corner or the end of a wall
 CO_CLEAR = 1.0          # ft from a door's leaf and swing, a window, a curtain wall

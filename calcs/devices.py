@@ -172,7 +172,7 @@ fa("DD", "R2", 50.0, 14.0, "duct smoke detector, corridor make-up air unit > 2,0
 # of the space requiring detection" (5.8.5.3.1(2)): one CO detector with a sounder base, monitored at the FACP
 # (915-01(f)), in each HVAC zone of the room (CO_ZONES, hvac_zones), each with an amber visual appliance marked CARBON
 # MONOXIDE within 10 ft of it (915-01(g)). Both are on a wall of the room: three of the rooms are open to the
-# structure, 11 to 24 ft over their floors (101, 108, 109), and the other two have the lay-in design ceiling of their
+# structure, 9 to 24 ft over their floors (101, 108, 109), and the other two have the lay-in design ceiling of their
 # recessed luminaires (102, 105; LTG-01), and one rule serves all five. place.py puts the pair on a solid wall of the
 # room as near the middle of its zone (x, y here) as it finds a spot clear of the doors, the glazing and the other
 # devices, the STA 3 ft along the wall from the detector. The detector is CO_CL_IN above the floor to its center, at
@@ -209,7 +209,8 @@ for num in CO_ROOMS:
     lvl = ROOMS[num]["level"]
     for unit, (x, y) in CO_ZONES[num]:
         note = (f"CO detector, sounder base, on FACP; wall, {CO_CL_IN} in AFF to center; room {num} "
-                + (f"({unit} zone) over garage" if len(CO_ZONES[num]) > 1 else "over garage P01") + " (915-01(c)(3), (f))")
+                + (f"({unit} zone) over garage" if len(CO_ZONES[num]) > 1 else "over garage P01")
+                + " (915-01(c)(3), (f))")
         assert len(note) <= 120, note
         fa("CO", lvl, x, y, note, wall=1, cl_in=CO_CL_IN, zone=unit)
         fa("STA", lvl, x, y, "amber CO visual appliance, wall, lens 80-96 in AFF, within 10 ft of the CO detector, "
