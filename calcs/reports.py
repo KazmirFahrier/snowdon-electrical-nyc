@@ -124,7 +124,11 @@ def bod():
       f"({sum(t['area'] for t in S['tenants'] if t['use'] == 'retail'):,.0f} ft2), a cafe/restaurant with mezzanine "
       "and a 20-space garage. The dwelling unit areas are measured from the outside dimensions of each floor of the "
       "unit, the lofts included (NEC 220.11, 220.82(B)(1)), for the 3 VA/ft2 general lighting load; the heat pumps "
-      "are sized on the conditioned area inside the walls. The other areas are the rooms in the architectural model. "
+      "are sized on the conditioned area inside the walls. The tenant spaces and the garage are measured the same way "
+      "(220.11) for the Table 220.12 lighting load and the 220.14(K) office receptacle load: to the outside face of "
+      "the exterior walls and the far face of the demising walls, a storefront at its glass line, each floor of a "
+      "tenant on its own. Their heat pumps and receptacle allowances use the room areas inside the walls, and the "
+      "lighting power allowances (NYCECC C405.3) the room areas of the architectural model. "
       "Scope: service, distribution, lighting and controls, power, fire alarm design intent, emergency lighting. Out "
       "of scope: medium voltage, telecom and security design, cost, DOB filing.\n")
     w("## 2. Codes and standards\n")
@@ -172,7 +176,8 @@ def bod():
     w("| Part | Method | Demand kVA |\n|---|---|---:|")
     w(f"| 21 dwelling units | 220.84, connected {S['du_connected_va'] / 1000:.1f} kVA x {S['f_220_84']} | "
       f"{S['du_demand_va'] / 1000:.1f} |")
-    w(f"| Retail, office, restaurant tenants | Part III, 220.44, 220.56 | {S['tenant_demand_va'] / 1000:.1f} |")
+    w(f"| Retail, office, restaurant tenants | Part III: Table 220.12 on the 220.11 floor areas, display track at its "
+      f"current-limiter ratings (220.43(B) exception), 220.44, 220.56 | {S['tenant_demand_va'] / 1000:.1f} |")
     w(f"| House, elevators, EV charging | Part III, 620.14, 430.24, 220.14(A)/220.40, 625.42 | "
       f"{S['house_demand_va'] / 1000:.1f} |")
     w(f"| **Service** | | **{S['service_va'] / 1000:.1f}** |")

@@ -25,6 +25,21 @@ a shaft wall behind the unit's own wall (the concrete core of elevator 2 behind 
 Counted on a CELL raster. The conditioned floor area inside the walls (the room area of the model plus INSIDE, the
 loft floor over the unit) sizes the heat pump and the unit's branch-circuit allowances instead (design.py).
 
+The other areas whose loads come from their floor area are measured by the same rule (space_area): each tenant space
+(the Table 220.12 general lighting load and the 220.14(K) 1 VA/ft2 office receptacle load) and the garage (its Table
+220.12 minimum, against the ELI-1 allowance). Each floor of the area is the union of the outer loops of its rooms on
+that floor (FLOOR_JOIN; the cafe mezzanine 200 is a floor of its own), so a wall between two rooms of one tenant
+(cafe 101 and kitchen 102) counts once, out to the outside faces of the walls that enclose it: exterior walls, and the
+demising walls between tenants, and between a tenant and the house spaces, to their far face. That is the party-wall
+rule of the dwelling units: 220.11 measures "the area involved" from its outside dimensions, and the feeder of each
+tenant carries the whole of its space, so a demising wall counts with both spaces it separates (a few square feet of
+lighting load counted twice at the service, on the safe side). A storefront is a curtain wall with no thickness in the
+model, which the walls here leave out: the floor ends at the room outline drawn along the glass (along the 105
+storefront the model also has a chase wall on the glass line, which counts to its outside face, 3/4 in past the glass;
+the recessed 105 entry, outside the glass, does not). The room areas inside the walls stay the basis of the tenant
+heat pumps and receptacle allowances
+(design.py) and of the lighting power allowances (lighting.py, NYCECC C405.3).
+
 The loft of unit 405 is drawn (E-104.3, E-204.3): its stair, landing and floor line (below) are read off the plans
 and the wall data, for the luminaires (lighting.py unit section), the receptacles (devices.py) and the controls
 (place.py) of the loft story.
@@ -149,37 +164,78 @@ def outside_area(num, floor=None, clip=True):
     return float(outside_region(num, floor, clip)[2].sum()) * CELL * CELL
 
 
+def _pip_grid(gx, gy, loops):
+    """_pip over the grid of x cells gx by y cells gy (rows y): the same cells, each edge worked only over the rows it
+    spans (the others it leaves as they are)."""
+    m = np.zeros((len(gy), len(gx)), dtype=bool)
+    X = gx[None, :]
+    for lp in loops:
+        n = len(lp)
+        for i in range(n):
+            (x0, y0), (x1, y1) = lp[i], lp[(i + 1) % n]
+            if y0 == y1:
+                continue
+            r0, r1 = np.searchsorted(gy, min(y0, y1), "left"), np.searchsorted(gy, max(y0, y1), "right")
+            if r0 >= r1:
+                continue
+            Y = gy[r0:r1, None]
+            m[r0:r1] ^= ((y0 > Y) != (y1 > Y)) & (X < x0 + (Y - y0) * (x1 - x0) / (y1 - y0))
+    return m
+
+
 def outside_region(num, floor=None, clip=True):
     """(x cells, y cells, region, floor inside the walls) of the loft of unit num (or of the floor given: loops,
     elevation z) on the CELL raster: the region the outside dimensions take in (module docstring). clip: only the part
-    of the floor inside the unit's room outline (a loft floor); else the floor's loops alone (the unit's own story)."""
+    of the floor inside the unit's room outline (a loft floor); else the floor's loops alone (the unit's own story, or
+    an area of rooms: space_area). Each wall is worked over a window of the raster round it that holds every cell it
+    can take (its band, run on JOIN and the width of the widest wall past its ends for a corner), so the cells are those
+    of the whole raster in less time."""
     f = floor or loft_floor(num)
     lps = f["loops"]
     xs, ys = [p[0] for lp in lps for p in lp], [p[1] for lp in lps for p in lp]
     gx = np.arange(min(xs) - 2.0 + CELL / 2, max(xs) + 2.0, CELL)
     gy = np.arange(min(ys) - 2.0 + CELL / 2, max(ys) + 2.0, CELL)
-    X, Y = np.meshgrid(gx, gy)
-    base = _pip(X, Y, lps)
+    shape = (len(gy), len(gx))
+    base = _pip_grid(gx, gy, lps)
     if clip:
-        base &= _pip(X, Y, _loops(ROOMS[num]["loops"]))
+        base &= _pip_grid(gx, gy, _loops(ROOMS[num]["loops"]))
 
     def ij(qx, qy):
         return (np.clip(np.round((qy - gy[0]) / CELL).astype(int), 0, len(gy) - 1),
                 np.clip(np.round((qx - gx[0]) / CELL).astype(int), 0, len(gx) - 1))
 
     walls = _walls(f["z"], (gx[0], gy[0], gx[-1], gy[-1]))
+    ext = JOIN + 2.0 * max([w["hw"] for w in walls] + [0.0]) / 0.9 + 4 * CELL
+
+    def window(w):
+        """Rows and columns of the raster round wall w: its band, run on ext past both ends, one cell wider."""
+        nx, ny = -w["u"][1], w["u"][0]
+        cx = [w["a"][0] + w["u"][0] * s + nx * t for s in (w["lo"] - ext, w["hi"] + ext)
+              for t in (-w["hw"] - CELL, w["hw"] + CELL)]
+        cy = [w["a"][1] + w["u"][1] * s + ny * t for s in (w["lo"] - ext, w["hi"] + ext)
+              for t in (-w["hw"] - CELL, w["hw"] + CELL)]
+        r0, r1 = np.searchsorted(gy, min(cy) - CELL, "left"), np.searchsorted(gy, max(cy) + CELL, "right")
+        c0, c1 = np.searchsorted(gx, min(cx) - CELL, "left"), np.searchsorted(gx, max(cx) + CELL, "right")
+        return slice(r0, r1), slice(c0, c1)
+
+    def st(w, win):
+        """(s along, t across) wall w over the window win of the raster."""
+        X, Y = gx[win[1]][None, :], gy[win[0]][:, None]
+        return ((X - w["a"][0]) * w["u"][0] + (Y - w["a"][1]) * w["u"][1],
+                -(X - w["a"][0]) * w["u"][1] + (Y - w["a"][1]) * w["u"][0])
+
     bands = []
     for w in walls:
-        s = (X - w["a"][0]) * w["u"][0] + (Y - w["a"][1]) * w["u"][1]
-        t = -(X - w["a"][0]) * w["u"][1] + (Y - w["a"][1]) * w["u"][0]
-        bands.append((s, t, (s >= w["lo"]) & (s <= w["hi"]) & (np.abs(t) <= w["hw"])))
-    any_wall = np.zeros(X.shape, dtype=bool)
-    for _, _, b in bands:
-        any_wall |= b
+        win = window(w)
+        s, t = st(w, win)
+        bands.append((win, s, t, (s >= w["lo"]) & (s <= w["hi"]) & (np.abs(t) <= w["hw"])))
+    any_wall = np.zeros(shape, dtype=bool)
+    for win, _, _, b in bands:
+        any_wall[win] |= b
     region = base.copy()
     enclosing = []
     steps = int(round(PROBE / CELL))
-    for w, (s, t, b) in zip(walls, bands):
+    for w, (win, s, t, b) in zip(walls, bands):
         # a cell of the wall's band counts where the loft floor lies behind its face along the normal, PROBE ft or less
         # away, with no other wall between; so do the cells between the face and the floor (a column pilaster in the
         # wall line)
@@ -189,7 +245,7 @@ def outside_region(num, floor=None, clip=True):
         fx, fy = w["a"][0] + w["u"][0] * sb, w["a"][1] + w["u"][1] * sb
         nx, ny = -w["u"][1], w["u"][0]
         hit = np.zeros(sb.shape, dtype=bool)
-        outside = ~base[b]          # a wall standing on the loft floor (an inner partition) encloses nothing
+        outside = ~base[win][b]     # a wall standing on the loft floor (an inner partition) encloses nothing
         for side in (1.0, -1.0):
             first = np.zeros(sb.shape, dtype=int)
             blocked = ~outside
@@ -206,14 +262,14 @@ def outside_region(num, floor=None, clip=True):
                 region[i[sel], j[sel]] = True
             hit |= first > 0
         if hit.any():
-            m = np.zeros(X.shape, dtype=bool)
+            m = np.zeros(b.shape, dtype=bool)
             m[b] = hit
-            region |= m
-            enclosing.append((w, s, t))
+            region[win] |= m
+            enclosing.append((w, win, s, t))
     # two enclosing walls that meet (their lines cross square within JOIN of both walls): each runs on to the outside
     # face of the other, through the corner (a gap at a column, or a wall drawn short of the corner)
-    for i, (wa, sa, ta) in enumerate(enclosing):
-        for wb, sb_, tb in enclosing[i + 1:]:
+    for i, (wa, wina, sa, ta) in enumerate(enclosing):
+        for wb, winb, sb_, tb in enclosing[i + 1:]:
             cr = wa["u"][0] * wb["u"][1] - wa["u"][1] * wb["u"][0]
             if abs(cr) < 0.9:
                 continue
@@ -222,10 +278,15 @@ def outside_region(num, floor=None, clip=True):
             kb = (dx * wa["u"][1] - dy * wa["u"][0]) / cr
             if not (wa["lo"] - JOIN <= ka <= wa["hi"] + JOIN and wb["lo"] - JOIN <= kb <= wb["hi"] + JOIN):
                 continue
-            for w, s, t, k, other in ((wa, sa, ta, ka, wb), (wb, sb_, tb, kb, wa)):
-                region |= (np.abs(t) <= w["hw"]) & (s >= min(w["lo"], k - other["hw"])) & \
-                          (s <= max(w["hi"], k + other["hw"])) & ((s < w["lo"]) | (s > w["hi"]))
-            region |= (np.abs(ta) <= wa["hw"]) & (np.abs(tb) <= wb["hw"])
+            for w, win, s, t, k, other in ((wa, wina, sa, ta, ka, wb), (wb, winb, sb_, tb, kb, wa)):
+                region[win] |= (np.abs(t) <= w["hw"]) & (s >= min(w["lo"], k - other["hw"])) & \
+                               (s <= max(w["hi"], k + other["hw"])) & ((s < w["lo"]) | (s > w["hi"]))
+            # the corner block, where the two bands cross: inside both windows
+            win = (slice(max(wina[0].start, winb[0].start), min(wina[0].stop, winb[0].stop)),
+                   slice(max(wina[1].start, winb[1].start), min(wina[1].stop, winb[1].stop)))
+            if win[0].start < win[0].stop and win[1].start < win[1].stop:
+                ta_, tb_ = st(wa, win)[1], st(wb, win)[1]
+                region[win] |= (np.abs(ta_) <= wa["hw"]) & (np.abs(tb_) <= wb["hw"])
     return gx, gy, region, base
 
 
@@ -247,6 +308,33 @@ def unit_floor(num):
 def unit_area(num):
     """Floor area of unit num's own story from the outside dimensions (module docstring), ft2."""
     return round(outside_area(num, unit_floor(num), clip=False), 1)
+
+
+FLOOR_JOIN = 1.0        # ft: rooms of one area whose floors are this close are one floor of it
+
+
+def space_floors(nums):
+    """The floors of the area made of rooms nums: [dict(rooms, loops, z)], one for each floor level of its rooms (the
+    rooms whose floors are within FLOOR_JOIN of each other share one), with the outer loop of each room's outline."""
+    out = []
+    for n in nums:
+        z = room_floor(n)
+        f = next((f for f in out if abs(f["z"] - z) <= FLOOR_JOIN), None)
+        if f is None:
+            f = dict(rooms=[], loops=[], z=z)
+            out.append(f)
+        f["rooms"].append(n)
+        f["loops"] += unit_floor(n)["loops"]
+    return out
+
+
+def space_area(nums):
+    """Floor area of the area made of rooms nums (a tenant space, the garage) from its outside dimensions, the way the
+    dwelling units are measured (module docstring), ft2: each floor of it on its own (space_floors), its rooms on that
+    floor taken together, so a wall between two of them counts once (cafe 101 and kitchen 102), out to the outside
+    faces of the walls that enclose it, and a demising wall to its far face, as a party wall; along an open side (the
+    guard of mezzanine 200) the floor ends at its edge."""
+    return round(sum(outside_area(None, f, clip=False) for f in space_floors(nums)), 1)
 
 
 FLOORS = {n: loft_floor(n) for n in two_story_units()}

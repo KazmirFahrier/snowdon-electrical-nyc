@@ -316,23 +316,38 @@ def laid_out_yokes():
 
 
 LAID_OUT = laid_out_yokes()
+# Retail display track (lighting.json accent): 220.43(B) adds it to the general lighting load of the store, and its
+# exception takes it at the rating of the device that limits the current to the track: one permanent current limiter
+# on each run, so the track of a store counts at the sum of its limiter ratings. panels.py circuits the track at the
+# same ratings and lighting.py takes them as TRK of NYCECC Equation 4-9 (LTG-01). Display lighting is on for three
+# hours and more, so it is a continuous load, at 125 % in the feeder (215.2(A)(1)(a)), as the other lighting here.
+TRACK_VA = {a["number"]: float(sum(r["limiter_w"] for r in a.get("runs", []))) for a in LT.get("accent", [])}
+assert all(abs(TRACK_VA[a["number"]] - a.get("trk_w", TRACK_VA[a["number"]])) < 0.5 for a in LT.get("accent", [])), \
+    "display track: the feeder and TRK (Eq 4-9) take different limiter ratings"
 
 
 def tenant_record(panel, rooms, use, ft2_ton):
-    area = sum(ROOMS[n]["area"] for n in rooms)
+    # 220.12(A): the Table 220.12 unit load on the floor area of 220.11, from the outside dimensions of each floor of the
+    # tenant space (lofts.space_area: to the outside face of its exterior walls and the far face of its demising walls,
+    # as the dwelling units); 220.14(K) takes its 1 VA/ft2 on the same area. The conditioned area inside the walls (the
+    # room areas of the model) sizes the heat pump and the receptacle allowance of a tenant drawn by reference.
+    area = lofts.space_area(rooms)
+    cond = sum(ROOMS[n]["area"] for n in rooms)
     ltg = nec.UNIT_LOAD[use] * area                      # 125 % included in the 2020 table values
-    rec_count = math.ceil(area / (100.0 if use == "office" else 150.0))
+    track = sum(TRACK_VA.get(n, 0.0) for n in rooms)     # 220.43(B) exception: the current-limiter ratings
+    track_dem = 1.25 * track                             # continuous (215.2(A)(1)(a))
+    rec_count = math.ceil(cond / (100.0 if use == "office" else 150.0))
     # 220.14(I): 180 VA for every yoke actually installed. Offices 301 and 501 are drawn by reference to 401, so
     # they take 401's yokes per square foot.
     if panel in LAID_OUT:
         rec_count = max(rec_count, LAID_OUT[panel])
     elif use == "office" and "OP-401" in LAID_OUT:
-        rec_count = max(rec_count, math.ceil(LAID_OUT["OP-401"] * area / ROOMS["401"]["area"]))
+        rec_count = max(rec_count, math.ceil(LAID_OUT["OP-401"] * cond / ROOMS["401"]["area"]))
     rec = rec_count * 180.0
     if use == "office":
         rec = max(rec, nec.OFFICE_RECEPT_VA_FT2 * area)          # 220.14(K)
     rec_demand = min(rec, 10000) + 0.5 * max(0.0, rec - 10000)       # Table 220.44
-    tons = math.ceil(area / ft2_ton * 2) / 2.0
+    tons = math.ceil(cond / ft2_ton * 2) / 2.0
     hvac = tons * VRF_KVA_PER_TON * 1000
     kitchen = kitchen_dem = other = 0.0
     if use == "restaurant":
@@ -348,16 +363,18 @@ def tenant_record(panel, rooms, use, ft2_ton):
     misc = 1500.0    # signage, exterior sign circuit 600.5(A) 1200 VA min, plus controls
     if use == "retail":
         misc = 1200.0 + 300.0
-    total = ltg + rec_demand + hvac + kitchen_dem + other + misc
+    total = ltg + track_dem + rec_demand + hvac + kitchen_dem + other + misc
     amps = total / (SQ3 * V)
     ocpd = nec.std_ocpd_at_least(amps)
     bus = next(b for b in (100, 125, 225, 400, 600) if b >= ocpd)
     xy = ROOMS[rooms[0]]["pt"][:2]
-    return dict(panel=panel, rooms=rooms, use=use, area=round(area, 1), lighting_va=round(ltg),
+    return dict(panel=panel, rooms=rooms, use=use, area=round(area, 1), area_cond=round(cond, 1), lighting_va=round(ltg),
+                track_va=round(track), track_demand_va=round(track_dem, 1),
                 receptacles=rec_count, receptacle_va=round(rec), receptacle_demand_va=round(rec_demand),
                 tons=tons, hvac_va=round(hvac), kitchen_connected_va=round(kitchen),
                 kitchen_demand_va=round(kitchen_dem), kitchen_factor=nec.t220_56(len(KITCHEN)) if kitchen else None,
-                other_va=round(other), motor25_va=round(motor25), misc_va=round(misc), demand_va=round(total), amps=round(amps, 1),
+                other_va=round(other, 1), motor25_va=round(motor25), misc_va=round(misc), demand_va=round(total),
+                amps=round(amps, 1),
                 feeder_ocpd=ocpd, panel_bus=bus, level=ROOMS[rooms[0]]["level"],
                 panel_xy=room_anchor(rooms[0], RISER_XY if use != "restaurant" else (-60.0, 30.0)))
 
@@ -367,7 +384,7 @@ TENANT = [tenant_record(*t) for t in TENANTS]
 # ----------------------------------------------------------------------------------------------
 # House (owner) loads
 # ----------------------------------------------------------------------------------------------
-GARAGE_AREA = ROOMS["P01"]["area"]
+GARAGE_AREA = lofts.space_area(["P01"])       # 220.11: outside dimensions, for the Table 220.12 minimum below
 LED_PF = 0.9          # LED driver power factor, as in panels.py: luminaire VA = W / 0.9
 ELI_KVA = 6.0         # central lighting inverter ELI-1, maximum output kVA
 
@@ -396,6 +413,7 @@ EM_VA.update({s["number"]: s["watts"] / LED_PF for s in LT["stairs"] if s["panel
 EM_VA.update({it["area"]: it["watts"] / LED_PF for it in LT["exterior"]["items"] if ext_on_em(it)})
 GARAGE_MIN_VA = nec.UNIT_LOAD["parking garage"] * GARAGE_AREA          # Table 220.12, 125 % included
 EM_CHECK_VA = GARAGE_MIN_VA + 1.25 * sum(va for k, va in EM_VA.items() if k != "P01")
+assert EM_CHECK_VA <= ELI_KVA * 1000 * 1.25, f"ELI-1 input allowance below the LP-EM loads ({EM_CHECK_VA:,.0f} VA)"
 # elevator auxiliary circuits on LP-H, one set per car (620.22(A), 620.23(A), 620.24(A))
 ELEV_CAR_VA = 1200        # car lights, fan and car-top receptacle
 ELEV_MR_REC_VA = 180 * 1  # machine-room duplex receptacle (620.23(C): at least one), 180 VA per yoke (220.14(I))
@@ -413,7 +431,8 @@ HOUSE = [
             "P05 and 107, lobby, corridors and stairs, exit-landing sconces, exit signs)", ELI_KVA * 1000 * 1.25,
      "cont", 3,
      f"input at full output plus recharge, continuous; covers every LP-EM load, the garage general lighting taken "
-     f"at its Table 220.12 minimum: {GARAGE_MIN_VA:,.0f} VA + 1.25 x "
+     f"at its Table 220.12 minimum ({nec.UNIT_LOAD['parking garage']:g} VA/ft2 on {GARAGE_AREA:,.0f} ft2, the "
+     f"220.11 outside dimensions): {GARAGE_MIN_VA:,.0f} VA + 1.25 x "
      f"{sum(va for k, va in EM_VA.items() if k != 'P01'):,.0f} VA (other LP-EM luminaires) = {EM_CHECK_VA:,.0f} VA, "
      "plus the exit signs at about 2 W each"),
     ("FA", "Fire alarm control panel and power supplies", 1200, "cont", 1,

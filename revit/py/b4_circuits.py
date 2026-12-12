@@ -94,7 +94,19 @@ for b in range(0, 0 if PAIRS_ONLY else len(circuits), BATCH):
             if ids.Count == 0:
                 fails.append((c["panel"], c["desc"], "no elements"))
                 continue
-            sysm = ElectricalSystem.Create(d, ids, ElectricalSystemType.PowerCircuit)
+            try:
+                sysm = ElectricalSystem.Create(d, ids, ElectricalSystemType.PowerCircuit)
+            except Exception as ex0:
+                # luminaires with the schedule load that holds the rest of their circuit's CALC-01 load (place.py: the
+                # display track at its current-limiter ratings): if the two cannot share a circuit, the luminaires
+                # are circuited alone, and the QA-01 panel check shows the load left out
+                own = [k for k in c["keys"] if k in PL and not k.startswith("load:")]
+                if not own or len(own) == ids.Count:
+                    raise
+                ids = List[ElementId]([ElementId(System.Int64(PL[k])) for k in own])
+                sysm = ElectricalSystem.Create(d, ids, ElectricalSystemType.PowerCircuit)
+                fails.append((c["panel"], c["desc"][:60], "made without its schedule load: " + str(ex0)[:150]))
+                LOG("circuit made without its schedule load", c["panel"], c["desc"][:60], str(ex0)[:150])
             sysm.SelectPanel(PANEL[c["panel"]])
             pn = sysm.get_Parameter(BuiltInParameter.RBS_ELEC_CIRCUIT_NAME)
             if pn is not None and not pn.IsReadOnly:

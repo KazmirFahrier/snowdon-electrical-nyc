@@ -249,14 +249,34 @@ for s in LT["stairs"]:
                [loads[j] for j in g],
                [dict(src="stair", stair=s["number"], level=s["points"][j]["level"], i=s["points"][j]["i"]) for j in g],
                "egress lighting, bi-level sensors")
+# Retail display track (lighting.json accent): each run is fed through its own permanent current limiter, so a track
+# circuit carries the ratings of the limiters on it (NEC 220.43(B) exception), not the heads behind them. The runs go on
+# circuits of MAX_LTG_VA or less by limiter rating (one circuit for each store here), each with the heads of its runs
+# (a run's heads follow each other in the store's points). design.py adds the same ratings to the store's feeder and
+# lighting.py takes them as TRK of NYCECC Equation 4-9 (LTG-01).
 for a in LT["accent"]:
-    room = a["number"]
-    lim = " + ".join(f"{r['limiter_w']:.0f}" for r in a.get("runs", []))
-    ckt(f"RP-{room}", f"Display track lighting {room} (separate control, C405.2.5)", a["count"] * luminaire_va("E"),
-        1, 20, "ltg", [dict(src="trk", room=room, i=i) for i in range(len(a.get("points", [])))],
-        note=f"{a['count']} heads x {TYPES['E']['w']} W on {len(a.get('runs', []))} track run"
-             f"{'s' if len(a.get('runs', [])) > 1 else ''}, "
-             f"{a.get('track_ft', 0):.0f} ft; current limiters {lim} W (C405.3.1 TRK; 220.43(B) exception)")
+    room, runs = a["number"], a.get("runs", [])
+    first = [sum(r["heads"] for r in runs[:k]) for k in range(len(runs))]
+    assert sum(r["heads"] for r in runs) == len(a.get("points", [])), f"track {room}: heads and runs differ"
+    grps = []
+    for k, r in enumerate(runs):
+        assert r["limiter_w"] >= r["heads"] * luminaire_va(a["type"]) - 1e-6, f"track {room}: limiter below its heads"
+        if grps and sum(runs[j]["limiter_w"] for j in grps[-1]) + r["limiter_w"] <= MAX_LTG_VA:
+            grps[-1].append(k)
+        else:
+            grps.append([k])
+    for g, ks in enumerate(grps):
+        lim = [runs[k]["limiter_w"] for k in ks]
+        heads = [i for k in ks for i in range(first[k], first[k] + runs[k]["heads"])]
+        assert sum(lim) <= MAX_LTG_VA, f"track {room}: a run's limiter above {MAX_LTG_VA:.0f} VA"
+        rating = (f"ratings {' + '.join(f'{w:.0f}' for w in lim)} = {sum(lim):.0f} VA" if len(lim) > 1 else
+                  f"rating {lim[0]:.0f} VA")
+        ckt(f"RP-{room}", f"Display track lighting {room}" + (f" ({g + 1})" if len(grps) > 1 else "")
+            + " (separate control, C405.2.5)", sum(lim), 1, 20, "ltg",
+            [dict(src="trk", room=room, i=i) for i in heads],
+            note=f"at the current-limiter {rating} (220.43(B) exception; TRK, C405.3.1): {len(heads)} heads x "
+                 f"{TYPES[a['type']]['w']} W ({len(heads) * luminaire_va(a['type']):.0f} VA) on {len(ks)} track "
+                 f"run{'s' if len(ks) > 1 else ''}, {sum(runs[k]['length_ft'] for k in ks):.0f} ft")
 for u in LT["units"]:
     num = u["number"]
     pts = list(range(len(u["points"])))
