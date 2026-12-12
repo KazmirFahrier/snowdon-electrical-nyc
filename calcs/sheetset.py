@@ -291,8 +291,10 @@ VIEWS.append(dict(name="E-102.4 LIGHTING - MEZZANINE DINING 200 AND CAFE STAIR L
 # (west face of the stair wall x -100.6, north face of the exterior wall y 42.75), the swings of both kitchen doors
 # (the double-acting door 102B to the cafe and the exterior door 102A on the east wall, whose swing ends at x -61.1)
 # and the cafe receptacle on the south face of the kitchen wall (its symbol ends at y 23.9), but not the whole cafe,
-# so the cafe keeps its tags on E-202.1. At this scale every kitchen tag sits in the room beside its own symbol, one
-# with a short leader (K2, in the corner between the west wall, a GFCI receptacle and K1).
+# so the cafe keeps its tags on E-202.1. At this scale every kitchen tag sits in the room beside its own symbol, three
+# with a short leader: K2 (in the corner between the west wall, a GFCI receptacle and K1), and K4 and K10, whose
+# circuits would otherwise span the gap between their own box and the next one (annotate.py BETWEEN_MARGIN).
+# check_kitchen_note() checks that the tags E-202.4 takes from E-202.1 are the kitchen devices of the note.
 VIEWS.append(dict(name="E-202.4 POWER - ENLARGED CAFE KITCHEN 102", title="POWER PLAN - ENLARGED CAFE KITCHEN 102",
                   level="L1 - Block 35", crop=[-101.5, 23.4, -60.5, 43.5], scale=48, kind="pwr", sheet="E-202"))
 # fire alarm plans: one for every level with fire alarm devices (data/devices.json), each device on the plan of its own
@@ -1964,21 +1966,28 @@ for _s in dict.fromkeys(v["sheet"] for v in VIEWS if v["kind"] == "fa"):
         NOTES[_s] = fa_sheet_note(_s)
 
 
+def kitchen_devices():
+    """The enlarged kitchen plan E-202.4 and the Cafe Kitchen 102 devices of devices.json on its level, by their
+    place.json keys ('dev:<i>', i the index in devices.json power, as place.py names them)."""
+    v = next(v_ for v_ in VIEWS if v_["name"].startswith("E-202.4 "))
+    return v, {f"dev:{i}": d for i, d in enumerate(PWR_DEV)
+               if d.get("room") == "102" and d["level"] in view_levels(v)}
+
+
 def kitchen_note():
     """The E-202 note after the power notes, as E-204 has for unit 405: Cafe Kitchen 102 is the room drawn whole on the
     enlarged plan E-202.4 (annotate.drawn_whole, the rule leave_to_enlarged uses), so its equipment connections (the K
     numbers of devices.py, on the E-601 equipment connection schedule) and GFCI receptacles are tagged there only; the
-    Block 35 plan keeps their symbols."""
+    Block 35 plan keeps their symbols. check_kitchen_note() checks the note against the placement."""
     import annotate as A
-    v = next(v_ for v_ in VIEWS if v_["name"].startswith("E-202.4 "))
+    v, kit = kitchen_devices()
     drawn = [r["number"] for r in D.ARCH["rooms"] if r["level"] in view_levels(v) and r.get("loops")
              and r.get("area", 0) > 0 and A.drawn_whole(r, v["crop"])]
     assert drawn == ["102"], \
         f"the E-202 kitchen note is written for Cafe Kitchen 102 drawn whole on E-202.4, not {drawn}"
-    kit = [d for d in PWR_DEV if d["room"] == "102" and d["level"] in view_levels(v)]
-    ks = sorted(int(m.group(1)) for d in kit for m in [re.match(r"K(\d+) ", d["note"])] if m)
+    ks = sorted(int(m.group(1)) for d in kit.values() for m in [re.match(r"K(\d+) ", d["note"])] if m)
     assert ks and ks == list(range(ks[0], ks[-1] + 1)), f"kitchen equipment connections not numbered in a row: {ks}"
-    assert len(ks) + sum(1 for d in kit if d["kind"] == "GFCI") == len(kit), \
+    assert len(ks) + sum(1 for d in kit.values() if d["kind"] == "GFCI") == len(kit), \
         "every kitchen device is an equipment connection (K number) or a GFCI receptacle"
     n = 1 + len(re.findall(r"^\d+\. ", NOTES["pwr"], re.M))       # the next number after the power notes
     return (f"{n}. CAFE KITCHEN 102 (ENLARGED PLAN): EACH KITCHEN EQUIPMENT CONNECTION (K{ks[0]} TO K{ks[-1]}, "
@@ -1987,6 +1996,25 @@ def kitchen_note():
 
 
 NOTES["E-202"] = NOTES["pwr"] + "\n" + kitchen_note()     # the power notes, then the enlarged kitchen plan's note
+
+
+def check_kitchen_note(out):
+    """The E-202 kitchen note against the placement (run after annotate.place(out)). kitchen_note() finds the kitchen
+    devices in devices.json (room 102), while annotate.leave_to_enlarged() leaves a tag to E-202.4 by the room that
+    the placed symbol's centre is in (place.json). A kitchen device that place.py off_wall() or a data/nudges.json
+    move puts outside the room keeps its tag on E-202.1, and the note would be false with no other warning. So the
+    devices tagged on E-202.4 and not on E-202.1 must be exactly the kitchen devices, each one shown on E-202.1."""
+    _, kit = kitchen_devices()
+    v1 = next(v_ for v_ in out["views"] if v_["name"].startswith("E-202.1 "))
+    tags = {v_["name"].split()[0]: set(v_["annot"]["tags"]) for v_ in out["views"]}
+    only = tags["E-202.4"] - tags["E-202.1"]
+    shown = {e["key"] for e in PLACE["elements"] if on_view(e, v1)}
+    bad = ["tagged on E-202.4 only, not a Cafe Kitchen 102 device: " + ", ".join(sorted(only - set(kit))),
+           "Cafe Kitchen 102 devices not tagged on E-202.4 only: " + ", ".join(sorted(set(kit) - only)),
+           "Cafe Kitchen 102 devices not shown on E-202.1: " + ", ".join(sorted(set(kit) - shown))]
+    bad = [b for b in bad if not b.endswith(": ")]
+    assert not bad, "the E-202 kitchen note does not hold for the placement; " + "; ".join(bad)
+
 
 # ------------------------------------------------------------------------------------------------ sheets
 SHEETS = [
@@ -2148,6 +2176,7 @@ if __name__ == "__main__":
     import annotate  # noqa: E402  tag, room tag and label points for b5_views.py (each plan view's "annot")
     for line in annotate.place(OUT):
         print(line)
+    check_kitchen_note(OUT)
     json.dump(OUT, open(os.path.join(ROOT, "data", "sheetset.json"), "w"), indent=0)
     print(len(VIEWS), "plan views,", len(DRAFT), "drafting views,", len(SHEETS), "sheets,", len(ZONES), "zones,",
           len(TRACKS), "track runs; layout check:", len(LAYOUT_WARN), "warnings")
