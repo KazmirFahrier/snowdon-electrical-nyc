@@ -31,6 +31,16 @@ def write(path, lines):
     print("wrote", path)
 
 
+def hp_gfci_text():
+    """The 2-pole GFCI breakers of the roof heat-pump circuits of 50 A or less (210.8(F), design.py), as SPEC-01 lists
+    them after the dryer's."""
+    amps = sorted({c["a"] for p in PAN.values() if p["name"].startswith("U-") for c in p["circuits"]
+                   if c["desc"].endswith("(roof)") and "GFCI" in c["prot"]})
+    if not amps:
+        return ""
+    return f" and 2-pole {'/'.join(map(str, amps))} A GFCI breakers for the roof heat pumps (210.8(F))"
+
+
 def unit_bus_text():
     """Section 26 24 16 2.1: the usual unit-panel bus and the panels scheduled with another rating."""
     bus = Counter(PAN[u["panel"]]["bus_a"] for u in S["units"])
@@ -403,7 +413,8 @@ def sections():
         f"2.1 Dwelling-unit panels (U-xxx): 120/208 V single-phase 3-wire, {unit_bus_text()}, main breaker "
         f"{min(f['ocpd'] for f in UF)}-{max(f['ocpd'] for f in UF)} A "
         "as scheduled, 30 circuits minimum, plug-on combination AFCI and dual-function breakers, 2-pole 30 A GFCI "
-        "breaker for the dryer (210.8(A)(10)), short-circuit rating 10 kA minimum (fault current at the unit panels "
+        f"breaker for the dryer (210.8(A)(10)){hp_gfci_text()}, short-circuit rating 10 kA minimum (fault current at "
+        "the unit panels "
         f"{min(f['isc_a'] for f in UF) / 1000:.1f} to {max(f['isc_a'] for f in UF) / 1000:.1f} kA, CALC-01). Unit feeder "
         f"breakers in MC-R are fully rated {PAN['MC-R']['aic_ka']} kA as part of the meter-center assembly.",
         "2.2 Tenant and house panels: 208Y/120 V 3-phase 4-wire, copper bus, bolt-on breakers, main breaker or main "

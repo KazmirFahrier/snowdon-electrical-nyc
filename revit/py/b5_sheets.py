@@ -220,7 +220,8 @@ for key, (x, y) in S["layout"].items():
 # sheet notes
 for num, sheet in SHEETS.items():
     text(sheet, 1.8 + OX, 2.6 + OY, S["stamp"], "1/4")
-    kind = "ltg" if num.startswith("E-1") else "pwr" if num.startswith("E-2") else num
+    # a sheet's own entry first (E-204: the power notes and its dwelling-unit notes), else its kind's
+    kind = num if num in S["notes"] else "ltg" if num.startswith("E-1") else "pwr" if num.startswith("E-2") else num
     note = S["notes"].get(kind)
     if isinstance(note, list):
         for x, y, s_, size, w in note:

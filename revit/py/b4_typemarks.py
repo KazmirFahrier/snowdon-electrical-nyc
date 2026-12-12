@@ -42,7 +42,9 @@ MARKS = {
                             "Motor connection": ("M", "Motor connection"), "EVSE": ("EV", "Level 2 EVSE"),
                             "EV-capable box": ("EVC", "EV-capable 40 A circuit in junction box"),
                             "Disconnect": ("DS", "Disconnect switch"), "Floor box": ("FBL", "Floor box (load connection)"),
-                            "Allowance": ("AL", "Load allowance (schedule only)")},
+                            "Allowance": ("AL", "Load allowance (schedule only)"),
+                            "Special purpose receptacle": ("SP", "Special-purpose receptacle, dwelling dryer, NEMA "
+                                                                 "14-30R 30 A 3-pole 4-wire grounding")},
 }
 # daylight-responsive control (calcs/daylight.py): the photosensor type of the lighting control family (b2_families)
 MARKS["SNW Lighting Control"]["Photosensor"] = ("PS", "Ceiling photosensor, daylight-responsive dimming")
