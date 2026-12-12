@@ -61,6 +61,12 @@ def text(view, x, y, s, size="3/32", width=None, align="L"):
     return TextNote.Create(d, view.Id, XYZ(x * IN, y * IN, 0), s, o)
 
 
+def stamp(sheet, num):
+    """The portfolio stamp: one line at (1.8, 2.6) in, or where sheetset.py STAMP_AT puts it on that sheet."""
+    x, y, s = S.get("stamp_at", {}).get(num, [1.8, 2.6, S["stamp"]])
+    return text(sheet, x + OX, y + OY, s, "1/4")
+
+
 # ------------------------------------------------------------------------------------------------ cleanup
 t = tx("delete old sheets and schedules")
 for v in list(FilteredElementCollector(d).OfClass(ViewSheet)):
@@ -219,7 +225,7 @@ for key, (x, y) in S["layout"].items():
         ERR.append("viewport %s: %s" % (key, str(ex)[:160]))
 # sheet notes
 for num, sheet in SHEETS.items():
-    text(sheet, 1.8 + OX, 2.6 + OY, S["stamp"], "1/4")
+    stamp(sheet, num)
     # a sheet's own entry first (E-204: the power notes and its dwelling-unit notes), else its kind's
     kind = num if num in S["notes"] else "ltg" if num.startswith("E-1") else "pwr" if num.startswith("E-2") else num
     note = S["notes"].get(kind)
@@ -373,7 +379,7 @@ for n in names:
             ns.Name = "PANEL SCHEDULES (%d)" % sheet_no
             set_ident(ns)
             SHEETS[num] = ns
-            text(ns, 1.8 + OX, 2.6 + OY, S["stamp"], "1/4")
+            stamp(ns, num)
             d.Delete(inst.Id)
             cur_sheet = ns
             inst = PanelScheduleSheetInstance.Create(d, psvs[n].Id, cur_sheet)

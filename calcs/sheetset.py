@@ -249,6 +249,10 @@ def monitoring_text():
 
 
 STAMP = "PORTFOLIO STUDY - NOT FOR CONSTRUCTION"
+# The stamp is one line at (1.8, 2.6) in on every sheet (b5_sheets.py; its box measured in Revit: x 1.72-9.89, y
+# 2.13-2.68). On E-302 the garage plan and its title start at x 9.9, so the stamp there is two lines, raised to
+# (1.8, 3.1), well left of the plan (sheet: x, y, text).
+STAMP_AT = {"E-302": [1.8, 3.1, "PORTFOLIO STUDY -\nNOT FOR CONSTRUCTION"]}
 
 
 def crop(x0, y0, x1, y1, m=3.0):
@@ -2332,7 +2336,19 @@ def note_ext(sheet):
 # the left border, room for Revit's own title bubble), viewports and note blocks on a sheet apart, note blocks clear
 # of the title block and of the stamp. b5_sheets.py checks the placed viewports again in Revit.
 LAYOUT_WARN = list(DL_WARN)        # daylight zone labels without a clear spot (daylight_plans)
-_STAMP = (1.8, 2.3, 9.9, 2.65)
+_STAMP = (1.72, 2.13, 9.89, 2.68)          # the one-line stamp as Revit draws it (b5_sheets.py viewport check)
+
+
+def stamp_box(sheet):
+    """Extent of the stamp on a sheet in sheet inches: 1/4 in Arial capitals 0.215 in a character, the first line
+    0.08 in above and 0.47 in below the insertion point, each further line 0.45 in lower."""
+    if sheet not in STAMP_AT:
+        return _STAMP
+    x, y, s = STAMP_AT[sheet]
+    lines = s.split("\n")
+    return x - 0.08, y - 0.47 - 0.45 * (len(lines) - 1), x - 0.08 + 0.215 * max(len(l) for l in lines), y + 0.08
+
+
 _ext = {k: vp_ext(k) for k in LAYOUT}
 for _s in NOTE_POS:
     _ext["notes " + _s] = note_ext(_s)
@@ -2342,7 +2358,8 @@ for _k, _b in _ext.items():
     if not (BORDER[0] + (0.3 if "." in _k else 0.0) <= _b[0] and _b[2] <= BORDER[2] - 0.3 * (" " in _k) - 0.05
             and BORDER[1] + 0.05 <= _b[1] and _b[3] <= BORDER[3] - 0.05):
         LAYOUT_WARN.append("%s %s outside the border" % (_k, [round(c, 2) for c in _b]))
-    if _b[0] < _STAMP[2] and _STAMP[0] < _b[2] and _b[1] < _STAMP[3] and _STAMP[1] < _b[3]:
+    _st = stamp_box(_k.split()[-1].split(".")[0])
+    if _b[0] < _st[2] and _st[0] < _b[2] and _b[1] < _st[3] and _st[1] < _b[3]:
         LAYOUT_WARN.append("%s over the stamp" % _k)
     for _j, _c in _ext.items():
         if _c and _k < _j and _k.split()[-1].split(".")[0] == _j.split()[-1].split(".")[0] and \
@@ -2404,11 +2421,11 @@ for _v in _fa_views:
 for _w in LAYOUT_WARN:
     print("LAYOUT WARNING:", _w, file=sys.stderr)
 
-OUT = dict(stamp=STAMP, views=VIEWS, zones=ZONES, drafting=DRAFT, sheets=SHEETS, layout=LAYOUT, notes=NOTES,
+OUT = dict(stamp=STAMP, stamp_at=STAMP_AT, views=VIEWS, zones=ZONES, drafting=DRAFT, sheets=SHEETS, layout=LAYOUT, notes=NOTES,
            note_pos=NOTE_POS, labels=LABELS, border=BORDER, tracks=TRACKS, daylight=DAYLIGHT,
            project=dict(name="SNOWDON TOWERS - ELECTRICAL", number="SNW-E-2026",
                         address="BROOKLYN, NY (ASSUMED SITE)", client="PORTFOLIO STUDY",
-                        status=STAMP, issue="2026-12-11"))
+                        status=STAMP, issue="2026-12-12"))
 if __name__ == "__main__":
     import annotate  # noqa: E402  tag, room tag and label points for b5_views.py (each plan view's "annot")
     for line in annotate.place(OUT):
