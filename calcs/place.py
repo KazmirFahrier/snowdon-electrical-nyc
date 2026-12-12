@@ -77,6 +77,11 @@ def off_wall(key, level, room, x, y, rot, rect, log=True):
         def inside(px, py):
             return bool(L.inside(np.array([px + fx]), np.array([py + fy]), loops)[0])
     nx, ny, moved = WL.clear_of_walls(level, x, y, rot, rect, inside)
+    if moved and WL.in_wall(level, round(nx, 3), round(ny, 3), round(rot, 4), rect):
+        # el() keeps 3 decimals, and the first clear spot, at the face of the wall band, can fall back into the band
+        # when rounded (storefront receptacle dev:72 of retail 109, on the pier by the entrance door): 0.01 ft further
+        # out it stays clear
+        nx, ny = nx - math.sin(rot) * 0.01, ny + math.cos(rot) * 0.01
     if log and moved is None:
         print(f"place.py: {key} is in a wall of the linked plan and no clear spot was found near it")
     elif log and moved:
@@ -544,7 +549,6 @@ P05_LAYOUT = {"MSB": (51.2, -18.0), "HDP": (51.2, -6.0), "MC-R": (68.6, -16.0), 
               "LP-H": (66.2, -0.8), "MP-H": (66.6, -3.4)}
 PANEL_POS = {}
 PANEL_ROOMS = {}      # the room each panel is kept in (place.json panels 'room'; nudges.py checks against it)
-PANEL_NUDGE = {"RP-108": (0.0, 2.0)}
 for p in P.PANELS.values():
     name = p["name"]
     fam = FAMILY.get(p["family"])
@@ -561,9 +565,13 @@ for p in P.PANELS.values():
     if room is not None:
         x, y, rot, _, _ = wall_snap(room, x, y)
         PANEL_ROOMS[name] = room
-    # COORD-01: RP-108 moved 2 ft along its wall, clear of the W18x55 spandrel beam (bottom 5.9 ft above the floor)
-    dx, dy = PANEL_NUDGE.get(name, (0.0, 0.0))
-    x, y = x + dx, y + dy
+    # a tenant panel's spot is checked in design.py (panel_spot: 110.26 working and dedicated space, a wall behind,
+    # no door, stair or structure in the way, 240.24); it stands on the floor under it, as panel_spot takes it (retail
+    # 108 is 3.458 ft below its level: floor_ref, overhead.floor_at), so its top is 6.5 ft above that floor
+    off = 0.0
+    if room is not None:
+        fx, fy = x - math.sin(rot) * 0.25, y + math.cos(rot) * 0.25
+        off = round(OH.floor_at(fx, fy, floor_ref(p["level"], fx, fy))[0] - L.LEVEL_Z[p["level"]], 3)
     n = NUDGE.get(f"panel:{name}")
     if n and abs(n["orig"][0] - x) < 0.3 and abs(n["orig"][1] - y) < 0.3:
         # a stored move must keep the point 0.5 ft in front of the panel in its room; nudges.py refuses the same
@@ -576,8 +584,56 @@ for p in P.PANELS.values():
     assert not name.startswith("U-") or in_front(room, x, y, rot), f"panel {name} is not in unit {room}"
     PANEL_POS[name] = (x, y, rot)
     dist = "120/208 1PH 3W" if p["phases"] == 1 else "120/208 Wye"
-    el(f"panel:{name}", "panel", fam, "Standard", p["level"], x, y, 0.0, rot, panel_name=name, mains=p["bus_a"],
+    el(f"panel:{name}", "panel", fam, "Standard", p["level"], x, y, off, rot, panel_name=name, mains=p["bus_a"],
        mcb=p["mains_a"] if p["mcb"] else 0, aic_ka=p["aic_ka"] or 10, distribution=dist, note=p["note"])
+# Every panelboard on a wall of a room but the service room P05 (its own layout, E-401) is checked again where it now
+# stands, its coordination move included (design.panel_fails: 110.26 working and dedicated space, a wall behind it
+# from its bottom to its top, no door, stair, casework, lighting control or structure in the way, 240.24); no wall
+# device, control or fire alarm device placed above is in the face of a panel, its plan symbol 0.25 ft clear of the
+# panel's sides between the panel's bottom and top (the controls go by the doors and do not see the panels); and no
+# two recessed (1PH) panels stand back to back across a wall: BACK_TO_BACK ft apart along it at least (the 24 in that
+# BC 714.3.2 exception 1.1 asks of boxes on the two faces of a rated wall, kept for the panel cabinets, whose
+# openings exception 6 protects with listed putty pads or other listed methods, and for the sound rating of a wall
+# between units). b6_coord.py takes the height of each one's dedicated space from dedicated_top (ft over the panel's
+# floor: 6 ft over its top, or to the underside of the structure over it where lower, the M1 mezzanine included).
+BACK_TO_BACK = 2.0
+WALL_PANEL = {"SNW Panelboard 3PH": "panelboard", "SNW Panelboard 1PH": "unit_panel"}
+
+
+def check_wall_panels():
+    panels = [e for e in ELEMS if e["cat"] == "panel" and e["family"] in WALL_PANEL and
+              PANEL_ROOMS.get(e["params"]["panel_name"]) not in (None, "P05")]
+    for e in panels:
+        name, kind = e["params"]["panel_name"], WALL_PANEL[e["family"]]
+        room, (w, dep, z0) = PANEL_ROOMS[name], D.PANEL_BODY[kind]
+        u, n = (math.cos(e["rot"]), math.sin(e["rot"])), (-math.sin(e["rot"]), math.cos(e["rot"]))
+        why = D.panel_fails(room, e["x"], e["y"], u, n, kind)
+        assert not why, f"panel {name} in room {room}: {', '.join(why)} (110.26, 240.24; design.panel_spot)"
+        fz, head, _ = D.panel_head(room, e["x"], e["y"], u, n, kind)
+        e["params"]["dedicated_top"] = round(min(D.PANEL_TOP + D.DEDICATED_OVER,
+                                                 head - fz if head is not None else 99.0), 2)
+        for c in ELEMS:
+            if c["cat"] not in ("device", "control", "fa") or c["level"] != e["level"]:
+                continue
+            r = local_rect(c)
+            a = (c["x"] - e["x"]) * u[0] + (c["y"] - e["y"]) * u[1]
+            d = (c["x"] - e["x"]) * n[0] + (c["y"] - e["y"]) * n[1]
+            assert not (abs(a) < w / 2 + max(-r[0], r[2]) + 0.25 and -0.2 < d < dep + 0.5 and
+                        c["off"] + 0.34 > e["off"] + z0 and c["off"] < e["off"] + D.PANEL_TOP), \
+                f"{c['key']} ({c['type']}) in the face of panel {name} ({a:+.2f} ft along it)"
+    for i, a in enumerate(panels):
+        for b in panels[i + 1:]:
+            if a["level"] != b["level"] or not a["family"] == b["family"] == "SNW Panelboard 1PH" or \
+                    math.cos(a["rot"] - b["rot"]) > -0.99:
+                continue
+            dx, dy = b["x"] - a["x"], b["y"] - a["y"]
+            across = -dx * math.sin(a["rot"]) + dy * math.cos(a["rot"])      # b behind a: through the wall
+            gap = abs(dx * math.cos(a["rot"]) + dy * math.sin(a["rot"])) - D.PANEL_BODY["unit_panel"][0]
+            assert not (-2.0 < across < 0.0 and gap < BACK_TO_BACK), \
+                f"panels {a['params']['panel_name']} and {b['params']['panel_name']} back to back, {gap:.2f} ft apart"
+
+
+check_wall_panels()
 
 # ------------------------------------------------------------------------------------------------ CO on the walls
 # Each CO detector and its amber visual appliance (devices.py: wall=1, cl_in) go on a solid wall of their room, the

@@ -446,30 +446,262 @@ def pw(kind, level, x, y, circuit, note, room="", **kw):
                       **kw))
 
 
-def perim(num, spacing, offset=1.0):
+# Perimeter walks (perim): wall outlets every `spacing` ft along the outline of a room, `offset` ft into it, each on the
+# wall nearest to it (wall_point, where place.py puts it). A point of the plain walk (_walk) can fall where no wall
+# outlet belongs (outlet_ok): in a door opening or the swing of its leaf (walls.doors) or on the walls of a stair or
+# under it (design.stair_boxes), each grown by PERIM_MARGIN; behind the room's casework read off the plans
+# (design.CASEWORK, grown by PERIM_MARGIN; not where the outlets go above the counters, over_casework); in a passage,
+# where a wall or counter faces the outlet nearer than PASSAGE in front of it or the floor is narrower than that along
+# the wall, or within 1 ft of such a spot (the restroom corridor of cafe 101, the aisle behind its counter; not in a
+# dwelling unit, whose hallways have receptacles, 210.52(H)); or within AVOID_GAP ft of the wall spot of an avoid point
+# (a panel). The room keeps its outlet count, the yokes its panel's receptacle load counts (220.14(I)). The points that
+# fit stay; each one that falls badly moves to the nearest spot of the parts of the outline that may hold an outlet
+# (perim_parts; only in wall space 2 ft long or more, MIN_PART, as 210.52(A)(2) counts it) that is at least half the
+# spacing (6 ft at most) from the others, or failing one within the spacing, AVOID_GAP from them: out of the door
+# swing to the wall beside it, say. Where half of the walk or more
+# falls badly, its spacing means little and all the outlets are spaced evenly along those parts instead (cafe 101,
+# whose walk ran up the stair and round the restroom corridor and the counter). A moved point keeps its place in the
+# list, so the receptacle circuits (6 to a circuit in list order, panels.py), the kitchen K numbers and the device
+# keys of the others stay; spaced evenly, the list runs round the room in walk order. drop: boxes where the walk puts
+# no outlet (a unit's bathroom, which has its own GFCI receptacle): its points there are left out and none moves in.
+PERIM_MARGIN = 0.5
+PASSAGE = 4.0
+MIN_PART = 2.0
+AVOID_GAP = 2.0
+PERIM_STEP = 0.1
+
+
+def _walk(num, spacing, offset):
+    """The plain walk: (side index, ft along it, x, y, angle of the side) every spacing ft, the spacing carried round
+    the corners, sides under 2 ft skipped, each point offset ft into the room."""
+    import numpy as np
     import lighting as L
     pts = []
-    for loop in L.loops_xy(num)[:1]:
-        n = len(loop)
-        carry = spacing / 2
-        for i in range(n):
-            (x0, y0), (x1, y1) = loop[i], loop[(i + 1) % n]
-            seg = math.hypot(x1 - x0, y1 - y0)
-            if seg < 2.0:
-                continue
-            ux, uy = (x1 - x0) / seg, (y1 - y0) / seg
-            s = carry
-            while s <= seg:
-                px, py = x0 + ux * s, y0 + uy * s
-                for sg in (1, -1):
-                    qx, qy = px - uy * offset * sg, py + ux * offset * sg
-                    import numpy as np
-                    if L.inside(np.array([qx]), np.array([qy]), L.loops_xy(num))[0]:
-                        pts.append((qx, qy, math.atan2(uy, ux)))
-                        break
-                s += spacing
-            carry = s - seg
+    loop = L.loops_xy(num)[0]
+    n = len(loop)
+    carry = spacing / 2
+    for i in range(n):
+        (x0, y0), (x1, y1) = loop[i], loop[(i + 1) % n]
+        seg = math.hypot(x1 - x0, y1 - y0)
+        if seg < 2.0:
+            continue
+        ux, uy = (x1 - x0) / seg, (y1 - y0) / seg
+        s = carry
+        while s <= seg:
+            px, py = x0 + ux * s, y0 + uy * s
+            for sg in (1, -1):
+                qx, qy = px - uy * offset * sg, py + ux * offset * sg
+                if L.inside(np.array([qx]), np.array([qy]), L.loops_xy(num))[0]:
+                    pts.append((i, s, qx, qy, math.atan2(uy, ux)))
+                    break
+            s += spacing
+        carry = s - seg
     return pts
+
+
+def _wall_spots(num, QX, QY):
+    """wall_point for arrays of points: (x, y of the nearest point on a boundary segment of 0.5 ft or more of room num,
+    that segment's start x, y, direction ux, uy and length, and the spot's distance along it)."""
+    import numpy as np
+    import lighting as L
+    best = np.full(len(QX), np.inf)
+    out = [np.zeros(len(QX)) for _ in range(8)]
+    for loop in L.loops_xy(num):
+        for (x0, y0), (x1, y1) in zip(loop, loop[1:] + loop[:1]):
+            dx, dy = x1 - x0, y1 - y0
+            ln = math.hypot(dx, dy)
+            if ln < 0.5:
+                continue
+            t = np.clip(((QX - x0) * dx + (QY - y0) * dy) / ln ** 2, 0.0, 1.0)
+            px, py = x0 + t * dx, y0 + t * dy
+            d = np.hypot(QX - px, QY - py)
+            m = d < best
+            best = np.where(m, d, best)
+            for k, v in enumerate((px, py, x0, y0, dx / ln, dy / ln, ln, t * ln)):
+                out[k] = np.where(m, v, out[k])
+    return out
+
+
+def _narrow(loop, case, PX, PY, UX, UY, NX, NY, offset):
+    """True where a wall spot (PX, PY) on a wall running (UX, UY), room side (NX, NY), is in a passage: a wall of the
+    outline loop running the other way within 30 degrees, or casework, nearer than PASSAGE in front of it, or less than
+    PASSAGE of floor along the wall offset ft in front of it (outline and casework)."""
+    import numpy as np
+    import lighting as L
+    near = np.full(len(PX), np.inf)
+    for (ax, ay), (bx, by) in zip(loop, loop[1:] + loop[:1]):
+        dx, dy = bx - ax, by - ay
+        ln = math.hypot(dx, dy)
+        if ln < 1e-6:
+            continue
+        den = NX * dy - NY * dx
+        with np.errstate(divide="ignore", invalid="ignore"):
+            t = ((ax - PX) * dy - (ay - PY) * dx) / den
+            u = ((ax - PX) * NY - (ay - PY) * NX) / den
+        hit = ((dx * UX + dy * UY) / ln < -math.cos(math.radians(30))) & (t > 0.05) & (u >= 0.0) & (u <= 1.0)
+        near = np.where(hit, np.minimum(near, t), near)
+    for x0, y0, x1, y1 in case:                     # slab test of the ray from the spot along the room side
+        lo, hi = np.full(len(PX), -np.inf), np.full(len(PX), np.inf)
+        for P, N, c0, c1 in ((PX, NX, x0, x1), (PY, NY, y0, y1)):
+            flat = np.abs(N) < 1e-9
+            with np.errstate(divide="ignore", invalid="ignore"):
+                ta, tb = (c0 - P) / N, (c1 - P) / N
+            t0, t1 = np.minimum(ta, tb), np.maximum(ta, tb)
+            inside = (P > c0) & (P < c1)
+            t0 = np.where(flat, np.where(inside, -np.inf, np.inf), t0)
+            t1 = np.where(flat, np.where(inside, np.inf, -np.inf), t1)
+            lo, hi = np.maximum(lo, t0), np.minimum(hi, t1)
+        near = np.where((lo <= hi) & (hi > 0.05), np.minimum(near, np.maximum(lo, 0.0)), near)
+    QX, QY = PX + NX * offset, PY + NY * offset
+    run = np.zeros(len(PX))
+    for sg in (1.0, -1.0):
+        go, far = np.ones(len(PX), bool), np.zeros(len(PX))
+        for d in np.arange(0.25, PASSAGE + 1e-9, 0.25):
+            x, y = QX + sg * UX * d, QY + sg * UY * d
+            go &= L.inside(x, y, [loop])
+            for x0, y0, x1, y1 in case:
+                go &= ~((x > x0) & (x < x1) & (y > y0) & (y < y1))
+            far = np.where(go, d, far)
+        run += far
+    return (near < PASSAGE) | (run < PASSAGE)
+
+
+def outlet_ok(num, QX, QY, offset=1.0, over_casework=False, avoid=(), drop=(), margin=PERIM_MARGIN):
+    """True where a wall outlet of room num at the points (QX, QY), offset ft into the room from its wall, may go (see
+    above), as an array. margin: how far the door, stair and casework boxes are grown."""
+    import numpy as np
+    import lighting as L
+    import walls as WL
+    QX, QY = np.asarray(QX, float), np.asarray(QY, float)
+    level = ROOMS[num]["level"]
+    loops = L.loops_xy(num)
+    WX, WY, AX, AY, UX, UY, LN, T = _wall_spots(num, QX, QY)
+    side = np.sign((QX - WX) * -UY + (QY - WY) * UX)
+    side = np.where(side == 0, 1.0, side)
+    NX, NY = -UY * side, UX * side
+    ok = L.inside(QX, QY, loops)
+    case = [] if over_casework else list(D.CASEWORK.get(num, []))
+    g = margin
+    for b in list(WL.doors(level)) + D.stair_boxes(level) + case:
+        x0, y0, x1, y1 = b[0] - g, b[1] - g, b[2] + g, b[3] + g
+        ok &= ~(((WX > x0) & (WX < x1) & (WY > y0) & (WY < y1)) | ((QX > x0) & (QX < x1) & (QY > y0) & (QY < y1)))
+    for b in drop:
+        ok &= ~((QX >= b[0]) & (QX <= b[2]) & (QY >= b[1]) & (QY <= b[3]))
+    for x, y in avoid:
+        sx, sy = wall_point(num, x, y)
+        ok &= np.hypot(WX - sx, WY - sy) >= AVOID_GAP
+    if num not in D.DU_NUMBERS:
+        for d in (-1.0, -0.5, 0.0, 0.5, 1.0):
+            t = np.clip(T + d, 0.0, LN)
+            ok &= ~_narrow(loops[0], case, AX + UX * t, AY + UY * t, UX, UY, NX, NY, offset)
+    return ok
+
+
+def _runs(S, mask):
+    """[(S[j], S[k])]: the runs of True in mask, by the positions S."""
+    out, j = [], 0
+    while j < len(S):
+        if not mask[j]:
+            j += 1
+            continue
+        k = j
+        while k + 1 < len(S) and mask[k + 1]:
+            k += 1
+        out.append((float(S[j]), float(S[k])))
+        j = k + 1
+    return out
+
+
+def perim_parts(num, offset=1.0, over_casework=False, avoid=(), drop=()):
+    """[(side index, s0, s1)]: the parts of the sides of 2 ft or more of room num's outline where an outlet may go
+    (outlet_ok) and is put on that side (its offset point is nearest that side), in wall space: a stretch of the side
+    clear of the doors, stairs, casework and passages themselves (outlet_ok without margins or avoid points) MIN_PART
+    ft long or more, or that runs on round a corner (to within 0.5 ft of an end of the side)."""
+    import numpy as np
+    import lighting as L
+    loops = L.loops_xy(num)
+    loop = loops[0]
+    out = []
+    for i in range(len(loop)):
+        (x0, y0), (x1, y1) = loop[i], loop[(i + 1) % len(loop)]
+        seg = math.hypot(x1 - x0, y1 - y0)
+        if seg < 2.0:
+            continue
+        ux, uy = (x1 - x0) / seg, (y1 - y0) / seg
+        S = np.arange(0.0, seg + 1e-9, PERIM_STEP)
+        PX, PY = x0 + ux * S, y0 + uy * S
+        left = L.inside(PX - uy * offset, PY + ux * offset, loops)
+        QX, QY = PX + np.where(left, -uy, uy) * offset, PY + np.where(left, ux, -ux) * offset
+        WX, WY = _wall_spots(num, QX, QY)[:2]
+        ok = outlet_ok(num, QX, QY, offset, over_casework, avoid, drop) & (np.hypot(WX - PX, WY - PY) < 0.05)
+        wall = outlet_ok(num, QX, QY, offset, over_casework, (), drop, margin=0.0)
+        for a, b in _runs(S, wall):
+            if b - a >= MIN_PART or a <= 0.5 or b >= S[-1] - 0.5:
+                out += [(i, c, d) for c, d in _runs(S, ok & (S >= a - 1e-9) & (S <= b + 1e-9))]
+    return out
+
+
+def perim(num, spacing, offset=1.0, over_casework=False, avoid=(), drop=()):
+    """Wall outlet points (x, y, angle of the wall) of room num every `spacing` ft, `offset` ft into the room, in walk
+    order: the plain walk, its points that fall where no outlet belongs moved (see above)."""
+    import numpy as np
+    import lighting as L
+    pts = [p for p in _walk(num, spacing, offset)
+           if not any(b[0] <= p[2] <= b[2] and b[1] <= p[3] <= b[3] for b in drop)]
+    if not pts:
+        return []
+    fit = outlet_ok(num, [p[2] for p in pts], [p[3] for p in pts], offset, over_casework, avoid, drop)
+    if fit.all():
+        return [(x, y, a) for _, _, x, y, a in pts]
+    loops = L.loops_xy(num)
+    loop = loops[0]
+    # the spots that may hold an outlet, every PERIM_STEP ft along the parts, in walk order: side, s, x, y, angle, and
+    # the position on the parts laid end to end
+    spots = []
+    run = 0.0
+    for i, a, b in perim_parts(num, offset, over_casework, avoid, drop):
+        (x0, y0), (x1, y1) = loop[i], loop[(i + 1) % len(loop)]
+        seg = math.hypot(x1 - x0, y1 - y0)
+        ux, uy = (x1 - x0) / seg, (y1 - y0) / seg
+        S = np.arange(a, b + 1e-9, PERIM_STEP)
+        PX, PY = x0 + ux * S, y0 + uy * S
+        left = L.inside(PX - uy * offset, PY + ux * offset, loops)
+        QX, QY = PX + np.where(left, -uy, uy) * offset, PY + np.where(left, ux, -ux) * offset
+        spots += [(i, float(s_), float(qx), float(qy), math.atan2(uy, ux), run + float(s_) - a)
+                  for s_, qx, qy in zip(S, QX, QY)]
+        run += b - a
+    assert spots and run >= len(pts) * MIN_PART, f"room {num}: {run:.1f} ft of wall for {len(pts)} outlets"
+    bad = [p for p, f in zip(pts, fit) if not f]
+    even = 2 * len(bad) >= len(pts)
+    if even:
+        # most of the walk is unusable: all the outlets evenly along the parts, as many as the walk had
+        T = np.array([sp[5] for sp in spots])
+        out = [spots[int(np.argmin(np.abs(T - (k + 0.5) * run / len(pts))))][:5] for k in range(len(pts))]
+    else:
+        # each point that falls badly: the nearest spot that may hold one and is at least spacing/2 (6 ft at most) from
+        # every other outlet, by their wall spots, if there is one within the spacing; else the nearest one at least
+        # AVOID_GAP from them (it stays in its wall space beside the door, say); else the spot farthest from them
+        gap = min(spacing / 2, 6.0)
+        SX, SY = _wall_spots(num, np.array([sp[2] for sp in spots]), np.array([sp[3] for sp in spots]))[:2]
+        here = [wall_point(num, p[2], p[3]) for p, f in zip(pts, fit) if f]
+        new = []
+        for p in bad:
+            bx, by = wall_point(num, p[2], p[3])
+            clear = np.min([np.hypot(SX - hx, SY - hy) for hx, hy in here], axis=0) if here else np.full(len(SX), 1e9)
+            dist = np.hypot(SX - bx, SY - by)
+            far, near = np.where(clear >= gap, dist, np.inf), np.where(clear >= AVOID_GAP, dist, np.inf)
+            k = int(np.argmin(far))
+            if far[k] > spacing:
+                k = int(np.argmin(near)) if np.isfinite(near).any() else k if np.isfinite(far[k]) else \
+                    int(np.argmax(clear))
+            new.append(spots[k][:5])
+            here.append((SX[k], SY[k]))
+        it = iter(new)
+        out = [p if f else next(it) for p, f in zip(pts, fit)]
+    how = "all spaced evenly" if even else "moved to the nearest wall clear of them and of the others"
+    print(f"devices.py: room {num}: {len(bad)} of {len(pts)} perimeter outlets fell in a door, at a stair, in a "
+          f"passage, behind casework or at a panel; {how} ({run:.1f} ft of wall may hold one)")
+    return [(x, y, a) for _, _, x, y, a in out]
 
 
 def wall_point(num, x, y):
@@ -551,9 +783,19 @@ def off_walls(num, x, y, need):
     return x, y
 
 
-# garage: EVSE at the four spaces nearest the EV panel, EV-capable stubs at twelve more
-spaces = sorted(ARCH["parking"], key=lambda p: math.hypot(p["loc"]["pt"][0] - D.EVP_XY[0],
-                                                          p["loc"]["pt"][1] - D.EVP_XY[1]))
+# garage: EVSE at the four spaces nearest the EV panel, EV-capable stubs at twelve more, in the order of their distance
+# from the former panel spot at door P01 (design.EV_RANK_XY), which keeps the device keys and circuits of the set
+
+
+def ev_rank(xy):
+    return sorted(ARCH["parking"], key=lambda p: math.hypot(p["loc"]["pt"][0] - xy[0], p["loc"]["pt"][1] - xy[1]))
+
+
+spaces = ev_rank(D.EV_RANK_XY)
+_near = ev_rank(D.EVP_XY)
+for _k in (D.N_EVSE, D.N_EVSE + D.N_EV_CAPABLE):
+    assert {id(p) for p in spaces[:_k]} == {id(p) for p in _near[:_k]}, \
+        f"the {_k} garage spaces nearest EVP differ from those ranked from design.EV_RANK_XY"
 EV = []
 for i, sp in enumerate(spaces):
     (x0, y0, _), (x1, y1, _) = sp["bbox"]
@@ -588,10 +830,14 @@ for num in ("105", "108", "109"):
     for x, y, a in perim(num, 15.0, 1.0):
         x, y = clear_of(num, x, y, a, [panel])
         pw("DUP", ROOMS[num]["level"], x, y, f"RP-{num}", "duplex receptacle", num)
-for x, y, a in perim("101", 12.0, 1.0):
+# cafe 101: on the dining-room walls (perim: not on the stair, in the restroom corridor, at the doors or behind the
+# counter, display case and back bar), 2 ft clear of the panel
+kp101 = next(t["panel_xy"] for t in D.TENANT if t["panel"] == "KP-101")
+for x, y, a in perim("101", 12.0, 1.0, avoid=[kp101]):
     pw("DUP", ROOMS["101"]["level"], x, y, "KP-101", "duplex receptacle, dining", "101")
 # kitchen equipment connection boxes: every 5 ft around the room, 2 ft out from the walls (all of them: off_walls)
-kx = [(*off_walls("102", x, y, 2.0), a) for x, y, a in perim("102", 5.0, 2.0)[:len(D.KITCHEN) + len(D.KITCHEN_OTHER)]]
+kx = [(*off_walls("102", x, y, 2.0), a)
+      for x, y, a in perim("102", 5.0, 2.0, over_casework=True)[:len(D.KITCHEN) + len(D.KITCHEN_OTHER)]]
 for (tag, desc, va, poles, brk), (x, y, a) in zip(D.KITCHEN, kx):
     pw("JBOX", ROOMS["102"]["level"], x, y, "KP-101", f"{tag} {desc}: {va / 1000:.1f} kW, {brk} A {poles}-pole", "102")
 for (tag, desc, va, poles, brk, note), (x, y, a) in zip(D.KITCHEN_OTHER, kx[len(D.KITCHEN):]):
@@ -605,9 +851,10 @@ for (tag, desc, va, poles, brk, note), (x, y, a) in zip(D.KITCHEN_OTHER, kx[len(
 # counters and sinks, which hid part of their symbols on E-202 (the receptacles behind the sinks on the north wall).
 # The others (the north face of the core, the east wall) have no counter and stay at +18 in. KITCHEN_COUNTERS: plan
 # boxes (x0, y0, x1, y1) of the north counter and sink run and the two south work tables, read from the linked model
-# on E-202 (the export has no casework); a receptacle is at a counter when its wall point is within 0.25 ft of one.
-KITCHEN_COUNTERS = [(-99.07, 39.3, -71.0, 41.7), (-90.1, 25.45, -83.0, 28.0), (-82.2, 25.45, -70.52, 28.45)]
-for x, y, a in perim("102", 8.0, 1.0)[::2]:
+# on E-202 (the export has no casework: design.CASEWORK); a receptacle is at a counter when its wall point is within
+# 0.25 ft of one.
+KITCHEN_COUNTERS = D.CASEWORK["102"]
+for x, y, a in perim("102", 8.0, 1.0, over_casework=True)[::2]:
     wx, wy = wall_point("102", x, y)
     if any(x0 - 0.25 <= wx <= x1 + 0.25 and y0 - 0.25 <= wy <= y1 + 0.25 for x0, y0, x1, y1 in KITCHEN_COUNTERS):
         pw("GFCI", ROOMS["102"]["level"], x, y, "KP-101",
@@ -644,15 +891,13 @@ BATH_REC = {"403": (-35.48, -10.66, 0.0, 40), "405": (-9.13, -10.66, 0.0, 40), "
 BASIN2 = ("403", "405", "407", "408")
 for num in ("403", "404", "405", "406", "407", "408", "409", "410"):
     b = BATH.get(num)
-    for x, y, a in perim(num, 12.0, 1.0):
-        if b and b[0] <= x <= b[2] and b[1] <= y <= b[3]:
-            continue
+    u = next(u for u in D.UNITS if u["number"] == num)
+    for x, y, a in perim(num, 12.0, 1.0, drop=[b] if b else (), avoid=[u["panel_xy"]]):
         pw("DUP", "L4", x, y, f"U-{num}", "duplex receptacle, AFCI/TR (210.12, 406.12)", num)
     x, y, rot, h = BATH_REC[num]
     how = ", between the basins, horizontal" if num in BASIN2 else ""
     pw("GFCI", "L4", x, y, f"U-{num}", f"GFCI duplex receptacle, TR, bathroom{how}, +{h} in (210.8(A)(1), "
        "210.11(C)(3), 210.52(D))", num, rot=round(rot, 5), off=round(h / 12, 3), ckt="Bathroom receptacles")
-    u = next(u for u in D.UNITS if u["number"] == num)
     pw("PANEL", "L4", u["panel_xy"][0], u["panel_xy"][1], f"U-{num}", f"unit panel U-{num}, {u['panel_bus']} A", num)
 for e in HVAC["mech_equipment"]:
     if e["level"] == "L4":

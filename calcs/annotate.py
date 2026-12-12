@@ -39,7 +39,10 @@ another text, closer than COL_GAP and sharing COL_SHARE of the narrower width, i
 one string or one block (the exit labels beside the track wattages in Retail 108 and 109, the Utility 107 exit label
 in line with a troffer tag, the exit:31 label stacked on the ext:ent:13 tag on E-102). Room tags and zone labels are
 only kept off the text lines of the others. What is still left over a wall, a door swing or ambiguous is listed in
-annot["on_walls"], annot["on_doors"] and annot["ambiguous"].
+annot["on_walls"], annot["on_doors"] and annot["ambiguous"]; a device, load or panel block outside its element's room,
+or whose leader runs across a wall of the linked plan, in annot["astray"] (View.astray: the cafe receptacle tags of
+E-202.1 sat beyond the storefront and across the restroom corridor walls; when this was written only dev:231 on
+E-204.2 was left, the heat pump air handler in a loft closet too small for its tag).
 
 A leader is modelled as Revit draws a straight attached leader: from the end of the tag line nearest the element,
 at the tag head, to the element (its insertion point or its symbol centre; both are tested). A spot whose leader
@@ -49,12 +52,13 @@ and reads as its label) and costs LEADER_LUM. Where the element is below a two-l
 top, so the leader leaves the tag line clear of it. Once placed, a leader is an obstacle for the text placed after
 it. Anything still overlapping, or a leader still crossing text, is counted in annot["conflicts"] (0 on every view
 when this was written). Each view is placed twice, most crowded elements first and least crowded first. A run that
-leaves blocks over a wall, a door swing or ambiguous is run again with those placed first (RETRIES). While the best
-run still leaves any, or has a leader across another leader or through another symbol, the view is run in up to
-SHUFFLES shuffled orders, each both ways, with what the best run placed first still first (fixed seeds, so every
-build gives the same result; on E-202 this takes the crossings out of the leaders of the kitchen and cafe tags that
-the reruns keep off the walls and door swings). The best run is kept (View.score: what is left over first, then
-crossing leaders, leaders through symbols, the leaders' count and length, and the cost of the blocks).
+leaves blocks over a wall, a door swing, ambiguous or astray is run again with those placed first (RETRIES). While
+the best run still leaves any, or has a leader across another leader or through another symbol, the view is run in
+up to SHUFFLES shuffled orders, each both ways, with what the best run placed first still first (fixed seeds, so
+every build gives the same result; on E-202 this takes the crossings out of the leaders of the kitchen and cafe tags
+that the reruns keep off the walls and door swings), and in ASTRAY_SHUFFLES more while a block is still astray. The
+best run is kept (View.score: what is left over first, a block astray at ASTRAY_COST, then crossing leaders, leaders
+through symbols, the leaders' count and length, and the cost of the blocks).
 
 Luminaire circuits (lighting plans): one PANEL/CIRCUIT label serves all luminaires of the same type and shading
 in a room. Where they are on more than one circuit, and outside rooms, every luminaire carries its own label
@@ -116,7 +120,14 @@ SAME_V = 0.35         # share of the lower line's height that two lines must hav
 COL_GAP = 6.0         # points: a line straight above or below another text closer than this reads as one block with it
 COL_SHARE = 0.5       # share of the narrower width two lines must have in common to stand in one column
 RETRIES = 3           # placement runs per view with the elements left over placed first (place())
+ASTRAY_COST = 300.0   # View.score: a device, load or panel block outside its element's room or with a leader across a
+#                       wall band (left["astray"]); under the 1000 of a block over a wall, a door swing, ambiguous or in
+#                       a conflict, so a run never keeps a tag in the room at the price of one of those
+ASTRAY_END = 0.3      # ft of a leader at its element's end not tested against the wall bands (a wall device's symbol
+#                       stands against its wall)
 SHUFFLES = 12         # shuffled element orders per view, each run both ways, while the best run is not clean (place())
+ASTRAY_SHUFFLES = 12  # more of them while the best run still leaves a block astray (the cafe receptacles of E-202.1,
+#                       nine 4.4 ft apart along the storefront, whose tags take two rows: clean at the 13th seed)
 SHUFFLE = 6.0         # how far a shuffle moves an element in the crowd order (crowd counts plus 0 to SHUFFLE)
 OFF_VIEW = 3.0        # ft in front of a wall device or panel: a point outside the crop means it faces a room off the view
 LEADER_GAP = 0.5      # clear space a leader keeps from text
@@ -282,6 +293,32 @@ def segs_cross(p, q, a, b):
         (d4 == 0 and on(p, q, b))
 
 
+def clip_seg(p, q, c):
+    """The stretch of segment pq inside the convex polygon c, as (t0, t1) along it (0 at p, 1 at q), or None when it
+    stays outside or only touches it."""
+    n = len(c)
+    sg = 1.0 if sum(c[i][0] * c[(i + 1) % n][1] - c[(i + 1) % n][0] * c[i][1] for i in range(n)) > 0 else -1.0
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    t0, t1 = 0.0, 1.0
+    for i in range(n):
+        a, b = c[i], c[(i + 1) % n]
+        nx, ny = -(b[1] - a[1]) * sg, (b[0] - a[0]) * sg          # inward normal of the edge
+        num = (p[0] - a[0]) * nx + (p[1] - a[1]) * ny
+        den = dx * nx + dy * ny
+        if abs(den) < 1e-12:
+            if num < 0:
+                return None
+            continue
+        t = -num / den
+        if den > 0:
+            t0 = max(t0, t)
+        else:
+            t1 = min(t1, t)
+        if t0 >= t1:
+            return None
+    return t0, t1
+
+
 def leader_segs(tag_box, ends):
     """A tag leader as Revit draws a straight attached leader: from the end of the tag line nearest the element, at
     the tag head height, to the element. Both ends of the tag line where the element is under or over it. ends: the
@@ -409,7 +446,7 @@ class View:
         self.ckt = ckt
         self.out = dict(tags={}, labels={}, ckt={}, marks={}, rooms={})
         self.conflicts = []
-        self.left = dict(on_walls=[], on_doors=[], ambiguous=[])
+        self.left = dict(on_walls=[], on_doors=[], ambiguous=[], astray=[])
         self.last_cost = self.cost = 0.0        # cost of the last block placed, and of all of them (score)
         self.leaders = 0
         self.leader_list = []                   # (owner, segments, own line boxes the leader must not cross)
@@ -789,7 +826,8 @@ class View:
         # Roof Hardscape, 1.08 ft above R2, round the heat detectors at the roof elevator landings)
         home = self.home(sym, level) or (self.home(sym) if level is not None else None)
         ambig = AMBIG_COST if self.ident.get(own, ("",))[0] == "luminaire" else AMBIG_DEV
-        best = spare = None
+        power = self.ident.get(own, ("",))[0] in ("panel", "device", "load")
+        best = spare = stray = None
         cands = self.candidates(sym, hw, hh, normal, rings)
         for cost, g, x, y in cands:
             if best is not None and cost >= best[0]:
@@ -807,7 +845,8 @@ class View:
             boxes = self.line_boxes(x, y, hh, order) if order else [b]
             if self.same_line(boxes, own):             # it would read as one string with another text (F4, F5)
                 continue
-            c += self.text_cost(boxes)                 # over a wall or a door swing (N10)
+            tc = self.text_cost(boxes)                 # over a wall or a door swing (N10)
+            c += tc
             if segs:
                 c += self.leader_cost(segs, own)
                 lums = self.leader_luminaires(segs, own)
@@ -818,9 +857,16 @@ class View:
                 c += LEADER_LUM * len(lums)
             elif own is not None and self.nearer_other(x, y, sym, own, b):
                 c += ambig                             # no leader, and nearer another symbol than its own
+            hard = power and bool(tc) and (self.on_wall(boxes) or self.on_door(boxes))   # left over there
+            if power and not hard and self.astray(sym, level, x, y, segs):
+                if stray is None or c < stray[0]:      # outside its room or its leader across a wall: kept only for
+                    stray = (c, x, y, order, segs)     # when no spot in the room is clear of walls and doors
+                continue
             if best is None or c < best[0]:
-                best = (c, x, y, order, segs)
-        best = best or spare
+                best = (c, x, y, order, segs, hard)
+        if best is not None and best[5] and stray is not None:
+            best = stray                               # astray rather than over a wall or a door swing
+        best = best or spare or stray
         if best is not None:
             self.last_cost = best[0]
             return best[1], best[2], best[3], best[4], True
@@ -877,15 +923,18 @@ class View:
                                                    e["level"])
         self.cost += self.last_cost
         boxes = self.line_boxes(cx, cy, hh, order)
-        # what is left where no better spot was found: annot "on_walls", "on_doors" and "ambiguous", printed by
-        # sheetset.py for each view. place() runs a view again while a run leaves any (none left on any view when
-        # this was written; dev:80, dev:97 and dev:99 on E-202 and ext:ent:12 on E-102 were left before)
+        # what is left where no better spot was found: annot "on_walls", "on_doors", "ambiguous" and "astray",
+        # printed by sheetset.py for each view. place() runs a view again while a run leaves any (none left on any
+        # view when this was written; dev:80, dev:97 and dev:99 on E-202 and ext:ent:12 on E-102 were left before,
+        # and the cafe receptacles dev:76, dev:81 and dev:82 astray on E-202.1)
         if self.on_wall(boxes):
             self.left["on_walls"].append(e["key"])
         if self.on_door(boxes):
             self.left["on_doors"].append(e["key"])
         if not segs and self.nearer_other(cx, cy, sb, e["key"], (cx - hw, cy - hh, cx + hw, cy + hh)):
             self.left["ambiguous"].append(e["key"])
+        if e["cat"] in ("panel", "device", "load") and self.astray(sb, e["level"], cx, cy, segs):
+            self.left["astray"].append(e["key"])
         self.take((cx - hw, cy - hh, cx + hw, cy + hh), e["key"], boxes)
         if not ok:
             self.conflicts.append(e["key"])
@@ -895,6 +944,27 @@ class View:
         for b, (_, kd) in zip(boxes, order):
             pts[kd] = (round(cx, 3), round((b[1] + b[3]) / 2 if kd == "tag" else b[3], 3))
         return pts, bool(segs)
+
+    def astray(self, sym, level, cx, cy, segs):
+        """True when a block centred on (cx, cy) is outside the room of its symbol (home, as place_block takes it),
+        or a leader segment of it, short of its last ASTRAY_END ft at the element, runs over a wall band for half a
+        point or more. Door openings count as walls here: a dwelling unit is one room with its bathroom and closets,
+        and a leader through the bathroom door put the tag of an entry hall receptacle in the bathroom (dev:162 on
+        E-204.1). What has no other spot stays astray: the heat pump air handler dev:231 in the loft closet of
+        E-204.2, too small for its tag, has its leader in through the closet door."""
+        home = self.home(sym, level) or (self.home(sym) if level is not None else None)
+        if home is not None and not in_loops(cx, cy, home["loops"]):
+            return True
+        for p, q in segs:
+            ln = math.hypot(q[0] - p[0], q[1] - p[1])
+            if ln <= ASTRAY_END:
+                continue
+            q = (q[0] - (q[0] - p[0]) * ASTRAY_END / ln, q[1] - (q[1] - p[1]) * ASTRAY_END / ln)
+            for bb, kind, i, seg in self.bands.hits(bbox([p, q])):
+                part = clip_seg(p, q, self.band_poly[i])
+                if part is not None and (part[1] - part[0]) * (ln - ASTRAY_END) >= 0.5 * self.s:
+                    return True
+        return False
 
     def inside_own(self, e, hw, hh):
         """Centre of a panel's body if the tag fits inside it with a margin, else None."""
@@ -1171,9 +1241,9 @@ class View:
             pts, lead = self.tag_block(e, [(e["type"].replace("Type ", ""), "tag")])
             self.out["tags"][e["key"]] = [pts["tag"][0], pts["tag"][1], int(lead)]
 
-    def left_over(self):
-        """The elements this run left over a wall or a door swing, ambiguous, or in a conflict."""
-        keys = {k for v in self.left.values() for k in v}
+    def left_over(self, astray=True):
+        """The elements this run left over a wall or a door swing, ambiguous, in a conflict or (astray) astray."""
+        keys = {k for kind, v in self.left.items() if astray or kind != "astray" for k in v}
         keys.update(c.split(":", 1)[1] if c.startswith("leader:") else c for c in self.conflicts)
         return {k for k in keys if k in self.sym}
 
@@ -1195,11 +1265,12 @@ class View:
 
     def score(self):
         """How well a run came out, lower is better: what was left over a wall, a door swing or ambiguous, or in a
-        conflict, before anything else; then leaders that cross other leaders or run through other symbols; then the
-        leaders' count and length, and the cost of all the blocks (how far they sit from their elements, outside
-        their rooms, and so on)."""
+        conflict, before anything else; then blocks astray; then leaders that cross other leaders or run through other
+        symbols; then the leaders' count and length, and the cost of all the blocks (how far they sit from their
+        elements, outside their rooms, and so on)."""
         length = sum(math.hypot(q[0] - p[0], q[1] - p[1]) for _, ss, _ in self.leader_list for p, q in ss) / self.s
-        return 1000.0 * (len(self.left_over()) + len(self.conflicts)) + \
+        return 1000.0 * (len(self.left_over(astray=False)) + len(self.conflicts)) + \
+            ASTRAY_COST * len(self.left["astray"]) + \
             30.0 * len(self.crossings()) + 20.0 * len(self.leaders_through()) + 2.0 * len(self.leader_list) + \
             0.05 * length + 0.1 * self.cost
 
@@ -1289,10 +1360,11 @@ def place(out):
             v.run(order)
     best = [min(pair, key=lambda v_: v_.score()) for pair in zip(*runs)]
     # a greedy run fills the space next to each element in turn, so in a crowded room the order decides what is left
-    # without a clear spot. What a run still leaves over a wall, a door swing or ambiguous (its earlier neighbours
-    # took the clear spots) is placed first in another run, up to RETRIES times, adding what each run leaves. While
-    # the best run is not clean (View.clean), further runs keep what it placed first and shuffle the rest, in both
-    # orders (fixed seeds, so every build gives the same result). The best run is kept.
+    # without a clear spot. What a run still leaves over a wall, a door swing, ambiguous or astray (its earlier
+    # neighbours took the clear spots) is placed first in another run, up to RETRIES times, adding what each run
+    # leaves. While the best run is not clean (View.clean), further runs keep what it placed first and shuffle the
+    # rest, in both orders (fixed seeds, so every build gives the same result), SHUFFLES of them, and ASTRAY_SHUFFLES
+    # more while a block is still astray. The best run is kept.
     for i, b in enumerate(best):
         cur, first = b, set()
         for _ in range(RETRIES):
@@ -1304,9 +1376,9 @@ def place(out):
             cur.run(b.order, first)
             if cur.score() < best[i].score():
                 best[i] = cur
-        for seed in range(1, SHUFFLES + 1):
+        for seed in range(1, SHUFFLES + ASTRAY_SHUFFLES + 1):
             for order in (0, 1):
-                if best[i].clean():
+                if best[i].clean() or seed > SHUFFLES and not best[i].left["astray"]:
                     break
                 cur = make_views()[i]
                 cur.run(order, best[i].first, seed)
@@ -1321,11 +1393,12 @@ def place(out):
         off_view.extend((spec["name"].split()[0], k) for k in v.off_view)
         a = spec["annot"]
         summary.append("%s %d tags %d rooms %d leaders %d conflicts; left on walls %d, on door swings %d, "
-                       "ambiguous %d%s" % (
+                       "ambiguous %d%s; astray %d%s" % (
                            spec["name"].split()[0], len(a["tags"]) + len(a["labels"]), len(a["rooms"]), a["leaders"],
                            a["conflicts"], len(a["on_walls"]), len(a["on_doors"]), len(a["ambiguous"]),
                            (" (" + ", ".join(a["on_walls"] + a["on_doors"] + a["ambiguous"]) + ")")
-                           if a["on_walls"] or a["on_doors"] or a["ambiguous"] else ""))
+                           if a["on_walls"] or a["on_doors"] or a["ambiguous"] else "", len(a["astray"]),
+                           (" (" + ", ".join(a["astray"]) + ")") if a["astray"] else ""))
     # a device or panel left untagged on a view because it faces a room off that view must be tagged on another
     lost = ["%s %s" % vk for vk in off_view if vk[1] not in tagged]
     summary.append("%d tags left off views whose room side is off the view; %d of them tagged on no view%s" % (
