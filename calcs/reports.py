@@ -41,6 +41,51 @@ def hp_gfci_text():
     return f" and 2-pole {'/'.join(map(str, amps))} A GFCI breakers for the roof heat pumps (210.8(F))"
 
 
+def _hood_line():
+    """The cook line under the kitchen hood (design.HOOD_LINE) with its breakers, from design.KITCHEN."""
+    k = {t[0]: t for t in D.KITCHEN}
+    return [k[t] for t in D.HOOD_LINE]
+
+
+def _k_tag(word):
+    """The tag of the kitchen load (design.KITCHEN_OTHER) whose description has word in it."""
+    return next(k[0] for k in D.KITCHEN_OTHER if word in k[1])
+
+
+def hood_text():
+    """SPEC-01 4: the interlocks of the kitchen hood of cafe kitchen 102 (the E-202 note states the whole sequence)."""
+    line = _hood_line()
+    return (f"The cafe kitchen's cook line ({line[0][0]} to {line[-1][0]}) is under a Type I hood with a UL 300 wet "
+            "chemical fire-extinguishing system (NYC FC 904.3.8.1; BC 904.12). Its breakers in KP-101 are shunt-trip "
+            "breakers that the hood control panel trips when the system discharges, reset by hand (FC 904.3.8.3; BC "
+            "904.12.2); each appliance is also fed through a contactor that closes only while the hood exhaust fan "
+            f"{_k_tag('exhaust fan')} runs (MC 507.1.1, 506.5.6 item 3). The hood control panel ({D.HOOD_CP[0]}) "
+            f"is on a {D.HOOD_CP[4]} A circuit of its own, not shunt-tripped: it starts the exhaust fan and the "
+            f"make-up air unit {_k_tag('Make-up air')} with cooking and keeps the fan running through a discharge "
+            "(MC 506.5.6 item 1, 508.1; FC 609.5.2.1; E-202 note). The dishwasher K5 is a ventless door-type machine "
+            "at the ware-washing counter, not under the hood (MC 507.3).")
+
+
+def hood_fa_text():
+    """SPEC-01 10: the hood's fire-extinguishing system on the building fire alarm system (devices.json MM)."""
+    if not any(f["kind"] == "MM" for f in DEV["fire_alarm"]):
+        return ""
+    return ("The fire-extinguishing system of the cafe kitchen hood is monitored by the fire alarm system (NYC FC "
+            "904.3.5; BC 904.3.5, 907.4.4): an addressable monitor module (MM) at its release cabinet in kitchen 102 "
+            "on a contact of the release switch. A discharge is an alarm signal (BC 907.5 item 4) at the FACP, the "
+            "annunciator and the central station, without occupant notification (907.2.9). The hood's own "
+            "interlocks (section 4) do not depend on the fire alarm system. ")
+
+
+def shunt_text():
+    """26 24 16 2.2: the shunt-trip breakers of KP-101 for the cook line under the kitchen hood."""
+    line = _hood_line()
+    amps = SS.join(sorted({f"{t[4]} A {t[3]}-pole" for t in line}))
+    return (f"KP-101: shunt-trip breakers ({amps}) with 120 V shunt-trip coils for the cook line under the kitchen "
+            f"hood ({SS.join([t[0] for t in line])}), tripped by the hood control panel when the hood's "
+            "fire-extinguishing system discharges, reset by hand (NYC FC 904.3.8.3; E-202 note).")
+
+
 def unit_bus_text():
     """Section 26 24 16 2.1: the usual unit-panel bus and the panels scheduled with another rating."""
     bus = Counter(PAN[u["panel"]]["bus_a"] for u in S["units"])
@@ -183,7 +228,8 @@ def bod():
       f"{S['du_demand_va'] / 1000:.1f} |")
     w(f"| Retail, office, restaurant tenants | Part III: Table 220.12 on the 220.11 floor areas, show windows "
       f"(220.43(A)), display track at its current-limiter ratings (220.43(B) exception), sign circuits (220.14(F), "
-      f"continuous by 600.5(C)), 220.44, 220.56 | {S['tenant_demand_va'] / 1000:.1f} |")
+      f"continuous by 600.5(C)), the kitchen hood control panel circuit (continuous), 220.44, 220.56 | "
+      f"{S['tenant_demand_va'] / 1000:.1f} |")
     w(f"| House, elevators, EV charging | Part III, 620.14, 430.24, 220.14(A)/220.40, 625.42 | "
       f"{S['house_demand_va'] / 1000:.1f} |")
     w(f"| **Service** | | **{S['service_va'] / 1000:.1f}** |")
@@ -191,7 +237,8 @@ def bod():
       "and an all-electric kitchen. Unit feeders are sized by 220.82 (each unit about "
       f"{min(u['demand_va'] for u in S['units']) / 1000:.0f} to "
       f"{max(u['demand_va'] for u in S['units']) / 1000:.0f} kVA, "
-      f"{min(u['feeder_ocpd'] for u in S['units'])} to {max(u['feeder_ocpd'] for u in S['units'])} A).\n")
+      f"{min(u['feeder_ocpd'] for u in S['units'])} to {max(u['feeder_ocpd'] for u in S['units'])} A). "
+      + hood_text() + "\n")
     w("## 5. Distribution\n")
     w("| Feeder | Serves | OCPD A | Conductors | VD % (to panel) | Fault kA |\n|---|---|---:|---|---:|---:|")
     for name in ("MC-R", "MC-C", "HDP", "EVP", "LP-H", "MP-H", "RP-H", "EL-1", "EL-2", "ELI-1", "KP-101", "OP-401"):
@@ -333,7 +380,7 @@ def bod():
       "system without notification appliances reporting to a central station, smoke detectors in electrical, "
       "mechanical and telephone rooms, elevator machine rooms and elevator lobbies, plus waterflow and tamper "
       "supervision. No manual boxes in R-2 public areas (907.2 exception 2). The B, M and A-2 portions stay below their "
-      f"907.2 triggers. {recall} Units have 120 V "
+      f"907.2 triggers. {recall} " + hood_fa_text() + "Units have 120 V "
       "photoelectric combination smoke/CO alarms listed to UL 217 (8th edition or later) and UL 2034 (BC 907.2.11.6, "
       "915.5.3), with battery backup, interconnected within each unit (907.2.11, 915) on unit circuits, one on each "
       f"story of the two-story units ({', '.join(sorted(D.LOFTS))}; 907.2.11.1 item 3), not less than 6 ft from "
@@ -482,7 +529,7 @@ def sections():
         f"{min(f['isc_a'] for f in UF) / 1000:.1f} to {max(f['isc_a'] for f in UF) / 1000:.1f} kA, CALC-01). Unit feeder "
         f"breakers in MC-R are fully rated {PAN['MC-R']['aic_ka']} kA as part of the meter-center assembly.",
         "2.2 Tenant and house panels: 208Y/120 V 3-phase 4-wire, copper bus, bolt-on breakers, main breaker or main "
-        "lugs as scheduled, short-circuit rating at or above the value on E-501 (10, 14 or 22 kA).",
+        "lugs as scheduled, short-circuit rating at or above the value on E-501 (10, 14 or 22 kA). " + shunt_text(),
         f"2.3 EV panel EVP: {PAN['EVP']['bus_a']} A bus, {F['EVP']['ocpd']} A main, {PAN['EVP']['aic_ka']} kA rating "
         f"(fault {F['EVP']['isc_a'] / 1000:.1f} kA), 40 A 2-pole breakers for {S['ev']['evse'] + S['ev']['capable']} "
         f"spaces, split {'/'.join(map(str, S['evp']['pairs']))} over A-B, B-C and C-A.",

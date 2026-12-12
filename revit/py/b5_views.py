@@ -295,6 +295,18 @@ def draw_daylight(view, dz):
     return n
 
 
+def draw_hood(view, hd):
+    """The kitchen hood of a room on its enlarged power plan (sheetset.json 'hoods', calcs/sheetset.py hood_plans): its
+    labels and dashed outline as draw_daylight draws a daylight zone's, then the release cabinet and the appliance
+    contactor enclosure on the wall beside it in medium lines. Returns the number of lines drawn."""
+    n = draw_daylight(view, hd)
+    for x0_, y0_, x1_, y1_ in hd.get("boxes", []):
+        for a in ((x0_, y0_, x1_, y0_), (x1_, y0_, x1_, y1_), (x1_, y1_, x0_, y1_), (x0_, y1_, x0_, y0_)):
+            if dline(view, a[0], a[1], a[2], a[3], "med") is not None:
+                n += 1
+    return n
+
+
 # ------------------------------------------------------------------------------------------------ filters
 t = tx("filters")
 for f in list(FilteredElementCollector(d).OfClass(ParameterFilterElement)):
@@ -730,9 +742,16 @@ for spec in S["views"]:
         for dz in S.get("daylight", []):
             if dz["view"] == key and attempt("daylight %s %s" % (key, dz["room"]), draw_daylight, v, dz) is not None:
                 ndl += 1
+    # the kitchen hood on the enlarged power plan of its room (sheetset.json "hoods"), drawn last as the daylight zones
+    # are, so its dashed outline breaks at the tags; a hood that fails is logged and the view goes on (fail-soft)
+    nhd = 0
+    if spec["kind"] == "pwr":
+        for hd in S.get("hoods", []):
+            if hd["view"] == key and attempt("hood %s %s" % (key, hd["room"]), draw_hood, v, hd) is not None:
+                nhd += 1
     t.Commit()
     made[key] = dict(id=v.Id.Value, tags=ntag, rooms=nroom, link_view=(lvw.Name if lvw else None), tracks=ntrk,
-                     daylight=ndl)
+                     daylight=ndl, hoods=nhd)
 
 # ------------------------------------------------------------------------------------------------ drafting views
 def scale_state(v):

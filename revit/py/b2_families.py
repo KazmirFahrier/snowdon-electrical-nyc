@@ -427,7 +427,10 @@ FA_TYPES = [("SD", "Smoke detector, photoelectric, addressable", "round"),
             ("BELL", "Exterior waterflow alarm bell/strobe, weatherproof", "round"),
             ("SCO", "Photoelectric combination smoke/CO alarm, UL 217 8th ed. and UL 2034, 120 V with battery, interconnected", "round"),
             ("CO", "Carbon monoxide detector with sounder base, addressable, on the FACP (BC 915.1.2)", "round"),
-            ("STA", "CO visual notification appliance, amber lens, marked CARBON MONOXIDE (1 RCNY 915-01(g))", "box_s")]
+            ("STA", "CO visual notification appliance, amber lens, marked CARBON MONOXIDE (1 RCNY 915-01(g))", "box_s"),
+            # the kitchen hood's fire-extinguishing system on the fire alarm system (NYC FC 904.3.5, BC 907.4.4):
+            # an addressable monitor module on a release switch in the system's release cabinet (calcs/devices.py MM)
+            ("MM", "Monitor module, addressable, kitchen hood fire-extinguishing system release switch", "box_s")]
 if want("SNW Fire Alarm Device"):
     fd = app.NewFamilyDocument(os.path.join(TPL, "Fire Alarm Device.rft"))
     fm = fd.FamilyManager
@@ -448,14 +451,24 @@ if want("SNW Fire Alarm Device"):
     t = tx(fd, "fa types")
     tm = fm.get_Parameter(BuiltInParameter.ALL_MODEL_TYPE_MARK)
     ds = fm.get_Parameter(BuiltInParameter.ALL_MODEL_DESCRIPTION)
+    # each type fails soft: one that refuses its values is logged (RESULT fa_type_errors) and the family is still built
+    # with the others; b3_place.py logs the devices whose type is missing
+    fa_err = []
     for tag, desc, shape in FA_TYPES:
-        fm.NewType(tag)
-        for k, p in vis.items():
-            fm.Set(p, 1 if k == shape else 0)
-        if tm is not None:
-            fm.Set(tm, tag)
-        if ds is not None:
-            fm.Set(ds, desc)
+        try:
+            fm.NewType(tag)
+            for k, p in vis.items():
+                fm.Set(p, 1 if k == shape else 0)
+            if tm is not None:
+                fm.Set(tm, tag)
+            if ds is not None:
+                fm.Set(ds, desc)
+        except Exception as ex:
+            fa_err.append("%s: %s" % (tag, str(ex)[:160]))
+    RESULT["fa_types"] = [ft.Name for ft in fm.Types]
+    RESULT["fa_type_errors"] = fa_err
+    if fa_err:
+        LOG("fire alarm types:", fa_err)
     for ft in list(fm.Types):
         if ft.Name == "tmp" or ft.Name.startswith("Family"):
             fm.CurrentType = ft

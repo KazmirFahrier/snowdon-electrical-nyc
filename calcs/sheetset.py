@@ -509,6 +509,17 @@ L(lg, 0.0, y, 3.0, y, "dash")
 T(lg, 4.5, y + 0.25, "SIDELIT DAYLIGHT ZONE BOUNDARY (C405.2.4.2), LABELED PRIMARY OR SECONDARY ZONE AND:")
 T(lg, 4.5, y - 0.37, "DIMMED (BY THE PS IN THE ZONE), EXEMPT OR NOT REQUIRED; SEE LIGHTING NOTE 2")
 row += 2
+# the kitchen hood on the enlarged kitchen plan, dashed as b5_views.py draws it (HOODS), with the release cabinet and
+# the appliance contactor enclosure on the wall beside it in medium lines; the hood control panel is an equipment
+# connection marked HCP under its tag (annotate.dev_mark)
+y = -1.8 * row
+for _a, _b in (((0.0, y - 0.45), (2.2, y - 0.45)), ((2.2, y - 0.45), (2.2, y + 0.45)), ((2.2, y + 0.45), (0.0, y + 0.45)),
+               ((0.0, y + 0.45), (0.0, y - 0.45))):
+    L(lg, _a[0], _a[1], _b[0], _b[1], "dash")
+R(lg, 2.4, y - 0.33, 3.0, y + 0.33, "med")
+T(lg, 4.5, y + 0.25, "KITCHEN HOOD ABOVE (TYPE I), DASHED; RC = ITS RELEASE CABINET, AC = APPLIANCE CONTACTORS,")
+T(lg, 4.5, y - 0.37, "HCP = HOOD CONTROL PANEL, MARKED UNDER ITS CIRCUIT TAG; SEE E-202 NOTES")
+row += 2
 X2 = 34.0
 r2 = 0
 T(lg, X2, 2.0, "WIRING DEVICES, CONTROLS AND EQUIPMENT", "1/8")
@@ -594,8 +605,10 @@ EQ = [("box", 1.67, 0.5, "PANELBOARD, SURFACE OR FLUSH, NAME PER TAG"),
       ("round", 0.25, 0.25, "SMOKE/CO ALARM IN UNITS (SCO): PHOTOELECTRIC, LISTED TO UL 217 (8TH EDITION OR LATER) "
                             "AND UL 2034"),
       # the STA rating (cd) on a second line of the same row, so the legend keeps its rows and its width
-      ("sq", 0.5, 0.3, "FIRE ALARM: DUCT DETECTOR (DD), WATERFLOW (WF), TAMPER (TS) MONITOR MODULES; AMBER CO STROBE (STA)"
-                       "\nTHE RATING OF AN STA IS IN ITS LABEL ON THE PLANS: STA 15cd = 15 CANDELA (E-301 NOTE 7)"),
+      # MM: the monitor module of the kitchen hood's fire-extinguishing system (devices.py; E-301 note HOOD_FA_N)
+      ("sq", 0.5, 0.3, "FIRE ALARM: DUCT DETECTOR (DD); MONITOR MODULES: WATERFLOW (WF), TAMPER (TS), KITCHEN HOOD SYSTEM "
+                       "(MM)\nAMBER CO STROBE (STA), ITS RATING IN ITS LABEL ON THE PLANS: STA 15cd = 15 CANDELA (E-301 "
+                       "NOTE 7)"),
       ("box", 2.5, 0.5, "FIRE ALARM CONTROL PANEL (FACP) / ANNUNCIATOR (ANN)")]
 for kind, w, h, txt in EQ:
     y = -1.8 * (r2 + 1)
@@ -946,6 +959,9 @@ LEVELS = ["Parking", "L1 - Block 35", "L1 - Block 37", "L1 - Block 43", "M1", "L
           "Green Roof Hardscape"]
 cnt = {lv: Counter(f["kind"] for f in FA if f["level"] == lv) for lv in LEVELS}
 ROWS = [lv for lv in LEVELS if cnt[lv]]
+RISER_KINDS = ("SD", "HD", "CO", "STA", "DD", "WF", "TS", "MM", "SCO", "BELL", "ANN", "FACP")
+assert sum(cnt[lv][k] for lv in LEVELS for k in RISER_KINDS) == len(FA), \
+    "the riser counts every fire alarm device on its level: a kind or level is missing from RISER_KINDS or LEVELS"
 h = 1.0
 # LEVELS runs from the garage up, and b5_views draws y up, so the lowest level is the bottom row and R2 the top one
 for i, lv in enumerate(ROWS):
@@ -954,7 +970,7 @@ for i, lv in enumerate(ROWS):
     # the level and the sheet of its fire alarm plan; sits on its floor line, baseline about 0.1 in above
     T(fr, 0.05 * IN, (y + 0.22) * IN, lv.upper() + (f" ({FA_SHEET[lv]})" if lv in FA_SHEET else ""), "3/32")
     x = 3.2
-    for k in ("SD", "HD", "CO", "STA", "DD", "WF", "TS", "SCO", "BELL", "ANN", "FACP"):
+    for k in RISER_KINDS:
         n = cnt[lv].get(k, 0)
         if not n:
             continue
@@ -978,6 +994,7 @@ T(fr, 0, (len(ROWS) * h + 0.3) * IN, "ADDRESSABLE SIGNALING LINE CIRCUIT (CLASS 
                                      + ", THE STAS OF EACH ROOM ON ONE NAC, ALL OF THEM "
                                      "SYNCHRONIZED (BC 915.1.2, 1 RCNY 915-01; NFPA 720 6.5; E-301 NOTE 7).",
   "1/16", width=14 * IN)
+RISER_NOTE = fr["texts"][-1]       # the riser's note: the E-301 notes add the monitor module (MM) to it (HOOD_FA_N)
 
 # ---- grounding riser: a schematic, labeled NOT TO SCALE (view scale 1, coordinates in sheet inches / 12).
 # Its notes are numbered R1-R6 under a RISER NOTES heading and keyed on the riser, apart from the sheet's GROUNDING NOTES.
@@ -1180,6 +1197,7 @@ def co_note():
             " ARE ON ONE NAC AND FLASH ON AN ALARM OF ANY CO DETECTOR OF THE ROOM (915-01(g)(2)); ALL THE STAS FLASH "
             "IN SYNCHRONIZATION, ACROSS THEIR NACS (6.5.5.4.2). ALL ARE ON A WALL OF THE ROOM, CLEAR OF " +
             join(["DOORS", "WINDOWS", "STOREFRONTS"] + ["THE STAIR"] * bool(stair) +
+                 ["THE KITCHEN HOOD"] * any(D.hood_boxes(f["level"]) for f in FA if f["kind"] == "STA") +
                  ["THE TOILET ROOM MIRRORS"] * bool(toilets)).upper() + ": THE DETECTOR "
             f"{cl['CO']} IN ABOVE THE FLOOR TO ITS CENTER, AS ITS LISTED INSTALLATION INSTRUCTIONS ALLOW ON A WALL (NOT "
             "LOWER THAN A LIGHT SWITCH, NOT WITHIN 6 IN OF THE CEILING); EACH STA WITH ITS WHOLE LENS 80 TO 96 IN "
@@ -1382,6 +1400,9 @@ def fa_sheet_note(sheet):
             (", ITS TOILET ROOMS INCLUDED" if loo else "") +
             "; ITS RATING IS IN ITS LABEL (STA 15cd = 15 CD). ALL ON A WALL: CO "
             f"{cl.get('CO')} IN, STA {cl.get('STA')} IN ABOVE THE FLOOR TO CENTER (E-301 NOTE 7, E-701.2).")
+    if "MM" in kinds:
+        add("MM: MONITOR MODULE ON THE WALL OVER THE RELEASE CABINET OF THE KITCHEN HOOD FIRE-EXTINGUISHING SYSTEM IN "
+            f"CAFE KITCHEN 102, ON ITS RELEASE SWITCH: A DISCHARGE IS AN ALARM SIGNAL (E-301 NOTE {HOOD_FA_N}).")
     if kinds & {"WF", "TS"}:
         add("WF AND TS: WATERFLOW AND VALVE TAMPER SWITCHES AT THE SPRINKLER FLOOR CONTROL VALVE ON THE FLOOR LANDING "
             "OF STAIR S3 (E-301 NOTE 4)." + (" BELL: EXTERIOR WATERFLOW ALARM AT THE FIRE DEPARTMENT CONNECTION."
@@ -2256,6 +2277,41 @@ NOTES["E-104"] = NOTES["ltg"] + (
     + (f" THE LOFT {'STORIES AND STAIRS OF UNITS' if len(LOFT_AS) > 1 else 'STORY AND STAIR OF UNIT'} {join(LOFT_AS)} "
        f"AS THOSE OF UNIT 405, ON {join([f'U-{n}' for n in LOFT_AS])}." if LOFT_AS else ""))
 NOTES["E-301"] += "\n" + fa_plans_note()
+# The kitchen hood (design.HOOD): its notes refer to each other by number. E-202: the power notes, the kitchen note
+# (kitchen_note), then the hood note (hood_note) and the KP-101 note; E-301: the hood's fire-extinguishing system on the
+# fire alarm system, after the notes above (hood_fa_note), where devices.json has its monitor module (MM).
+HOOD_PWR_N = 2 + len(re.findall(r"^\d+\. ", NOTES["pwr"], re.M))
+HOOD_MM = [f for f in FA if f["kind"] == "MM"]
+HOOD_FA_N = 1 + len(re.findall(r"^\d+\. ", NOTES["E-301"], re.M)) if HOOD_MM else None
+
+
+def k_tag(word):
+    """The tag of the kitchen load (design.KITCHEN, KITCHEN_OTHER) whose description has word in it."""
+    return next(k[0] for k in D.KITCHEN + D.KITCHEN_OTHER if word in k[1])
+
+
+def hood_fa_note(n):
+    """E-301 note on the kitchen hood's fire-extinguishing system: monitored by the building fire alarm system, a
+    discharge an alarm signal; the hood's own interlocks are E-202's (hood_note)."""
+    assert len(HOOD_MM) == 1, "the E-301 hood note is written for one monitor module"
+    return (f"{n}. KITCHEN HOOD FIRE-EXTINGUISHING SYSTEM, CAFE KITCHEN 102: MONITORED BY THE BUILDING FIRE ALARM SYSTEM "
+            "(NYC FC 904.3.5: WHERE A BUILDING FIRE ALARM SYSTEM IS INSTALLED, EVERY INDOOR FIRE-EXTINGUISHING SYSTEM "
+            "BUT A DOMESTIC COOKING ONE; BC 904.3.5, 907.4.4). AN ADDRESSABLE MONITOR MODULE (MM, ON "
+            f"{FA_SHEET[HOOD_MM[0]['level']]}) ON THE SLC, ON THE WALL OVER THE SYSTEM'S RELEASE CABINET, IS WIRED TO A "
+            "RELEASE SWITCH IN THE CABINET. A DISCHARGE IS AN ALARM SIGNAL: AN AUTOMATIC FIRE-EXTINGUISHING SYSTEM "
+            "ACTIVATES THE FIRE ALARM SYSTEM (BC 907.5 ITEM 4; NFPA 72, 2016 EDITION AS MODIFIED BY BC APPENDIX Q). IT "
+            "IS ANNUNCIATED AT THE FACP AND THE ANNUNCIATOR AND TRANSMITTED TO THE CENTRAL STATION OF NOTE 1, WITHOUT "
+            "OCCUPANT NOTIFICATION (BC 907.2.9; 907.5 EXCEPTION). THE HOOD'S OWN INTERLOCKS DO NOT DEPEND ON THE FIRE "
+            "ALARM SYSTEM: ON A DISCHARGE THE HOOD CONTROL PANEL TRIPS THE COOK LINE'S SHUNT-TRIP BREAKERS, KEEPS "
+            f"EXHAUST FAN {k_tag('exhaust fan')} RUNNING AND STOPS MAKE-UP AIR UNIT {k_tag('Make-up air')} (E-202 "
+            f"NOTE {HOOD_PWR_N}).")
+
+
+if HOOD_MM:
+    NOTES["E-301"] += "\n" + hood_fa_note(HOOD_FA_N)
+    RISER_NOTE[2] += (" MM = MONITOR MODULE ON A RELEASE SWITCH OF THE KITCHEN HOOD FIRE-EXTINGUISHING SYSTEM IN CAFE "
+                      "KITCHEN 102: A DISCHARGE IS AN ALARM SIGNAL (FC 904.3.5; BC 907.4.4, 907.5; E-301 NOTE "
+                      f"{HOOD_FA_N}).")
 # the other fire alarm plan sheets: a short note block each (fa_sheet_note), placed by NOTE_POS
 for _s in dict.fromkeys(v["sheet"] for v in VIEWS if v["kind"] == "fa"):
     if _s != "E-301":
@@ -2324,10 +2380,195 @@ def kp101_note(n):
             f"SYSTEM, F RATING NOT LESS THAN {hr[0]} HR (NYC BC 714.3.1.2).")
 
 
-# the power notes, then the enlarged kitchen plan's note and the KP-101 note
+def hood_note(n):
+    """The E-202 note on the kitchen hood of Cafe Kitchen 102 (design.HOOD; drawn on the enlarged plan from HOODS):
+    what is under it and beside it, and the sequence of its interlocks: NYC MC 506.5.6, 507.1.1, 507.3 and 508.1, NYC
+    FC 609.5.2.1 and 904.3.8, NYC BC 904.12, and the fire mode of the listed hood controls for the make-up air and the
+    hood lights. The cook line under the hood is design.HOOD_LINE (devices.py puts it there, panels.py on shunt-trip
+    breakers), the hood control panel design.HOOD_CP, the dishwasher at the ware-washing counter design.WARE_WASH."""
+    line, cp = D.HOOD_LINE, D.HOOD_CP
+    k1, k4 = line[0], line[-1]
+    fan, mua, dw = k_tag("exhaust fan"), k_tag("Make-up air"), k_tag("Dishwasher")
+    assert dw in D.WARE_WASH, "the E-202 hood note puts the dishwasher at the ware-washing counter"
+    return (f"{n}. KITCHEN HOOD, CAFE KITCHEN 102 (DASHED ON THE ENLARGED PLAN): A TYPE I HOOD (NYC MC 507.2) OVER THE "
+            "WHOLE WEST ALCOVE, WITH A UL 300 WET CHEMICAL FIRE-EXTINGUISHING SYSTEM (NYC FC 904.3.8.1; BC 904.12). THE "
+            f"COOK LINE {k1} TO {k4} IS UNDER IT, NO OTHER CONNECTION OR RECEPTACLE. ON THE WALL SOUTH OF THE ALCOVE: RC "
+            f"= THE SYSTEM'S RELEASE CABINET; HCP = HOOD CONTROL PANEL, {cp[0]}, ON A CIRCUIT OF ITS OWN THAT IS NOT "
+            f"SHUNT-TRIPPED; AC = APPLIANCE CONTACTOR ENCLOSURE, A 3-POLE CONTACTOR WITH A 120 V COIL FOR EACH OF {k1} "
+            f"TO {k4}. SEQUENCE: (A) COOKING: THE COOK LINE IS SWITCHED ON AT THE HCP, WHICH STARTS EXHAUST FAN {fan} "
+            f"AND MAKE-UP AIR UNIT {mua} TOGETHER (NYC MC 507.1.1, 508.1) AND CLOSES THE AC CONTACTORS ONLY WHILE {fan} "
+            "IS PROVEN RUNNING, SO NO APPLIANCE OF THE COOK LINE OPERATES WITHOUT THE EXHAUST (MC 506.5.6 ITEM 3). THIS "
+            "INTERLOCK USES NO PART OF THE FIRE-EXTINGUISHING SYSTEM (MC 507.1.1). (B) DISCHARGE, BY ITS FUSIBLE LINKS "
+            "OR ITS MANUAL PULL STATION (NEAR A MEANS OF EGRESS FROM THE COOKING AREA, 10 TO 20 FT FROM THE "
+            "APPLIANCES, 42 TO 48 IN ABOVE THE FLOOR; FC 904.3.8.2): A RELEASE SWITCH IN RC PUTS THE HCP IN FIRE MODE. "
+            f"ITS 120 V SHUNT OUTPUT TRIPS THE SHUNT-TRIP BREAKERS OF {k1} TO {k4} IN KP-101, RESET BY HAND ONLY (FC "
+            f"904.3.8.3; BC 904.12.2). {fan} RUNS ON (MC 506.5.6 ITEM 1; FC 609.5.2.1). {mua} AND THE HOOD LIGHTS GO "
+            "OFF (THE FIRE MODE OF THE LISTED HOOD CONTROLS)."
+            + (f" A SECOND RELEASE SWITCH IS MONITORED BY THE FIRE ALARM SYSTEM (MM, E-301 NOTE {HOOD_FA_N})."
+               if HOOD_MM else "") +
+            f" (C) DISHWASHER {dw}, A VENTLESS DOOR-TYPE MACHINE WITH ITS OWN VAPOR CONDENSER, IS AT THE WARE-WASHING "
+            "COUNTER, NOT UNDER THE HOOD: ITS HEAT AND MOISTURE ARE TAKEN BY THAT SEPARATE REMOVAL SYSTEM AND THE "
+            "KITCHEN HVAC, SO NO TYPE II HOOD IS NEEDED (NYC MC 507.3).")
+
+
+# the power notes, then the enlarged kitchen plan's note, the hood note and the KP-101 note
 _KITCHEN_NOTE = kitchen_note()
-NOTES["E-202"] = (NOTES["pwr"] + "\n" + _KITCHEN_NOTE + "\n" +
-                  kp101_note(1 + int(re.match(r"(\d+)\. ", _KITCHEN_NOTE).group(1))))
+_KN = int(re.match(r"(\d+)\. ", _KITCHEN_NOTE).group(1))
+assert _KN + 1 == HOOD_PWR_N, "the E-301 hood note gives the E-202 hood note's number"
+NOTES["E-202"] = NOTES["pwr"] + "\n" + _KITCHEN_NOTE + "\n" + hood_note(_KN + 1) + "\n" + kp101_note(_KN + 2)
+
+
+# ---- the kitchen hood on the enlarged kitchen plan (sheetset.json "hoods"): the Type I hood of Cafe Kitchen 102
+# (design.HOOD) on the power plan that draws the room whole at the largest scale (E-202.4): its outline dashed over the
+# cook line, the release cabinet RC and the appliance contactor enclosure AC on the wall beside it, each labelled; the
+# hood control panel is a placed equipment connection, tagged with its circuit and marked HCP (annotate.dev_mark).
+# b5_views.py draws them as it draws the daylight zones; annotate.py keeps the tags, room tags and leaders off them.
+# A label sits clear of the symbols the plan shows, the room tags, the other labels and the wall bands; one that finds
+# no clear spot is put at its first spot with a layout warning.
+HOOD_TOL = 0.05        # ft: an outline piece this near the room's outline is on a wall face
+
+
+def _seg_d(x, y, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n2 = dx * dx + dy * dy
+    t = 0.0 if n2 < 1e-12 else max(0.0, min(1.0, ((x - a[0]) * dx + (y - a[1]) * dy) / n2))
+    return math.hypot(x - a[0] - t * dx, y - a[1] - t * dy)
+
+
+def hood_outline(box, loops):
+    """The edges of plan box (x0, y0, x1, y1) over the room's floor or on its wall faces, [[x0, y0, x1, y1]]: each
+    edge is cut where it crosses the room's outline (loops) or passes one of its corners, and a piece is kept where
+    its middle is inside the room or within HOOD_TOL of the outline, so no line is drawn over a pier or wall standing
+    in the box (the pier at the north end of the alcove of 102)."""
+    import annotate as A
+    segs = A.loop_segs(loops)
+    x0, y0, x1, y1 = box
+    out = []
+    for p, q in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))):
+        dx, dy = q[0] - p[0], q[1] - p[1]
+        n = math.hypot(dx, dy)
+        ts = {0.0, 1.0}
+        for a, b in segs:
+            ex, ey = b[0] - a[0], b[1] - a[1]
+            den = dx * ey - dy * ex
+            if abs(den) > 1e-12:
+                t = ((a[0] - p[0]) * ey - (a[1] - p[1]) * ex) / den
+                u = ((a[0] - p[0]) * dy - (a[1] - p[1]) * dx) / den
+                if 0.0 < t < 1.0 and -1e-9 <= u <= 1.0 + 1e-9:
+                    ts.add(t)
+            for c in (a, b):
+                t = ((c[0] - p[0]) * dx + (c[1] - p[1]) * dy) / (n * n)
+                if 0.0 < t < 1.0 and abs((c[0] - p[0]) * dy - (c[1] - p[1]) * dx) / n <= HOOD_TOL:
+                    ts.add(t)
+        ts = sorted(ts)
+        pieces = []                                    # [t0, t1] runs of kept pieces along the edge
+        for t0, t1 in zip(ts[:-1], ts[1:]):
+            if (t1 - t0) * n < 1e-3:
+                continue
+            mx, my = p[0] + dx * (t0 + t1) / 2, p[1] + dy * (t0 + t1) / 2
+            if A.in_loops(mx, my, loops) or min(_seg_d(mx, my, a, b) for a, b in segs) <= HOOD_TOL:
+                if pieces and abs(pieces[-1][1] - t0) * n < 1e-3:
+                    pieces[-1][1] = t1
+                else:
+                    pieces.append([t0, t1])
+        out += [[round(p[0] + dx * a_, 3), round(p[1] + dy * a_, 3), round(p[0] + dx * b_, 3), round(p[1] + dy * b_, 3)]
+                for a_, b_ in pieces]
+    return out
+
+
+def hood_plans():
+    """sheetset.json "hoods": one record for each kitchen hood: view key, room, lines [[x0, y0, x1, y1]] (the outline,
+    hood_outline), boxes [[x0, y0, x1, y1]] (RC and AC on the wall) and labels as daylight_plans gives them ({text:
+    [lines], at: [x, top y], box, leaders: []}), model ft."""
+    import annotate as A
+    h = D.HOOD
+    room = next(r for r in D.ARCH["rooms"] if r["number"] == h["room"] and r.get("loops"))
+    views = [v for v in VIEWS if v["kind"] == "pwr" and room["level"] in view_levels(v)
+             and A.drawn_whole(room, v["crop"])]
+    assert views, f"no power plan draws room {h['room']} whole for its kitchen hood"
+    v = min(views, key=lambda v_: v_["scale"])
+    key = v["name"].split()[0]
+    x0, y0, x1, y1 = crop = v["crop"]
+    lv = view_levels(v)
+    s = v["scale"] / 864.0                              # model ft per sheet point (annotate View.s)
+    m = 3.0 * s
+    inner = (x0 + m, y0 + m, x1 - m, y1 - m)
+    pad = A.PAD * s
+    lines = hood_outline(h["box"], room["loops"])
+    boxes = [[round(h["wall_x"], 3), round(a, 3), round(h["wall_x"] + dep, 3), round(b, 3)]
+             for a, b, dep in (h["rc"], h["ac"])]
+    hard = A.Index(max(2.0, 24.0 * s))
+    for e in PLACE["elements"]:
+        if e["level"] in lv and e["cat"] in A.SHOWN["pwr"]:
+            b = A.bbox(A.corners(e, A.local_rect(e)))
+            if A.overlap(b, crop):
+                hard.add(A.grow(b, 0.5 * s), "sym", e["key"])
+    for ln in lines:
+        hard.add(A.bbox([ln[:2], ln[2:]]), "line", "hood", (tuple(ln[:2]), tuple(ln[2:])))
+    for b in boxes:
+        hard.add(A.grow(tuple(b), 0.5 * s), "sym", "hood")
+    band = wall_bands(v["level"], crop)
+    bands = A.Index(max(2.0, 24.0 * s))
+    for k_, (p, q, hw_) in enumerate(band):
+        bands.add(A.grow(A.bbox([p, q]), hw_), "band", k_)
+    # the room tags where annotate.View puts them with the hood in the way but no label yet (as daylight_plans)
+    arooms = [r for r in D.ARCH["rooms"] if r.get("loops") and r.get("area", 0) > 0]
+    aroom = {r["number"]: r for r in arooms}
+    grids = [g for g in D.ARCH.get("grids", []) if A.GRID_NAME.match(g.get("name") or "")]
+    rec = dict(view=key, room=h["room"], lines=lines, boxes=boxes, labels=[])
+    tmp = A.View(v, PLACE, arooms, A.circuit_text(PLACE), ZONES, TRACKS, D.ARCH.get("doors", []), grids, [], [rec])
+    tmp.place_rooms()
+    for num, rp in tmp.out["rooms"].items():
+        for b in tmp.room_boxes(aroom[num], rp[0], rp[1]):
+            hard.add(A.grow(b, A.ROOM_GAP * s), "room", "room:" + num)
+        if len(rp) == 4:
+            hard.add(A.bbox([rp[:2], rp[2:]]), "line", "room:" + num, (tuple(rp[:2]), tuple(rp[2:])))
+
+    def on_wall(g):
+        t = A.grow(g, -(pad + 0.5 * s))
+        for it in bands.hits(t):
+            p, q, hw_ = band[it[2]]
+            if A.seg_hits_box(p, q, A.grow(t, hw_)):
+                return True
+        return False
+
+    def clear(g):
+        return (inner[0] <= g[0] and inner[1] <= g[1] and g[2] <= inner[2] and g[3] <= inner[3]
+                and not any(True for _ in hard.hits(g)) and not on_wall(g)
+                and all(A.in_loops(x_, y_, room["loops"]) for x_, y_ in ((g[0], g[1]), (g[2], g[1]), (g[2], g[3]),
+                                                                        (g[0], g[3]))))
+
+    def label(lines_, cx0, cy0, within, what):
+        """Put a label of lines_ at the clear spot nearest (cx0, cy0) whose box is inside within (x0, y0, x1, y1)."""
+        hw = (max(A.text_w(t) for t in lines_) + 1.0) * s / 2
+        hh = A.NOTE_H * len(lines_) * s / 2
+        step = 0.25
+        cands = []
+        for i in range(int(math.ceil((within[0] + hw + pad) / step)), int(math.floor((within[2] - hw - pad) / step)) + 1):
+            for j in range(int(math.ceil((within[1] + hh + pad) / step)),
+                           int(math.floor((within[3] - hh - pad) / step)) + 1):
+                cx, cy = i * step, j * step
+                cands.append((math.hypot(cx - cx0, cy - cy0), cx, cy))
+        spot = next(((cx, cy) for _, cx, cy in sorted(cands)
+                     if clear((cx - hw - pad, cy - hh - pad, cx + hw + pad, cy + hh + pad))), None)
+        if spot is None:
+            DL_WARN.append(f"kitchen hood label {what} of {h['room']} on {key}: no clear spot, put at its first spot")
+            spot = (cx0, cy0)
+        cx, cy = spot
+        b = (cx - hw, cy - hh, cx + hw, cy + hh)
+        hard.add(b, "text", "hood")
+        rec["labels"].append(dict(text=list(lines_), at=[round(cx, 3), round(cy + hh, 3)], box=[round(c, 3) for c in b],
+                                  leaders=[]))
+
+    hb = h["box"]
+    label(["TYPE I HOOD ABOVE", f"SEE NOTE {HOOD_PWR_N}"], (hb[0] + hb[2]) / 2, (hb[1] + hb[3]) / 2, hb, "TYPE I HOOD")
+    for b, name in zip(boxes, ("RC", "AC")):
+        # beside its box on the kitchen floor, within 3 ft of it
+        label([name], b[2] + pad + 0.6, (b[1] + b[3]) / 2, (b[2], b[1] - 3.0, b[2] + 3.0, b[3] + 3.0), name)
+    return [rec]
+
+
+HOODS = hood_plans()
 
 
 def check_kitchen_note(out):
@@ -2728,7 +2969,7 @@ for _n, _l in NOTES.items():
 # 29 ft), from its mounting offset to the top of its shape (shape heights as b2_families.py FA_TYPES). A plan with no
 # device on it is reported too.
 FA_TOP = {"SD": 0.15, "HD": 0.15, "BELL": 0.15, "SCO": 0.15, "CO": 0.15, "DD": 0.4, "WF": 0.4, "TS": 0.4,
-          "STA": 0.4, "ANN": 0.8, "FACP": 3.0}
+          "STA": 0.4, "MM": 0.4, "ANN": 0.8, "FACP": 3.0}
 # Plan view ranges: the cut plane of a plan view (b5_views.py 'range', (top, cut) in ft over its level, default 30 and
 # 29) takes in every luminaire, lighting control and fire alarm device the view shows, whole. Where the top of one is
 # higher (a ceiling sensor on the structure of the lobby 106 atrium; the photosensors of mezzanine 200 on the L3
@@ -2774,7 +3015,7 @@ for _w in LAYOUT_WARN:
     print("LAYOUT WARNING:", _w, file=sys.stderr)
 
 OUT = dict(stamp=STAMP, stamp_at=STAMP_AT, views=VIEWS, zones=ZONES, drafting=DRAFT, sheets=SHEETS, layout=LAYOUT, notes=NOTES,
-           note_pos=NOTE_POS, labels=LABELS, border=BORDER, tracks=TRACKS, daylight=DAYLIGHT,
+           note_pos=NOTE_POS, labels=LABELS, border=BORDER, tracks=TRACKS, daylight=DAYLIGHT, hoods=HOODS,
            project=dict(name="SNOWDON TOWERS - ELECTRICAL", number="SNW-E-2026",
                         address="BROOKLYN, NY (ASSUMED SITE)", client="PORTFOLIO STUDY",
                         status=STAMP, issue="2026-12-12"))

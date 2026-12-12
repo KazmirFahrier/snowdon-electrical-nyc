@@ -40,10 +40,10 @@ too, are on one notification circuit and flash on an alarm of any CO detector of
 may be covered by the STA of another HVAC zone of its space; all the STAs flash in synchronization, across their
 circuits (6.5.5.4.2). The STAs by the detectors come first (915-01(g)(1)); where they leave points, further STAs go on
 the wall spots that cover the most of what is left (design). A spot is on a tall solid wall of the space or of one of
-its enclosed rooms, clear of doors, windows, storefronts, the stair (spot_ok) and the fittings of the linked model at
-the device's height (a mirror over a lavatory; a grab bar far below the lens does not count). Each rating is a wall
-setting of a listed amber strobe (SETTINGS): of the sets of settings that leave no point uncovered, the one with the
-least total candela (rate).
+its enclosed rooms, clear of doors, windows, storefronts, the stair, the kitchen hood (spot_ok) and the fittings of the
+linked model at the device's height (a mirror over a lavatory; a grab bar far below the lens does not count). Each
+rating is a wall setting of a listed amber strobe (SETTINGS): of the sets of settings that leave no point uncovered,
+the one with the least total candela (rate).
 """
 import json
 import math
@@ -559,8 +559,10 @@ def box_gap(a, b):
 def spot_ok(lvl, num, z, x, y, rot, rect):
     """True where a wall device (rect, facing rot) at (x, y) hangs on a wall of room num (or of one of its occupiable
     enclosed rooms), out of the wall on the plan, and CO_CLEAR from the doors, windows and curtain walls of its level,
-    from the stairs on it (design.stair_boxes: not on a stair's walls, not under its flight) and from the fittings of
-    the linked model that reach FIT_BAND over the floor (place.py co_clear checks the other symbols as well)."""
+    from the stairs on it (design.stair_boxes: not on a stair's walls, not under its flight), from the kitchen hoods on
+    it (design.hood_boxes: the canopy of a Type I hood takes the walls it stands against from about 6.5 ft up, where a
+    strobe's lens would be behind it) and from the fittings of the linked model that reach FIT_BAND over the floor
+    (place.py co_clear checks the other symbols as well)."""
     if WL.in_wall(lvl, x, y, rot, rect) or not WL.backed(lvl, x, y, rot, rect) or not in_front(num, x, y, rot):
         return False
     b = plan_box(x, y, rot, rect)
@@ -574,6 +576,8 @@ def spot_ok(lvl, num, z, x, y, rot, rect):
         if bb[0][2] < z + WALL_UP and bb[1][2] > z and any(box_gap(b, rb) < CO_CLEAR for _, rb in rects):
             return False
     if any(box_gap(b, sb) < CO_CLEAR for sb in D.stair_boxes(lvl)):
+        return False
+    if any(box_gap(b, hb) < CO_CLEAR for hb in D.hood_boxes(lvl)):
         return False
     # a fitting counts on the device's own side of its wall only (in front of the back of its symbol): a mirror on the
     # far face of the wall is in the next room
