@@ -40,7 +40,11 @@ import json
 import math
 import os
 import re
+import sys
 from collections import defaultdict
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import walls as WL  # noqa: E402  wall bands and door swings of the linked plans
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
@@ -61,11 +65,19 @@ PAD = 1.5             # clear space kept around text
 NEAR = 6.0            # gap between a tag and its symbol up to which no leader is drawn
 RINGS = (PAD, 3.5, NEAR, 9.0, 13.0, 18.0, 24.0, 31.0, 40.0, 52.0, 66.0)
 NOTE_RINGS = (PAD, 3.5, NEAR, 9.0, 13.0)   # text notes have no leader, so they stay close
-WALL_COST = 25.0      # crossing a wall line, in points of extra distance
+WALL_COST = 25.0      # crossing a room boundary line, in points of extra distance
 ROOM_COST = 30.0      # leaving the room the element is in
 LEADER_COST = 12.0
-AMBIG_COST = 20.0     # a luminaire block with no leader nearer another luminaire or panel than its own (reads as its)
+LEADER_SYM = 4.0      # a leader through another symbol
+LEADER_CROSS = 8.0    # a leader across another leader
+LEADER_BESIDE = 0.0   # a block with a leader within NEAR of another symbol
+AMBIG_COST = 20.0    # a luminaire block with no leader nearer another luminaire or panel than its own (reads as its)
 AMBIG_MARGIN = 1.0    # points: how much nearer the other symbol must be
+AMBIG_DEV = 60.0      # a device, panel or fire alarm block with no leader nearer another symbol than its own
+BAND_COST = 60.0      # a line of text over a wall of the linked plan (calcs/walls.py: the wall's band, not only the
+DOOR_COST = 45.0      # room boundary) or over a door leaf and its swing, which its mask would blank or the wall cross
+SAME_GAP = 12.0       # points: two texts on one text line closer than this read as one string ("F LP-EM/23")
+SAME_V = 0.35         # share of the lower line's height that two lines must have in common to be on one text line
 OFF_VIEW = 3.0        # ft in front of a wall device or panel: a point outside the crop means it faces a room off the view
 LEADER_GAP = 0.5      # clear space a leader keeps from text
 ROOM_GAP = 2.5        # room names and numbers keep this much more clear space (4 pt in all), so they stand apart
@@ -345,6 +357,7 @@ class View:
         self.ckt = ckt
         self.out = dict(tags={}, labels={}, ckt={}, marks={}, rooms={})
         self.conflicts = []
+        self.left = dict(on_walls=[], on_doors=[], ambiguous=[])
         self.leaders = 0
         self.leader_list = []                   # (owner, segments, own line boxes the leader must not cross)
         self.sym = {}
@@ -394,14 +407,23 @@ class View:
             lx, ly, lab = tr["label"]
             hw = (text_w(lab) + 1.0) * self.s / 2
             self.take((lx - hw, ly - NOTE_H * self.s, lx + hw, ly), "trk:" + tr["room"])
-        # doors of the linked architecture (the box takes in the leaf and its swing): room tags keep off them
+        # doors of the linked architecture (the box takes in the leaf and its swing): room tags keep off them, and
+        # tags and labels pay DOOR_COST. A door shows where the background view of the plan's level shows it
+        # (walls.py), so the stair doors hosted on the next landing count too.
         self.doors = Index(max(2.0, 24.0 * self.s))
         for dr in doors:
             bb = dr.get("bbox")
-            if dr.get("level") in self.levels and bb:
+            if bb and WL.shown(self.level, bb[0][2], bb[1][2]):
                 b = (bb[0][0], bb[0][1], bb[1][0], bb[1][1])
                 if overlap(b, self.crop):
                     self.doors.add(b, "door", dr.get("id"))
+        # wall bands of the same background view (walls.py): tags and labels pay BAND_COST for a line over one
+        self.bands = Index(max(2.0, 24.0 * self.s))
+        self.band_poly = []
+        for c, b in WL.bands(self.level):
+            if overlap(b, self.crop):
+                self.bands.add(b, "band", len(self.band_poly))
+                self.band_poly.append(c)
         # column grid lines shown on the plans (b5_underlay.py keeps 1-9, A-E and B.1): zone labels keep off them
         self.grids = Index(max(2.0, 24.0 * self.s))
         for g in grids:
@@ -482,10 +504,10 @@ class View:
                 if owner == own or (kind, owner) in seen:
                     continue
                 if kind == "sym" and seg_hits_box(p, q, bb):
-                    c += 4.0
+                    c += LEADER_SYM
                     seen.add((kind, owner))
                 elif kind == "leader" and segs_cross(p, q, seg[0], seg[1]):
-                    c += 8.0
+                    c += LEADER_CROSS
                     seen.add((kind, owner))
         return c
 
@@ -523,35 +545,92 @@ class View:
         return None
 
     def wall_cost(self, b, home=None):
-        """Extra cost of a text box that crosses a wall line, or that sits outside the element's room."""
+        """Extra cost of a text box that crosses a room boundary line, or that sits outside the element's room."""
         c = WALL_COST if any(True for _ in self.walls.hits(b)) else 0.0
         if home is not None and not in_loops((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, home["loops"]):
             c += ROOM_COST
         return c
 
+    def on_wall(self, boxes):
+        """True when a line of text (boxes) lies over a wall band of the linked plan by more than half a point. The
+        room boundaries alone missed the outer faces of exterior walls and the stair walls (N10: the X of exit:22 on
+        the stair wall of E-102)."""
+        tol = 0.5 * self.s
+        for lb in boxes:
+            for bb, kind, i, seg in self.bands.hits(lb):
+                if WL.poly_hits_box(self.band_poly[i], lb, tol):
+                    return True
+        return False
+
+    def on_door(self, boxes):
+        """True when a line of text lies over a door leaf and its swing by more than half a point."""
+        g = -0.5 * self.s
+        return any(True for lb in boxes for _ in self.doors.hits(grow(lb, g)))
+
+    def text_cost(self, boxes):
+        """Extra cost of a block whose lines lie over a wall or a door swing: the masked labels would blank the wall
+        or door lines under them, and the tags' type letters would print across them."""
+        return (BAND_COST if self.on_wall(boxes) else 0.0) + (DOOR_COST if self.on_door(boxes) else 0.0)
+
+    def same_line(self, boxes, own=None):
+        """True when a line of the block sits on the text line of another owner's text, less than SAME_GAP to the
+        side of it, so the two read as one string: the exit sign label 'LP-EM/23' beside the troffer tag 'F' in
+        Utility 107 (F4), 'LP-EM/14' beside the track limiter rating 'CL 300 W' in Retail 108 (F5)."""
+        g = SAME_GAP * self.s
+        for lb in boxes:
+            for bb, kind, owner, seg in self.tidx.hits((lb[0] - g, lb[1], lb[2] + g, lb[3])):
+                if owner == own:
+                    continue
+                if min(lb[3], bb[3]) - max(lb[1], bb[1]) > SAME_V * min(lb[3] - lb[1], bb[3] - bb[1]):
+                    return True
+        return False
+
     def in_view(self, b):
         i = self.inner
         return b[0] >= i[0] and b[1] >= i[1] and b[2] <= i[2] and b[3] <= i[3]
 
-    def nearer_other(self, x, y, sym, own):
-        """True when a luminaire's block centred on (x, y) is nearer another luminaire or a panel than its own
-        symbol (by AMBIG_MARGIN): with no leader its type letter and circuit would read as that one's, as the K tags
-        under the exit signs at the Lobby 106 storefront did. A luminaire whose tag reads the same (same type and
-        circuit) does not count. Device and panel tags are left as they are: their text names the circuit or the
-        panel, and a leader per device would crowd the kitchen and unit plans."""
+    def beside_other(self, b, own):
+        """True when another symbol (one whose tag reads differently) is within NEAR of block b: a block with a leader
+        there is taken for that symbol's label before the leader is followed (the K1 and K3 circuits on E-202 each
+        sat beside the other's box, with crossing leaders)."""
         mine = self.ident.get(own)
-        if mine is None or mine[0] != "luminaire":
+        for bb, kind, owner, seg in self.idx.hits(grow(b, NEAR * self.s)):
+            other = self.ident.get(owner)
+            if kind == "sym" and owner != own and other is not None and other != mine:
+                return True
+        return False
+
+    def nearer_other(self, x, y, sym, own, box=None):
+        """True when an element's block centred on (x, y) is nearer another symbol than its own (by AMBIG_MARGIN):
+        with no leader its text would read as that one's, as the K tags under the exit signs at the Lobby 106
+        storefront did (luminaires), the K11 circuit 'KP-101/32,34,36' beside duplex KP-101/6 in Cafe Kitchen 102
+        (F1) and the WF label level with the tamper switch on E-301 (F3). A symbol whose tag reads the same (same
+        category, type and circuit) does not count. A luminaire's block is tested against the other luminaires and the
+        panels only: the plans tag no other symbol with a type letter. Distances run from the centre of a luminaire's
+        block (a type letter); from the box of any other block (box: a circuit like 'KP-101/25,27,29' is 70 points
+        long, and it reads as the symbol it ends nearest, not the one nearest its middle)."""
+        mine = self.ident.get(own)
+        if mine is None:
             return False
         m = AMBIG_MARGIN * self.s
-        d_own = pt_box(x, y, grow(sym, 0.5 * self.s))      # the index keeps symbols grown by half a point
+        if mine[0] == "luminaire" or box is None:
+            def dist(b):
+                return pt_box(x, y, b)
+        else:
+            def dist(b):
+                return math.hypot(max(b[0] - box[2], box[0] - b[2], 0.0), max(b[1] - box[3], box[1] - b[3], 0.0))
+        d_own = dist(grow(sym, 0.5 * self.s))      # the index keeps symbols grown by half a point
         if d_own <= m:
             return False
-        for bb, kind, owner, seg in self.idx.hits((x - d_own, y - d_own, x + d_own, y + d_own)):
+        reach = (x - d_own, y - d_own, x + d_own, y + d_own) if mine[0] == "luminaire" or box is None else \
+            grow(box, d_own)
+        for bb, kind, owner, seg in self.idx.hits(reach):
             other = self.ident.get(owner)
-            if kind != "sym" or owner == own or other is None or other == mine or \
-                    other[0] not in ("luminaire", "panel"):
+            if kind != "sym" or owner == own or other is None or other == mine:
                 continue
-            if pt_box(x, y, bb) < d_own - m:
+            if mine[0] == "luminaire" and other[0] not in ("luminaire", "panel"):
+                continue
+            if dist(bb) < d_own - m:
                 return True
         return False
 
@@ -607,9 +686,11 @@ class View:
         lines = list(lines)
         if own_inside is not None:                     # a label that fits inside its own symbol goes there
             b = (own_inside[0] - hw, own_inside[1] - hh, own_inside[0] + hw, own_inside[1] + hh)
-            if self.in_view(b) and not self.blocked(b, own=own_inside[2]):
+            if self.in_view(b) and not self.blocked(b, own=own_inside[2]) and not self.text_cost([b]) and \
+                    not self.same_line([b], own):
                 return own_inside[0], own_inside[1], lines, [], True
         home = self.home(sym, level)
+        ambig = AMBIG_COST if self.ident.get(own, ("",))[0] == "luminaire" else AMBIG_DEV
         best = spare = None
         cands = self.candidates(sym, hw, hh, normal, rings)
         for cost, g, x, y in cands:
@@ -625,13 +706,20 @@ class View:
                 if lay is None:                        # its leader would cross text
                     continue
                 order, segs = lay
+            boxes = self.line_boxes(x, y, hh, order) if order else [b]
+            if self.same_line(boxes, own):             # it would read as one string with another text (F4, F5)
+                continue
+            c += self.text_cost(boxes)                 # over a wall or a door swing (N10)
+            if segs:
                 c += self.leader_cost(segs, own)
+                if self.beside_other(b, own):          # a block with a leader beside another symbol reads as its
+                    c += LEADER_BESIDE
                 if self.leader_on_luminaire(segs, own):    # kept only for when no other spot is clear
                     if spare is None or c < spare[0]:
                         spare = (c, x, y, order, segs)
                     continue
-            elif own is not None and self.nearer_other(x, y, sym, own):
-                c += AMBIG_COST                        # no leader, and nearer another symbol than its own
+            elif own is not None and self.nearer_other(x, y, sym, own, b):
+                c += ambig                             # no leader, and nearer another symbol than its own
             if best is None or c < best[0]:
                 best = (c, x, y, order, segs)
         best = best or spare
@@ -645,7 +733,7 @@ class View:
             b = (x - hw, y - hh, x + hw, y + hh)
             if not self.in_view(b):
                 continue
-            c = self.overlap_score(b) + cost
+            c = self.overlap_score(b) + cost + self.text_cost(self.line_boxes(x, y, hh, lines) if lines else [b])
             if worst is None or c < worst[0]:
                 worst = (c, x, y, g)
         if worst is None:
@@ -688,6 +776,13 @@ class View:
         cx, cy, order, segs, ok = self.place_block(sb, hw, hh, normal, rings, own, e["key"], lines, ends,
                                                    e["level"])
         boxes = self.line_boxes(cx, cy, hh, order)
+        # what is left where no better spot was found (annot "on_walls", "on_doors", "ambiguous"; 0 when written)
+        if self.on_wall(boxes):
+            self.left["on_walls"].append(e["key"])
+        if self.on_door(boxes):
+            self.left["on_doors"].append(e["key"])
+        if not segs and self.nearer_other(cx, cy, sb, e["key"], (cx - hw, cy - hh, cx + hw, cy + hh)):
+            self.left["ambiguous"].append(e["key"])
         self.take((cx - hw, cy - hh, cx + hw, cy + hh), e["key"], boxes)
         if not ok:
             self.conflicts.append(e["key"])
@@ -934,6 +1029,8 @@ class View:
         self.out["conflicts"] = len(self.conflicts)
         self.out["conflict_keys"] = sorted(self.conflicts)[:40]
         self.out["leaders"] = self.leaders
+        for k_, v_ in self.left.items():
+            self.out[k_] = sorted(v_)
         return self.out
 
     def room_of(self, x, y, level=None):
@@ -1003,9 +1100,13 @@ def place(out):
         spec["annot"] = v.run()
         tagged.update(spec["annot"]["tags"])
         off_view.extend((spec["name"].split()[0], k) for k in v.off_view)
-        summary.append("%s %d tags %d rooms %d leaders %d conflicts" % (
-            spec["name"].split()[0], len(spec["annot"]["tags"]) + len(spec["annot"]["labels"]),
-            len(spec["annot"]["rooms"]), spec["annot"]["leaders"], spec["annot"]["conflicts"]))
+        a = spec["annot"]
+        summary.append("%s %d tags %d rooms %d leaders %d conflicts; left on walls %d, on door swings %d, "
+                       "ambiguous %d%s" % (
+                           spec["name"].split()[0], len(a["tags"]) + len(a["labels"]), len(a["rooms"]), a["leaders"],
+                           a["conflicts"], len(a["on_walls"]), len(a["on_doors"]), len(a["ambiguous"]),
+                           (" (" + ", ".join(a["on_walls"] + a["on_doors"] + a["ambiguous"]) + ")")
+                           if a["on_walls"] or a["on_doors"] or a["ambiguous"] else ""))
     # a device or panel left untagged on a view because it faces a room off that view must be tagged on another
     lost = ["%s %s" % vk for vk in off_view if vk[1] not in tagged]
     summary.append("%d tags left off views whose room side is off the view; %d of them tagged on no view%s" % (
