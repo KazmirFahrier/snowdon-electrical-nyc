@@ -37,7 +37,7 @@
  },
  {
   "tag": "D",
-  "desc": "LED vapor-tight linear 4 ft, garage, integral occupancy sensor (bi-level)",
+  "desc": "LED vapor-tight linear 4 ft, garage, integral bi-level sensor, UL 924 bypass",
   "lm": 5200,
   "w": 38,
   "cct": 4000,
@@ -86,7 +86,7 @@
  },
  {
   "tag": "G",
-  "desc": "LED surface wrap 4 ft, corridors and stairs, integral sensor (bi-level)",
+  "desc": "LED surface wrap 4 ft, stairs, integral bi-level sensor, UL 924 bypass",
   "lm": 2400,
   "w": 20,
   "cct": 3500,
@@ -95,6 +95,19 @@
   "W": 0.5,
   "D": 0.25,
   "ies": "SNW-G.ies"
+ },
+ {
+  "tag": "G1",
+  "desc": "LED surface wrap 4 ft, corridors, 0-10 V dimming, no integral sensor",
+  "lm": 2400,
+  "w": 20,
+  "cct": 3500,
+  "mount": "surface",
+  "L": 4.0,
+  "W": 0.5,
+  "D": 0.25,
+  "ies": "SNW-G1.ies",
+  "base": "G"
  },
  {
   "tag": "H",

@@ -634,6 +634,13 @@ def check_wall_panels():
 
 
 check_wall_panels()
+# NEC 110.26(D): automatic means shall not control all the illumination of the working space of a switchboard or
+# panelboard, so a house electrical room that holds one (P05, 107) has its lighting on a manual switch, with no
+# automatic shutoff (lighting.py EQ_ROOM_CONTROLS; C405.2 exception 1)
+for _pn, _room in PANEL_ROOMS.items():
+    _sp = next((s for s in LT["spaces"] if s["number"] == _room), None)
+    assert _sp is None or _sp["space"] != "Electrical/mechanical room" or _sp["controls"].startswith("manual switch"), \
+        f"panel {_pn} is in {_room}, whose lighting is not on a manual switch ({_sp['controls']}): NEC 110.26(D)"
 
 # ------------------------------------------------------------------------------------------------ CO on the walls
 # Each CO detector and its amber visual appliance (devices.py: wall=1, cl_in) go on a solid wall of their room, the

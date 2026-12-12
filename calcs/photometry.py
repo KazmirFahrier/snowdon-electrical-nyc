@@ -23,9 +23,12 @@ V_ANG = np.arange(0, 181, 5.0)
 H_ANG = np.arange(0, 91, 15.0)          # quadrant symmetry (LM-63 last horizontal angle 90)
 
 # tag: description, lumens, watts, distribution, mounting, CCT, notes. integral_sensor: the luminaire has its own
-# occupancy sensor, which switches or dims it by itself (lighting.py keeps such a type out of a space whose lighting
-# is switched by hand). base: the type whose body and photometry this one has, as another product (luminaires.json
-# "base"; b3_place.py makes the Revit type from that type's when the family lacks it).
+# occupancy sensor, which turns it up to full output by itself and holds it at a reduced level when the space is empty
+# (lighting.py allows such a type only where automatic-on control is, and only where the space's controls rely on
+# it, so no second control system works the same luminaires). Such a luminaire is on the central inverter, so it
+# goes to full output on loss of normal power through its own listed bypass (UL 924 bypass; NEC 700.24, 26 51 00
+# 2.5). base: the type whose body and photometry this one has, as another product (luminaires.json "base";
+# b3_place.py makes the Revit type from that type's when the family lacks it).
 TYPES = {
     "A": dict(desc="LED flat panel, recessed 2x4, 0-10 V dimming", lm=4000, w=31, dist=("direct", 1.2, 1.2),
               mount="recessed", cct=3500),
@@ -36,9 +39,10 @@ TYPES = {
     # chain-hung: the garage and the back-of-house rooms (P02 to P05, 107) are open to the structure, whose underside
     # steps from 10 to 16 ft over their floors (LTG-01 Mounting heights). D is the garage's, with the integral bi-level
     # sensor that its control needs (C405.2.9). D1 is the same luminaire without it, for the back-of-house rooms, whose
-    # lighting is on a manual switch (P05: the working spaces, NEC 110.26(D)), comes on by hand (P02 and P03: a vacancy
-    # sensor; 107: a manual-on occupancy sensor) or has its own ceiling occupancy sensor (P04)
-    "D": dict(desc="LED vapor-tight linear 4 ft, garage, integral occupancy sensor (bi-level)", lm=5200, w=38,
+    # lighting is on a manual switch (the electrical rooms P05 and 107: the working spaces of their switchboards and
+    # panelboards are not under automatic control, NEC 110.26(D)) or on a manual-on ceiling sensor of the room (P02 and
+    # P03: a vacancy sensor; storage P04)
+    "D": dict(desc="LED vapor-tight linear 4 ft, garage, integral bi-level sensor, UL 924 bypass", lm=5200, w=38,
               dist=("direct", 1.6, 0.7), mount="chain-hung", cct=4000, integral_sensor=True),
     "D1": dict(desc="LED vapor-tight linear 4 ft, back-of-house rooms, no integral sensor", lm=5200, w=38,
                dist=("direct", 1.6, 0.7), mount="chain-hung", cct=4000, base="D"),
@@ -46,8 +50,14 @@ TYPES = {
               mount="track", cct=3000),
     "F": dict(desc="LED troffer 2x2, gasketed, lay-in (kitchen)", lm=3400, w=26, dist=("direct", 1.2, 1.2),
               mount="recessed", cct=4000),
-    "G": dict(desc="LED surface wrap 4 ft, corridors and stairs, integral sensor (bi-level)", lm=2400, w=20,
+    # G is the stairs' luminaire, with the integral bi-level sensor that controls it there (the stairs have no other
+    # control). G1 is the same luminaire without it, for the corridors of L2 to L5, whose networked room controller,
+    # with its ceiling occupancy sensor, reduces them 50 % (C405.2.1.4, C405.2.1.5) and dims those in a daylight zone
+    # (C405.2.4) by 0-10 V: one control system for each luminaire
+    "G": dict(desc="LED surface wrap 4 ft, stairs, integral bi-level sensor, UL 924 bypass", lm=2400, w=20,
               dist=("direct", 1.0, 0.8), mount="surface", cct=3500, integral_sensor=True),
+    "G1": dict(desc="LED surface wrap 4 ft, corridors, 0-10 V dimming, no integral sensor", lm=2400, w=20,
+               dist=("direct", 1.0, 0.8), mount="surface", cct=3500, base="G"),
     "H": dict(desc="LED decorative pendant, cafe, mezzanine and residential lobby", lm=2000, w=19,
               dist=("dirind", 2.0, 1.0, 0.15), mount="pendant", cct=2700),
     "J": dict(desc="LED bollard, 42 in, pocket park, green roof hardscape and bandstand", lm=900, w=11,
@@ -69,7 +79,7 @@ for _k, _t in TYPES.items():
         assert all(_t[f] == _b[f] for f in ("lm", "w", "dist", "mount", "cct")), \
             f"type {_k}: lumens, watts, distribution, mounting and CCT must be those of its base type {_t['base']}"
 # linear bodies, laid out and placed along the longer side of their room (lighting.py, place.py, daylight.py)
-LINEAR = ("A", "C", "D", "D1", "G")
+LINEAR = ("A", "C", "D", "D1", "G", "G1")
 
 
 def intensity_table(t):

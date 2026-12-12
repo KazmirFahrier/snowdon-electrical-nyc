@@ -136,9 +136,10 @@ for s in FilteredElementCollector(d).OfClass(FamilySymbol):
 LCL = {x.Name: x.Id for x in FilteredElementCollector(d).OfClass(ElectricalLoadClassification)}
 RESULT["load_classes"] = sorted(LCL.keys())
 
-# A luminaire type made from another (luminaires.json "base": type D1 is type D without its integral sensor) that the
-# loaded SNW Luminaire family lacks (the family was built before the type was added) is made here as a copy of its
-# base type, as the MLO panel types are below: the same body, load and light source (the same photometry).
+# A luminaire type made from another (luminaires.json "base": types D1 and G1 are types D and G without their
+# integral sensors) that the loaded SNW Luminaire family lacks (the family was built before the type was added) is
+# made here as a copy of its base type, as the MLO panel types are below: the same body, load and light source (the
+# same photometry).
 # b4_typemarks.py then sets its Type Mark, Description, SNW_Mounting and SNW_PhotometricFile from luminaires.json.
 # Fails soft: a type that cannot be made is logged in RESULT["derived_type_errors"] and its elements are counted in
 # RESULT["missing_symbols"], as any missing type is.

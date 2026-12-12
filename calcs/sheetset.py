@@ -1993,11 +1993,17 @@ PWR_NOTE4 = (
 # integral sensor out of a room whose lighting is switched by hand)
 P05_LTG = next(sp for sp in LT["spaces"] if sp["number"] == "P05")
 assert P05_LTG["controls"].startswith("manual switch"), "E-401 note 5: P05's lighting is on a manual switch"
+# lighting note 2: the electrical rooms on a manual switch (lighting.py EQ_ROOM_CONTROLS; place.py checks every house
+# electrical room that holds a panel)
+MAN_SW = [sp["number"] for sp in LT["spaces"] if sp["controls"].startswith("manual switch")]
+MAN_NOTE = (f"ELECTRICAL ROOM{'S' if len(MAN_SW) > 1 else ''} {join(MAN_SW).upper()}: MANUAL SWITCH, NO "
+            "AUTOMATIC SHUTOFF (NEC 110.26(D); C405.2 EXCEPTION 1). " if MAN_SW else "")
 NOTES = {
     "E-001": [(22.4, 28.2, CRIT, "3/32", 12.6), (22.4, 15.6, CODES, "3/32", 12.6)],
     "ltg": "LIGHTING NOTES\n1. LUMINAIRE TYPES, LUMENS, WATTS AND EFFICACY: SEE LIGHTING FIXTURE SCHEDULE ON E-601; IES FILES "
            "SNW-<TYPE>.IES (RVT-01).\n2. CONTROLS PER NYCECC C405.2: OCCUPANCY / VACANCY SENSORS, TIME SWITCH, 0-10 V "
-           f"DIMMING, NETWORKED ROOM CONTROLLERS AT LV STATIONS. {DL_NOTE} DEMAND-RESPONSIVE CONTROL (C405.2.8): "
+           f"DIMMING, NETWORKED ROOM CONTROLLERS AT LV STATIONS. {MAN_NOTE}{DL_NOTE} DEMAND-RESPONSIVE CONTROL "
+           "(C405.2.8): "
            "GENERAL LIGHTING IN THE OFFICES (301, 401, 501) AND RETAIL "
            "(105, 108, 109) DIMS TO 80 % OR LESS WITHIN 15 MIN ON A UTILITY DEMAND-RESPONSE SIGNAL.\n3. SHADED "
            f"LUMINAIRES ARE FED FROM LP-EM (CENTRAL INVERTER ELI-1): {em_text(True)}. "

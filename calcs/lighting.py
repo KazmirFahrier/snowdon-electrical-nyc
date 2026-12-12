@@ -35,23 +35,29 @@ LLF = 0.85          # LLD 0.90 (L80 at 60,000 h, 50,000 h service) x LDD 0.95 (c
 #          panel, control intent, detailed area)
 # elevator machine rooms P02, P03: enclosed, under 300 ft2 (C405.2.1 item 17); switch at the point of entry
 MR_CONTROLS = "vacancy sensor: manual on, off within 15 min (C405.2.1.1); switch at the point of entry (NEC 620.23(B))"
+# the electrical rooms P05 (the service equipment, switchboards and panelboards) and 107 (panelboard LP-EM and the
+# central inverter ELI-1): automatic means shall not control all the illumination of the working space of a
+# switchboard or panelboard (NEC 110.26(D)), so their lighting is on a manual switch with no automatic shutoff, which
+# C405.2 exception 1 allows (an automatic shutoff could endanger occupant safety): no occupant sensor, time switch
+# (C405.2.2) or dimming (C405.2.3). place.py checks that every house electrical room holding a panel is controlled so.
+# Their luminaires are on LP-EM through UL 924 relays (EM_EVERY), which bring them on at loss of normal power.
+EQ_ROOM_CONTROLS = "manual switch (C405.2 exception 1: automatic shutoff could endanger safety; NEC 110.26(D))"
 # The back-of-house rooms P02 to P05 and 107 are open to the structure (the architect's Ceiling Finish "Open"), the
 # deck or slab 10 to 16 ft over their floors, where a lay-in ceiling would close off what is over the equipment (P05:
 # the dedicated electrical space up to the structural ceiling, NEC 110.26(E)): they have type D1, the garage's
 # vapor-tight type D without its integral sensor, chain-hung at the design height (LTG-01 Mounting heights). Their
-# lighting is switched by their own controls below (P04's occupancy sensor is a ceiling sensor of its own,
-# sensor_points); only the garage's type D switches itself (the check after SPACES).
+# lighting is switched by their own controls below: the manual switch of the electrical rooms, or a manual-on ceiling
+# sensor of the room (sensor_points: the elevator machine rooms and storage P04, a storage room of C405.2.1 item 12,
+# whose sensor must come on by hand, C405.2.1.1 item 2); only the garage's type D switches itself (check_integral).
 SPACES = {
     "P01": ("Parking area, interior", "D", 9.0, 0.0, 5.0, 1.0, "LP-H",
             "integral occupancy sensors reduce >= 30 % in zones <= 3,600 ft2 (C405.2.9); time switch", "garage"),
-    "P05": ("Electrical/mechanical room", "D1", 9.0, 2.5, 30.0, 0, "LP-H",
-            "manual switch (C405.2 exception 1: automatic shutoff could endanger safety)", ""),
+    "P05": ("Electrical/mechanical room", "D1", 9.0, 2.5, 30.0, 0, "LP-H", EQ_ROOM_CONTROLS, ""),
     "P02": ("Electrical/mechanical room", "D1", 9.0, 2.5, 30.0, 0, "LP-H", MR_CONTROLS, ""),
     "P03": ("Electrical/mechanical room", "D1", 9.0, 2.5, 30.0, 0, "LP-H", MR_CONTROLS, ""),
-    "P04": ("Storage room", "D1", 9.0, 2.5, 15.0, 0, "LP-H", "occupancy sensor", ""),
-    # with a C405.2.1.1 sensor the room needs no time switch (C405.2.2) and no dimming (C405.2.3 item 11)
-    "107": ("Electrical/mechanical room", "D1", 8.5, 2.5, 30.0, 0, "LP-H",
-            "occupancy sensor: manual on, off within 15 min (C405.2.1.1)", "street"),
+    "P04": ("Storage room", "D1", 9.0, 2.5, 15.0, 0, "LP-H",
+            "occupancy sensor: manual on, off within 15 min (C405.2.1.1)", ""),
+    "107": ("Electrical/mechanical room", "D1", 8.5, 2.5, 30.0, 0, "LP-H", EQ_ROOM_CONTROLS, "street"),
     "106": ("Lobby", "H", 14.0, 0.0, 10.0, 0, "LP-H", "time switch, dimming (C405.2.2, C405.2.3)", "street"),
     "105": ("Sales area", "A", 9.5, 2.5, 30.0, 0, "RP-105", "occupancy sensor + time switch, accent on own control",
             "street"),
@@ -63,22 +69,44 @@ SPACES = {
     "102": ("Food preparation area", "F", 9.5, 3.0, 50.0, 0, "KP-101", "manual-on occupancy sensor", "street"),
     # mezzanine pendants hang below the W16/W18 beams (bottom 8.75 ft above the mezzanine floor, COORD-01)
     "200": ("Dining area, family", "H", 7.5, 2.5, 15.0, 0, "KP-101", "time switch, dimming", "street"),
-    # L2 corridor: the G luminaires are on the model's ceiling (8.33 ft, under the 16K6 joists at 8.92 ft, COORD-01);
+    # corridors: type G1, without an integral sensor; the room controller and its ceiling occupancy sensor
+    # (sensor_points) reduce them 50 % when unoccupied, and dim those in a daylight zone (502).
+    # L2 corridor: the G1 luminaires are on the model's ceiling (8.33 ft, under the 16K6 joists at 8.92 ft, COORD-01);
     # 8.5 ft is the ceiling height they need where the model has no ceiling (Mounting heights, below)
-    "201": ("Corridor", "G", 8.5, 0.0, 10.0, 0, "LP-H", "occupancy sensor, 50 % reduction (C405.2.1.4, C405.2.1.5)", ""),
-    "302": ("Corridor", "G", 9.0, 0.0, 10.0, 0, "LP-H", "occupancy sensor, 50 % reduction", ""),
-    "402": ("Corridor", "G", 9.0, 0.0, 10.0, 0, "LP-H", "occupancy sensor, 50 % reduction", "typical"),
-    "502": ("Corridor", "G", 9.0, 0.0, 10.0, 0, "LP-H", "occupancy sensor, 50 % reduction", ""),
+    "201": ("Corridor", "G1", 8.5, 0.0, 10.0, 0, "LP-H", "occupancy sensor, 50 % reduction (C405.2.1.4, C405.2.1.5)",
+            ""),
+    "302": ("Corridor", "G1", 9.0, 0.0, 10.0, 0, "LP-H", "occupancy sensor, 50 % reduction", ""),
+    "402": ("Corridor", "G1", 9.0, 0.0, 10.0, 0, "LP-H", "occupancy sensor, 50 % reduction", "typical"),
+    "502": ("Corridor", "G1", 9.0, 0.0, 10.0, 0, "LP-H", "occupancy sensor, 50 % reduction", ""),
     "301": ("Office, open plan", "C", 9.0, 2.5, 35.0, 0, "OP-301", "occupancy zones <= 600 ft2, dimming", ""),
     "401": ("Office, open plan", "C", 9.0, 2.5, 35.0, 0, "OP-401", "occupancy zones <= 600 ft2, dimming", "office"),
     "501": ("Office, open plan", "C", 9.0, 2.5, 35.0, 0, "OP-501", "occupancy zones <= 600 ft2, dimming", ""),
 }
-# a type with an integral occupancy sensor (photometry TYPES integral_sensor) switches itself: it is not used where the
-# lighting is switched by hand or comes on by hand (a manual switch, a manual-on or vacancy sensor: C405.2.1.1 item 2;
-# the working spaces of P05 are not controlled by automatic means only, NEC 110.26(D))
+# An integral occupancy sensor (photometry TYPES integral_sensor: types D and G) turns its luminaire up to full output
+# by itself when it sees someone. That is allowed only where full automatic-on control is: interior parking
+# (C405.2.9), corridors (C405.2.1.4), stairways and the other spaces of C405.2.1.1 exception 1 (restrooms, locker
+# rooms, lobbies). Every other space needs a sensor that comes on by hand or to 50 % at most and turns off within 15
+# minutes (C405.2.1.1 items 1 and 2), and the electrical rooms a manual switch (NEC 110.26(D)). A space whose controls
+# rely on integral sensors says so ("integral") and has such a type, and a space with such a type relies on them: so
+# sensor_points adds no ceiling sensor to it, and no second control system (a room controller with its ceiling
+# sensor, a manual switch, a manual-on or vacancy sensor) works the same luminaires. The stairs are checked too.
+AUTO_ON_SPACES = ("Parking area, interior", "Corridor", "Stairwell", "Restroom", "Locker room", "Lobby",
+                  "Lobby, for an elevator")
+
+
+def check_integral(num, space, tag, controls):
+    """Stop the build where a space's luminaire type and its controls disagree on integral occupancy sensors."""
+    has = bool(TYPES[tag].get("integral_sensor"))
+    assert has == ("integral" in controls), (
+        f"{num}: type {tag} {'has an' if has else 'has no'} integral sensor, but its controls "
+        f"{'do not rely' if has else 'rely'} on integral sensors ({controls})")
+    assert not has or space in AUTO_ON_SPACES, (
+        f"{num}: type {tag} has an integral sensor, which turns it on by itself: not in a {space} (C405.2.1.1 item 2 "
+        "and exception 1)")
+
+
 for _n, _s in SPACES.items():
-    assert not (TYPES[_s[1]].get("integral_sensor") and re.search(r"manual|vacancy", _s[7])), \
-        f"{_n}: type {_s[1]} has an integral sensor, but the space's lighting is controlled by hand ({_s[7]})"
+    check_integral(_n, _s[0], _s[1], _s[7])
 # daylight-responsive control (C405.2.4) is not part of the strings above: daylight.py works out the sidelit zones
 # of every space next to fenestration from the model glazing, and the main block adds what it found to the space's
 # controls (required and shown on the plans, exempt, under the thresholds, or no zone)
@@ -100,6 +128,9 @@ STAIRS = {"S1": ["Parking", "L1 - Block 35", "L2", "L3", "L4", "L5", "R2"],
           "S2": ["Parking", "L1 - Block 43", "L2", "L3", "L4", "L5", "R2"],
           "S3": ["Parking", "L1 - Block 43", "L2", "L3", "L4", "L5", "R2"]}
 STAIR_MOUNT = 8.0   # ft above the landing or tread below
+# the stair luminaires (type G) have integral bi-level sensors, the stairs' only lighting control (C405.2 exception 2:
+# none is required in interior exit stairways; C405.2.1.5 for the exit access stair of the cafe)
+STAIR_CONTROLS = "integral bi-level sensors, 50 % reduction; all on the inverter (egress)"
 FLIGHT_RISE = 12.0  # ft: the most a flight of stairs may rise between floor levels or landings (BC 1011.8)
 # open stair from cafe 101 up to mezzanine 200 on M1 (E-102): the flight runs north along the east wall of the cafe,
 # x -54.2 to -50.6, from the first riser at y 20.6 to the M1 landing (x -57.67 to -50.6, y 35.7 to 41.7), which
@@ -159,7 +190,7 @@ def loops_xy(num):
 # above the lowest thing overhead (the next floor, roof or structural deck, a ceiling, the bottom chords of a joist
 # bay or a beam: overhead.head_at), the luminaire goes no higher than that underside: a pendant on a shorter cable, a
 # recessed or surface type in or on the lower ceiling or soffit, its top at the underside (overhead.fit). A surface
-# type is on a surface: type G of the corridors of L2 to L5 wholly under the ceiling the model has over it
+# type is on a surface: type G1 of the corridors of L2 to L5 wholly under the ceiling the model has over it
 # (design_space stops the build if one is not); the dwelling unit type L on the furred ceiling wholly over it or the
 # deck between the joists, moved off a joist line or the edge of a ceiling (unit_mount), and a pendant in the
 # two-story spaces of the loft units (unit_layout).
@@ -526,7 +557,7 @@ def design_space(num):
     pts = off_mep(pts, rots)
     mt = mounts(pts, rots)
     if mode(tag) == "surface":
-        # a surface type of a space (G: the corridors) goes only where a ceiling of the model is wholly over it:
+        # a surface type of a space (G1: the corridors) goes only where a ceiling of the model is wholly over it:
         # nothing moves it off a joist line or the edge of a ceiling, as unit_mount moves the dwelling unit type L
         rect = local_rect(dict(cat="luminaire", family="SNW Luminaire", type=f"Type {tag}"))
         for k, ((x, y), a, m) in enumerate(zip(pts, rots, mt)):
@@ -650,11 +681,12 @@ def stairs():
         n = len(pts)               # one G luminaire at each landing and one at each intermediate landing
         w = n * TYPES["G"]["w"]
         allow = nycecc.SBS_LPD["Stairwell"] * area
+        check_integral(num, "Stairwell", "G", STAIR_CONTROLS)
         out.append(dict(number=num, name="Stair", space="Stairwell", type="G", count=n, area=round(area, 1),
                         watts=w, lpd=round(w / area, 3), allowance_w=round(allow, 1),
                         lpd_allow=nycecc.SBS_LPD["Stairwell"], panel="LP-EM", levels=levels,
                         basis=f"{r['area']:.0f} ft2 x {len(levels)} levels",
-                        controls="bi-level sensor, 50 % reduction; all on the inverter (egress)", points=pts))
+                        controls=STAIR_CONTROLS, points=pts))
     return out
 
 
@@ -698,11 +730,12 @@ def cafe_stair():
     ok = st["avg"] >= 1.0 and st["min"] >= 0.1 and st["max_min"] <= 40.0
     area = (lx1 - lx0) * (ly1 - ly0)    # the M1 landing; the flight is inside cafe 101 and counted there
     w = len(pts) * TYPES["G"]["w"]
+    check_integral(c["number"], "Stairwell", "G", STAIR_CONTROLS)
     row = dict(number=c["number"], name=c["name"], space="Stairwell", type="G", count=len(pts), area=round(area, 1),
                watts=w, lpd=round(w / area, 3), allowance_w=round(nycecc.SBS_LPD["Stairwell"] * area, 1),
                lpd_allow=nycecc.SBS_LPD["Stairwell"], panel="LP-EM", levels=[c["base"], c["top"]],
                basis="M1 landing; the flight is in 101",
-               controls="bi-level sensor, 50 % reduction; all on the inverter (egress)", points=pts,
+               controls=STAIR_CONTROLS, points=pts,
                outline=[[x, y] for x, y in outline])
     egr = dict(number=c["number"], name=c["name"], em_count=len(pts), em_every=1, count=len(pts),
                em_points=[[p["x"], p["y"]] for p in pts], avg_fc=round(st["avg"], 2), min_fc=round(st["min"], 2),

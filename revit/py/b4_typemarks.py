@@ -1,9 +1,9 @@
 # Build step 4b: Type Mark and Description on the SNW family types in the project (tags and schedules read them), and
 # the mounting and LM-63 file of each luminaire type (SNW_Mounting and SNW_PhotometricFile, the MOUNTING and IES FILE
 # columns of the E-601 fixture schedule) from luminaires.json: a type's mounting can change after b2_families built
-# the family (type D chain-hung, type L surface/pendant), and a type b3_place.py made as a copy of its base type (type
-# D1 from D, luminaires.json "base") has the base type's values until this step. That part fails soft: a type without
-# the parameter, or one that refuses the value, is listed in RESULT["mounting_errors"] or
+# the family (type D chain-hung, type L surface/pendant), and a type b3_place.py made as a copy of its base type (types
+# D1 and G1 from D and G, luminaires.json "base") has the base type's values until this step. That part fails soft: a
+# type without the parameter, or one that refuses the value, is listed in RESULT["mounting_errors"] or
 # RESULT["photometric_errors"] and the step goes on.
 import clr
 clr.AddReference("RevitAPI")
