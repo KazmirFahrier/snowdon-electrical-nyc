@@ -1,7 +1,7 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b6_qa.py",
- "seconds": 3.53,
+ "seconds": 2.53,
  "result": {
   "circuits": 584,
   "spares": 1,

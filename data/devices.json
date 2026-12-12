@@ -66,38 +66,6 @@
   },
   {
    "kind": "SD",
-   "level": "L2",
-   "x": 53.75,
-   "y": 6.0,
-   "note": "smoke detector, electrical riser closet (907.2.9 item 1)",
-   "z": null
-  },
-  {
-   "kind": "SD",
-   "level": "L3",
-   "x": 53.75,
-   "y": 6.0,
-   "note": "smoke detector, electrical riser closet (907.2.9 item 1)",
-   "z": null
-  },
-  {
-   "kind": "SD",
-   "level": "L4",
-   "x": 53.75,
-   "y": 6.0,
-   "note": "smoke detector, electrical riser closet (907.2.9 item 1)",
-   "z": null
-  },
-  {
-   "kind": "SD",
-   "level": "L5",
-   "x": 53.75,
-   "y": 6.0,
-   "note": "smoke detector, electrical riser closet (907.2.9 item 1)",
-   "z": null
-  },
-  {
-   "kind": "SD",
    "level": "Parking",
    "x": -95.46,
    "y": 20.63,
@@ -795,7 +763,7 @@
   {
    "kind": "GFCI",
    "level": "Parking",
-   "x": 29.2,
+   "x": 26.2,
    "y": 39.75,
    "circuit": "LP-H",
    "note": "GFCI duplex, garage (210.8(B))",
@@ -813,7 +781,7 @@
   {
    "kind": "GFCI",
    "level": "Parking",
-   "x": -26.14,
+   "x": -29.14,
    "y": 39.75,
    "circuit": "LP-H",
    "note": "GFCI duplex, garage (210.8(B))",
@@ -1120,7 +1088,7 @@
    "kind": "DUP",
    "level": "L1 - Block 43",
    "x": 39.76,
-   "y": 4.07,
+   "y": 1.07,
    "circuit": "RP-108",
    "note": "duplex receptacle",
    "room": "108"
@@ -1219,7 +1187,7 @@
    "kind": "DUP",
    "level": "L1 - Block 43",
    "x": 52.38,
-   "y": 4.14,
+   "y": 7.14,
    "circuit": "RP-109",
    "note": "duplex receptacle",
    "room": "109"

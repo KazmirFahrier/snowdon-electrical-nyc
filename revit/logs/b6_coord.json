@@ -1,7 +1,7 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b6_coord.py",
- "seconds": 71.16,
+ "seconds": 37.95,
  "result": {
   "p05_clear_height_ft": 15.92,
   "fixes": 0,
@@ -19,7 +19,7 @@
     0.0
    ]
   },
-  "checked": 860,
+  "checked": 856,
   "clashes": 12,
   "zones": [
    [

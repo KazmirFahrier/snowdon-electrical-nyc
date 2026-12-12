@@ -1,7 +1,7 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b4_circuits.py",
- "seconds": 123.11,
+ "seconds": 34.61,
  "result": {
   "schedule_templates": {
    "ELI-1": "SNW Branch Panel - No Main",

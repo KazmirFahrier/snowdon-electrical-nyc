@@ -1,7 +1,7 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b3_place.py",
- "seconds": 71.71,
+ "seconds": 15.09,
  "result": {
   "distribution": [
    "120/208 1PH 3W",
@@ -55,7 +55,7 @@
    "Transformer",
    "X-Ray"
   ],
-  "placed": 1310,
+  "placed": 1306,
   "missing_symbols": {},
   "errors": [],
   "n_errors": 0,
@@ -87,7 +87,7 @@
   ]
  },
  "log_tail": [
-  "deleted 1310 previous elements",
+  "deleted 1306 previous elements",
   "saved"
  ]
 }

@@ -24,7 +24,9 @@ THIRD_RUN = (21, 32)    # clashes and moves after the first round of coordinatio
 FOURTH_RUN = (12, 37)   # after the second round and the L2 corridor ceiling (audit log 28)
 FIFTH_RUN = 17          # once the retail track heads and the stair luminaires were modeled (audit log 35)
 SIXTH_RUN = 12          # after the west track run in 105 moved (audit log 35)
-SEVENTH_RUN = 13        # after the sheet-review fixes moved unit panels and fixtures (audit log 41)
+SEVENTH_RUN = (13, 12)  # after the sheet-review fixes moved unit panels and fixtures, then after the 102A sconce
+                        # was lowered (audit log 41)
+EIGHTH_RUN = 14         # after the exit signs and entrance sconces were set on their door faces (audit log 42)
 P05 = {"MSB", "MC-R", "MC-C", "HDP", "LP-H", "MP-H", "FA-SW"}
 
 
@@ -106,8 +108,11 @@ w(f"Elements checked: {C['checked']}. Hard clashes: {FIRST_RUN} in the first run
   f"the joists ({FOURTH_RUN[1]} moves; audit log, item 28); {FIFTH_RUN} once the retail track heads and the stair "
   f"luminaires were modeled, and {SIXTH_RUN} after the west track run in 105 moved 6 in east, clear of a joist, and "
   f"one head slid 6 in along its track (audit log, item 35). After the sheet-review fixes moved unit panels and "
-  f"fixtures the check found {SEVENTH_RUN}, and {len(cl)} once an exterior entrance light was lowered 1 ft (audit log, "
-  f"item 41; {len(NUDGE)} moves in all: {n_l} luminaires and the track run, {n_w} wall-mounted items and devices, "
+  f"fixtures the check found {SEVENTH_RUN[0]}, and {SEVENTH_RUN[1]} once an exterior entrance light was lowered 1 ft "
+  f"(audit log, item 41). With the exit signs and entrance sconces set on their door faces it found {EIGHTH_RUN}: two "
+  f"sconces, at doors 105C and 107C on the north facade, met wall air terminals of the sample's HVAC model, and {len(cl)} once they "
+  f"slid 1 ft and 6 in along the wall (audit log, item 42; {len(NUDGE)} moves in all: {n_l} luminaires and the track "
+  f"run, {n_w} wall-mounted items and devices, "
   f"{n_p} panel{'' if n_p == 1 else 's'}). Dedicated spaces checked: {sum(1 for z in zones if z['kind'].startswith('dedicated'))}.")
 w("")
 w("## Hard clashes by element and linked category")

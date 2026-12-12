@@ -1,8 +1,9 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b5_views.py",
- "seconds": 965.38,
+ "seconds": 749.54,
  "result": {
+  "masked_text_type": true,
   "line_styles": [
    "<Area Based Load Boundary>",
    "<Area Boundary>",
@@ -39,215 +40,249 @@
   "annot": {
    "E-101.1": {
     "placed": true,
-    "leaders": 4,
-    "labels": 43
+    "leaders": 3,
+    "labels": 43,
+    "skipped": 0,
+    "heads_off": []
    },
    "E-201.1": {
     "placed": true,
-    "leaders": 1,
-    "labels": 16
+    "leaders": 2,
+    "labels": 16,
+    "skipped": 0,
+    "heads_off": []
    },
    "E-102.1": {
     "placed": true,
-    "leaders": 3,
-    "labels": 14
+    "leaders": 2,
+    "labels": 14,
+    "skipped": 0,
+    "heads_off": []
    },
    "E-102.2": {
     "placed": true,
-    "leaders": 0,
-    "labels": 21
+    "leaders": 5,
+    "labels": 21,
+    "skipped": 0,
+    "heads_off": []
    },
    "E-102.3": {
     "placed": true,
-    "leaders": 2,
-    "labels": 18
+    "leaders": 3,
+    "labels": 18,
+    "skipped": 0,
+    "heads_off": []
    },
    "E-202.1": {
     "placed": true,
     "leaders": 7,
-    "labels": 0
+    "labels": 0,
+    "skipped": 0,
+    "heads_off": []
    },
    "E-202.2": {
     "placed": true,
     "leaders": 0,
-    "labels": 0
+    "labels": 0,
+    "skipped": 0,
+    "heads_off": []
    },
    "E-202.3": {
     "placed": true,
     "leaders": 1,
-    "labels": 0
+    "labels": 0,
+    "skipped": 0,
+    "heads_off": []
    },
    "E-103.1": {
     "placed": true,
     "leaders": 0,
-    "labels": 4
+    "labels": 4,
+    "skipped": 0,
+    "heads_off": []
    },
    "E-203.1": {
     "placed": true,
     "leaders": 0,
-    "labels": 0
+    "labels": 0,
+    "skipped": 1,
+    "heads_off": []
    },
    "E-104.1": {
     "placed": true,
     "leaders": 0,
-    "labels": 62
+    "labels": 62,
+    "skipped": 1,
+    "heads_off": []
    },
    "E-104.2": {
     "placed": true,
     "leaders": 0,
-    "labels": 6
+    "labels": 6,
+    "skipped": 2,
+    "heads_off": []
    },
    "E-204.1": {
     "placed": true,
-    "leaders": 1,
-    "labels": 0
+    "leaders": 0,
+    "labels": 0,
+    "skipped": 5,
+    "heads_off": []
    },
    "E-204.2": {
     "placed": true,
-    "leaders": 1,
-    "labels": 0
+    "leaders": 0,
+    "labels": 0,
+    "skipped": 7,
+    "heads_off": []
    },
    "E-102.4": {
     "placed": true,
     "leaders": 0,
-    "labels": 4
+    "labels": 4,
+    "skipped": 0,
+    "heads_off": []
    },
    "E-301.1": {
     "placed": true,
     "leaders": 0,
-    "labels": 0
+    "labels": 0,
+    "skipped": 0,
+    "heads_off": []
    },
    "E-401.1": {
     "placed": true,
     "leaders": 0,
-    "labels": 0
+    "labels": 0,
+    "skipped": 0,
+    "heads_off": []
    }
   },
   "views": {
    "E-101.1": {
-    "id": 923934,
+    "id": 936248,
     "tags": 58,
     "rooms": 6,
     "link_view": "SNW-E Underlay - Parking",
     "tracks": 0
    },
    "E-201.1": {
-    "id": 924051,
+    "id": 936365,
     "tags": 40,
     "rooms": 6,
     "link_view": "SNW-E Underlay - Parking",
     "tracks": 0
    },
    "E-102.1": {
-    "id": 924123,
+    "id": 936437,
     "tags": 56,
     "rooms": 5,
     "link_view": "SNW-E Underlay - L1 - Block 35",
     "tracks": 0
    },
    "E-102.2": {
-    "id": 924208,
+    "id": 936522,
     "tags": 72,
     "rooms": 5,
     "link_view": "SNW-E Underlay - L1 - Block 37",
     "tracks": 2
    },
    "E-102.3": {
-    "id": 924349,
+    "id": 936663,
     "tags": 113,
     "rooms": 2,
     "link_view": "SNW-E Underlay - L1 - Block 43",
     "tracks": 3
    },
    "E-202.1": {
-    "id": 924543,
+    "id": 936876,
     "tags": 35,
     "rooms": 5,
     "link_view": "SNW-E Underlay - L1 - Block 35",
     "tracks": 0
    },
    "E-202.2": {
-    "id": 924593,
+    "id": 936926,
     "tags": 15,
     "rooms": 5,
     "link_view": "SNW-E Underlay - L1 - Block 37",
     "tracks": 0
    },
    "E-202.3": {
-    "id": 924623,
+    "id": 936956,
     "tags": 30,
     "rooms": 2,
     "link_view": "SNW-E Underlay - L1 - Block 43",
     "tracks": 0
    },
    "E-103.1": {
-    "id": 924665,
+    "id": 936998,
     "tags": 29,
     "rooms": 1,
     "link_view": "SNW-E Underlay - L4",
     "tracks": 0
    },
    "E-203.1": {
-    "id": 924709,
-    "tags": 28,
+    "id": 937042,
+    "tags": 27,
     "rooms": 1,
     "link_view": "SNW-E Underlay - L4",
     "tracks": 0
    },
    "E-104.1": {
-    "id": 924748,
-    "tags": 78,
+    "id": 937080,
+    "tags": 77,
     "rooms": 9,
     "link_view": "SNW-E Underlay - L4",
     "tracks": 0
    },
    "E-104.2": {
-    "id": 924907,
-    "tags": 9,
+    "id": 937238,
+    "tags": 7,
     "rooms": 1,
     "link_view": "SNW-E Underlay - L4",
     "tracks": 0
    },
    "E-204.1": {
-    "id": 924933,
-    "tags": 93,
+    "id": 937262,
+    "tags": 88,
     "rooms": 9,
     "link_view": "SNW-E Underlay - L4",
     "tracks": 0
    },
    "E-204.2": {
-    "id": 925045,
-    "tags": 17,
+    "id": 937369,
+    "tags": 10,
     "rooms": 1,
     "link_view": "SNW-E Underlay - L4",
     "tracks": 0
    },
    "E-102.4": {
-    "id": 925073,
+    "id": 937390,
     "tags": 13,
     "rooms": 1,
     "link_view": "SNW-E Underlay - M1",
     "tracks": 0
    },
    "E-301.1": {
-    "id": 925101,
-    "tags": 22,
+    "id": 937418,
+    "tags": 21,
     "rooms": 10,
     "link_view": "SNW-E Underlay - L4",
     "tracks": 0
    },
    "E-401.1": {
-    "id": 925143,
+    "id": 937459,
     "tags": 13,
     "rooms": 1,
     "link_view": "SNW-E Underlay - Parking",
     "tracks": 0
    },
    "E-001.2": {
-    "id": 925207
+    "id": 937523
    },
    "E-501.1": {
-    "id": 925391,
+    "id": 937707,
     "scale_name": [
      1,
      "NOT TO SCALE",
@@ -256,10 +291,10 @@
     ]
    },
    "E-502.1": {
-    "id": 925794
+    "id": 938110
    },
    "E-301.2": {
-    "id": 926437,
+    "id": 938753,
     "scale_name": [
      1,
      "NOT TO SCALE",
@@ -268,7 +303,7 @@
     ]
    },
    "E-701.1": {
-    "id": 926620,
+    "id": 938932,
     "scale_name": [
      1,
      "NOT TO SCALE",
@@ -277,7 +312,7 @@
     ]
    },
    "E-701.2": {
-    "id": 926656,
+    "id": 938968,
     "scale_name": [
      1,
      "NOT TO SCALE",

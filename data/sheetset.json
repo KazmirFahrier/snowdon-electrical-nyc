@@ -67,18 +67,18 @@
 0
 ],
 "exit:0": [
--102.224,
-26.197,
+-96.664,
+24.366,
 0
 ],
 "exit:21": [
--44.913,
-21.558,
-1
+-49.874,
+17.397,
+0
 ],
 "exit:5": [
-44.791,
--1.623,
+37.627,
+2.53,
 0
 ],
 "ltg:P01:14": [
@@ -122,7 +122,7 @@
 0
 ],
 "stair:S2:Parking:0": [
--39.769,
+-44.725,
 23.032,
 0
 ],
@@ -325,18 +325,18 @@
 "LP-EM/2"
 ],
 "exit:0": [
--102.224,
-25.597,
+-96.664,
+23.766,
 "LP-EM/26"
 ],
 "exit:21": [
--44.913,
-23.491,
+-49.874,
+16.797,
 "LP-EM/26"
 ],
 "exit:5": [
-44.791,
--2.223,
+37.627,
+1.93,
 "LP-EM/26"
 ],
 "ltg:P01:14": [
@@ -380,7 +380,7 @@
 "LP-EM/6"
 ],
 "stair:S2:Parking:0": [
--39.769,
+-44.725,
 22.432,
 "LP-EM/11"
 ],
@@ -560,7 +560,7 @@
 },
 "conflicts": 0,
 "conflict_keys": [],
-"leaders": 4
+"leaders": 3
 }
 },
 {
@@ -638,6 +638,16 @@
 -28.47,
 0
 ],
+"dev:22": [
+26.037,
+38.361,
+0
+],
+"dev:24": [
+-29.303,
+38.361,
+0
+],
 "dev:29": [
 47.151,
 -24.761,
@@ -654,8 +664,13 @@
 0
 ],
 "dev:12": [
--22.612,
+-24.306,
 39.241,
+0
+],
+"dev:13": [
+-35.887,
+35.953,
 0
 ],
 "dev:14": [
@@ -671,16 +686,6 @@
 "dev:2": [
 8.071,
 -26.049,
-0
-],
-"dev:22": [
-29.037,
-38.361,
-0
-],
-"dev:24": [
--27.612,
-38.361,
 0
 ],
 "dev:27": [
@@ -699,14 +704,19 @@
 0
 ],
 "dev:32": [
-1.542,
-33.569,
+-0.831,
+32.507,
 0
 ],
 "dev:5": [
-34.103,
-38.515,
-1
+31.015,
+39.241,
+0
+],
+"dev:7": [
+18.339,
+39.241,
+0
 ],
 "dev:8": [
 8.071,
@@ -716,11 +726,6 @@
 "dev:11": [
 -12.481,
 39.241,
-0
-],
-"dev:13": [
--35.887,
-35.953,
 0
 ],
 "dev:15": [
@@ -754,7 +759,7 @@
 0
 ],
 "dev:26": [
--81.213,
+-78.924,
 38.361,
 0
 ],
@@ -764,18 +769,13 @@
 0
 ],
 "dev:31": [
--92.458,
-39.595,
+-94.831,
+39.241,
 0
 ],
 "dev:4": [
 -11.169,
 -26.666,
-0
-],
-"dev:7": [
-18.339,
-39.241,
 0
 ]
 },
@@ -808,9 +808,14 @@
 "EVC P03"
 ],
 "dev:12": [
--22.612,
+-24.306,
 38.641,
 "EVC P15"
+],
+"dev:13": [
+-35.887,
+35.353,
+"EVC P16"
 ],
 "dev:14": [
 -55.339,
@@ -828,9 +833,14 @@
 "EV P07"
 ],
 "dev:5": [
-34.103,
-37.915,
+31.015,
+38.641,
 "EVC P11"
+],
+"dev:7": [
+18.339,
+38.641,
+"EVC P12"
 ],
 "dev:8": [
 8.071,
@@ -842,11 +852,6 @@
 38.641,
 "EVC P14"
 ],
-"dev:13": [
--35.887,
-35.353,
-"EVC P16"
-],
 "dev:15": [
 -53.738,
 35.353,
@@ -856,25 +861,12 @@
 -11.169,
 -27.266,
 "EVC P06"
-],
-"dev:7": [
-18.339,
-38.641,
-"EVC P12"
 ]
 },
 "rooms": {
-"P03": [
--0.336,
-31.09
-],
 "P04": [
--0.336,
+0.664,
 37.589
-],
-"P02": [
--95.486,
-37.074
 ],
 "E1": [
 -95.412,
@@ -887,11 +879,23 @@
 "P01": [
 -20.549,
 5.821
+],
+"P03": [
+8.664,
+31.09,
+-0.336,
+31.09
+],
+"P02": [
+-85.486,
+36.74,
+-95.486,
+36.74
 ]
 },
 "conflicts": 0,
 "conflict_keys": [],
-"leaders": 1
+"leaders": 2
 }
 },
 {
@@ -930,13 +934,8 @@
 0
 ],
 "exit:23": [
--94.26,
-22.01,
-0
-],
-"exit:34": [
--87.365,
-15.176,
+-95.76,
+21.607,
 0
 ],
 "ext:canopy:2": [
@@ -945,29 +944,29 @@
 0
 ],
 "ext:ent:6": [
--95.662,
-17.587,
-1
-],
-"ext:ent:15": [
--86.077,
-10.978,
-1
+-96.056,
+16.771,
+0
 ],
 "exit:1": [
--98.047,
-23.475,
+-98.172,
+24.697,
+0
+],
+"exit:34": [
+-87.429,
+16.676,
+0
+],
+"ext:ent:15": [
+-94.808,
+12.637,
 1
 ],
 "exit:11": [
--68.817,
-39.674,
-0
-],
-"ext:ent:1": [
--63.073,
-40.572,
-0
+-69.124,
+38.496,
+1
 ],
 "stair:101-ST:L1 - Block 35:0": [
 -53.391,
@@ -977,6 +976,11 @@
 "ext:park:7": [
 -76.89,
 -9.254,
+0
+],
+"ext:ent:1": [
+-67.291,
+43.744,
 0
 ],
 "stair:S1:L1 - Block 35:1": [
@@ -989,11 +993,6 @@
 32.203,
 0
 ],
-"ltg:102:6": [
--74.001,
-33.529,
-0
-],
 "ext:canopy:7": [
 -70.271,
 5.829,
@@ -1004,9 +1003,9 @@
 32.203,
 0
 ],
-"ext:canopy:5": [
--87.537,
-4.18,
+"ltg:102:6": [
+-74.001,
+33.529,
 0
 ],
 "ext:canopy:6": [
@@ -1019,6 +1018,11 @@
 5.829,
 0
 ],
+"ltg:101:0": [
+-81.085,
+12.468,
+0
+],
 "ltg:101:4": [
 -63.105,
 13.859,
@@ -1029,9 +1033,14 @@
 29.469,
 0
 ],
-"ltg:101:0": [
--81.085,
-12.468,
+"ext:canopy:5": [
+-87.537,
+4.18,
+0
+],
+"ext:park:9": [
+-94.918,
+11.1,
 0
 ],
 "ltg:101:1": [
@@ -1042,11 +1051,6 @@
 "ltg:101:5": [
 -58.175,
 13.859,
-0
-],
-"ltg:102:7": [
--67.811,
-33.529,
 0
 ],
 "ltg:102:8": [
@@ -1062,16 +1066,6 @@
 "ext:canopy:3": [
 -62.131,
 -2.461,
-0
-],
-"ext:park:10": [
--101.75,
-16.549,
-0
-],
-"ext:park:9": [
--93.91,
-12.389,
 0
 ],
 "ltg:102:0": [
@@ -1094,6 +1088,11 @@
 40.949,
 0
 ],
+"ltg:102:7": [
+-67.811,
+33.529,
+0
+],
 "ext:canopy:0": [
 -86.571,
 -2.461,
@@ -1102,6 +1101,11 @@
 "ext:canopy:9": [
 -53.981,
 5.829,
+0
+],
+"ext:park:10": [
+-101.75,
+16.549,
 0
 ],
 "ltg:101:7": [
@@ -1208,13 +1212,8 @@
 "KP-101/2"
 ],
 "exit:23": [
--94.26,
-21.41,
-"LP-EM/24"
-],
-"exit:34": [
--87.365,
-14.576,
+-95.76,
+21.007,
 "LP-EM/24"
 ],
 "ext:canopy:2": [
@@ -1223,29 +1222,29 @@
 "LP-H/6"
 ],
 "ext:ent:6": [
--95.662,
-16.987,
-"LP-EM/4"
-],
-"ext:ent:15": [
--86.077,
-12.911,
+-96.056,
+16.171,
 "LP-EM/4"
 ],
 "exit:1": [
--98.047,
-25.408,
+-98.172,
+24.097,
 "LP-EM/24"
+],
+"exit:34": [
+-87.429,
+16.076,
+"LP-EM/24"
+],
+"ext:ent:15": [
+-94.808,
+14.57,
+"LP-EM/4"
 ],
 "exit:11": [
--68.817,
-39.074,
+-69.124,
+40.429,
 "LP-EM/24"
-],
-"ext:ent:1": [
--63.073,
-39.972,
-"LP-EM/4"
 ],
 "stair:101-ST:L1 - Block 35:0": [
 -53.391,
@@ -1256,6 +1255,11 @@
 -76.89,
 -9.854,
 "LP-H/4"
+],
+"ext:ent:1": [
+-67.291,
+43.144,
+"LP-EM/4"
 ],
 "stair:S1:L1 - Block 35:1": [
 -106.297,
@@ -1288,7 +1292,7 @@
 },
 "conflicts": 0,
 "conflict_keys": [],
-"leaders": 3
+"leaders": 2
 }
 },
 {
@@ -1323,7 +1327,7 @@
 ],
 "trk:105:17": [
 -27.063,
--3.388,
+-4.715,
 0
 ],
 "ltg:105:7": [
@@ -1332,23 +1336,38 @@
 0
 ],
 "exit:25": [
--33.449,
--26.796,
+-33.265,
+-26.958,
 0
 ],
 "exit:26": [
--6.833,
--25.402,
+-8.333,
+-22.836,
 0
 ],
 "ext:ent:7": [
--42.27,
--25.492,
+-44.031,
+-28.423,
+0
+],
+"exit:12": [
+-20.942,
+34.617,
+0
+],
+"exit:27": [
+-16.717,
+-25.862,
 0
 ],
 "ext:ent:8": [
--12.07,
--25.402,
+-11.567,
+-27.494,
+1
+],
+"ext:ent:9": [
+-24.191,
+-28.278,
 0
 ],
 "ltg:107:2": [
@@ -1356,65 +1375,50 @@
 34.962,
 0
 ],
-"exit:12": [
--21.126,
-36.402,
-0
-],
 "exit:13": [
--16.25,
-39.624,
-0
-],
-"exit:27": [
--17.191,
--25.402,
-0
-],
-"ext:ent:4": [
-5.229,
-40.65,
-0
-],
-"ext:ent:9": [
--16.666,
--28.866,
-0
+-13.848,
+35.014,
+1
 ],
 "exit:14": [
-0.162,
-43.15,
+5.41,
+41.65,
 0
 ],
 "ext:ent:3": [
--11.117,
-39.624,
+-15.583,
+39.65,
+0
+],
+"ext:ent:4": [
+0.135,
+44.317,
 0
 ],
 "exit:28": [
-2.498,
--28.972,
+0.049,
+-25.862,
 0
 ],
 "ext:ent:10": [
--6.584,
--28.981,
-0
-],
-"ext:ent:2": [
--29.221,
-34.313,
-0
+-5.182,
+-27.494,
+1
 ],
 "exit:22": [
--49.208,
-42.73,
+-49.068,
+38.882,
+1
+],
+"ext:ent:2": [
+-26.583,
+39.65,
 0
 ],
 "ext:ent:5": [
--41.771,
-44.809,
-0
+-39.215,
+43.408,
+1
 ],
 "ltg:106:5": [
 -2.789,
@@ -1571,11 +1575,6 @@
 17.219,
 0
 ],
-"ltg:105:2": [
--22.623,
--19.351,
-0
-],
 "ltg:105:3": [
 -44.483,
 -7.281,
@@ -1584,6 +1583,11 @@
 "ltg:105:5": [
 -25.623,
 -8.781,
+0
+],
+"ltg:105:2": [
+-22.623,
+-19.351,
 0
 ],
 "ltg:105:6": [
@@ -1601,6 +1605,11 @@
 -21.921,
 0
 ],
+"ltg:105:13": [
+-25.623,
+33.479,
+0
+],
 "ltg:105:9": [
 -45.193,
 13.059,
@@ -1612,18 +1621,13 @@
 0
 ],
 "ltg:107:1": [
--16.141,
+-17.104,
 33.629,
 0
 ],
 "ltg:107:3": [
 2.979,
 33.629,
-0
-],
-"ltg:105:13": [
--25.623,
-33.479,
 0
 ],
 "ltg:105:12": [
@@ -1671,7 +1675,7 @@
 "ckt": {
 "trk:105:17": [
 -27.063,
--3.988,
+-5.315,
 "RP-105/2"
 ],
 "ltg:105:7": [
@@ -1680,23 +1684,38 @@
 "RP-105/1"
 ],
 "exit:25": [
--33.449,
--27.396,
+-33.265,
+-27.558,
 "LP-EM/23"
 ],
 "exit:26": [
--6.833,
--26.002,
+-8.333,
+-23.436,
 "LP-EM/23"
 ],
 "ext:ent:7": [
--42.27,
--26.092,
+-44.031,
+-29.023,
 "LP-EM/4"
 ],
+"exit:12": [
+-20.942,
+34.017,
+"LP-EM/23"
+],
+"exit:27": [
+-16.717,
+-26.462,
+"LP-EM/23"
+],
 "ext:ent:8": [
--12.07,
--26.002,
+-11.567,
+-25.561,
+"LP-EM/4"
+],
+"ext:ent:9": [
+-24.191,
+-28.878,
 "LP-EM/4"
 ],
 "ltg:107:2": [
@@ -1704,64 +1723,49 @@
 34.362,
 "LP-EM/13"
 ],
-"exit:12": [
--21.126,
-35.802,
-"LP-EM/23"
-],
 "exit:13": [
--16.25,
-39.024,
+-13.848,
+34.414,
 "LP-EM/23"
-],
-"exit:27": [
--17.191,
--26.002,
-"LP-EM/23"
-],
-"ext:ent:4": [
-5.229,
-40.05,
-"LP-EM/4"
-],
-"ext:ent:9": [
--16.666,
--29.466,
-"LP-EM/4"
 ],
 "exit:14": [
-0.162,
-42.55,
+5.41,
+41.05,
 "LP-EM/23"
 ],
 "ext:ent:3": [
--11.117,
-39.024,
+-15.583,
+39.05,
+"LP-EM/4"
+],
+"ext:ent:4": [
+0.135,
+43.717,
 "LP-EM/4"
 ],
 "exit:28": [
-2.498,
--29.572,
+0.049,
+-26.462,
 "LP-EM/23"
 ],
 "ext:ent:10": [
--6.584,
--29.581,
-"LP-EM/4"
-],
-"ext:ent:2": [
--29.221,
-33.713,
+-5.182,
+-25.561,
 "LP-EM/4"
 ],
 "exit:22": [
--49.208,
-42.13,
+-49.068,
+38.282,
 "LP-EM/14"
 ],
+"ext:ent:2": [
+-26.583,
+39.05,
+"LP-EM/4"
+],
 "ext:ent:5": [
--41.771,
-44.209,
+-39.215,
+45.342,
 "LP-EM/4"
 ],
 "ltg:106:5": [
@@ -1800,7 +1804,7 @@
 },
 "conflicts": 0,
 "conflict_keys": [],
-"leaders": 0
+"leaders": 5
 }
 },
 {
@@ -1844,68 +1848,63 @@
 0
 ],
 "trk:109:9": [
-53.063,
-7.382,
-0
+53.133,
+6.66,
+1
 ],
 "ltg:109:4": [
 63.727,
 7.087,
 0
 ],
-"ext:ent:14": [
-46.667,
--25.563,
+"exit:33": [
+45.808,
+-20.614,
 0
 ],
-"ext:ent:11": [
-54.623,
--25.378,
-1
+"ext:ent:14": [
+48.825,
+-23.841,
+0
 ],
 "exit:29": [
-62.917,
--26.126,
-0
-],
-"ext:ent:0": [
-50.746,
-39.909,
-0
-],
-"exit:10": [
-56.775,
-43.35,
-0
-],
-"exit:30": [
-13.417,
--28.065,
-0
-],
-"exit:31": [
-35.041,
--28.761,
-0
-],
-"exit:32": [
-47.458,
--29.374,
-0
-],
-"exit:33": [
-48.624,
--20.284,
+61.233,
+-22.757,
 0
 ],
 "ext:ent:12": [
-18.404,
--27.735,
+16.848,
+-30.187,
+0
+],
+"exit:10": [
+51.049,
+39.914,
+0
+],
+"exit:31": [
+28.348,
+-27.175,
+1
+],
+"ext:ent:0": [
+59.4,
+39.459,
+0
+],
+"exit:30": [
+13.601,
+-25.442,
+0
+],
+"exit:32": [
+43.363,
+-26.751,
 0
 ],
 "ext:ent:13": [
-27.75,
--27.735,
+31.319,
+-30.187,
 0
 ],
 "stair:S3:L1 - Block 43:0": [
@@ -1916,6 +1915,11 @@
 "stair:S3:L1 - Block 43:1": [
 45.775,
 2.202,
+0
+],
+"ext:ent:11": [
+70.09,
+-27.646,
 0
 ],
 "ltg:108:18": [
@@ -2069,7 +2073,7 @@
 0
 ],
 "trk:109:10": [
-56.2,
+56.522,
 8.979,
 0
 ],
@@ -2103,6 +2107,11 @@
 29.149,
 0
 ],
+"trk:108:25": [
+33.4,
+-9.761,
+0
+],
 "trk:108:29": [
 33.4,
 2.679,
@@ -2116,6 +2125,11 @@
 "trk:108:7": [
 18.6,
 -1.081,
+0
+],
+"trk:109:17": [
+56.2,
+29.419,
 0
 ],
 "trk:109:4": [
@@ -2193,9 +2207,9 @@
 32.179,
 0
 ],
-"trk:108:25": [
+"trk:108:24": [
 33.4,
--9.761,
+-12.871,
 0
 ],
 "trk:108:27": [
@@ -2223,19 +2237,9 @@
 1.939,
 0
 ],
-"trk:109:1": [
-56.2,
--17.311,
-0
-],
 "trk:109:16": [
 56.522,
 26.499,
-0
-],
-"trk:109:17": [
-56.2,
-29.419,
 0
 ],
 "trk:109:3": [
@@ -2278,9 +2282,9 @@
 -19.101,
 0
 ],
-"trk:108:24": [
+"trk:108:23": [
 33.4,
--12.871,
+-15.981,
 0
 ],
 "trk:108:26": [
@@ -2293,9 +2297,9 @@
 27.569,
 0
 ],
-"trk:109:0": [
+"trk:109:1": [
 56.2,
--20.241,
+-17.311,
 0
 ],
 "trk:109:2": [
@@ -2328,14 +2332,19 @@
 35.199,
 0
 ],
-"trk:108:23": [
+"trk:108:21": [
 33.4,
--15.981,
+-22.211,
 0
 ],
 "trk:108:38": [
 33.4,
 30.679,
+0
+],
+"trk:109:0": [
+56.2,
+-20.241,
 0
 ],
 "trk:109:18": [
@@ -2351,11 +2360,6 @@
 "trk:108:20": [
 18.6,
 38.229,
-0
-],
-"trk:108:21": [
-33.4,
--22.211,
 0
 ],
 "ltg:108:4": [
@@ -2402,8 +2406,8 @@
 "RP-108/2"
 ],
 "trk:109:9": [
-53.063,
-6.782,
+53.133,
+8.593,
 "RP-109/2"
 ],
 "ltg:109:4": [
@@ -2411,59 +2415,54 @@
 6.487,
 "RP-109/1"
 ],
-"ext:ent:14": [
-46.667,
--26.163,
-"LP-EM/4"
+"exit:33": [
+45.808,
+-21.214,
+"LP-EM/14"
 ],
-"ext:ent:11": [
-54.623,
--23.444,
+"ext:ent:14": [
+48.825,
+-24.441,
 "LP-EM/4"
 ],
 "exit:29": [
-62.917,
--26.726,
-"LP-EM/14"
-],
-"ext:ent:0": [
-50.746,
-39.309,
-"LP-EM/4"
-],
-"exit:10": [
-56.775,
-42.75,
-"LP-EM/14"
-],
-"exit:30": [
-13.417,
--28.665,
-"LP-EM/14"
-],
-"exit:31": [
-35.041,
--29.361,
-"LP-EM/14"
-],
-"exit:32": [
-47.458,
--29.974,
-"LP-EM/14"
-],
-"exit:33": [
-48.624,
--20.884,
+61.233,
+-23.357,
 "LP-EM/14"
 ],
 "ext:ent:12": [
-18.404,
--28.335,
+16.848,
+-30.787,
 "LP-EM/4"
 ],
+"exit:10": [
+51.049,
+39.314,
+"LP-EM/14"
+],
+"exit:31": [
+28.348,
+-25.242,
+"LP-EM/14"
+],
+"ext:ent:0": [
+59.4,
+38.859,
+"LP-EM/4"
+],
+"exit:30": [
+13.601,
+-26.042,
+"LP-EM/14"
+],
+"exit:32": [
+43.363,
+-27.351,
+"LP-EM/14"
+],
 "ext:ent:13": [
-27.75,
--28.335,
+31.319,
+-30.787,
 "LP-EM/4"
 ],
 "stair:S3:L1 - Block 43:0": [
@@ -2475,6 +2474,11 @@
 45.775,
 1.602,
 "LP-EM/2"
+],
+"ext:ent:11": [
+70.09,
+-28.246,
+"LP-EM/4"
 ]
 },
 "marks": {},
@@ -2490,7 +2494,7 @@
 },
 "conflicts": 0,
 "conflict_keys": [],
-"leaders": 2
+"leaders": 3
 }
 },
 {
@@ -2857,7 +2861,7 @@
 ],
 "panel:RP-109": [
 54.119,
-2.839,
+3.834,
 0
 ],
 "dev:68": [
@@ -2882,7 +2886,7 @@
 ],
 "dev:58": [
 35.923,
-3.135,
+1.07,
 0
 ],
 "dev:59": [
@@ -2897,7 +2901,7 @@
 ],
 "dev:69": [
 55.452,
-4.487,
+7.14,
 0
 ],
 "dev:55": [
@@ -3040,8 +3044,8 @@
 0
 ],
 "exit:2": [
--101.04,
-25.036,
+-98.129,
+23.536,
 0
 ],
 "stair:S1:L4:0": [
@@ -3183,8 +3187,8 @@
 "labels": {},
 "ckt": {
 "exit:2": [
--101.04,
-24.736,
+-98.129,
+23.236,
 "LP-EM/20"
 ],
 "stair:S1:L4:0": [
@@ -3235,11 +3239,6 @@
 4.0,
 0
 ],
-"dev:134": [
--48.312,
--1.104,
-0
-],
 "dev:113": [
 -108.167,
 2.478,
@@ -3248,11 +3247,6 @@
 "dev:114": [
 -102.872,
 -2.199,
-0
-],
-"dev:121": [
--52.608,
--1.44,
 0
 ],
 "dev:129": [
@@ -3333,6 +3327,11 @@
 "dev:120": [
 -55.911,
 -3.818,
+0
+],
+"dev:121": [
+-52.608,
+-1.44,
 0
 ],
 "dev:122": [
@@ -3440,11 +3439,6 @@
 10.579,
 0
 ],
-"panel:OP-401": [
--48.082,
-5.824,
-0
-],
 "unit_ltg:403:4": [
 -35.058,
 -9.788,
@@ -3458,11 +3452,6 @@
 "unit_ltg:403:8": [
 -26.974,
 0.162,
-0
-],
-"ltg:402:2": [
-0.505,
-7.212,
 0
 ],
 "unit_ltg:403:1": [
@@ -3480,6 +3469,21 @@
 -9.788,
 0
 ],
+"unit_ltg:405:5": [
+-1.168,
+-3.098,
+0
+],
+"unit_ltg:407:7": [
+10.174,
+-0.148,
+0
+],
+"ltg:402:2": [
+0.505,
+7.212,
+0
+],
 "stair:S3:L4:0": [
 45.775,
 2.202,
@@ -3490,29 +3494,19 @@
 -16.298,
 0
 ],
-"unit_ltg:403:6": [
--44.488,
-0.162,
-0
-],
 "unit_ltg:407:10": [
 36.012,
 -0.148,
 0
 ],
-"unit_ltg:407:7": [
-10.174,
--0.148,
-0
-],
 "exit:17": [
--47.333,
-19.308,
+-45.833,
+17.898,
 0
 ],
 "exit:7": [
-43.089,
-5.697,
+43.235,
+5.627,
 0
 ],
 "unit_ltg:403:0": [
@@ -3525,14 +3519,14 @@
 -19.748,
 0
 ],
-"unit_ltg:405:4": [
--14.218,
--0.158,
+"unit_ltg:403:6": [
+-44.488,
+0.162,
 0
 ],
-"unit_ltg:405:5": [
--2.115,
--0.158,
+"unit_ltg:405:4": [
+-12.768,
+-0.698,
 0
 ],
 "unit_ltg:406:0": [
@@ -3595,6 +3589,11 @@
 -21.328,
 0
 ],
+"unit_ltg:407:4": [
+8.492,
+-10.738,
+0
+],
 "unit_ltg:407:6": [
 36.012,
 -10.738,
@@ -3618,6 +3617,11 @@
 "unit_ltg:408:8": [
 26.832,
 39.192,
+0
+],
+"unit_ltg:409:3": [
+55.992,
+-1.198,
 0
 ],
 "unit_ltg:410:0": [
@@ -3645,14 +3649,14 @@
 39.192,
 0
 ],
+"unit_ltg:405:3": [
+-2.788,
+-10.758,
+0
+],
 "unit_ltg:407:0": [
 8.492,
 -21.328,
-0
-],
-"unit_ltg:407:4": [
-8.492,
--10.738,
 0
 ],
 "unit_ltg:407:5": [
@@ -3685,9 +3689,9 @@
 -23.281,
 0
 ],
-"unit_ltg:409:3": [
+"unit_ltg:409:2": [
 55.992,
--0.128,
+-10.678,
 0
 ],
 "unit_ltg:410:1": [
@@ -3730,11 +3734,6 @@
 -10.758,
 0
 ],
-"unit_ltg:405:3": [
--2.788,
--10.758,
-0
-],
 "unit_ltg:406:1": [
 -14.218,
 28.382,
@@ -3748,11 +3747,6 @@
 "unit_ltg:406:3": [
 -2.788,
 39.192,
-0
-],
-"unit_ltg:409:2": [
-55.992,
--10.678,
 0
 ],
 "ltg:402:1": [
@@ -3808,11 +3802,6 @@
 -0.438,
 "U-403/2"
 ],
-"ltg:402:2": [
-0.505,
-6.612,
-"LP-EM/7"
-],
 "unit_ltg:403:1": [
 -38.085,
 -23.443,
@@ -3828,6 +3817,21 @@
 -10.388,
 "U-403/2"
 ],
+"unit_ltg:405:5": [
+-1.168,
+-3.698,
+"U-405/2"
+],
+"unit_ltg:407:7": [
+10.174,
+-0.748,
+"U-407/2"
+],
+"ltg:402:2": [
+0.505,
+6.612,
+"LP-EM/7"
+],
 "stair:S3:L4:0": [
 45.775,
 1.602,
@@ -3838,29 +3842,19 @@
 -16.898,
 "LP-EM/2"
 ],
-"unit_ltg:403:6": [
--44.488,
--0.438,
-"U-403/2"
-],
 "unit_ltg:407:10": [
 36.012,
 -0.748,
 "U-407/2"
 ],
-"unit_ltg:407:7": [
-10.174,
--0.748,
-"U-407/2"
-],
 "exit:17": [
--47.333,
-18.708,
+-45.833,
+17.298,
 "LP-EM/20"
 ],
 "exit:7": [
-43.089,
-5.097,
+43.235,
+5.027,
 "LP-EM/20"
 ],
 "unit_ltg:403:0": [
@@ -3873,14 +3867,14 @@
 -20.348,
 "U-403/1"
 ],
-"unit_ltg:405:4": [
--14.218,
--0.758,
-"U-405/2"
+"unit_ltg:403:6": [
+-44.488,
+-0.438,
+"U-403/2"
 ],
-"unit_ltg:405:5": [
--2.115,
--0.758,
+"unit_ltg:405:4": [
+-12.768,
+-1.298,
 "U-405/2"
 ],
 "unit_ltg:406:0": [
@@ -3943,6 +3937,11 @@
 -21.928,
 "U-407/1"
 ],
+"unit_ltg:407:4": [
+8.492,
+-11.338,
+"U-407/1"
+],
 "unit_ltg:407:6": [
 36.012,
 -11.338,
@@ -3967,6 +3966,11 @@
 26.832,
 38.592,
 "U-408/2"
+],
+"unit_ltg:409:3": [
+55.992,
+-1.798,
+"U-409/2"
 ],
 "unit_ltg:410:0": [
 60.132,
@@ -3993,14 +3997,14 @@
 38.592,
 "U-404/2"
 ],
+"unit_ltg:405:3": [
+-2.788,
+-11.358,
+"U-405/2"
+],
 "unit_ltg:407:0": [
 8.492,
 -21.928,
-"U-407/1"
-],
-"unit_ltg:407:4": [
-8.492,
--11.338,
 "U-407/1"
 ],
 "unit_ltg:407:5": [
@@ -4033,9 +4037,9 @@
 -23.881,
 "U-409/1"
 ],
-"unit_ltg:409:3": [
+"unit_ltg:409:2": [
 55.992,
--0.728,
+-11.278,
 "U-409/2"
 ],
 "unit_ltg:410:1": [
@@ -4078,11 +4082,6 @@
 -11.358,
 "U-405/1"
 ],
-"unit_ltg:405:3": [
--2.788,
--11.358,
-"U-405/2"
-],
 "unit_ltg:406:1": [
 -14.218,
 27.782,
@@ -4097,11 +4096,6 @@
 -2.788,
 38.592,
 "U-406/2"
-],
-"unit_ltg:409:2": [
-55.992,
--11.278,
-"U-409/2"
 ]
 },
 "marks": {},
@@ -4163,19 +4157,9 @@
 "sheet": "E-104",
 "annot": {
 "tags": {
-"panel:U-403": [
--21.841,
--0.619,
-0
-],
 "panel:U-405": [
 -6.378,
 1.416,
-0
-],
-"panel:U-407": [
-5.174,
--0.619,
 0
 ],
 "unit_ltg:405:0": [
@@ -4199,13 +4183,13 @@
 0
 ],
 "unit_ltg:405:4": [
--14.132,
--1.319,
+-12.682,
+-1.859,
 0
 ],
 "unit_ltg:405:5": [
--2.702,
--1.319,
+-1.082,
+-4.259,
 0
 ]
 },
@@ -4232,13 +4216,13 @@
 "U-405/2"
 ],
 "unit_ltg:405:4": [
--14.132,
--1.619,
+-12.682,
+-2.159,
 "U-405/2"
 ],
 "unit_ltg:405:5": [
--2.702,
--1.619,
+-1.082,
+-4.559,
 "U-405/2"
 ]
 },
@@ -4302,11 +4286,6 @@
 "panel:U-407": [
 6.285,
 0.5,
-0
-],
-"panel:OP-401": [
--48.082,
-5.824,
 0
 ],
 "panel:U-405": [
@@ -4474,19 +4453,9 @@
 -4.511,
 0
 ],
-"dev:121": [
--46.402,
--3.54,
-1
-],
 "dev:133": [
 -37.79,
 0.151,
-0
-],
-"dev:134": [
--45.316,
--0.21,
 0
 ],
 "dev:138": [
@@ -4609,11 +4578,6 @@
 17.729,
 0
 ],
-"dev:122": [
--47.351,
-9.171,
-0
-],
 "dev:139": [
 -24.455,
 -17.55,
@@ -4679,14 +4643,9 @@
 14.189,
 0
 ],
-"dev:123": [
--47.351,
-21.071,
-0
-],
-"dev:124": [
--47.351,
-33.171,
+"dev:134": [
+-45.316,
+-0.21,
 0
 ],
 "dev:135": [
@@ -4778,7 +4737,7 @@
 },
 "conflicts": 0,
 "conflict_keys": [],
-"leaders": 1
+"leaders": 0
 }
 },
 {
@@ -4801,24 +4760,9 @@
 1.416,
 0
 ],
-"panel:U-407": [
-5.174,
--0.619,
-0
-],
-"panel:U-403": [
--21.841,
--0.619,
-0
-],
-"dev:131": [
--21.459,
--6.854,
-0
-],
-"dev:139": [
--21.459,
--18.444,
+"dev:157": [
+-8.49,
+0.646,
 0
 ],
 "dev:150": [
@@ -4829,26 +4773,6 @@
 "dev:151": [
 -17.352,
 -18.081,
-0
-],
-"dev:155": [
-0.519,
--11.789,
-0
-],
-"dev:156": [
-0.686,
-0.489,
-0
-],
-"dev:157": [
--8.49,
-0.646,
-0
-],
-"dev:170": [
-4.792,
--17.394,
 0
 ],
 "dev:152": [
@@ -4866,20 +4790,20 @@
 -23.511,
 0
 ],
+"dev:155": [
+0.519,
+-11.789,
+0
+],
+"dev:156": [
+0.686,
+0.489,
+0
+],
 "dev:158": [
 -9.13,
 -8.766,
 0
-],
-"dev:169": [
-4.792,
--5.394,
-0
-],
-"dev:171": [
-4.8,
--27.3,
-1
 ]
 },
 "labels": {},
@@ -4893,7 +4817,7 @@
 },
 "conflicts": 0,
 "conflict_keys": [],
-"leaders": 1
+"leaders": 0
 }
 },
 {
@@ -4929,8 +4853,8 @@
 0
 ],
 "exit:35": [
--53.379,
-36.706,
+-54.056,
+35.711,
 0
 ],
 "stair:101-ST:M1:0": [
@@ -4997,8 +4921,8 @@
 "LP-EM/15"
 ],
 "exit:35": [
--53.379,
-36.106,
+-54.056,
+35.111,
 "LP-EM/27"
 ],
 "stair:101-ST:M1:0": [
@@ -5059,11 +4983,6 @@
 10.579,
 0
 ],
-"panel:U-410": [
-54.833,
-10.579,
-0
-],
 "panel:OP-401": [
 -52.773,
 3.834,
@@ -5078,58 +4997,59 @@
 43.251,
 -22.204,
 0
+],
+"panel:U-410": [
+54.833,
+10.579,
+0
 ]
 },
 "labels": {
-"fa:10": [
-53.591,
-7.972
-],
-"fa:34": [
+"fa:30": [
 42.815,
 1.502
 ],
-"fa:35": [
+"fa:31": [
 45.699,
 2.813
 ],
-"fa:14": [
+"fa:10": [
 -95.301,
 22.602
 ],
-"fa:20": [
+"fa:16": [
 -1.239,
 16.262
 ],
-"fa:61": [
+"fa:57": [
 -34.737,
 -17.218
 ],
-"fa:62": [
+"fa:58": [
 -34.687,
 36.072
 ],
-"fa:63": [
+"fa:59": [
 -8.267,
 -17.778
 ],
-"fa:65": [
+"fa:61": [
 -9.858,
 34.0
 ],
-"fa:67": [
+"fa:63": [
 21.243,
 -18.198
 ],
-"fa:68": [
+"fa:64": [
 21.123,
 36.072
 ],
-"fa:69": [
+"fa:65": [
 59.793,
 -17.448
 ],
-"fa:70": [
+"fa:66": [
 53.483,
 36.072
 ]
@@ -5138,8 +5058,8 @@
 "marks": {},
 "rooms": {
 "406": [
--8.024,
-37.329
+-4.024,
+34.662
 ],
 "409": [
 59.962,
@@ -5388,7 +5308,7 @@
 "label": "HDP WORKING SPACE 3'-0\" DEEP x 6.0 FT WIDE x 7'-10\" HIGH",
 "label_at": [
 54.625,
--5.479
+-5.896
 ],
 "label_text": "HDP\nWORKING SPACE\n3'-0\" DEEP\n6.0 FT WIDE\n7'-10\" HIGH"
 },
@@ -9184,7 +9104,7 @@ null
 [
 2.3333,
 0.75,
-"ELEVATOR 1 DISC.\n175 A CLASS J, #1/0\nISC 4.2 kA",
+"ELEVATOR 1 DISC.\n175 A CLASS J, #1/0\n10 kA, ISC 4.2 kA",
 "1/16",
 "C",
 0.125
@@ -9208,7 +9128,7 @@ null
 [
 2.45,
 0.75,
-"ELEVATOR 2 DISC.\n175 A CLASS J, #2\nISC 4.7 kA",
+"ELEVATOR 2 DISC.\n175 A CLASS J, #2\n10 kA, ISC 4.7 kA",
 "1/16",
 "C",
 0.125
@@ -9256,7 +9176,7 @@ null
 [
 2.6833,
 0.75,
-"35 A, 10 kW",
+"35 A, #8, 10 kW",
 "1/16",
 "C",
 0.09999999999999999
@@ -9264,7 +9184,7 @@ null
 [
 2.3833,
 1.25,
-"PV: 35 A BACKFED BREAKER AT THE END OF THE HDP BUS OPPOSITE THE 1000 A SUPPLY, LOAD SIDE OF THE HOUSE METER (705.12(B)(3)(2): 1.25 x 27.8 A + 1000 A = 1,035 A <= 1.2 x 1200 A = 1,440 A). PERMANENT LABEL AT THE BREAKER: WARNING: POWER SOURCE OUTPUT CONNECTION - DO NOT RELOCATE THIS OVERCURRENT DEVICE (705.12(B)(3)(2), 110.21(B)). 10 kW 208 V INVERTER, 24 x 430 W = 10.32 kW DC ON THE UPPER ROOFS, RAPID SHUTDOWN 690.12. VOLUNTARY: NYCECC C405.15.1 EXC. 2 APPLIES (87 % OF THE ROOF IS GREEN ROOF OR TERRACE), SO C405.15.2 GOVERNS (E-001).",
+"PV: 35 A BACKFED BREAKER AT THE END OF THE HDP BUS OPPOSITE THE 1000 A SUPPLY, LOAD SIDE OF THE HOUSE METER (705.12(B)(3)(2): 1.25 x 27.8 A + 1000 A = 1,035 A <= 1.2 x 1200 A = 1,440 A). OUTPUT CIRCUIT: #8 CU + #10 G, 50 A AMPACITY, AT LEAST 125 % OF THE 27.8 A INVERTER OUTPUT (705.28(B)). #10 CU WOULD BE LIMITED TO A 30 A DEVICE (240.4(D)). PERMANENT LABEL AT THE BREAKER: WARNING: POWER SOURCE OUTPUT CONNECTION - DO NOT RELOCATE THIS OVERCURRENT DEVICE (705.12(B)(3)(2), 110.21(B)). 10 kW 208 V INVERTER, 24 x 430 W = 10.32 kW DC ON THE UPPER ROOFS, RAPID SHUTDOWN 690.12. VOLUNTARY: NYCECC C405.15.1 EXC. 2 APPLIES (87 % OF THE ROOF IS GREEN ROOF OR TERRACE), SO C405.15.2 GOVERNS (E-001).",
 "1/16",
 "L",
 0.35
@@ -9280,7 +9200,7 @@ null
 [
 2.5667,
 0.5333,
-"EGRESS LTG + EXIT SIGNS\n10 kA",
+"EGRESS LTG + EXIT SIGNS\n10 kA, ISC 1.1 kA",
 "1/16",
 "C",
 0.13333333333333333
@@ -14478,6 +14398,20 @@ null
 "thin"
 ],
 [
+0.4417,
+0.0233,
+0.4417,
+0.01,
+"thin"
+],
+[
+0.5292,
+0.0233,
+0.5292,
+0.01,
+"thin"
+],
+[
 0.25,
 0.01,
 1.125,
@@ -14509,13 +14443,6 @@ null
 0.4417,
 0.1067,
 0.4417,
-0.0933,
-"thin"
-],
-[
-0.5292,
-0.1067,
-0.5292,
 0.0933,
 "thin"
 ],
@@ -14562,6 +14489,27 @@ null
 "thin"
 ],
 [
+0.6167,
+0.19,
+0.6167,
+0.1767,
+"thin"
+],
+[
+0.7042,
+0.19,
+0.7042,
+0.1767,
+"thin"
+],
+[
+0.7917,
+0.19,
+0.7917,
+0.1767,
+"thin"
+],
+[
 0.25,
 0.1767,
 1.125,
@@ -14597,13 +14545,6 @@ null
 "thin"
 ],
 [
-0.5292,
-0.2733,
-0.5292,
-0.26,
-"thin"
-],
-[
 0.25,
 0.26,
 1.125,
@@ -14621,27 +14562,6 @@ null
 0.2667,
 0.3567,
 0.2667,
-0.3433,
-"thin"
-],
-[
-0.3542,
-0.3567,
-0.3542,
-0.3433,
-"thin"
-],
-[
-0.4417,
-0.3567,
-0.4417,
-0.3433,
-"thin"
-],
-[
-0.5292,
-0.3567,
-0.5292,
 0.3433,
 "thin"
 ],
@@ -14667,6 +14587,20 @@ null
 "thin"
 ],
 [
+0.3542,
+0.44,
+0.3542,
+0.4267,
+"thin"
+],
+[
+0.4417,
+0.44,
+0.4417,
+0.4267,
+"thin"
+],
+[
 0.25,
 0.4267,
 1.125,
@@ -14737,34 +14671,6 @@ null
 "thin"
 ],
 [
-0.5292,
-0.6067,
-0.5292,
-0.5933,
-"thin"
-],
-[
-0.6167,
-0.6067,
-0.6167,
-0.5933,
-"thin"
-],
-[
-0.7042,
-0.6067,
-0.7042,
-0.5933,
-"thin"
-],
-[
-0.7917,
-0.6067,
-0.7917,
-0.5933,
-"thin"
-],
-[
 0.25,
 0.5933,
 1.125,
@@ -14824,20 +14730,6 @@ null
 0.3542,
 0.7733,
 0.3542,
-0.76,
-"thin"
-],
-[
-0.4417,
-0.7733,
-0.4417,
-0.76,
-"thin"
-],
-[
-0.5292,
-0.7733,
-0.5292,
 0.76,
 "thin"
 ],
@@ -14874,6 +14766,22 @@ null
 "thin"
 ],
 [
+0.4417,
+0.0375,
+0.014166666666666668,
+0.0,
+6.283185307179586,
+"thin"
+],
+[
+0.5292,
+0.0375,
+0.014166666666666668,
+0.0,
+6.283185307179586,
+"thin"
+],
+[
 0.2667,
 0.1208,
 0.014166666666666668,
@@ -14891,14 +14799,6 @@ null
 ],
 [
 0.4417,
-0.1208,
-0.014166666666666668,
-0.0,
-6.283185307179586,
-"thin"
-],
-[
-0.5292,
 0.1208,
 0.014166666666666668,
 0.0,
@@ -14938,6 +14838,30 @@ null
 "thin"
 ],
 [
+0.6167,
+0.2042,
+0.014166666666666668,
+0.0,
+6.283185307179586,
+"thin"
+],
+[
+0.7042,
+0.2042,
+0.014166666666666668,
+0.0,
+6.283185307179586,
+"thin"
+],
+[
+0.7917,
+0.2042,
+0.014166666666666668,
+0.0,
+6.283185307179586,
+"thin"
+],
+[
 0.2667,
 0.2875,
 0.014166666666666668,
@@ -14962,8 +14886,8 @@ null
 "thin"
 ],
 [
-0.5292,
-0.2875,
+0.2667,
+0.3708,
 0.014166666666666668,
 0.0,
 6.283185307179586,
@@ -14971,7 +14895,7 @@ null
 ],
 [
 0.2667,
-0.3708,
+0.4542,
 0.014166666666666668,
 0.0,
 6.283185307179586,
@@ -14979,7 +14903,7 @@ null
 ],
 [
 0.3542,
-0.3708,
+0.4542,
 0.014166666666666668,
 0.0,
 6.283185307179586,
@@ -14987,7 +14911,7 @@ null
 ],
 [
 0.4417,
-0.3708,
+0.4542,
 0.014166666666666668,
 0.0,
 6.283185307179586,
@@ -14995,14 +14919,6 @@ null
 ],
 [
 0.5292,
-0.3708,
-0.014166666666666668,
-0.0,
-6.283185307179586,
-"thin"
-],
-[
-0.2667,
 0.4542,
 0.014166666666666668,
 0.0,
@@ -15034,6 +14950,14 @@ null
 "thin"
 ],
 [
+0.5292,
+0.5375,
+0.014166666666666668,
+0.0,
+6.283185307179586,
+"thin"
+],
+[
 0.2667,
 0.6208,
 0.014166666666666668,
@@ -15066,30 +14990,6 @@ null
 "thin"
 ],
 [
-0.6167,
-0.6208,
-0.014166666666666668,
-0.0,
-6.283185307179586,
-"thin"
-],
-[
-0.7042,
-0.6208,
-0.014166666666666668,
-0.0,
-6.283185307179586,
-"thin"
-],
-[
-0.7917,
-0.6208,
-0.014166666666666668,
-0.0,
-6.283185307179586,
-"thin"
-],
-[
 0.2667,
 0.7042,
 0.014166666666666668,
@@ -15108,30 +15008,6 @@ null
 [
 0.4417,
 0.7042,
-0.014166666666666668,
-0.0,
-6.283185307179586,
-"thin"
-],
-[
-0.2667,
-0.7875,
-0.014166666666666668,
-0.0,
-6.283185307179586,
-"thin"
-],
-[
-0.3542,
-0.7875,
-0.014166666666666668,
-0.0,
-6.283185307179586,
-"thin"
-],
-[
-0.4417,
-0.7875,
 0.014166666666666668,
 0.0,
 6.283185307179586,
@@ -15139,6 +15015,22 @@ null
 ],
 [
 0.5292,
+0.7042,
+0.014166666666666668,
+0.0,
+6.283185307179586,
+"thin"
+],
+[
+0.2667,
+0.7875,
+0.014166666666666668,
+0.0,
+6.283185307179586,
+"thin"
+],
+[
+0.3542,
 0.7875,
 0.014166666666666668,
 0.0,
@@ -15150,7 +15042,7 @@ null
 [
 0.0042,
 0.0183,
-"R2",
+"PARKING",
 "3/32",
 "L",
 null
@@ -15158,7 +15050,7 @@ null
 [
 0.2875,
 0.0333,
-"2 SD",
+"5 SD",
 "1/16",
 "L",
 null
@@ -15166,7 +15058,23 @@ null
 [
 0.375,
 0.0333,
-"1 DD",
+"2 HD",
+"1/16",
+"L",
+null
+],
+[
+0.4625,
+0.0333,
+"1 WF",
+"1/16",
+"L",
+null
+],
+[
+0.55,
+0.0333,
+"1 TS",
 "1/16",
 "L",
 null
@@ -15174,7 +15082,7 @@ null
 [
 0.0042,
 0.1017,
-"L5",
+"L1 - BLOCK 35",
 "3/32",
 "L",
 null
@@ -15182,7 +15090,7 @@ null
 [
 0.2875,
 0.1167,
-"3 SD",
+"1 SD",
 "1/16",
 "L",
 null
@@ -15190,7 +15098,7 @@ null
 [
 0.375,
 0.1167,
-"1 WF",
+"2 CO",
 "1/16",
 "L",
 null
@@ -15198,15 +15106,7 @@ null
 [
 0.4625,
 0.1167,
-"1 TS",
-"1/16",
-"L",
-null
-],
-[
-0.55,
-0.1167,
-"5 SCO",
+"2 STA",
 "1/16",
 "L",
 null
@@ -15214,7 +15114,7 @@ null
 [
 0.0042,
 0.185,
-"L4",
+"L1 - BLOCK 37",
 "3/32",
 "L",
 null
@@ -15222,86 +15122,6 @@ null
 [
 0.2875,
 0.2,
-"3 SD",
-"1/16",
-"L",
-null
-],
-[
-0.375,
-0.2,
-"1 WF",
-"1/16",
-"L",
-null
-],
-[
-0.4625,
-0.2,
-"1 TS",
-"1/16",
-"L",
-null
-],
-[
-0.55,
-0.2,
-"8 SCO",
-"1/16",
-"L",
-null
-],
-[
-0.0042,
-0.2683,
-"L3",
-"3/32",
-"L",
-null
-],
-[
-0.2875,
-0.2833,
-"3 SD",
-"1/16",
-"L",
-null
-],
-[
-0.375,
-0.2833,
-"1 WF",
-"1/16",
-"L",
-null
-],
-[
-0.4625,
-0.2833,
-"1 TS",
-"1/16",
-"L",
-null
-],
-[
-0.55,
-0.2833,
-"7 SCO",
-"1/16",
-"L",
-null
-],
-[
-0.0042,
-0.3517,
-"L2",
-"3/32",
-"L",
-null
-],
-[
-0.2875,
-0.3667,
 "2 SD",
 "1/16",
 "L",
@@ -15309,24 +15129,96 @@ null
 ],
 [
 0.375,
-0.3667,
-"1 WF",
+0.2,
+"1 CO",
 "1/16",
 "L",
 null
 ],
 [
 0.4625,
-0.3667,
-"1 TS",
+0.2,
+"1 STA",
 "1/16",
 "L",
 null
 ],
 [
 0.55,
+0.2,
+"1 WF",
+"1/16",
+"L",
+null
+],
+[
+0.6375,
+0.2,
+"1 TS",
+"1/16",
+"L",
+null
+],
+[
+0.725,
+0.2,
+"1 ANN",
+"1/16",
+"L",
+null
+],
+[
+0.8125,
+0.2,
+"1 FACP",
+"1/16",
+"L",
+null
+],
+[
+0.0042,
+0.2683,
+"L1 - BLOCK 43",
+"3/32",
+"L",
+null
+],
+[
+0.2875,
+0.2833,
+"2 CO",
+"1/16",
+"L",
+null
+],
+[
+0.375,
+0.2833,
+"2 STA",
+"1/16",
+"L",
+null
+],
+[
+0.4625,
+0.2833,
+"1 BELL",
+"1/16",
+"L",
+null
+],
+[
+0.0042,
+0.3517,
+"M1",
+"3/32",
+"L",
+null
+],
+[
+0.2875,
 0.3667,
-"4 SCO",
+"1 SD",
 "1/16",
 "L",
 null
@@ -15334,7 +15226,7 @@ null
 [
 0.0042,
 0.435,
-"M1",
+"L2",
 "3/32",
 "L",
 null
@@ -15348,9 +15240,33 @@ null
 null
 ],
 [
+0.375,
+0.45,
+"1 WF",
+"1/16",
+"L",
+null
+],
+[
+0.4625,
+0.45,
+"1 TS",
+"1/16",
+"L",
+null
+],
+[
+0.55,
+0.45,
+"4 SCO (UNIT CIRCUITS, NOT ON FACP)",
+"1/16",
+"L",
+null
+],
+[
 0.0042,
 0.5183,
-"L1 - BLOCK 43",
+"L3",
 "3/32",
 "L",
 null
@@ -15358,7 +15274,7 @@ null
 [
 0.2875,
 0.5333,
-"2 CO",
+"2 SD",
 "1/16",
 "L",
 null
@@ -15366,7 +15282,7 @@ null
 [
 0.375,
 0.5333,
-"2 STA",
+"1 WF",
 "1/16",
 "L",
 null
@@ -15374,7 +15290,15 @@ null
 [
 0.4625,
 0.5333,
-"1 BELL",
+"1 TS",
+"1/16",
+"L",
+null
+],
+[
+0.55,
+0.5333,
+"7 SCO (UNIT CIRCUITS, NOT ON FACP)",
 "1/16",
 "L",
 null
@@ -15382,7 +15306,7 @@ null
 [
 0.0042,
 0.6017,
-"L1 - BLOCK 37",
+"L4",
 "3/32",
 "L",
 null
@@ -15398,7 +15322,7 @@ null
 [
 0.375,
 0.6167,
-"1 CO",
+"1 WF",
 "1/16",
 "L",
 null
@@ -15406,7 +15330,7 @@ null
 [
 0.4625,
 0.6167,
-"1 STA",
+"1 TS",
 "1/16",
 "L",
 null
@@ -15414,31 +15338,7 @@ null
 [
 0.55,
 0.6167,
-"1 WF",
-"1/16",
-"L",
-null
-],
-[
-0.6375,
-0.6167,
-"1 TS",
-"1/16",
-"L",
-null
-],
-[
-0.725,
-0.6167,
-"1 ANN",
-"1/16",
-"L",
-null
-],
-[
-0.8125,
-0.6167,
-"1 FACP",
+"8 SCO (UNIT CIRCUITS, NOT ON FACP)",
 "1/16",
 "L",
 null
@@ -15446,7 +15346,7 @@ null
 [
 0.0042,
 0.685,
-"L1 - BLOCK 35",
+"L5",
 "3/32",
 "L",
 null
@@ -15454,7 +15354,7 @@ null
 [
 0.2875,
 0.7,
-"1 SD",
+"2 SD",
 "1/16",
 "L",
 null
@@ -15462,7 +15362,7 @@ null
 [
 0.375,
 0.7,
-"2 CO",
+"1 WF",
 "1/16",
 "L",
 null
@@ -15470,7 +15370,15 @@ null
 [
 0.4625,
 0.7,
-"2 STA",
+"1 TS",
+"1/16",
+"L",
+null
+],
+[
+0.55,
+0.7,
+"5 SCO (UNIT CIRCUITS, NOT ON FACP)",
 "1/16",
 "L",
 null
@@ -15478,7 +15386,7 @@ null
 [
 0.0042,
 0.7683,
-"PARKING",
+"R2",
 "3/32",
 "L",
 null
@@ -15486,7 +15394,7 @@ null
 [
 0.2875,
 0.7833,
-"5 SD",
+"2 SD",
 "1/16",
 "L",
 null
@@ -15494,23 +15402,7 @@ null
 [
 0.375,
 0.7833,
-"2 HD",
-"1/16",
-"L",
-null
-],
-[
-0.4625,
-0.7833,
-"1 WF",
-"1/16",
-"L",
-null
-],
-[
-0.55,
-0.7833,
-"1 TS",
+"1 DD",
 "1/16",
 "L",
 null
@@ -16216,7 +16108,7 @@ null
 ],
 "ltg": "LIGHTING NOTES\n1. LUMINAIRE TYPES, LUMENS, WATTS AND EFFICACY: SEE LIGHTING FIXTURE SCHEDULE ON E-601; IES FILES SNW-<TYPE>.IES (RVT-01).\n2. CONTROLS PER NYCECC C405.2: OCCUPANCY / VACANCY SENSORS, TIME SWITCH, 0-10 V DIMMING, NETWORKED ROOM CONTROLLERS AT LV STATIONS. DAYLIGHT-RESPONSIVE CONTROL (C405.2.4) IN 101, 105, 108, 109, 301, 401 AND 501 BY THEIR ROOM CONTROLLERS. THE SIDELIT DAYLIGHT ZONES (C405.2.4.2), THEIR PHOTOSENSORS AND THE LUMINAIRES IN EACH ZONE ARE NOT SHOWN ON THIS ISSUE: OPEN ITEM, TO BE DRAWN FROM THE WINDOW SIZES AND HEAD HEIGHTS BEFORE FILING. DEMAND-RESPONSIVE CONTROL (C405.2.8): GENERAL LIGHTING IN THE OFFICES (301, 401, 501) AND RETAIL (105, 108, 109) DIMS TO 80 % OR LESS WITHIN 15 MIN ON A UTILITY DEMAND-RESPONSE SIGNAL.\n3. SHADED LUMINAIRES ARE FED FROM LP-EM (CENTRAL INVERTER ELI-1): CORRIDORS 201, 302, 402 AND 502, RESIDENTIAL LOBBY 106 AND PARKING GARAGE P01; EVERY SECOND LUMINAIRE IN CAFE 101, EVERY SECOND LUMINAIRE IN MEZZANINE DINING 200 AND EVERY THIRD LUMINAIRE IN RETAIL 108 (BC 1008.3.1); STAIRS S1, S2 AND S3 AT ALL LANDINGS AND THE CAFE STAIR TO MEZZANINE 200 (BC 1008.3.1 ITEM 3, 1008.3.2); ELECTRICAL ROOM P05 AND ELECTRICAL ROOM 107 (BC 1008.3.3); THE LANDINGS AT THE 16 EXTERIOR EXIT DOORS (BC 1008.3.2 ITEM 5). EXIT SIGNS AT THE STAIR DOORS AND THE EXTERIOR EXIT DOORS, INCLUDING CAFE EXIT 101D, ON LP-EM (BC 1013.1, 1013.5). MINIMUM 1 FC AVERAGE, 0.1 FC AT ANY POINT ALONG THE EGRESS PATH, 40:1 MAX/MIN (BC 1008.3.5); SEE LTG-01.\n4. LUMINAIRE TAGS SHOW THE TYPE. ONE PANEL/CIRCUIT LABEL SERVES ALL LUMINAIRES OF THE SAME TYPE AND SHADING IN A ROOM; WHERE THEY ARE ON MORE THAN ONE CIRCUIT, AND OUTSIDE ROOMS, EACH LUMINAIRE IS LABELED. HOMERUNS AND BRANCH WIRING NOT SHOWN (MODEL CIRCUITS DRIVE THE PANEL SCHEDULES).\n5. RETAIL DISPLAY TRACK, TYPE E HEADS: 105: 2 RUNS, 25 HEADS, CL 200 + 200 W; 108: 2 RUNS, 39 HEADS, CL 300 + 250 W; 109: 1 RUN, 19 HEADS, CL 300 W. EACH RUN ENDS IN A PERMANENT CURRENT LIMITER (CL), SO THE TRACK COUNTS AT THE CL RATINGS, 1,250 W IN ALL (TRK, EQ. 4-9 ITEM 2; E-001 DESIGN CRITERIA 4). THE DISPLAY LIGHTING OF EACH STORE IS ON ITS OWN CONTROL AT THE STORE'S LV STATION (C405.2.5).",
 "pwr": "POWER NOTES\n1. DEVICE TAGS SHOW PANEL-CIRCUIT FROM THE MODEL CIRCUITS; SEE PANEL SCHEDULES E-601 TO E-610.\n2. GFCI PROTECTION PER 210.8 (KITCHENS, BATHROOMS, GARAGE, OUTDOORS, WITHIN 6 FT OF SINKS); AFCI PER 210.12 IN DWELLING UNITS.\n3. CONTROLLED RECEPTACLES: AT LEAST 50 % OF 125 V 15/20 A RECEPTACLES IN PRIVATE OFFICES, OPEN OFFICES AND CONFERENCE ROOMS, AUTOMATICALLY CONTROLLED AND MARKED (NYCECC C405.13, NEC 406.3(E)).\n4. EQUIPMENT CONNECTIONS: HOUSE AND TENANT EQUIPMENT ON THE EQUIPMENT CONNECTION SCHEDULE E-601; DWELLING-UNIT APPLIANCE, KITCHEN COUNTERTOP, LAUNDRY, HRU/ERV AND HEAT PUMP CIRCUITS ON THE UNIT PANEL SCHEDULES. VERIFY NAMEPLATE DATA WITH APPROVED SUBMITTALS BEFORE ROUGH-IN.\n5. UNITS 403, 405, 407 AND 408: THE BATHROOM GFCI RECEPTACLE BETWEEN THE TWO BASINS (210.52(D)) IS MOUNTED HORIZONTALLY ABOVE THE BACKSPLASH AND BELOW THE MIRROR, +40 IN TO CENTER. COORDINATE WITH THE VANITY.",
-"E-301": "FIRE ALARM NOTES\n1. GOVERNING REQUIREMENT: NYC BC 907.2.9 (GROUP R-2 WITH MORE THAN 16 DWELLING UNITS AND UNITS THREE OR MORE STORIES ABOVE THE LOWEST LEVEL OF EXIT DISCHARGE). NYC BC 907.2.9 REQUIRES A FIRE ALARM SYSTEM WITHOUT OCCUPANT NOTIFICATION APPLIANCES IN R-2, TRANSMITTING TO AN APPROVED CENTRAL STATION.\n2. MANUAL FIRE ALARM BOXES: NOT PROVIDED; 907.2 EXCEPTION 2 (R-2) UNLESS THE FIRE DEPARTMENT REQUIRES THEM.\n3. SMOKE DETECTORS IN EVERY ELECTRICAL, MECHANICAL AND TELEPHONE ROOM, ELEVATOR MACHINE ROOMS AND ELEVATOR LOBBIES AT ALL 14 LANDINGS, EACH ON ITS OWN LEVEL (RECALL PER ASME A17.1 2.27.3.2); DUCT DETECTOR PER NYC MC 606.\n4. SPRINKLER WATERFLOW AND VALVE TAMPER SUPERVISED BY THE FACP (903.4); EXTERIOR WATERFLOW BELL AT THE FDC.\n5. GROUP B, M AND A-2 PORTIONS ARE BELOW THEIR 907.2 THRESHOLDS (OCCUPANT LOAD, FIRE AREA), SO NO SEPARATE SYSTEMS ARE TRIGGERED.\n6. DWELLING UNITS: 120 V PHOTOELECTRIC COMBINATION SMOKE/CO ALARMS LISTED TO UL 217 (8TH EDITION OR LATER) AND UL 2034 (BC 907.2.11.6, 915.5.3), WITH BATTERY BACKUP, INTERCONNECTED WITHIN THE UNIT (907.2.11, 915); ONE ON EACH STORY OF THE TWO-STORY UNITS (204, 405, 406: LOFT STORY, 907.2.11.1 ITEM 3); NOT LESS THAN 6 FT FROM COOKTOPS (907.2.11.3 ITEM 3, PHOTOELECTRIC). EVERY ALARM ON A UNIT'S COOKTOP STORY IS WITHIN 20 FT OF THE COOKTOP (7 TO 14 FT), SO THE UL 217 8TH EDITION LISTING IS REQUIRED (907.2.11.6).\n7. CARBON MONOXIDE DETECTION (BC 915.1.2, 1 RCNY 915-01): THE BUILDING HAS A FIRE ALARM SYSTEM AND A-2, B AND M OCCUPANCIES, SO CO DETECTORS WITH SOUNDER BASES, MONITORED AT THE FACP, ARE INSTALLED IN THE A-2 AND M SPACES ON THE FLOOR ABOVE THE ENCLOSED GARAGE (101, 102, 105, 108, 109), EACH WITH AN AMBER VISUAL APPLIANCE WITHIN 10 FT MARKED CARBON MONOXIDE. SEE RISER.\n8. FACP POWER: DEDICATED BRANCH CIRCUIT FROM THE FIRE ALARM METER AND FUSED SWITCH AHEAD OF THE SERVICE MAIN (E-501; NYC EC 760.41(A)(1)); SWITCH PAINTED RED, LOCKED ON AND MARKED FIRE ALARM CIRCUIT (NYC EC 760.41(D)(2), (E)). BATTERIES (FACP AND NAC/AUXILIARY POWER SUPPLIES) SIZED FOR 24 H SUPERVISORY FOLLOWED BY 15 MIN AT FULL LOAD (NYC EC 760.41(C)(2); 760.121(B)), FULL LOAD INCLUDING THE CO SOUNDER BASES, THE AMBER CO VISUAL APPLIANCES AND THE FDC WATERFLOW BELL.\n9. THIS PLAN SHOWS LEVEL 4 ONLY. LEVELS 2, 3 AND 5 HAVE OTHER UNIT LAYOUTS, AND NO OTHER LEVEL IS DRAWN; THE RISER LISTS THE DEVICES ON EVERY LEVEL. ON THE OTHER LEVELS: FACP AND ANNUNCIATOR IN LOBBY 106; SMOKE/CO ALARMS IN THE UNITS ON LEVELS 2, 3 AND 5, INCLUDING THE LOFT STORIES OF UNITS 204 (LEVEL 3), 405 AND 406 (LEVEL 5); CO DETECTORS WITH AMBER VISUAL APPLIANCES IN 101, 102, 105, 108 AND 109 (NOTE 7); SMOKE DETECTORS IN ELECTRICAL ROOM P05, UTILITY 107, ELEVATOR MACHINE ROOMS P02 AND P03 (ALSO HEAT DETECTORS), THE ELECTRICAL RISER CLOSETS ON LEVELS 2, 3 AND 5, AND EACH ELEVATOR LOBBY (NOTE 3); WATERFLOW AND TAMPER SWITCHES AT EACH FLOOR CONTROL VALVE AND THE BELL AT THE FDC (NOTE 4); DUCT DETECTOR AT THE CORRIDOR MAKE-UP AIR UNIT ON R2.",
+"E-301": "FIRE ALARM NOTES\n1. GOVERNING REQUIREMENT: NYC BC 907.2.9 (GROUP R-2 WITH MORE THAN 16 DWELLING UNITS AND UNITS THREE OR MORE STORIES ABOVE THE LOWEST LEVEL OF EXIT DISCHARGE). NYC BC 907.2.9 REQUIRES A FIRE ALARM SYSTEM WITHOUT OCCUPANT NOTIFICATION APPLIANCES IN R-2, TRANSMITTING TO AN APPROVED CENTRAL STATION.\n2. MANUAL FIRE ALARM BOXES: NOT PROVIDED; 907.2 EXCEPTION 2 (R-2) UNLESS THE FIRE DEPARTMENT REQUIRES THEM.\n3. SMOKE DETECTORS IN EVERY ELECTRICAL, MECHANICAL AND TELEPHONE ROOM, ELEVATOR MACHINE ROOMS AND ELEVATOR LOBBIES AT ALL 14 LANDINGS, EACH ON ITS OWN LEVEL (RECALL PER ASME A17.1 2.27.3.2); DUCT DETECTOR PER NYC MC 606.\n4. SPRINKLER WATERFLOW AND VALVE TAMPER SUPERVISED BY THE FACP (903.4); EXTERIOR WATERFLOW BELL AT THE FDC.\n5. GROUP B, M AND A-2 PORTIONS ARE BELOW THEIR 907.2 THRESHOLDS (OCCUPANT LOAD, FIRE AREA), SO NO SEPARATE SYSTEMS ARE TRIGGERED.\n6. DWELLING UNITS: 120 V PHOTOELECTRIC COMBINATION SMOKE/CO ALARMS LISTED TO UL 217 (8TH EDITION OR LATER) AND UL 2034 (BC 907.2.11.6, 915.5.3), WITH BATTERY BACKUP, INTERCONNECTED WITHIN THE UNIT (907.2.11, 915); ONE ON EACH STORY OF THE TWO-STORY UNITS (204, 405, 406: LOFT STORY, 907.2.11.1 ITEM 3); NOT LESS THAN 6 FT FROM COOKTOPS (907.2.11.3 ITEM 3, PHOTOELECTRIC). EVERY ALARM ON A UNIT'S COOKTOP STORY IS WITHIN 20 FT OF THE COOKTOP (7 TO 14 FT), SO THE UL 217 8TH EDITION LISTING IS REQUIRED (907.2.11.6).\n7. CARBON MONOXIDE DETECTION (BC 915.1.2, 1 RCNY 915-01): THE BUILDING HAS A FIRE ALARM SYSTEM AND A-2, B AND M OCCUPANCIES, SO CO DETECTORS WITH SOUNDER BASES, MONITORED AT THE FACP, ARE INSTALLED IN THE A-2 AND M SPACES ON THE FLOOR ABOVE THE ENCLOSED GARAGE (101, 102, 105, 108, 109), EACH WITH AN AMBER VISUAL APPLIANCE WITHIN 10 FT MARKED CARBON MONOXIDE. SEE RISER.\n8. FACP POWER: DEDICATED BRANCH CIRCUIT FROM THE FIRE ALARM METER AND FUSED SWITCH AHEAD OF THE SERVICE MAIN (E-501; NYC EC 760.41(A)(1)); SWITCH PAINTED RED, LOCKED ON AND MARKED FIRE ALARM CIRCUIT (NYC EC 760.41(D)(2), (E)). BATTERIES (FACP AND NAC/AUXILIARY POWER SUPPLIES) SIZED FOR 24 H SUPERVISORY FOLLOWED BY 15 MIN AT FULL LOAD (NYC EC 760.41(C)(2); 760.121(B)), FULL LOAD INCLUDING THE CO SOUNDER BASES, THE AMBER CO VISUAL APPLIANCES AND THE FDC WATERFLOW BELL.\n9. THIS PLAN SHOWS LEVEL 4 ONLY. LEVELS 2, 3 AND 5 HAVE OTHER UNIT LAYOUTS, AND NO OTHER LEVEL IS DRAWN; THE RISER LISTS THE DEVICES ON EVERY LEVEL. ON THE OTHER LEVELS: FACP AND ANNUNCIATOR IN LOBBY 106; SMOKE/CO ALARMS IN THE UNITS ON LEVELS 2, 3 AND 5, INCLUDING THE LOFT STORIES OF UNITS 204 (LEVEL 3), 405 AND 406 (LEVEL 5); CO DETECTORS WITH AMBER VISUAL APPLIANCES IN 101, 102, 105, 108 AND 109 (NOTE 7); SMOKE DETECTORS IN ELECTRICAL ROOM P05, UTILITY 107, ELEVATOR MACHINE ROOMS P02 AND P03 (ALSO HEAT DETECTORS) AND EACH ELEVATOR LOBBY (NOTE 3); WATERFLOW AND TAMPER SWITCHES AT EACH FLOOR CONTROL VALVE AND THE BELL AT THE FDC (NOTE 4); DUCT DETECTOR AT THE CORRIDOR MAKE-UP AIR UNIT ON R2.",
 "E-401": "ELECTRICAL ROOM NOTES (P05)\n1. WORKING SPACE (110.26(A)): 120/208 V EQUIPMENT IS 0-150 V TO GROUND, SO 3 FT DEPTH FOR CONDITIONS 1, 2 AND 3; WIDTH THE GREATER OF 30 IN OR THE EQUIPMENT; HEIGHT FROM THE FLOOR TO 6.5 FT OR TO THE TOP OF THE EQUIPMENT ON ITS PAD, WHICHEVER IS GREATER (110.26(A)(3)): 7'-10\" AT MSB AND HDP, 7'-4\" AT MC-R AND MC-C, 6'-6\" AT LP-H, MP-H AND FA-SW. DASHED ZONES SHOW EACH WORKING SPACE.\n2. LARGE EQUIPMENT (110.26(C)(2)): MSB IS 2500 A AND OVER 6 FT WIDE. A SINGLE ENTRANCE IS USED UNDER 110.26(C)(2)(b): THE WORKING SPACE IN FRONT OF THE MSB IS DOUBLED TO 6 FT, AND THE ENTRANCE IS NOT LESS THAN 3 FT FROM THE EQUIPMENT.\n3. PERSONNEL DOOR (110.26(C)(3)): EQUIPMENT 800 A AND ABOVE IS WITHIN 25 FT OF THE DOOR. THE ARCHITECTURAL MODEL SHOWS DOOR P05 SWINGING INTO THE ROOM; IT MUST OPEN OUTWARD WITH LISTED PANIC HARDWARE (RFI-01, COORD-01).\n4. DEDICATED ELECTRICAL SPACE (110.26(E)): NO DUCTS, PIPES OR EQUIPMENT FOREIGN TO THE ELECTRICAL INSTALLATION FROM THE FLOOR TO 6 FT ABOVE THE EQUIPMENT OR TO THE STRUCTURAL CEILING; SEE COORD-01 FOR THE MODEL CHECK.\n5. ILLUMINATION OF WORKING SPACES (110.26(D)) BY TYPE F LUMINAIRES; NOT CONTROLLED BY AUTOMATIC MEANS ONLY.\n6. MSB, HDP, MC-R AND MC-C ARE FLOOR-STANDING ON 4 IN HOUSEKEEPING PADS; LP-H AND MP-H WALL-MOUNTED, TOP BREAKER HANDLE NOT OVER 6'-7\" (240.24(A)).\n7. FA-SW (OUTLINE ONLY, NOT IN THE MODEL): FIRE ALARM METER AND 30 A FUSED SWITCH, CLASS J FUSES, 200 kA, SERVICE EQUIPMENT AHEAD OF THE MAIN (230.82(5); E-501), WALL-MOUNTED BETWEEN MSB AND HDP AND GROUPED WITH THE MSB (230.72(A)), HANDLE NOT OVER 6'-7\"; WORKING SPACE AS NOTE 1. THE CON EDISON SERVICE END BOX AND CT COMPARTMENT ARE THE SERVICE SECTION OF THE MSB LINEUP. THE DAS (ENERGY MONITORING, E-501) IS WALL-MOUNTED IN P05 CLEAR OF ALL WORKING AND DEDICATED SPACES.",
 "E-501": "ONE-LINE NOTES\n1. AVAILABLE FAULT CURRENT: 200 kA SYMMETRICAL AT THE SERVICE TERMINATION, CON EDISON EO-2080 NETWORK DESIGN VALUE. VALUES AT EACH BUS ARE POINT-TO-POINT RESULTS FROM CALC-01 (FAULT SHEET) AND SET THE EQUIPMENT RATINGS SHOWN (110.9, 110.10). MARK THE SERVICE EQUIPMENT WITH THE AVAILABLE FAULT CURRENT AND DATE (110.24).\n2. SELECTIVE COORDINATION IS REQUIRED FOR THE EMERGENCY SYSTEM (700.32). THE ELI-1 INPUT DEVICE IS A NON-AUTOMATIC SWITCH; ITS OVERCURRENT DEVICE IS THE 30 A CLASS J FUSE IN HDP. PAIRS: 1000 A CLASS L HDP FEEDER FUSES OVER THE 30 A CLASS J ELI-1 INPUT FUSE; 30 A CLASS J INPUT FUSE (NORMAL OPERATION) OVER THE 15 A CLASS J LP-EM BRANCH FUSES; 30 A CLASS J ELI-1 OUTPUT FUSE OVER THE 15 A CLASS J LP-EM BRANCH FUSES. SELECTIVE COORDINATION IS ALSO REQUIRED FOR THE ELEVATORS, TWO DRIVING-MACHINE DISCONNECTS ON ONE SOURCE (620.62): 175 A CLASS J ELEVATOR FUSES UNDER THE 1000 A CLASS L HDP FUSES AND THE 2500 A CLASS L SERVICE FUSES. FUSE RATIOS AT OR ABOVE THE MANUFACTURER'S SELECTIVITY RATIOS, DOCUMENTED IN CALC-01 (COORDINATION SHEET, TCC.PNG). THE NORMAL SYSTEM WAS CHECKED THE SAME WAY. FINAL SETTINGS BY THE SWITCHBOARD MANUFACTURER'S STUDY.\n3. ARC-FLASH LABELS PER 110.16(B) ON THE MSB AND HDP. ARC ENERGY REDUCTION FOR THE 2500 A SERVICE FUSES (240.67): DOCUMENTATION IN THE SWITCHBOARD SUBMITTAL (240.67(A)) AND AN ACTIVE ARC-FLASH MITIGATION SYSTEM SET BELOW THE AVAILABLE ARCING CURRENT, TRIPPING THE SHUNT-TRIP MAIN SWITCH (240.67(B)(3)), PERFORMANCE TESTED AT INSTALLATION (240.67(C)).\n4. SURGE PROTECTIVE DEVICE TYPE 2 AT THE MSB (230.67 FOR DWELLING UNIT SERVICES).\n5. CONDUCTORS: COPPER, 75 C. EGC SIZES PER 250.122, INCREASED WITH UPSIZED PHASE CONDUCTORS.\n6. METERING: CON EDISON REVENUE METERS FOR 21 UNITS (MC-R), 7 TENANTS (MC-C) AND THE HOUSE (CT METER ON THE HDP FEEDER, CTS IN THE MSB). HOUSE ENERGY MONITORING (NYCECC C405.14) IS BY CIRCUIT: SUBMETERS WITH CURRENT SENSORS ACCURATE TO WITHIN 2 % (C405.14.3) ON THE EVP, EL-1 AND EL-2 FEEDERS, WHICH EACH SERVE ONE END-USE CATEGORY, AND MULTI-CIRCUIT CT METERS WITH A CT ON EACH CIRCUIT OF LP-H, MP-H, RP-H AND LP-EM, WHICH SERVE MORE THAN ONE, SO NO CATEGORY CARRIES LOAD FROM ANOTHER (C405.14.2 ALLOWS 5 %). THE DATA ACQUISITION SYSTEM (DAS) IN P05 TOTALS EACH TABLE C405.14.2 CATEGORY, IN CONNECTED VA: HVAC 58,832 (LP-H 4,800, MP-H 33,032, RP-H 21,000); INTERIOR LIGHTING 4,154 (LP-H 145, LP-EM 4,009); EXTERIOR LIGHTING 1,049 (LP-H 765, LP-EM 284); PLUG LOADS 12,240 (LP-H 11,880, RP-H 360); BUILDING OPERATIONS 82,386 (LP-H 7,560, MP-H 11,420, HDP 63,406); EV CHARGING 115,200 (EVP 115,200). FANS COUNT AS HVAC; THE ELEVATORS, THE ELEVATOR CAR, MACHINE-ROOM AND PIT CIRCUITS, TELECOM, ACCESS CONTROL AND THE BOOSTER AND SUMP PUMPS AS BUILDING OPERATIONS; THE LP-EM ENTRANCE AND EXIT-LANDING CIRCUIT AS EXTERIOR LIGHTING. PROCESS LOAD AND ELECTRIC WATER HEATING: NONE ON THE HOUSE SERVICE (THE KITCHEN EQUIPMENT AND THE WATER HEATERS ARE ON THE TENANT AND DWELLING-UNIT METERS). THE DAS STORES HOURLY DATA FOR 36 MONTHS (C405.14.4) AND PRODUCES THE GRAPHICAL ENERGY REPORT (C405.14.5). A PV PRODUCTION METER ON THE INV-1 OUTPUT REPORTS HOURLY TO THE DAS (C405.14.6).",
 "E-601": [
@@ -16230,7 +16122,7 @@ null
 [
 12.5,
 28.2,
-"LIGHTING FIXTURE SCHEDULE NOTES\n1. QTY = ALL 535 LUMINAIRES IN THE MODEL. THE LIGHTING PLANS (E-101 TO E-104) SHOW 385 OF THEM. THE OTHER 150 ARE ON LEVELS OR IN AREAS WITHOUT A LIGHTING PLAN; LTG-01 LISTS THEM. BY LEVEL (ROOM, TYPE AND COUNT): L2: 27 (MEZZANINE DINING 200 H 11, CORRIDOR 201 G 8, STAIRS S1, S2 AND S3 G 6, EXIT SIGNS X 2); L3: 39 (OFFICE UNIT 301 C 24, CORRIDOR 302 G 6, STAIRS S1, S2 AND S3 G 6, EXIT SIGNS X 3); L5: 43 (OFFICE UNIT 501 C 26, CORRIDOR 502 G 8, STAIRS S1, S2 AND S3 G 6, EXIT SIGNS X 3); R2: 6 (STAIRS S1, S2 AND S3 G 3, EXIT SIGNS X 3); GREEN ROOF HARDSCAPE: 35 (BANDSTAND R101 B 10, GREEN ROOF R100 J 25).\n2. TYPE L IS SHOWN IN UNITS 403-410 (L4); THE OTHER 13 DWELLING UNITS FOLLOW THE TYPICAL LAYOUTS IN LTG-01, THEIR LIGHTING CARRIED AS ALLOWANCE LOADS ON THE UNIT PANEL SCHEDULES.\n3. TYPE E HEADS MOUNT ON 120 V DISPLAY TRACK IN RETAIL 105, 108 AND 109. FURNISH AND INSTALL A PERMANENT CURRENT LIMITER ON EACH TRACK RUN, RATED AS LISTED: 105: 25 HEADS, 2 RUNS (38.5 + 40.8 FT), LIMITERS 200 + 200 W; 108: 39 HEADS, 2 RUNS (63.5 + 56.0 FT), LIMITERS 300 + 250 W; 109: 19 HEADS, 1 RUN (55.5 FT), LIMITER 300 W. THE DISPLAY TRACK POWER ON E-001 (TRK) IS THE SUM OF THE LIMITER RATINGS, 1,250 W (NYCECC EQ. 4-9, TRK ITEM 2). WITHOUT THE LIMITERS IT WOULD BE AT LEAST 8 W PER FT OF TRACK, 2,034 W (ITEM 1). SEE SPECIFICATION 26 51 00, 2.7.",
+"LIGHTING FIXTURE SCHEDULE NOTES\n1. QTY = ALL 535 LUMINAIRES IN THE MODEL. THE LIGHTING PLANS (E-101 TO E-104) SHOW 396 OF THEM. THE OTHER 139 ARE ON LEVELS OR IN AREAS WITHOUT A LIGHTING PLAN; LTG-01 LISTS THEM. BY LEVEL (ROOM, TYPE AND COUNT): L2, OUTSIDE ITS PLAN VIEW: 16 (CORRIDOR 201 G 8, STAIRS S1, S2 AND S3 G 6, EXIT SIGNS X 2); L3: 39 (OFFICE UNIT 301 C 24, CORRIDOR 302 G 6, STAIRS S1, S2 AND S3 G 6, EXIT SIGNS X 3); L5: 43 (OFFICE UNIT 501 C 26, CORRIDOR 502 G 8, STAIRS S1, S2 AND S3 G 6, EXIT SIGNS X 3); R2: 6 (STAIRS S1, S2 AND S3 G 3, EXIT SIGNS X 3); GREEN ROOF HARDSCAPE: 35 (BANDSTAND R101 B 10, GREEN ROOF R100 J 25).\n2. TYPE L IS SHOWN IN UNITS 403-410 (L4); THE OTHER 13 DWELLING UNITS FOLLOW THE TYPICAL LAYOUTS IN LTG-01, THEIR LIGHTING CARRIED AS ALLOWANCE LOADS ON THE UNIT PANEL SCHEDULES.\n3. TYPE E HEADS MOUNT ON 120 V DISPLAY TRACK IN RETAIL 105, 108 AND 109. FURNISH AND INSTALL A PERMANENT CURRENT LIMITER ON EACH TRACK RUN, RATED AS LISTED: 105: 25 HEADS, 2 RUNS (38.5 + 40.8 FT), LIMITERS 200 + 200 W; 108: 39 HEADS, 2 RUNS (63.5 + 56.0 FT), LIMITERS 300 + 250 W; 109: 19 HEADS, 1 RUN (55.5 FT), LIMITER 300 W. THE DISPLAY TRACK POWER ON E-001 (TRK) IS THE SUM OF THE LIMITER RATINGS, 1,250 W (NYCECC EQ. 4-9, TRK ITEM 2). WITHOUT THE LIMITERS IT WOULD BE AT LEAST 8 W PER FT OF TRACK, 2,034 W (ITEM 1). SEE SPECIFICATION 26 51 00, 2.7.",
 "3/32",
 7.8
 ]

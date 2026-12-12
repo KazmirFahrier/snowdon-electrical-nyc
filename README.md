@@ -36,7 +36,7 @@ schedules and schedules come out of a Revit 2027 model that was built entirely b
 
 | Item | Count |
 |---|---|
-| Elements placed by script | 1,310 (535 luminaires, 213 devices and equipment connections, 51 lighting controls, 74 fire alarm devices, 38 panels, 399 schedule-only loads) |
+| Elements placed by script | 1,306 (535 luminaires, 213 devices and equipment connections, 51 lighting controls, 70 fire alarm devices, 38 panels, 399 schedule-only loads) |
 | Power circuits | 584 and 1 spare, on 38 Revit panel schedules |
 | Luminaire types | 12 in one parametric family: 11 lighting types, each with its own LM-63 photometric file, plus exit sign X |
 | Sheets | 24 (E-001 to E-701), exported to one PDF; E-401 and E-501 also to DWG |
@@ -150,7 +150,7 @@ The `.rvt` files are not in this repository.
   garage) to the 2025 NYC Electrical Code: 2,500 A 120/208 V network service (825 kVA demand), 38 panels,
   584 circuits, 200 kA fault-current study, voltage drop under 5 %, and fuse selectivity for the emergency system
   (700.32) and the elevators (620.62).
-- Built the Revit 2027 model by script with the Revit API in Python: 1,310 elements, 12 parametric luminaire types
+- Built the Revit 2027 model by script with the Revit API in Python: 1,306 elements, 12 parametric luminaire types
   with IES photometry, 38 panel schedules and a 24-sheet drawing set exported to PDF and DWG.
 - Calculated lighting point by point from LM-63 files and checked it against NYCECC: 60 % of the lighting power
   allowance, demand-response controls, and egress lighting checked on emergency power alone for 1 fc average,

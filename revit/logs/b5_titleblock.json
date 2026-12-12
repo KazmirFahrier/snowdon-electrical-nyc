@@ -1,7 +1,7 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b5_titleblock.py",
- "seconds": 9.66,
+ "seconds": 11.09,
  "result": {
   "deleted": 6,
   "label_types_resized": []

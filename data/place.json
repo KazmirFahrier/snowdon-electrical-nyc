@@ -3666,8 +3666,8 @@
 "family": "SNW Luminaire",
 "type": "Type L",
 "level": "L4",
-"x": -14.05,
-"y": -3.06,
+"x": -12.6,
+"y": -3.6,
 "off": 8.5,
 "rot": 0.0,
 "params": {}
@@ -3678,8 +3678,8 @@
 "family": "SNW Luminaire",
 "type": "Type L",
 "level": "L4",
-"x": -2.62,
-"y": -3.06,
+"x": -1.0,
+"y": -6.0,
 "off": 8.5,
 "rot": 0.0,
 "params": {}
@@ -4027,7 +4027,7 @@
 "type": "Type L",
 "level": "L4",
 "x": 56.16,
-"y": -3.03,
+"y": -4.1,
 "off": 8.5,
 "rot": 0.0,
 "params": {}
@@ -5860,10 +5860,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "Parking",
-"x": -100.125,
-"y": 21.875,
+"x": -100.455,
+"y": 23.375,
 "off": 7.5,
-"rot": 4.7124,
+"rot": 1.5708,
 "params": {
 "SNW_Emergency": 1
 }
@@ -5874,10 +5874,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 35",
-"x": -100.125,
-"y": 21.875,
+"x": -99.795,
+"y": 20.375,
 "off": 7.5,
-"rot": 1.5708,
+"rot": 4.7124,
 "params": {
 "SNW_Emergency": 1
 }
@@ -5888,10 +5888,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L4",
-"x": -100.125,
-"y": 21.875,
+"x": -100.195,
+"y": 23.375,
 "off": 7.5,
-"rot": 4.7124,
+"rot": 1.5708,
 "params": {
 "SNW_Emergency": 1
 }
@@ -5902,10 +5902,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L3",
-"x": -100.125,
-"y": 21.875,
+"x": -100.195,
+"y": 23.375,
 "off": 7.5,
-"rot": 4.7124,
+"rot": 1.5708,
 "params": {
 "SNW_Emergency": 1
 }
@@ -5916,10 +5916,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L5",
-"x": -100.125,
-"y": 21.875,
+"x": -100.195,
+"y": 23.375,
 "off": 7.5,
-"rot": 4.7124,
+"rot": 1.5708,
 "params": {
 "SNW_Emergency": 1
 }
@@ -5930,10 +5930,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "Parking",
-"x": 41.0,
-"y": -0.292,
+"x": 41.08,
+"y": -1.792,
 "off": 7.5,
-"rot": 1.5708,
+"rot": 4.7124,
 "params": {
 "SNW_Emergency": 1
 }
@@ -5944,8 +5944,8 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L2",
-"x": 43.893,
-"y": 2.375,
+"x": 42.393,
+"y": 2.305,
 "off": 7.5,
 "rot": 3.1416,
 "params": {
@@ -5958,8 +5958,8 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L4",
-"x": 43.893,
-"y": 2.375,
+"x": 42.393,
+"y": 2.305,
 "off": 7.5,
 "rot": 3.1416,
 "params": {
@@ -5972,8 +5972,8 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L3",
-"x": 43.893,
-"y": 2.375,
+"x": 42.393,
+"y": 2.305,
 "off": 7.5,
 "rot": 3.1416,
 "params": {
@@ -5986,8 +5986,8 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L5",
-"x": 43.893,
-"y": 2.375,
+"x": 42.393,
+"y": 2.305,
 "off": 7.5,
 "rot": 3.1416,
 "params": {
@@ -6000,8 +6000,8 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 43",
-"x": 54.536,
-"y": 38.75,
+"x": 54.84,
+"y": 37.25,
 "off": 7.5,
 "rot": 4.7124,
 "params": {
@@ -6014,8 +6014,8 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 35",
-"x": -65.026,
-"y": 39.0,
+"x": -64.722,
+"y": 37.5,
 "off": 7.0,
 "rot": 4.7124,
 "params": {
@@ -6028,10 +6028,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 37",
-"x": -22.917,
-"y": 36.302,
+"x": -21.417,
+"y": 36.606,
 "off": 7.5,
-"rot": 6.2832,
+"rot": 0.0,
 "params": {
 "SNW_Emergency": 1
 }
@@ -6042,10 +6042,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 37",
-"x": -17.75,
-"y": 36.302,
+"x": -16.25,
+"y": 36.606,
 "off": 7.5,
-"rot": 3.1416,
+"rot": 0.0,
 "params": {
 "SNW_Emergency": 1
 }
@@ -6056,10 +6056,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 37",
-"x": 3.276,
-"y": 38.828,
+"x": 2.972,
+"y": 40.328,
 "off": 7.5,
-"rot": 4.7124,
+"rot": 1.5708,
 "params": {
 "SNW_Emergency": 1
 }
@@ -6070,10 +6070,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "R2",
-"x": -100.125,
-"y": 21.875,
+"x": -100.455,
+"y": 23.375,
 "off": 7.5,
-"rot": 4.7124,
+"rot": 1.5708,
 "params": {
 "SNW_Emergency": 1
 }
@@ -6084,10 +6084,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L2",
-"x": -42.542,
-"y": 19.208,
+"x": -41.042,
+"y": 19.539,
 "off": 7.5,
-"rot": 6.2832,
+"rot": 0.0,
 "params": {
 "SNW_Emergency": 1
 }
@@ -6098,10 +6098,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L4",
-"x": -42.542,
-"y": 19.208,
+"x": -41.042,
+"y": 19.539,
 "off": 7.5,
-"rot": 6.2832,
+"rot": 0.0,
 "params": {
 "SNW_Emergency": 1
 }
@@ -6112,10 +6112,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L3",
-"x": -42.542,
-"y": 19.208,
+"x": -41.042,
+"y": 19.539,
 "off": 7.5,
-"rot": 6.2832,
+"rot": 0.0,
 "params": {
 "SNW_Emergency": 1
 }
@@ -6126,10 +6126,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L5",
-"x": -42.542,
-"y": 19.208,
+"x": -41.042,
+"y": 19.539,
 "off": 7.5,
-"rot": 6.2832,
+"rot": 0.0,
 "params": {
 "SNW_Emergency": 1
 }
@@ -6140,10 +6140,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "R2",
-"x": -42.542,
-"y": 19.208,
+"x": -41.042,
+"y": 19.539,
 "off": 7.5,
-"rot": 6.2832,
+"rot": 0.0,
 "params": {
 "SNW_Emergency": 1
 }
@@ -6154,10 +6154,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "Parking",
-"x": -46.583,
-"y": 18.958,
+"x": -45.083,
+"y": 19.038,
 "off": 7.5,
-"rot": 3.1416,
+"rot": 0.0,
 "params": {
 "SNW_Emergency": 1
 }
@@ -6168,8 +6168,8 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 37",
-"x": -46.062,
-"y": 44.719,
+"x": -44.562,
+"y": 43.926,
 "off": 10.958,
 "rot": 0.0,
 "params": {
@@ -6182,8 +6182,8 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 35",
-"x": -95.76,
-"y": 18.688,
+"x": -97.26,
+"y": 18.285,
 "off": 7.5,
 "rot": 3.1416,
 "params": {
@@ -6196,8 +6196,8 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "R2",
-"x": 43.893,
-"y": 2.375,
+"x": 42.393,
+"y": 2.045,
 "off": 7.5,
 "rot": 3.1416,
 "params": {
@@ -6210,10 +6210,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 37",
-"x": -35.24,
-"y": -27.592,
+"x": -36.74,
+"y": -26.799,
 "off": 7.5,
-"rot": 0.0,
+"rot": 3.1416,
 "params": {
 "SNW_Emergency": 1
 }
@@ -6224,8 +6224,8 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 37",
-"x": -8.333,
-"y": -28.724,
+"x": -9.833,
+"y": -26.158,
 "off": 7.5,
 "rot": 3.1416,
 "params": {
@@ -6238,8 +6238,8 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 37",
-"x": -17.375,
-"y": -28.724,
+"x": -18.875,
+"y": -29.184,
 "off": 7.5,
 "rot": 3.1416,
 "params": {
@@ -6252,10 +6252,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 37",
-"x": 0.707,
-"y": -28.724,
+"x": -0.793,
+"y": -29.184,
 "off": 7.5,
-"rot": 6.2832,
+"rot": 3.1416,
 "params": {
 "SNW_Emergency": 1
 }
@@ -6266,10 +6266,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 43",
-"x": 61.126,
-"y": -26.922,
+"x": 59.536,
+"y": -26.332,
 "off": 7.5,
-"rot": 0.0,
+"rot": 3.2725,
 "params": {
 "SNW_Emergency": 1
 }
@@ -6280,10 +6280,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 43",
-"x": 14.917,
-"y": -29.557,
+"x": 13.417,
+"y": -28.764,
 "off": 7.5,
-"rot": 0.0,
+"rot": 3.1416,
 "params": {
 "SNW_Emergency": 1
 }
@@ -6294,10 +6294,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 43",
-"x": 33.25,
-"y": -29.557,
+"x": 31.75,
+"y": -28.764,
 "off": 7.5,
-"rot": 0.0,
+"rot": 3.1416,
 "params": {
 "SNW_Emergency": 1
 }
@@ -6308,10 +6308,10 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 43",
-"x": 45.667,
-"y": -27.385,
+"x": 44.167,
+"y": -26.592,
 "off": 7.5,
-"rot": 0.0,
+"rot": 3.1416,
 "params": {
 "SNW_Emergency": 1
 }
@@ -6322,8 +6322,8 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 43",
-"x": 43.833,
-"y": -20.125,
+"x": 42.333,
+"y": -20.455,
 "off": 7.5,
 "rot": 3.1416,
 "params": {
@@ -6336,8 +6336,8 @@
 "family": "SNW Luminaire",
 "type": "Type X",
 "level": "L1 - Block 35",
-"x": -90.479,
-"y": 13.854,
+"x": -90.882,
+"y": 15.354,
 "off": 7.5,
 "rot": 1.5708,
 "params": {
@@ -7049,10 +7049,10 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 43",
-"x": 54.537,
-"y": 36.25,
+"x": 57.9,
+"y": 36.137,
 "off": 8.0,
-"rot": 4.7124,
+"rot": 3.1416,
 "params": {
 "SNW_Emergency": 1
 }
@@ -7063,10 +7063,10 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 35",
-"x": -65.026,
-"y": 36.25,
+"x": -65.0,
+"y": 43.417,
 "off": 7.0,
-"rot": 4.7124,
+"rot": 1.5708,
 "params": {
 "SNW_Emergency": 1
 }
@@ -7077,10 +7077,10 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 37",
-"x": -25.417,
-"y": 36.302,
+"x": -28.083,
+"y": 36.328,
 "off": 8.0,
-"rot": 6.2832,
+"rot": 3.1416,
 "params": {
 "SNW_Emergency": 1
 }
@@ -7091,8 +7091,8 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 37",
-"x": -15.25,
-"y": 36.302,
+"x": -17.083,
+"y": 36.328,
 "off": 8.0,
 "rot": 3.1416,
 "params": {
@@ -7105,8 +7105,8 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 37",
-"x": 3.276,
-"y": 36.328,
+"x": 3.25,
+"y": 39.995,
 "off": 8.0,
 "rot": 4.7124,
 "params": {
@@ -7119,10 +7119,10 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 37",
-"x": -43.562,
-"y": 44.719,
+"x": -45.062,
+"y": 42.996,
 "off": 11.458,
-"rot": 0.0,
+"rot": 3.1416,
 "params": {
 "SNW_Emergency": 1
 }
@@ -7133,10 +7133,10 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 35",
-"x": -93.26,
-"y": 18.687,
+"x": -91.594,
+"y": 18.76,
 "off": 8.0,
-"rot": 3.1416,
+"rot": 0.0,
 "params": {
 "SNW_Emergency": 1
 }
@@ -7148,7 +7148,7 @@
 "type": "Type K",
 "level": "L1 - Block 37",
 "x": -39.24,
-"y": -27.592,
+"y": -27.473,
 "off": 8.0,
 "rot": 0.0,
 "params": {
@@ -7161,10 +7161,10 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 37",
-"x": -12.583,
-"y": -28.724,
+"x": -11.255,
+"y": -28.594,
 "off": 8.0,
-"rot": 3.1416,
+"rot": 0.0,
 "params": {
 "SNW_Emergency": 1
 }
@@ -7175,10 +7175,10 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 37",
-"x": -14.875,
-"y": -28.724,
+"x": -19.4,
+"y": -27.675,
 "off": 8.0,
-"rot": 3.1416,
+"rot": 0.0,
 "params": {
 "SNW_Emergency": 1
 }
@@ -7189,10 +7189,10 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 37",
-"x": -1.793,
-"y": -28.724,
+"x": -0.459,
+"y": -28.594,
 "off": 8.0,
-"rot": 6.2832,
+"rot": 0.0,
 "params": {
 "SNW_Emergency": 1
 }
@@ -7203,10 +7203,10 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 43",
-"x": 57.126,
-"y": -26.922,
+"x": 68.16,
+"y": -26.717,
 "off": 8.0,
-"rot": 0.0,
+"rot": 0.131,
 "params": {
 "SNW_Emergency": 1
 }
@@ -7217,8 +7217,8 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 43",
-"x": 18.917,
-"y": -29.557,
+"x": 21.917,
+"y": -30.272,
 "off": 8.0,
 "rot": 0.0,
 "params": {
@@ -7232,7 +7232,7 @@
 "type": "Type K",
 "level": "L1 - Block 43",
 "x": 29.25,
-"y": -29.557,
+"y": -30.272,
 "off": 8.0,
 "rot": 0.0,
 "params": {
@@ -7245,8 +7245,8 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 43",
-"x": 48.167,
-"y": -27.385,
+"x": 49.667,
+"y": -25.663,
 "off": 8.0,
 "rot": 0.0,
 "params": {
@@ -7259,10 +7259,10 @@
 "family": "SNW Luminaire",
 "type": "Type K",
 "level": "L1 - Block 35",
-"x": -90.479,
-"y": 11.354,
+"x": -90.406,
+"y": 9.688,
 "off": 8.0,
-"rot": 1.5708,
+"rot": 4.7124,
 "params": {
 "SNW_Emergency": 1
 }
@@ -7651,7 +7651,7 @@
 "family": "SNW Wiring Device",
 "type": "GFCI",
 "level": "Parking",
-"x": 29.2,
+"x": 26.2,
 "y": 40.75,
 "off": 1.5,
 "rot": 3.1416,
@@ -7681,7 +7681,7 @@
 "family": "SNW Wiring Device",
 "type": "GFCI",
 "level": "Parking",
-"x": -26.14,
+"x": -29.14,
 "y": 40.75,
 "off": 1.5,
 "rot": 3.1416,
@@ -8210,7 +8210,7 @@
 "type": "Duplex",
 "level": "L1 - Block 43",
 "x": 39.99,
-"y": 3.135,
+"y": 1.07,
 "off": 1.5,
 "rot": 1.5708,
 "params": {
@@ -8375,7 +8375,7 @@
 "type": "Duplex",
 "level": "L1 - Block 43",
 "x": 51.385,
-"y": 4.14,
+"y": 7.14,
 "off": 1.5,
 "rot": -1.5708,
 "params": {
@@ -10708,13 +10708,13 @@
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SD",
-"level": "L2",
-"x": 53.75,
-"y": 6.0,
+"level": "Parking",
+"x": -95.46,
+"y": 20.63,
 "off": 9.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke detector, electrical riser closet (907.2.9 item 1)"
+"SNW_DeviceNote": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)"
 }
 },
 {
@@ -10723,12 +10723,12 @@
 "family": "SNW Fire Alarm Device",
 "type": "SD",
 "level": "L3",
-"x": 53.75,
-"y": 6.0,
+"x": -95.46,
+"y": 20.63,
 "off": 9.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke detector, electrical riser closet (907.2.9 item 1)"
+"SNW_DeviceNote": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)"
 }
 },
 {
@@ -10737,12 +10737,12 @@
 "family": "SNW Fire Alarm Device",
 "type": "SD",
 "level": "L4",
-"x": 53.75,
-"y": 6.0,
+"x": -95.46,
+"y": 20.63,
 "off": 9.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke detector, electrical riser closet (907.2.9 item 1)"
+"SNW_DeviceNote": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)"
 }
 },
 {
@@ -10751,12 +10751,12 @@
 "family": "SNW Fire Alarm Device",
 "type": "SD",
 "level": "L5",
-"x": 53.75,
-"y": 6.0,
+"x": -95.46,
+"y": 20.63,
 "off": 9.0,
 "rot": 0.0,
 "params": {
-"SNW_DeviceNote": "smoke detector, electrical riser closet (907.2.9 item 1)"
+"SNW_DeviceNote": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)"
 }
 },
 {
@@ -10764,7 +10764,7 @@
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SD",
-"level": "Parking",
+"level": "L1 - Block 35",
 "x": -95.46,
 "y": 20.63,
 "off": 9.0,
@@ -10778,62 +10778,6 @@
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SD",
-"level": "L3",
-"x": -95.46,
-"y": 20.63,
-"off": 9.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)"
-}
-},
-{
-"key": "fa:14",
-"cat": "fa",
-"family": "SNW Fire Alarm Device",
-"type": "SD",
-"level": "L4",
-"x": -95.46,
-"y": 20.63,
-"off": 9.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)"
-}
-},
-{
-"key": "fa:15",
-"cat": "fa",
-"family": "SNW Fire Alarm Device",
-"type": "SD",
-"level": "L5",
-"x": -95.46,
-"y": 20.63,
-"off": 9.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)"
-}
-},
-{
-"key": "fa:16",
-"cat": "fa",
-"family": "SNW Fire Alarm Device",
-"type": "SD",
-"level": "L1 - Block 35",
-"x": -95.46,
-"y": 20.63,
-"off": 9.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)"
-}
-},
-{
-"key": "fa:17",
-"cat": "fa",
-"family": "SNW Fire Alarm Device",
-"type": "SD",
 "level": "R2",
 "x": -95.46,
 "y": 20.63,
@@ -10844,7 +10788,7 @@
 }
 },
 {
-"key": "fa:18",
+"key": "fa:14",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SD",
@@ -10858,7 +10802,7 @@
 }
 },
 {
-"key": "fa:19",
+"key": "fa:15",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SD",
@@ -10872,7 +10816,7 @@
 }
 },
 {
-"key": "fa:20",
+"key": "fa:16",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SD",
@@ -10886,7 +10830,7 @@
 }
 },
 {
-"key": "fa:21",
+"key": "fa:17",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SD",
@@ -10900,7 +10844,7 @@
 }
 },
 {
-"key": "fa:22",
+"key": "fa:18",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SD",
@@ -10914,7 +10858,7 @@
 }
 },
 {
-"key": "fa:23",
+"key": "fa:19",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SD",
@@ -10928,7 +10872,7 @@
 }
 },
 {
-"key": "fa:24",
+"key": "fa:20",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SD",
@@ -10942,7 +10886,7 @@
 }
 },
 {
-"key": "fa:25",
+"key": "fa:21",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SD",
@@ -10956,11 +10900,67 @@
 }
 },
 {
-"key": "fa:26",
+"key": "fa:22",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "WF",
 "level": "Parking",
+"x": 44.33,
+"y": -0.37,
+"off": 7.0,
+"rot": 0.0,
+"params": {
+"SNW_DeviceNote": "waterflow switch, floor control valve (903.4)"
+}
+},
+{
+"key": "fa:23",
+"cat": "fa",
+"family": "SNW Fire Alarm Device",
+"type": "TS",
+"level": "Parking",
+"x": 44.33,
+"y": 1.63,
+"off": 6.5,
+"rot": 0.0,
+"params": {
+"SNW_DeviceNote": "valve tamper switch (903.4)"
+}
+},
+{
+"key": "fa:24",
+"cat": "fa",
+"family": "SNW Fire Alarm Device",
+"type": "WF",
+"level": "L1 - Block 37",
+"x": 44.33,
+"y": -0.37,
+"off": 7.0,
+"rot": 0.0,
+"params": {
+"SNW_DeviceNote": "waterflow switch, floor control valve (903.4)"
+}
+},
+{
+"key": "fa:25",
+"cat": "fa",
+"family": "SNW Fire Alarm Device",
+"type": "TS",
+"level": "L1 - Block 37",
+"x": 44.33,
+"y": 1.63,
+"off": 6.5,
+"rot": 0.0,
+"params": {
+"SNW_DeviceNote": "valve tamper switch (903.4)"
+}
+},
+{
+"key": "fa:26",
+"cat": "fa",
+"family": "SNW Fire Alarm Device",
+"type": "WF",
+"level": "L2",
 "x": 44.33,
 "y": -0.37,
 "off": 7.0,
@@ -10974,7 +10974,7 @@
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "TS",
-"level": "Parking",
+"level": "L2",
 "x": 44.33,
 "y": 1.63,
 "off": 6.5,
@@ -10988,7 +10988,7 @@
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "WF",
-"level": "L1 - Block 37",
+"level": "L3",
 "x": 44.33,
 "y": -0.37,
 "off": 7.0,
@@ -11002,7 +11002,7 @@
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "TS",
-"level": "L1 - Block 37",
+"level": "L3",
 "x": 44.33,
 "y": 1.63,
 "off": 6.5,
@@ -11016,7 +11016,7 @@
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "WF",
-"level": "L2",
+"level": "L4",
 "x": 44.33,
 "y": -0.37,
 "off": 7.0,
@@ -11030,7 +11030,7 @@
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "TS",
-"level": "L2",
+"level": "L4",
 "x": 44.33,
 "y": 1.63,
 "off": 6.5,
@@ -11044,7 +11044,7 @@
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "WF",
-"level": "L3",
+"level": "L5",
 "x": 44.33,
 "y": -0.37,
 "off": 7.0,
@@ -11058,7 +11058,7 @@
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "TS",
-"level": "L3",
+"level": "L5",
 "x": 44.33,
 "y": 1.63,
 "off": 6.5,
@@ -11069,62 +11069,6 @@
 },
 {
 "key": "fa:34",
-"cat": "fa",
-"family": "SNW Fire Alarm Device",
-"type": "WF",
-"level": "L4",
-"x": 44.33,
-"y": -0.37,
-"off": 7.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "waterflow switch, floor control valve (903.4)"
-}
-},
-{
-"key": "fa:35",
-"cat": "fa",
-"family": "SNW Fire Alarm Device",
-"type": "TS",
-"level": "L4",
-"x": 44.33,
-"y": 1.63,
-"off": 6.5,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "valve tamper switch (903.4)"
-}
-},
-{
-"key": "fa:36",
-"cat": "fa",
-"family": "SNW Fire Alarm Device",
-"type": "WF",
-"level": "L5",
-"x": 44.33,
-"y": -0.37,
-"off": 7.0,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "waterflow switch, floor control valve (903.4)"
-}
-},
-{
-"key": "fa:37",
-"cat": "fa",
-"family": "SNW Fire Alarm Device",
-"type": "TS",
-"level": "L5",
-"x": 44.33,
-"y": 1.63,
-"off": 6.5,
-"rot": 0.0,
-"params": {
-"SNW_DeviceNote": "valve tamper switch (903.4)"
-}
-},
-{
-"key": "fa:38",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "BELL",
@@ -11138,7 +11082,7 @@
 }
 },
 {
-"key": "fa:39",
+"key": "fa:35",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "DD",
@@ -11152,7 +11096,7 @@
 }
 },
 {
-"key": "fa:40",
+"key": "fa:36",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "CO",
@@ -11166,7 +11110,7 @@
 }
 },
 {
-"key": "fa:41",
+"key": "fa:37",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "STA",
@@ -11180,7 +11124,7 @@
 }
 },
 {
-"key": "fa:42",
+"key": "fa:38",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "CO",
@@ -11194,7 +11138,7 @@
 }
 },
 {
-"key": "fa:43",
+"key": "fa:39",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "STA",
@@ -11208,7 +11152,7 @@
 }
 },
 {
-"key": "fa:44",
+"key": "fa:40",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "CO",
@@ -11222,7 +11166,7 @@
 }
 },
 {
-"key": "fa:45",
+"key": "fa:41",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "STA",
@@ -11236,7 +11180,7 @@
 }
 },
 {
-"key": "fa:46",
+"key": "fa:42",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "CO",
@@ -11250,7 +11194,7 @@
 }
 },
 {
-"key": "fa:47",
+"key": "fa:43",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "STA",
@@ -11264,7 +11208,7 @@
 }
 },
 {
-"key": "fa:48",
+"key": "fa:44",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "CO",
@@ -11278,7 +11222,7 @@
 }
 },
 {
-"key": "fa:49",
+"key": "fa:45",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "STA",
@@ -11292,7 +11236,7 @@
 }
 },
 {
-"key": "fa:50",
+"key": "fa:46",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11306,7 +11250,7 @@
 }
 },
 {
-"key": "fa:51",
+"key": "fa:47",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11320,7 +11264,7 @@
 }
 },
 {
-"key": "fa:52",
+"key": "fa:48",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11334,7 +11278,7 @@
 }
 },
 {
-"key": "fa:53",
+"key": "fa:49",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11348,7 +11292,7 @@
 }
 },
 {
-"key": "fa:54",
+"key": "fa:50",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11362,7 +11306,7 @@
 }
 },
 {
-"key": "fa:55",
+"key": "fa:51",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11376,7 +11320,7 @@
 }
 },
 {
-"key": "fa:56",
+"key": "fa:52",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11390,7 +11334,7 @@
 }
 },
 {
-"key": "fa:57",
+"key": "fa:53",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11404,7 +11348,7 @@
 }
 },
 {
-"key": "fa:58",
+"key": "fa:54",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11418,7 +11362,7 @@
 }
 },
 {
-"key": "fa:59",
+"key": "fa:55",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11432,7 +11376,7 @@
 }
 },
 {
-"key": "fa:60",
+"key": "fa:56",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11446,7 +11390,7 @@
 }
 },
 {
-"key": "fa:61",
+"key": "fa:57",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11460,7 +11404,7 @@
 }
 },
 {
-"key": "fa:62",
+"key": "fa:58",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11474,7 +11418,7 @@
 }
 },
 {
-"key": "fa:63",
+"key": "fa:59",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11488,7 +11432,7 @@
 }
 },
 {
-"key": "fa:64",
+"key": "fa:60",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11502,7 +11446,7 @@
 }
 },
 {
-"key": "fa:65",
+"key": "fa:61",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11516,7 +11460,7 @@
 }
 },
 {
-"key": "fa:66",
+"key": "fa:62",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11530,7 +11474,7 @@
 }
 },
 {
-"key": "fa:67",
+"key": "fa:63",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11544,7 +11488,7 @@
 }
 },
 {
-"key": "fa:68",
+"key": "fa:64",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11558,7 +11502,7 @@
 }
 },
 {
-"key": "fa:69",
+"key": "fa:65",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11572,7 +11516,7 @@
 }
 },
 {
-"key": "fa:70",
+"key": "fa:66",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11586,7 +11530,7 @@
 }
 },
 {
-"key": "fa:71",
+"key": "fa:67",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11600,7 +11544,7 @@
 }
 },
 {
-"key": "fa:72",
+"key": "fa:68",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -11614,7 +11558,7 @@
 }
 },
 {
-"key": "fa:73",
+"key": "fa:69",
 "cat": "fa",
 "family": "SNW Fire Alarm Device",
 "type": "SCO",
@@ -21196,7 +21140,7 @@
 "volts": 208,
 "kind": "pv",
 "prot": "",
-"note": "backfed breaker at the far end of the HDP bus, load side of the house meter; 120 % rule",
+"note": "8 Cu, 10 EGC, 705.28(B), 240.4(D); backfed breaker at the far end of the HDP bus, load side of the house meter; 120 % rule",
 "keys": [
 "load:HDP:5"
 ]

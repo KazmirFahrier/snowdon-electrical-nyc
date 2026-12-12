@@ -1804,6 +1804,8 @@
   "inverter_kw": 10.0,
   "inverter_a": 27.8,
   "ocpd": 35,
+  "wire": "8",
+  "egc": "10",
   "rule_120": true,
   "panel": "HDP",
   "panel_bus": 1200,

@@ -1,9 +1,11 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b6_export.py",
- "seconds": 60.0,
+ "seconds": 45.12,
  "result": {
-  "pdf": true,
+  "dwg_E-401": true,
+  "dwg_E-501": true,
+  "png": 9,
   "files": [
    "Architectural.json",
    "E-401.dwg",
