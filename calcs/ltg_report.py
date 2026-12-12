@@ -17,6 +17,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 import design as D  # noqa: E402
 import lighting as L  # noqa: E402
 import nycecc  # noqa: E402
+import overhead as OH  # noqa: E402
+from annotate import FA_SHAPE  # noqa: E402
 from photometry import TYPES  # noqa: E402
 
 ROOT = L.ROOT
@@ -263,12 +265,12 @@ def daylight_section(w):
           + (f"; the secondary zone of {', '.join(one)} holds no luminaires, so "
              f"{'they have' if len(one) > 1 else 'it has'} a primary channel only" if one else "")
           + ". Each channel has a ceiling photosensor (PS) in the zone it controls, clear of the luminaires, the "
-          "occupancy sensors and the walls, nearest the middle of the channel's luminaires. It is mounted at the "
-          "luminaire mounting height of the space, or, where the floor of another room covers its spot lower than "
-          f"that, {L.daylight.PS_STRUCT:.0f} ft below that floor, on the ceiling under its structure"
-          + (" (" + "; ".join(f"{ps['channel']}: +{ps['mount_ft']:.2f} ft above its level, under "
-                              f"{L.ROOMS[ps['under']]['name']} {ps['under']}" for n, ps in under) + ")"
-             if under else "")
+          "occupancy sensors and the walls, nearest the middle of the channel's luminaires. It is on the ceiling the "
+          "model has over its spot; where there is none, at the luminaires' design height above the floor under it, "
+          "or, where a floor or deck, a beam or joist over it is lower, with its top at that underside, as the "
+          "luminaires are (Mounting heights)"
+          + (" (" + "; ".join(f"{ps['channel']}: +{ps['mount_ft']:.2f} ft above its level, its top at "
+                              f"{ps['under']}" for n, ps in under) + ")" if under else "")
           + ". The channels dim continuously to 15 % of full output or lower and switch off (items 5 and 6). Only "
           "authorized personnel can calibrate them, from within the space, through the password-protected setup of "
           "the networked room controller at the LV station, which has ready access (items 3 and 4). Once the "
@@ -321,6 +323,186 @@ def daylight_section(w):
         w(f"![{f}](figures/{f})\n")
 
 
+def _span(vals):
+    """'a' or 'a to b' (2 decimals) of heights or elevations."""
+    lo, hi = min(vals), max(vals)
+    return f"{lo:.2f}" if hi - lo < 0.005 else f"{lo:.2f} to {hi:.2f}"
+
+
+def _set_by(how, mts):
+    """What sets the height of the luminaires of a row that are not at their design height, and how they meet it."""
+    lim = Counter(m["lim"] for m in mts if m["lim"])
+    parts = []
+    for what, n in sorted(lim.items()):
+        ceiling = what.startswith("ceiling ")
+        if how == "pendant":
+            parts.append(f"{n}: stem shortened, top at {what}")
+        elif how in ("recessed", "surface"):
+            parts.append(f"{n}: {'in' if how == 'recessed' else 'on'} {what}" if ceiling else
+                         f"{n}: {'ceiling plane' if how == 'recessed' else 'top'} at {what}")
+        elif what.startswith("moved "):
+            parts.append(f"{n}: {what}")
+        elif how == "track":
+            parts.append(f"{n} heads: run lowered, top at {what}")
+        else:
+            parts.append(f"{n}: top at {what}")
+    return "; ".join(parts) or "-"
+
+
+def _placed():
+    pj = os.path.join(ROOT, "data", "place.json")
+    return {e["key"]: e for e in json.load(open(pj))["elements"]} if os.path.exists(pj) else {}
+
+
+def as_placed(rows, keys, placed):
+    """The mounting rows of lighting.json (floor, h, lim) at the height each element has in data/place.json: where a
+    coordination move of data/nudges.json (the clash check, COORD-01) raised or lowered it, its height above the same
+    floor changes by that much and the move is what sets it."""
+    out = []
+    for r, k in zip(rows, keys):
+        e, n = placed.get(k), L.NUDGE.get(k)
+        dz = 0.0 if e is None or not n or not n["d"][2] else \
+            L.LEVEL_Z[e["level"]] + e["off"] - (L.LEVEL_Z[r["level"]] + r["off"])
+        out.append(dict(r, h=r["h"] + dz, lim=f"moved {dz:+.2f} ft by the clash check (COORD-01)") if abs(dz) > 0.005
+                   else r)
+    return out
+
+
+def unit_mounts(placed):
+    """(units, mounts) of the dwelling unit luminaires as place.py placed them (data/place.json): each one's floor
+    (the floor place.py measures it from: lighting.floor_ref, then a raised floor), height above it and what sets it
+    where its top is at what is over it."""
+    units, mts = set(), []
+    for k, e in placed.items():
+        if not k.startswith("unit_ltg:"):
+            continue
+        units.add(k.split(":")[1])
+        tag = e["type"].replace("Type ", "")
+        z = L.LEVEL_Z[e["level"]] + e["off"]
+        fz, _ = OH.floor_at(e["x"], e["y"], L.floor_ref(e["level"], e["x"], e["y"]))
+        head, what = OH.head_at(e["x"], e["y"], fz, OH.foot(e["x"], e["y"], e["rot"], L.local_rect(e)))
+        at = head is not None and abs(z + L.LUM[tag]["D"] - head) < 0.02
+        mts.append(dict(floor=fz, h=z - fz, lim=what if at else ""))
+    return sorted(units), mts
+
+
+def ceiling_devices(placed):
+    """{device kind: [heights above the floor under each]} of the ceiling fire alarm devices and ceiling sensors as
+    place.py placed them, the top of each body (data/place.json)."""
+    kinds = {"SD": "spot smoke detectors", "HD": "spot heat detectors", "SCO": "smoke/CO alarms",
+             "CO": "CO detectors", "STA": "CO visual appliances", "Occupancy sensor": "occupancy sensors",
+             "Photosensor": "photosensors"}
+    out = {}
+    for k, e in placed.items():
+        if e["type"] not in kinds or e["cat"] not in ("fa", "control"):
+            continue
+        depth = OH.FA_DEPTH[FA_SHAPE.get(e["type"], "round")] if e["cat"] == "fa" else OH.CONTROL_DEPTH
+        fz, _ = OH.floor_at(e["x"], e["y"], L.floor_ref(e["level"], e["x"], e["y"]))
+        out.setdefault(kinds[e["type"]], []).append(L.LEVEL_Z[e["level"]] + e["off"] + depth - fz)
+    return out
+
+
+def deck_fc(grp):
+    """(average, minimum) fc of an exterior group of ceiling luminaires (lighting.json exterior) on the floor under
+    them, each luminaire at its mounted height, point by point on the 2 ft grid of the room; direct light only, as
+    nothing outdoors reflects much back. None where the group has none."""
+    ext = LT["exterior"]
+    pts, mts = ext["points"].get(grp) or [], ext["mounts"].get(grp) or []
+    num, tag, _ = L.EXT_MOUNT[grp]
+    if not pts or TYPES[tag]["mount"] not in L.ON_CEILING:
+        return None
+    base = L.daylight.room_base(L.ROOMS[num], L.LEVEL_Z)
+    X, Y = L.grid_pts(L.loops_xy(num), 2.0, 2.0)
+    lums = [dict(x=x, y=y, z=m["floor"] + m["h"] - base, ies=L.ies_path(tag), rot=0.0, llf=L.LLF)
+            for (x, y), m in zip(pts, mts)]
+    E = L.illum.direct(X, Y, lums, OH.floors_at(X, Y, base) - base)
+    return float(E.mean()), float(E.min())
+
+
+def mounting_section(w):
+    """Mounting heights (lighting.py mount, calcs/overhead.py): the rule, and the heights of every space, stair, track,
+    exterior group, the exit signs, the sconces and the unit luminaires (a range where they vary), with what sets them
+    where that is not the design height."""
+    placed = _placed()
+    w("\n## Mounting heights\n")
+    w("Each luminaire is mounted at its design height above the floor under it where the space is tall enough, and "
+      "otherwise at what is over it. The floor under a luminaire is its room's floor (the level plus the room's Base "
+      "Offset), or the slab under it where the floor is raised above that (the terrazzo of lobby 106, the storefront "
+      "floor of retail 108, the beds of the green roof, the seating steps of the bandstand). What is over it is the "
+      "lowest of: the underside of the next floor, roof or structural deck whose outline takes in the luminaire, a "
+      "ceiling of its story whose extent does (over an outdoor space, a ceiling of any level: the Exterior Soffit of "
+      "the floors over covered dining 103), and the beams and joists over it, their depths from the framing type "
+      "names (AISC W and C shapes, SJI joist designations; a beam that carries joists sits 2.5 in below their top "
+      "chord). Where the body would reach above that, a pendant's stem is shortened until the top of the body is at "
+      "the underside, and a surface or recessed type goes on or into a ceiling there; the recessed luminaires of a "
+      "space share one ceiling plane, the lowest. Surface and recessed types are on or in the ceiling the model has "
+      "over them, higher or lower than the design height, a recessed one with its face at the ceiling and its body "
+      "above it; where the model has none, the design height is the height of the ceiling they need. A track run is "
+      "one height: it is split where what is over its line steps by more than 2 ft, each part with its own current "
+      "limiter. The stair luminaires, the exit signs and the sconces keep their design heights on their walls, "
+      "except where the clash check moved one. The heights are measured from the floor under each luminaire; "
+      "calcs/place.py turns them into offsets from the Revit level each one is placed on. The illuminance and egress "
+      "results take each luminaire at its own height and each grid point on the floor under it.\n")
+    w("The ceiling devices (spot smoke and heat detectors, smoke/CO alarms, CO detectors and their amber visual "
+      "appliances, occupancy sensors, photosensors) are on the ceiling of their room, the top of the device at it: "
+      "the ceiling of the model over them where there is one; else the ceiling the room's luminaires need, the face "
+      "of its recessed luminaires or the top of its surface ones (in the dwelling units without luminaires on the "
+      "plans, the typical unit's); else, in a room open to the structure (pendant or track luminaires, or none, and "
+      "the two-story loft units), the underside of the deck or slab over them, between the beams and joists: an "
+      "open-web joist is not a ceiling, and a device that falls on a beam or joist line moves up to 3 ft to the deck "
+      "beside it. The other fire alarm devices are at their wall heights, under the room's ceiling. calcs/place.py "
+      "checks every luminaire, sensor and fire alarm device it places against the floor under it and what is over "
+      "it, and every ceiling device against the ceiling of its room, and stops the build if one is below its floor, "
+      "reaches above what is over it or is off its ceiling; luminaires placed at one height above their level (the "
+      "dwelling units) are lowered to what is over them where that is lower.\n")
+    w("| Luminaires | Type, mounting | Qty | Design height, ft | Mounted, ft above the floor under each | "
+      "Floor under, elevation ft | Not at the design height: what sets it |")
+    w("|---|---|---:|---:|---:|---:|---|")
+
+    def row(name, tag, design, mts, how=None):
+        how = how or TYPES[tag]["mount"]
+        w(f"| {name} | {tag}, {how} | {len(mts)} | {design:.2f} | {_span([m['h'] for m in mts])} | "
+          f"{_span([m['floor'] for m in mts])} | {_set_by(TYPES[tag]['mount'], mts)} |")
+    for s in LT["spaces"]:
+        row(f"{s['number']} {s['name']}", s["type"], s["mount_ft"], s["mounts"])
+    for s in LT["stairs"]:
+        row(f"{s['number']} {s['name']}", s["type"], L.STAIR_MOUNT,
+            as_placed(s["points"], [f"stair:{s['number']}:{p['level']}:{p['i']}" for p in s["points"]], placed),
+            "on the wall")
+    for a in LT["accent"]:
+        row(f"{a['number']} display track, {len(a['runs'])} run{'s' if len(a['runs']) > 1 else ''}", a["type"],
+            a["mount_ft"], a["mounts"])
+    ext = LT["exterior"]
+    for grp, mts in ext["mounts"].items():
+        num, tag, h = L.EXT_MOUNT[grp]
+        name = next((i["area"] for i in ext["items"] if num in i["area"]), num)
+        row(name, tag, h, mts)
+    row("Exit signs over their doors (bottom above the sill)", "X", L.SIGN_MOUNT,
+        as_placed(LT["exit_signs"], [f"exit:{k}" for k in range(len(LT["exit_signs"]))], placed), "over the door")
+    sc = next((i for i in ext["items"] if i.get("sconces")), None)
+    if sc:
+        row("Sconces at the exterior exit doors (bottom above the sill)", "K", L.SCONCE_MOUNT,
+            as_placed(sc["sconces"], [f"ext:ent:{k}" for k in range(len(sc["sconces"]))], placed))
+    units, mts = unit_mounts(placed)
+    if mts:
+        row(f"Dwelling units {units[0]} to {units[-1]}", "L", max(m["h"] for m in mts), mts)
+    dk = deck_fc("canopy")
+    w("\nCovered dining 103 is lit by type B downlights recessed in the Exterior Soffit of the floors over it, "
+      f"{_span([m['h'] for m in ext['mounts'].get('canopy', [])])} ft over its deck"
+      + (f", {dk[0]:.1f} fc average and {dk[1]:.1f} fc minimum on the deck (direct light only, light loss factor "
+         f"{L.LLF})" if dk else "") + "; the bandstand R101 by type J bollards around its seating steps and stage, "
+      "3 ft in from its edge. Nothing hangs from the bandstand canopy, which the linked model gives only as the "
+      "bounding boxes of the canopy and its ribs. The exit sign and sconce heights are to the bottom of the body; "
+      "E-701 gives their centerlines.\n")
+    dev = ceiling_devices(placed)
+    if dev:
+        w("Ceiling devices as placed, top of the device in ft above the floor under it: " +
+          "; ".join(f"{k} {_span(v)}" for k, v in sorted(dev.items())) + ". The occupancy sensors and photosensors "
+          "are types listed for the height they are mounted at: each occupancy sensor covers its zone from that "
+          "height (in the open offices a zone of 600 ft2 or less), and each photosensor is aimed down at the work "
+          "surface of its daylight zone, away from the glazing.\n")
+
+
 def daylight_check():
     """The functional test line for the daylight-responsive controls (C408.3.1.3 items 1 to 3, with the C405.2.4.1
     functions), from lighting.json daylight."""
@@ -369,9 +551,10 @@ def main():
     _nl = sum(1 for k in (json.load(open(_np)) if os.path.exists(_np) else {}) if k.startswith(("ltg:", "unit_ltg:")))
     w(f"Layouts are coordinated with the linked structure, ducts and pipes in the Revit model (COORD-01): {_nl} "
       "luminaires were moved up to 3 ft to the nearest clear position found by the clash check; the electrical room "
-      "P05 is laid out in two rows over the working spaces and clear of the switchboards (NEC 110.26(D)); the "
-      "mezzanine pendants in 200 hang at 7.5 ft, below the beams; and the L2 corridor 201 ceiling is held at 8.5 ft, "
-      "below the joists. The calculations use the moved positions and heights.\n")
+      "P05 is laid out in two rows over the working spaces and clear of the switchboards (NEC 110.26(D)); and every "
+      "luminaire is at its design height above the floor under it or at what is over it (Mounting heights, below). "
+      "The calculations use the moved positions, each luminaire at its own height, and each grid point on the floor "
+      "under it.\n")
     w("Energy code: 2025 NYCECC, space-by-space method (C405.3.2.2), one method for the whole building. Dwelling "
       "units are outside the allowance (C405.3.2.2 item 2) and meet C405.3.3 instead (100 % high-efficacy luminaires, "
       f"type L at {TYPES['L']['lm'] / TYPES['L']['w']:.0f} lm/W against 45 lm/W). COMcheck-Web was checked for a 2025 "
@@ -385,6 +568,7 @@ def main():
     w(f"\nQuantities are the luminaires laid out in this report, {sum(qty.values())} in all. calcs/place.py places "
       "every one of them in the Revit model, so the E-601 schedule, a count of the placed instances, shows the same "
       "quantities. Type L is counted for the eight units laid out on the typical floor L4.")
+    mounting_section(w)
     w("\n## Interior lighting power, space by space (Table C405.3.2(2))\n")
     w("| Room | Space type | Type | Qty | W | Area ft2 | W/ft2 | Allowed W/ft2 | Allowed W | Avg fc | Min fc | Target fc |")
     w("|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
