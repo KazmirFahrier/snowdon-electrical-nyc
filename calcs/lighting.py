@@ -1118,7 +1118,8 @@ def unit_mount(lvl, x, y, ok):
     devices are; ok(x, y): where it may go), and where that structure is more than UNIT_PENDANT over its floor (the
     two-story spaces), a pendant from it with its bottom UNIT_MH above the floor. The linked MEP: on the ceiling or
     the structure it moves as the ceiling devices do (on_ceiling), a pendant hangs lower (mep_hang). Returns (x, y,
-    offset above lvl, what it is on, the MEP it moved off ("" where it did not))."""
+    offset above lvl, what it is on, the MEP it moved off or past (on_ceiling "off"; "" where the MEP played no
+    part))."""
     rect = local_rect(dict(cat="luminaire", family="SNW Luminaire", type="Type L"))
     z_ref = floor_ref(lvl, x, y)
     fz, _ = OH.floor_at(x, y, z_ref)
@@ -1134,13 +1135,13 @@ def unit_mount(lvl, x, y, ok):
     assert m["kind"] not in ("joist", "edge", None) and not m["mep"], \
         f"type L luminaire at ({x}, {y}) on {lvl}: no spot wholly under a ceiling or on the deck clear of the joists " \
         f"and the linked MEP within {OH.SHIFT} ft ({m['kind']}{', ' + m['mep'] if m['mep'] else ''})"
-    was = OH.mep_on(OH.foot(x, y, 0.0, rect, shrink=0.0), top, LUM["L"]["D"], kind) if m["moved"] else []
-    return m["x"], m["y"], round(m["z"] - LEVEL_Z[lvl], 4), m["what"], OH.mep_text(was, fz)
+    return m["x"], m["y"], round(m["z"] - LEVEL_Z[lvl], 4), m["what"], m["off"] if m["moved"] else ""
 
 
 def unit_mep(key, lvl, frm, to, off, was):
-    """The LTG-01 row (mep_rows) of a type L luminaire that moved in plan off the linked MEP (unit_mount): it keeps its
-    height, measured from the floor under its new spot as place.py and LTG-01 measure it (floor_ref, a raised floor)."""
+    """The LTG-01 row (mep_rows) of a type L luminaire that the linked MEP moved in plan (unit_mount: off it, or past
+    it from a beam, joist or ceiling edge over its own spot): it keeps its height, measured from the floor under its
+    new spot as place.py and LTG-01 measure it (floor_ref, a raised floor)."""
     fz, _ = OH.floor_at(to[0], to[1], floor_ref(lvl, to[0], to[1]))
     return dict(key=key, frm=[frm[0], frm[1]], to=[to[0], to[1]], dz=0.0, h=round(LEVEL_Z[lvl] + off - fz, 2),
                 off=was, under="")

@@ -733,7 +733,8 @@ def on_ceiling(x, y, rect, z_ref, depth, ok=None, outdoor=False, h=9.0):
     is, empty where nothing); place.py's check refuses the joist, the edge and the MEP. Where nothing is over it (kind
     None), it is h ft above the floor, in the air, which place.py's check refuses too.
     Returns dict(x, y, floor, z insertion, h above the floor, head, what is overhead, kind, moved, mep, off: the MEP
-    it moved off, empty where it did not or moved off a beam or joist only)."""
+    it moved off; where only a beam, joist or ceiling edge was over its own spot, the MEP over the nearest spot clear
+    of that, which it moved past; empty where the MEP played no part)."""
     def at(px, py):
         pts = foot(px, py, 0.0, rect)
         fz, _ = floor_at(px, py, z_ref)
@@ -751,15 +752,22 @@ def on_ceiling(x, y, rect, z_ref, depth, ok=None, outdoor=False, h=9.0):
         n = int(round(SHIFT / SHIFT_STEP))
         cands = sorted((i * i + j * j, i, j) for i in range(-n, n + 1) for j in range(-n, n + 1)
                        if 0 < (i * i + j * j) * SHIFT_STEP ** 2 <= SHIFT ** 2)
+        passed = ""         # the MEP over the nearest spot clear of the beam, joist or ceiling edge over its own spot
         for _, i, j in cands:
             px, py = round(x + i * SHIFT_STEP, 3), round(y + j * SHIFT_STEP, 3)
             if ok is not None and not ok(px, py):
                 continue
             ppts, pfz = at(px, py)
             ptop, pwhat, pkind = ceiling_at(px, py, pfz, ppts, outdoor)
-            if pkind in ("ceiling", "deck") and not mep_at(px, py, ptop, pkind):
+            if pkind not in ("ceiling", "deck"):
+                continue
+            phits = mep_at(px, py, ptop, pkind)
+            if not phits:
                 return dict(x=px, y=py, floor=pfz, moved=True, kind=pkind, z=ptop - depth, h=ptop - depth - pfz,
-                            head=ptop, what=pwhat, mep="", off=mep_text(hits, fz))
+                            head=ptop, what=pwhat, mep="", off=mep_text(hits, fz) if hits else passed)
+            if not hits and not passed:
+                passed = (f"{mep_text(phits, pfz)} (its own spot under a "
+                          f"{'ceiling edge' if kind == 'edge' else kind})")
     return dict(out, z=top - depth, h=top - depth - fz, head=top, what=what, mep=mep_text(hits, fz))
 
 
