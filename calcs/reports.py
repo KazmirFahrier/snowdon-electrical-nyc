@@ -261,7 +261,8 @@ def bod():
       f"({p['eq410_w']:,.0f} W), so {p['extra_used_w']:,.0f} W (C405.3.2.2.1). Total interior lighting power "
       f"{p['tclp_w']:,.0f} W against {p['allowance_total_w']:,.0f} W ({p['pct_of_allowance']:.1f} %). "
       "Controls per NYCECC C405.2: occupant sensors, time "
-      f"switches, {daylight_text()}, bi-level garage and corridor luminaires, "
+      f"switches, {daylight_text()}, bi-level control ({integral_text()}; the corridors' room controllers), manual "
+      "switches in the electrical rooms (NEC 110.26(D)), "
       "separate display controls, exterior astronomical time switch with setback. Demand-responsive control "
       "(C405.2.8): the office and retail general lighting (Group B and M, about 11,900 ft2, over the 10,000 ft2 "
       "exception) dims to 80 % or less within 15 minutes on a Con Edison demand-response signal through the building "
@@ -395,6 +396,23 @@ def daylight_text(spec=False):
     return out
 
 
+# what the specification calls the spaces of an LPD space type, where it names them all at once
+WHERE = {"Parking area, interior": "garage", "Stairwell": "stair", "Corridor": "corridor"}
+
+
+def integral_text():
+    """The luminaires that have integral occupancy sensors (photometry TYPES integral_sensor) and where they are
+    (lighting.json spaces and stairs), e.g. 'integral bi-level sensors in the garage and stair luminaires (types D
+    and G)'."""
+    integ = {}
+    for sp in LT["spaces"] + LT["stairs"]:
+        if TYPES[sp["type"]].get("integral_sensor"):
+            integ.setdefault(sp["type"], set()).add(WHERE.get(sp["space"], sp["space"].lower()))
+    where = sorted({w_ for ws in integ.values() for w_ in ws})
+    return (f"integral bi-level sensors in the {SS.join(where)} luminaires (type{'s' if len(integ) > 1 else ''} "
+            f"{SS.join(sorted(integ))})" if integ else "no luminaire with an integral sensor")
+
+
 def track_text():
     """Section 26 51 00 2.7: retail display track and its TRK basis (NYCECC C405.3.2.2, Equation 4-9). One current
     limiter on each track run, rated as in LTG-01, the panel circuit notes and E-601 fixture note 3."""
@@ -513,7 +531,12 @@ def sections():
     s3 += ["\n2.2 LED: L80 at 60,000 h minimum (TM-21), CRI 80 minimum (90 for retail accent type E), 5-year warranty.",
            "2.3 Drivers: 0-10 V dimming to 10 %, THD under 20 %, power factor 0.9 minimum.",
            "2.4 Dwelling-unit luminaires: high efficacy (45 lm/W luminaire minimum, C405.3.3).",
-           f"2.5 Emergency: luminaires on the central inverter through UL 924 relays for {SS.em_text()}. "
+           f"2.5 Emergency: luminaires on the central inverter through UL 924 relays for {SS.em_text()}. A switched "
+           "emergency luminaire comes on through its relay (automatic load control relay, NEC 700.26). An emergency "
+           f"luminaire that is dimmed or reduced in normal operation ({integral_text()}; 0-10 V dimming by a room "
+           "controller: occupancy reduction, daylight dimming, demand response) is a directly controlled luminaire: "
+           "the luminaire and its bypass control are each listed for emergency use (UL 924), and the bypass brings it "
+           "to full output on loss of normal power (NEC 700.24). "
            f"{SS.exit_text()[0].upper()}{SS.exit_text()[1:]}, edge-lit LED, 2 W, on the central inverter (BC 1013.1, "
            "1013.5).",
            "2.6 Demand response (NYCECC C405.2.8): networked lighting controls in the offices and retail accept a "
@@ -529,7 +552,8 @@ def sections():
            + (f"; type {SS.join(pend_alt)} where it hangs as a pendant, in the two-story spaces of units "
               f"{SS.join(pend_units)}" if pend_alt and pend_units else "")
            + ") on aircraft cable from the structure."
-           + (f" Chain-hung luminaires (type {SS.join(chain)}) on chain from the structure (the deck or the joists, "
+           + (f" Chain-hung luminaires (type{'s' if len(chain) > 1 else ''} {SS.join(chain)}) on chain from the "
+              "structure (the deck or the joists, "
               "not from ducts or pipes), the body at the LTG-01 height." if chain else ""),
            "3.2 Aim and lock retail accent heads after the merchandise is in place.",
            "3.3 Functional testing per C408.3.1 using the LTG-01 checklist; report to the owner within 90 days of "

@@ -596,7 +596,8 @@ for kind, w, h, txt in EQ:
         R(lg, X2 + 1.5 - w / 2, y - h / 2, X2 + 1.5 + w / 2, y + h / 2)
     T(lg, X2 + 4.5, y + 0.25, txt)
     r2 += 1
-T(lg, X2, -1.8 * (r2 + 1.5), "TAGS: FIXTURE TYPE (LETTER), PANEL/CIRCUIT (E.G. LP-EM/3), PANEL NAME. AFF = ABOVE FINISHED FLOOR.")
+T(lg, X2, -1.8 * (r2 + 1.5), "TAGS: FIXTURE TYPE MARK (E.G. A, D1), PANEL/CIRCUIT (E.G. LP-EM/3), PANEL NAME. "
+  "AFF = ABOVE FINISHED FLOOR.")
 
 # ---- one-line diagram: a schematic, labeled NOT TO SCALE; drawn at view scale 1 with coordinates in sheet inches / 12
 ol = dv("E-501.1 ONE-LINE DIAGRAM", 1, "ONE-LINE DIAGRAM", scale_name=NTS)
@@ -2072,11 +2073,21 @@ PWR_NOTE4 = (
     + (f"; {AS_405}" if AS_405 else "") + ")"
     + (f"; NO POWER PLAN IN THIS SET SHOWS {', OR '.join(NO_PWR)}" if NO_PWR else "")
     + ". VERIFY NAMEPLATE DATA WITH APPROVED SUBMITTALS BEFORE ROUGH-IN.").upper()
+# E-401 note 5: the electrical room's luminaire type and its control (lighting.json; lighting.py keeps a type with an
+# integral sensor out of a room whose lighting is switched by hand)
+P05_LTG = next(sp for sp in LT["spaces"] if sp["number"] == "P05")
+assert P05_LTG["controls"].startswith("manual switch"), "E-401 note 5: P05's lighting is on a manual switch"
+# lighting note 2: the electrical rooms on a manual switch (lighting.py EQ_ROOM_CONTROLS; place.py checks every house
+# electrical room that holds a panel)
+MAN_SW = [sp["number"] for sp in LT["spaces"] if sp["controls"].startswith("manual switch")]
+MAN_NOTE = (f"ELECTRICAL ROOM{'S' if len(MAN_SW) > 1 else ''} {join(MAN_SW).upper()}: MANUAL SWITCH, NO "
+            "AUTOMATIC SHUTOFF (NEC 110.26(D); C405.2 EXCEPTION 1). " if MAN_SW else "")
 NOTES = {
     "E-001": [(22.4, 28.2, CRIT, "3/32", 12.6), (22.4, 15.6, CODES, "3/32", 12.6)],
     "ltg": "LIGHTING NOTES\n1. LUMINAIRE TYPES, LUMENS, WATTS AND EFFICACY: SEE LIGHTING FIXTURE SCHEDULE ON E-601; IES FILES "
            "SNW-<TYPE>.IES (RVT-01).\n2. CONTROLS PER NYCECC C405.2: OCCUPANCY / VACANCY SENSORS, TIME SWITCH, 0-10 V "
-           f"DIMMING, NETWORKED ROOM CONTROLLERS AT LV STATIONS. {DL_NOTE} DEMAND-RESPONSIVE CONTROL (C405.2.8): "
+           f"DIMMING, NETWORKED ROOM CONTROLLERS AT LV STATIONS. {MAN_NOTE}{DL_NOTE} DEMAND-RESPONSIVE CONTROL "
+           "(C405.2.8): "
            "GENERAL LIGHTING IN THE OFFICES (301, 401, 501) AND RETAIL "
            "(105, 108, 109) DIMS TO 80 % OR LESS WITHIN 15 MIN ON A UTILITY DEMAND-RESPONSE SIGNAL.\n3. SHADED "
            f"LUMINAIRES ARE FED FROM LP-EM (CENTRAL INVERTER ELI-1): {em_text(True)}. "
@@ -2117,8 +2128,8 @@ NOTES = {
              "THE ROOM; IT MUST OPEN OUTWARD WITH LISTED PANIC HARDWARE (RFI-01, COORD-01).\n4. DEDICATED ELECTRICAL SPACE "
              "(110.26(E)): NO DUCTS, PIPES OR EQUIPMENT FOREIGN TO THE ELECTRICAL INSTALLATION FROM THE FLOOR TO 6 FT ABOVE "
              "THE EQUIPMENT OR TO THE STRUCTURAL CEILING; SEE COORD-01 FOR THE MODEL CHECK.\n5. ILLUMINATION OF WORKING "
-             f"SPACES (110.26(D)) BY TYPE {next(sp['type'] for sp in LT['spaces'] if sp['number'] == 'P05')} "
-             "LUMINAIRES; NOT CONTROLLED BY AUTOMATIC MEANS ONLY.\n6. MSB, HDP, MC-R AND MC-C ARE "
+             f"SPACES (110.26(D)) BY TYPE {P05_LTG['type']} LUMINAIRES (NO INTEGRAL SENSOR) ON A MANUAL SWITCH; NOT "
+             "CONTROLLED BY AUTOMATIC MEANS ONLY.\n6. MSB, HDP, MC-R AND MC-C ARE "
              "FLOOR-STANDING ON 4 IN HOUSEKEEPING PADS; LP-H AND MP-H WALL-MOUNTED, TOP BREAKER HANDLE NOT OVER 6'-7\" "
              "(240.24(A)).\n7. FA-SW (OUTLINE ONLY, NOT IN THE MODEL): FIRE ALARM METER AND 30 A FUSED SWITCH, CLASS J "
              "FUSES, 200 kA, SERVICE EQUIPMENT AHEAD OF THE MAIN (230.82(5); E-501), WALL-MOUNTED BETWEEN MSB AND HDP AND "
@@ -2194,6 +2205,7 @@ def ceilings_note():
         under = f", UNDER {sheet_case(sp['ceiling_under'])}" if sp.get("ceiling_under") else ""
         dc.append(f"{sheet_case(sp['name'] + ' ' + sp['number'])} AT {ft_in(h)} ABOVE THE FLOOR{under}{what}")
     pend = sorted(u["number"] for u in LT["units"] if any(o.startswith("pendant") for o in u.get("on", [])))
+    chain = [t["tag"] for t in LUMS if t["mount"] == "chain-hung"]      # the garage's D and the back-of-house D1
     # where no room has a design ceiling, the sentence on them is left out (sheetset reads lighting.json as it is)
     out = "CEILINGS (LTG-01): " + (
         "WHERE THE ARCHITECTURAL MODEL HAS NO CEILING, THIS DESIGN REQUIRES A LAY-IN CEILING AT THE FACE OF THE "
@@ -2202,9 +2214,9 @@ def ceilings_note():
         "EQUIPMENT THAT ITS BODY WOULD REACH. THE BODIES OF THE LUMINAIRES ARE UNDER THE DUCTS THE MODEL CHECK FOUND "
         "OVER THEM (COORD-01). EVERY OTHER ROOM WITHOUT A CEILING IN THE MODEL IS OPEN TO THE STRUCTURE: " if dc else
         "EVERY ROOM WITHOUT A CEILING IN THE MODEL IS OPEN TO THE STRUCTURE: ") + (
-        "ITS LUMINAIRES ARE PENDANT, CHAIN-HUNG (TYPE D, TO THE HEIGHT IN LTG-01), ON TRACK, OR SURFACE-MOUNTED ON THE "
-        "DECK BETWEEN THE JOISTS, AND ITS OCCUPANCY SENSORS, PHOTOSENSORS AND SMOKE AND HEAT DETECTORS ARE ON THE DECK "
-        "OR SLAB BETWEEN THE BEAMS AND JOISTS.")
+        f"ITS LUMINAIRES ARE PENDANT, CHAIN-HUNG (TYPE{'S' if len(chain) > 1 else ''} {sheet_case(join(chain))}, TO "
+        "THE HEIGHT IN LTG-01), ON TRACK, OR SURFACE-MOUNTED ON THE DECK BETWEEN THE JOISTS, AND ITS OCCUPANCY "
+        "SENSORS, PHOTOSENSORS AND SMOKE AND HEAT DETECTORS ARE ON THE DECK OR SLAB BETWEEN THE BEAMS AND JOISTS.")
     if pend:
         out += (f" IN THE TWO-STORY SPACES OF UNIT{'S' if len(pend) > 1 else ''} {sheet_case(join(pend))}, TYPE L "
                 f"HANGS AS A PENDANT {ft_in(L.UNIT_MH)} ABOVE THE FLOOR.")

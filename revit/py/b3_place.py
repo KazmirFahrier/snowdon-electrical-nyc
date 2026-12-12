@@ -136,6 +136,50 @@ for s in FilteredElementCollector(d).OfClass(FamilySymbol):
 LCL = {x.Name: x.Id for x in FilteredElementCollector(d).OfClass(ElectricalLoadClassification)}
 RESULT["load_classes"] = sorted(LCL.keys())
 
+# A luminaire type made from another (luminaires.json "base": types D1 and G1 are types D and G without their
+# integral sensors) that the loaded SNW Luminaire family lacks (the family was built before the type was added) is
+# made here as a copy of its base type, as the MLO panel types are below: the same body, load and light source (the
+# same photometry).
+# b4_typemarks.py then sets its Type Mark, Description, SNW_Mounting and SNW_PhotometricFile from luminaires.json.
+# Fails soft: a type that cannot be made is logged in RESULT["derived_type_errors"] and its elements are counted in
+# RESULT["missing_symbols"], as any missing type is.
+derived, derive_err = [], []
+try:
+    _used = {(e["family"], e["type"]) for e in P["elements"] if e["family"] == "SNW Luminaire"}
+    _todo = []
+    for _l in json.load(open(os.path.join(DATA, "luminaires.json"))):
+        _k = ("SNW Luminaire", "Type %s" % _l["tag"])
+        if _l.get("base") and _k in _used and _k not in SYM:
+            _todo.append((_k, ("SNW Luminaire", "Type %s" % _l["base"])))
+    if _todo:
+        t = tx("derived luminaire types")
+        try:
+            for _k, _bk in _todo:
+                if _bk not in SYM:
+                    derive_err.append("%s: the family has no %s to copy" % (_k[1], _bk[1]))
+                    continue
+                try:
+                    SYM[_bk].Duplicate(_k[1])
+                    derived.append("%s from %s" % (_k[1], _bk[1]))
+                except Exception as ex:
+                    derive_err.append("%s: %s" % (_k[1], ex))
+            t.Commit()
+        except Exception as ex:
+            derive_err.append("derived luminaire types: %s" % ex)
+            try:
+                t.RollBack()
+            except Exception:
+                pass
+        # the new types as FamilySymbol objects, for activation and placement
+        for s in FilteredElementCollector(d).OfClass(FamilySymbol):
+            SYM[(s.Family.Name, s.Name)] = s
+except Exception as ex:
+    derive_err.append("luminaires.json: %s" % ex)
+RESULT["derived_types"] = derived
+RESULT["derived_type_errors"] = derive_err
+if derived or derive_err:
+    LOG("derived luminaire types:", derived, derive_err)
+
 t = tx("activate")
 for e in P["elements"]:
     s = SYM.get((e["family"], e["type"]))

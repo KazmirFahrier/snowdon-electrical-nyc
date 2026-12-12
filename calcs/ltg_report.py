@@ -26,6 +26,8 @@ LT = json.load(open(os.path.join(ROOT, "data", "lighting.json")))
 FIG = os.path.join(ROOT, "lighting", "figures")
 os.makedirs(FIG, exist_ok=True)
 SP = {s["number"]: s for s in LT["spaces"]}
+# what the text calls the spaces of an LPD space type, where it names them all at once
+WHERE = {"Parking area, interior": "garage", "Stairwell": "stairs", "Corridor": "corridors"}
 NOTE = "Portfolio study - not for construction"
 _PJ = os.path.join(ROOT, "data", "panels.json")
 PN = {p["name"]: p for p in (json.load(open(_PJ)).get("panels", []) if os.path.exists(_PJ) else [])}
@@ -329,6 +331,11 @@ def _span(vals):
     return f"{lo:.2f}" if hi - lo < 0.005 else f"{lo:.2f} to {hi:.2f}"
 
 
+def _and(xs):
+    """'a', 'a and b' or 'a, b and c'."""
+    return " and ".join([", ".join(xs[:-1]), xs[-1]] if len(xs) > 1 else xs)
+
+
 def _set_by(how, mts):
     """What sets the height of the luminaires of a row that are not at their design height, and how they meet it."""
     lim = Counter(m["lim"] for m in mts if m["lim"])
@@ -463,6 +470,16 @@ def mounting_section(w):
     placed = _placed()
     w("\n## Mounting heights\n")
     dc = design_ceilings()
+    # the chain-hung types and the spaces that have them (lighting.py SPACES), the rooms in level order
+    chain = {}
+    for num, sp in L.SPACES.items():
+        if TYPES[sp[1]]["mount"] == "chain-hung":
+            chain.setdefault(sp[1], []).append(num)
+    # the corridors' luminaire type (on the corridor ceilings) and the stairs' (on their walls)
+    cor = sorted({sp[1] for sp in L.SPACES.values() if sp[0] == "Corridor"})
+    stair = sorted({s["type"] for s in LT["stairs"]})
+    chain = "; ".join(f"type {t}: " + _and(sorted(ns, key=lambda n: (L.LEVEL_ELEV[L.ROOMS[n]["level"]], n)))
+                      for t, ns in sorted(chain.items()))
     w("Each luminaire is mounted as its type's mounting says (E-601), at its design height above the floor under it "
       "where the space is tall enough, and otherwise at what is over it, and none is in the air. The floor under a "
       "luminaire is its room's floor (the level plus the room's Base "
@@ -474,9 +491,10 @@ def mounting_section(w):
       "them; over an outdoor space, a ceiling of any level: the Exterior Soffit of the floors over covered dining "
       "103), and the beams and joists over it, their depths from the framing type "
       "names (AISC W and C shapes, SJI joist designations; a beam that carries joists sits 2.5 in below their top "
-      "chord). A surface type is on a surface. In the corridors of L2 to L5, type G is on the ceiling the model has "
-      "over the corridor, each luminaire wholly under it (lighting.py stops the build if one is not); in the stairs it "
-      "is on the wall (below). The dwelling unit type L is on the furred ceiling of the unit where it is wholly under "
+      f"chord). A surface type is on a surface. In the corridors of L2 to L5, type {_and(cor)} is on the ceiling the "
+      "model has over the corridor, each luminaire wholly under it (lighting.py stops the build if one is not); in "
+      f"the stairs type {_and(stair)} is on the wall (below). The dwelling unit type L is on the furred ceiling of the "
+      "unit where it is wholly under "
       "one, else on the structure, the top of its body at the underside of the deck or slab between the joists or at "
       "the bottom of a beam: one that falls on a joist line, or on the edge of a furred ceiling, moves up to 3 ft, "
       "wholly under the ceiling or onto the deck beside the joist, as the ceiling devices do. In the two-story spaces "
@@ -492,8 +510,8 @@ def mounting_section(w):
           " (stated in the lighting notes of E-101 to E-104 too): " + "; ".join(dc) + ". Every other room the model "
           "gives no ceiling is open to the structure" if dc else
           ". Every room the model gives no ceiling is open to the structure") +
-      ": the back-of-house rooms there (P02 to P05, 107) and the garage have type "
-      "D chain-hung from the structure to its design height (E-601: chain-hung), the pendants (C, H) hang on "
+      f": the garage and the back-of-house rooms there have their chain-hung type ({chain}), on chain from the "
+      "structure to its design height (E-601: chain-hung), the pendants (C, H) hang on "
       "aircraft cable at theirs and the track (E) at its height, each with its top no higher than what is over it, "
       "a pendant's cable shortened until the top of the body is at the underside. A track run is one height: it is "
       "split where what is "
@@ -730,10 +748,27 @@ def main():
               "load, then a rectilinear tree through the rest; 120 V, copper in steel conduit): the worst is "
               f"{worst['vd_pct']} % on #{worst['wire']}, {worst['desc']}, within the {getattr(D, 'BRANCH_VD', 2.0):g} % "
               "branch share of the C405.11 limit (5 % for feeders and branch circuits together). ")
+    # the emergency luminaires reduced in normal operation: by integral sensors (types with integral_sensor, where the
+    # spaces and stairs have them) and by the room controllers of the corridors (C405.2.1.4, C405.2.1.5)
+    integ = {}
+    for s in LT["spaces"] + LT["stairs"]:
+        if TYPES[s["type"]].get("integral_sensor"):
+            integ.setdefault(s["type"], set()).add(WHERE.get(s["space"], s["space"].lower()))
+    cor = sorted({s["type"] for s in LT["spaces"] if s["space"] == "Corridor" and s["number"] in L.EM_EVERY
+                  and not TYPES[s["type"]].get("integral_sensor")})
+    reduced = "; ".join(["those in " + _and([f"the {_and(sorted(ws))} (type {t})" for t, ws in sorted(integ.items())])
+                         + " by their integral bi-level sensors"] * bool(integ) +
+                        [f"those in the corridors (type{'s' if len(cor) > 1 else ''} {_and(cor)}) by their room "
+                         "controllers and ceiling sensors"] * bool(cor))
     w("All of these are fed from the central lighting inverter ELI-1 (UL 924, 90 min) through emergency panel LP-EM: "
       f"{em.get('connected_va', 0):,} VA on {len(em.get('circuits', []))} circuits against the inverter's {inv:,} VA "
-      f"({inv - em.get('connected_va', 0):,} VA spare). {vd}Bi-level sensors hold 50 % when unoccupied and go to full "
-      "output on loss of normal power (UL 924 control relay, C405.2.1.5).\n")
+      f"({inv - em.get('connected_va', 0):,} VA spare). {vd}In normal operation some are reduced when unoccupied "
+      f"({reduced}: C405.2.1.4, C405.2.1.5, C405.2.9) and others are dimmed by their room controllers. On loss of "
+      "normal power every one goes to full output: the UL 924 relays bring on the switched circuits (automatic "
+      "load control relays, NEC 700.26), and a luminaire dimmed or reduced in normal operation, by its integral "
+      "sensor or by 0-10 V from a room controller, is a directly controlled luminaire: the luminaire and its bypass "
+      "control are each listed for emergency use (UL 924), and the bypass brings it to full output (NEC 700.24; "
+      "26 51 00 2.5).\n")
     w(f"Open item, RFI to the architect: the cafe's design occupant load of {o101 + o200} needs two exits (Table "
       "1006.2.1), but the model shows one, door 101D. The kitchen door 102A cannot be the second (egress does not "
       "pass through kitchens, BC 1016.2 item 5), and the storefront to the covered dining 103 has no door. The "
@@ -774,13 +809,24 @@ def main():
     eli = PN.get("ELI-1", {})
     inv_in = (f"the inverter's non-automatic input switch (the input is protected by the {eli.get('mains_a', 30)} A "
               f"Class J fuses in {eli.get('fed_from', 'HDP')})")
+    # the rooms whose ceiling sensor comes on by hand (C405.2.1.1 item 2), the elevator machine rooms among them, and
+    # the electrical rooms on a manual switch (NEC 110.26(D)), from their control strings (lighting.py SPACES)
+    mon = [s["number"] for s in LT["spaces"] if "sensor" in s["controls"] and
+           any(k in s["controls"] for k in ("manual on", "manual-on"))]
+    mr = [s["number"] for s in LT["spaces"] if L.MR_CONTROLS in s["controls"]]
+    man = [s["number"] for s in LT["spaces"] if s["controls"].startswith("manual switch")]
     checks = [
         "Occupant sensors: placement and sensitivity cover the whole space; lights go off (or to the setback level) "
         "within 15 minutes of vacancy; manual-on or 50 % auto-on where required. Include the manual-on sensors in "
-        "elevator machine rooms P02 and P03, whose switches are at the point of entry (NEC 620.23(B)), and in 107.",
+        + _and(mon) + (f"; the switches of elevator machine rooms {_and(mr)} are at the point of entry (NEC "
+                       "620.23(B))" if mr else "") + ".",
+        *([f"Electrical rooms {_and(man)}: lighting on a manual switch only, with no occupant sensor or time switch "
+           "(NEC 110.26(D); C405.2 exception 1); their luminaires come on at full output with the switch off in the "
+           "emergency lighting test below."] if man else []),
         "Open office: each control zone is 600 ft2 or less and reduces to 20 % or off when unoccupied.",
-        "Corridors and stairs: bi-level sensors reduce output at least 50 % after 15 minutes; full output on loss of "
-        f"normal power (UL 924 relay) - test by opening {inv_in}.",
+        "Corridors (room controllers and ceiling sensors) and stairs (integral bi-level sensors): output reduces at "
+        "least 50 % within 15 minutes of vacancy; with it reduced, open "
+        f"{inv_in}: each luminaire goes to full output (its listed bypass, NEC 700.24).",
         "Time switches: correct date, time and holiday schedule; override limited to 2 hours per 5,000 ft2 zone.",
         daylight_check(),
         "Garage: zones of 3,600 ft2 or less reduce at least 30 % when unoccupied; perimeter zones within 20 ft of "
