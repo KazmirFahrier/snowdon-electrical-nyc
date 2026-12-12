@@ -11,7 +11,8 @@ are now worked out here, where they can be checked without Revit, and b5_views.p
                                          or over it where the tag has a leader down to its luminaire. text is the
                                          circuit in data/qa_panels.json, "" where that file does not have it yet.
                                          b5_views.py prints the circuit the model gives the luminaire, never text.
-  annot["marks"]  {key: [x, y, text]}    line under (or over) an EV tag: EV or EVC and the parking space
+  annot["marks"]  {key: [x, y, text]}    line under (or over) a device tag (dev_mark): EV or EVC and the parking
+                                         space, SIGN (sign outlet) or SW (show-window receptacle)
   annot["rooms"]  {number: [x, y]}       linked room tag point; [x, y, ex, ey] for a room too small for its tag:
                                          the tag sits outside, in a large room, with a leader to (ex, ey)
   zone["label_at"], zone["label_text"]   working-space label of each zone on the electrical room view
@@ -57,7 +58,10 @@ leaves blocks over a wall, a door swing, ambiguous or astray is run again with t
 the best run still leaves any, or has a leader across another leader or through another symbol, the view is run in
 up to SHUFFLES shuffled orders, each both ways, with what the best run placed first still first (fixed seeds, so
 every build gives the same result; on E-202 this takes the crossings out of the leaders of the kitchen and cafe tags
-that the reruns keep off the walls and door swings), and in ASTRAY_SHUFFLES more while a block is still astray. The
+that the reruns keep off the walls and door swings), and in ASTRAY_SHUFFLES more while a block is still astray. A
+block still astray may have lost its spots to the tag of its own room, placed first: all of that is run again with
+that room tag kept 1 ft farther from the element than the best run put it, then 2 ft, up to ROOM_AWAY ft, until a run
+is clean (the cafe 101 tag beside the sign outlet of door 101D on E-202.1, whose tag went out to pocket park 104). The
 best run is kept (View.score: what is left over first, a block astray at ASTRAY_COST, then crossing leaders, leaders
 through symbols, the leaders' count and length, and the cost of the blocks).
 
@@ -133,6 +137,7 @@ SHUFFLE = 6.0         # how far a shuffle moves an element in the crowd order (c
 OFF_VIEW = 3.0        # ft in front of a wall device or panel: a point outside the crop means it faces a room off the view
 LEADER_GAP = 0.5      # clear space a leader keeps from text
 ROOM_SYM = 18.0       # points: room tags keep this far from symbols where the room has a spot that does
+ROOM_AWAY = 8         # ft: a room tag is moved up to this much farther from a block of its room left astray (place())
 ROOM_GAP = 2.5        # room names and numbers keep this much more clear space (4 pt in all), so they stand apart
 LARGE_ROOM = 300.0    # sq ft: a room tag with a leader sits in a room at least this large (a corridor, the garage)
 SPIRAL_R = 3.1        # ft: the spiral stairs of the two-story units (204, 406) are not in the export, only their centre
@@ -452,6 +457,7 @@ class View:
         self.leaders = 0
         self.leader_list = []                   # (owner, segments, own line boxes the leader must not cross)
         self.sym = {}
+        self.room_away = {}                     # room number: (x, y, d), its tag point d or more from (x, y) (place())
         self.ident = {}                         # what each element's tag reads (ambiguity test in place_block)
         self.tagged = []
         self.off_view = []                      # wall devices and panels left untagged: they face a room off the view
@@ -1054,12 +1060,16 @@ class View:
         """Room tag point inside the room, clear of symbols and text: (x, y, ok). The nearest point that also keeps
         ROOM_SYM from every symbol comes first, so the room tag leaves the space next to the symbols to their own tags
         (the Cafe Kitchen 102 tag sat right over the row of equipment boxes, whose circuits then went 66 points away
-        with crossing leaders). When no point is clear, the point with the least overlap (ok False)."""
+        with crossing leaders). When no point is clear, the point with the least overlap (ok False). A room in
+        room_away keeps its tag point that far from the point given (place(): from a block of the room left astray)."""
         s = self.s
         px, py = r["pt"][0], r["pt"][1]
         fallback = clear = None
         tried = 0
+        away = self.room_away.get(r["number"])
         for x, y in self.grid_points(self.room_area(r), 3.0 * s, px, py):
+            if away is not None and math.hypot(x - away[0], y - away[1]) < away[2]:
+                continue
             boxes = self.room_boxes(r, x, y)
             if not self.room_ok(r, boxes):
                 continue
@@ -1242,7 +1252,7 @@ class View:
         elif e["cat"] in ("device", "load"):
             lab = self.ckt.get(e["key"], ("", 0, "/", False, "/"))[4]       # sizes the tag; Revit prints it
             lines = [(lab, "tag")]
-            mark = ev_mark(e)
+            mark = dev_mark(e)
             if mark:
                 lines.append((mark, "note"))
             pts, lead = self.tag_block(e, lines, facing(e))
@@ -1347,13 +1357,18 @@ class View:
         return out
 
 
-def ev_mark(e):
-    """Second line under (or over) an EV tag, as the E-001 legend marks them: EV (EVSE) or EVC (EV-capable) and the
-    space."""
-    if e["type"] not in ("EVSE", "EV-capable box"):
-        return None
-    m = re.search(r"space (P\d+)", e["params"].get("SNW_DeviceNote", ""))
-    return ("EV " if e["type"] == "EVSE" else "EVC ") + (m.group(1) if m else "")
+# devices whose tag gets a second line, by the start of their note (devices.py), as the E-001 legend marks them
+DEV_MARKS = (("Sign outlet (600.5(A))", "SIGN"), ("Show-window receptacle (210.62)", "SW"))
+
+
+def dev_mark(e):
+    """Second line under (or over) a device tag, as the E-001 legend marks them: EV (EVSE) or EVC (EV-capable) and the
+    space; SIGN for the sign outlet over a tenant entrance (600.5(A)), SW for a show-window receptacle (210.62)."""
+    note = e["params"].get("SNW_DeviceNote", "")
+    if e["type"] in ("EVSE", "EV-capable box"):
+        m = re.search(r"space (P\d+)", note)
+        return ("EV " if e["type"] == "EVSE" else "EVC ") + (m.group(1) if m else "")
+    return next((mark for head, mark in DEV_MARKS if note.startswith(head)), None)
 
 
 GRID_NAME = re.compile(r"^([0-9]+|[A-Z](\.[0-9])?)$")   # the column grids b5_underlay.py leaves on the plans
@@ -1381,6 +1396,44 @@ def place(out):
             enlarged.extend(left)
         return views
 
+    def fresh(i, away=None):
+        """A new View of view i for one run, its room tags kept away as View.room_away says (place: room_away)."""
+        v = make_views()[i]
+        v.room_away = away or {}
+        return v
+
+    def both(i, away=None):
+        """The better of the two placement orders of view i."""
+        pair = []
+        for order in (0, 1):
+            v = fresh(i, away)
+            v.run(order)
+            pair.append(v)
+        return min(pair, key=lambda v_: v_.score())
+
+    def improve(i, b, away=None):
+        """From run b of view i, the reruns the comment below describes, each with View.room_away away: the best."""
+        best_ = cur = b
+        first = set()
+        for _ in range(RETRIES):
+            left = cur.left_over()
+            if not left or left <= first:
+                break
+            first |= left
+            cur = fresh(i, away)
+            cur.run(b.order, first)
+            if cur.score() < best_.score():
+                best_ = cur
+        for seed in range(1, SHUFFLES + ASTRAY_SHUFFLES + 1):
+            for order in (0, 1):
+                if best_.clean() or seed > SHUFFLES and not best_.left["astray"]:
+                    break
+                cur = fresh(i, away)
+                cur.run(order, best_.first, seed)
+                if cur.score() < best_.score():
+                    best_ = cur
+        return best_
+
     # both placement orders, the better run of each view kept (View.score): a greedy run can leave a block on a wall
     # or with crossing leaders that the other order places cleanly
     runs = [make_views(), make_views()]
@@ -1393,26 +1446,20 @@ def place(out):
     # neighbours took the clear spots) is placed first in another run, up to RETRIES times, adding what each run
     # leaves. While the best run is not clean (View.clean), further runs keep what it placed first and shuffle the
     # rest, in both orders (fixed seeds, so every build gives the same result), SHUFFLES of them, and ASTRAY_SHUFFLES
-    # more while a block is still astray. The best run is kept.
+    # more while a block is still astray. The best run is kept. Where the best run still leaves a device, load or
+    # panel block astray, the tag of its room may hold the spots next to it (room tags go first): the whole search is
+    # run again with that room tag kept 1 ft farther from the element than the best run put it (room_away), then 2 ft,
+    # up to ROOM_AWAY ft, until a run is clean (the cafe 101 tag on E-202.1, which left the tag of the sign outlet over
+    # door 101D no spot in the cafe: clean with the room tag 4 ft farther). The best run is kept.
     for i, b in enumerate(best):
-        cur, first = b, set()
-        for _ in range(RETRIES):
-            left = cur.left_over()
-            if not left or left <= first:
+        best[i] = b0 = improve(i, b)
+        for step in range(1, ROOM_AWAY + 1):
+            away = room_away(b0, step)
+            if not away or best[i].clean():
                 break
-            first |= left
-            cur = make_views()[i]
-            cur.run(b.order, first)
+            cur = improve(i, both(i, away), away)
             if cur.score() < best[i].score():
                 best[i] = cur
-        for seed in range(1, SHUFFLES + ASTRAY_SHUFFLES + 1):
-            for order in (0, 1):
-                if best[i].clean() or seed > SHUFFLES and not best[i].left["astray"]:
-                    break
-                cur = make_views()[i]
-                cur.run(order, best[i].first, seed)
-                if cur.score() < best[i].score():
-                    best[i] = cur
     summary = []
     tagged, off_view = set(), []
     for v in best:
@@ -1437,6 +1484,22 @@ def place(out):
     summary.append("%d device tags left to the enlarged plans: %s" % (
         len(enlarged), ", ".join(sorted("%s %d" % c for c in Counter(vk[0] for vk in enlarged).items()))))
     return summary
+
+
+def room_away(v, step):
+    """For the blocks run v left astray: {number of the room of the element: (x, y, d)}, the element's symbol centre
+    and step ft more than its distance from the room's tag in v (a room tagged inside it, not with a leader)."""
+    out = {}
+    els = {e["key"]: e for e in v.tagged}
+    for k in sorted(v.left["astray"]):
+        sb = v.sym[k]
+        home = v.home(sb, els[k]["level"]) or v.home(sb)
+        tag = v.out["rooms"].get(home["number"]) if home is not None else None
+        if tag is None or len(tag) != 2 or home["number"] in out:
+            continue
+        cx, cy = (sb[0] + sb[2]) / 2, (sb[1] + sb[3]) / 2
+        out[home["number"]] = (cx, cy, math.hypot(tag[0] - cx, tag[1] - cy) + step)
+    return out
 
 
 def drawn_whole(r, crop):

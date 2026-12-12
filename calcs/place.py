@@ -311,7 +311,10 @@ DEV_MAP = {"DUP": ("SNW Wiring Device", "Duplex", 1.5), "GFCI": ("SNW Wiring Dev
            # dwelling-unit appliances (devices.py UNIT_APPL): hardwired equipment, and the 30 A dryer receptacle, a
            # receptacle symbol on the wall like the wiring devices (b2_families.py)
            "EQ": ("SNW Load Connection", "Equipment connection", 2.0),
-           "SP": ("SNW Load Connection", "Special purpose receptacle", 3.5)}
+           "SP": ("SNW Load Connection", "Special purpose receptacle", 3.5),
+           # the sign outlet box over each tenant entrance (600.5(A)) and the show-window receptacles (210.62):
+           # devices.py gives each its facing and height (rot, off), checked below (SIGN_FAIL)
+           "SIGN": ("SNW Load Connection", "Junction box", 9.0), "SWR": ("SNW Wiring Device", "Duplex", 9.0)}
 WALL_RCPT = ("Special purpose receptacle",)      # SNW Load Connection types drawn from the wall face, not centred
 for i, d in enumerate(DEV["power"]):
     if d["kind"] == "PANEL":
@@ -1011,6 +1014,66 @@ for e in HEIGHT_CHECKED:
                                   (ceil is not None and ceil - (z + depth) < CO_BELOW - HEIGHT_TOL)):
             HEIGHT_FAIL.append(f"{tell}: center {12 * (z + depth / 2 - fz):.0f} in above the floor: below a light "
                                "switch or within 6 in of the ceiling")
+# The sign outlet boxes over the tenant entrances (600.5(A)) and the show-window receptacles (210.62), devices.py: each
+# body (its symbol, as body() takes it) is above the floor under it and under what is over it: the structure
+# (overhead.head_at without ceilings), a ceiling of the model of its own story that is the ceiling of whole rooms or a
+# soffit whose box has its middle in the device's room (the box of the skewed soffit over the 109 entry recess reaches
+# past the storefront into the store), and the design ceiling of its room (CEILING_Z); no other element's body is in
+# it, whatever level the other is placed on (the luminaires of mezzanine 200 are on L2, its elevator landing on M1);
+# one devices.py puts on a wall ("wall") has a wall of the plan behind it (walls.backed) and one hung from a
+# ceiling ("ceiling") has its top at what is over it. A sign outlet's bottom is at or over its door head; a show-window
+# receptacle's centre is within 18 in of the top of the glazing. Any that fails stops the build, with the others.
+SIGN_FAIL = []
+SIGN_CHECKED = [(f"dev:{i}", d) for i, d in enumerate(DEV["power"]) if d["kind"] in ("SIGN", "SWR")]
+
+
+def lid_of(e, room, rect, fz):
+    pts = OH.foot(e["x"], e["y"], e["rot"], rect)
+    zs = [OH.head_at(e["x"], e["y"], fz, pts, ceilings=False)[0], CEILING_Z.get(room)]
+    for c in OH.CEILINGS:
+        if c["level_z"] is None or c["bottom"] <= fz + OH.MIN_GAP or abs(c["level_z"] - fz) > OH.STORY:
+            continue
+        if not c["rooms"] and not L.in_rooms((c["box"][0] + c["box"][2]) / 2, (c["box"][1] + c["box"][3]) / 2, [room]):
+            continue
+        if any(OH.ceiling_over(c, px, py) for px, py in [(e["x"], e["y"])] + pts):
+            zs.append(c["bottom"])
+    zs = [z for z in zs if z is not None]
+    return min(zs) if zs else None
+
+
+for k, d in SIGN_CHECKED:
+    e = BY_KEY[k]
+    rect, depth = body(e)
+    pts, cx, cy = centre(e, rect)
+    z = L.LEVEL_Z[e["level"]] + e["off"]
+    fz, _ = OH.floor_at(cx, cy, floor_ref(e["level"], cx, cy))
+    lid = lid_of(e, d["room"], rect, fz)
+    tell = f"{k} ({d['kind']} {d.get('door', '')}, {e['type']}, {e['level']})"
+    if z < fz - HEIGHT_TOL:
+        SIGN_FAIL.append(f"{tell}: bottom {z:.2f} ft is below the floor under it ({fz:.2f} ft)")
+    if lid is not None and z + depth > lid + HEIGHT_TOL:
+        SIGN_FAIL.append(f"{tell}: top {z + depth:.2f} ft is above what is over it ({lid:.2f} ft)")
+    if d.get("on") == "wall" and not WL.backed(e["level"], e["x"], e["y"], e["rot"], rect):
+        SIGN_FAIL.append(f"{tell}: on a wall, but no wall is behind it")
+    if d.get("on") == "ceiling" and (lid is None or abs(z + depth - lid) > HEIGHT_TOL):
+        SIGN_FAIL.append(f"{tell}: hung from the ceiling, but its top {z + depth:.2f} ft is not at it ({lid})")
+    if d["kind"] == "SIGN" and z < d["door_head"] - HEIGHT_TOL:
+        SIGN_FAIL.append(f"{tell}: bottom {z:.2f} ft is below the head of door {d['door']} ({d['door_head']:.2f} ft)")
+    if d["kind"] == "SWR" and abs(z + depth / 2 - d["sw_top"]) > 1.5 + HEIGHT_TOL:
+        SIGN_FAIL.append(f"{tell}: centre {z + depth / 2 - d['sw_top']:+.2f} ft from the top of the glazing "
+                         f"({d['sw_top']:.2f} ft): not within 18 in (210.62)")
+    box = WL.sym_corners(e["x"], e["y"], e["rot"], rect)
+    for o in ELEMS:
+        if o is e or o["params"].get("Comments") == "SCHEDULE LOAD" or o["level"] not in L.LEVEL_Z or \
+                abs(o["x"] - e["x"]) > 6.0 or abs(o["y"] - e["y"]) > 6.0:
+            continue
+        orect, odepth = body(o)
+        oz = L.LEVEL_Z[o["level"]] + o["off"]
+        if oz < z + depth - HEIGHT_TOL and z < oz + odepth - HEIGHT_TOL and \
+                WL.polys_hit(box, WL.sym_corners(o["x"], o["y"], o["rot"], orect), 0.01):
+            SIGN_FAIL.append(f"{tell}: its body is in that of {o['key']} ({o['type']}, {oz:.2f} to "
+                             f"{oz + odepth:.2f} ft)")
+HEIGHT_FAIL += SIGN_FAIL
 for msg in HEIGHT_FAIL:
     print(f"place.py: HEIGHT {msg}")
 assert not HEIGHT_FAIL, f"{len(HEIGHT_FAIL)} elements above what is over them or below their floor (listed above)"
@@ -1061,3 +1124,6 @@ if __name__ == "__main__":
                     (f" (closets, not occupiable: {', '.join(r['closets'])})" if r["closets"] else "") +
                     (f" ({r['stair']} points of the outline left out as a stair)" if r["stair"] else "")
                     for num, r in STA_ROOMS.items()))
+    print(f"sign outlet and show-window receptacle check: {len(SIGN_CHECKED)} devices, {len(SIGN_FAIL)} failing; " +
+          ", ".join(f"{k} {d['kind']} {d.get('door') or d['room']} on the {d.get('on')} "
+                    f"{BY_KEY[k]['off'] + L.LEVEL_Z[BY_KEY[k]['level']]:.2f} ft" for k, d in SIGN_CHECKED))
