@@ -18,6 +18,7 @@ import design as D  # noqa: E402
 import lighting as L  # noqa: E402
 import overhead as OH  # noqa: E402  the floor under a point and the lowest thing over it (mounting heights)
 import panels as P  # noqa: E402
+import strobes as ST  # noqa: E402  the amber CO visual appliances: their walls, coverage and ratings
 import walls as WL  # noqa: E402
 from annotate import FA_SHAPE, FACING, local_rect  # noqa: E402  plan symbols at the size b2_families.py draws them
 
@@ -637,112 +638,150 @@ check_wall_panels()
 
 # ------------------------------------------------------------------------------------------------ CO on the walls
 # Each CO detector and its amber visual appliance (devices.py: wall=1, cl_in) go on a solid wall of their room, the
-# STA CO_PAIR ft along the wall from the detector, at the spot nearest the middle of their HVAC zone of the room
-# (devices.py x, y; hvac_zones) where both are: on a part of the room outline along the face of a wall that is not a
-# curtain wall or storefront and stands at least WALL_UP over the floor (wall_edges); CO_END from the end of that
-# part; backed by the wall and out of it on the plan; CO_CLEAR from the leaf and swing of every door, from every
-# window and from every curtain wall; and CO_GAP from the plan symbols of the other devices, controls, fire alarm
-# devices, panels and wall-mounted luminaires. Each faces its room (family +Y), its center cl_in above the floor
-# under it.
-CO_PAIR = 3.0           # ft along the wall from the CO detector to its STA
-CO_END = 1.0            # ft from a corner or the end of a wall
-CO_CLEAR = 1.0          # ft from a door's leaf and swing, a window, a curtain wall
-CO_GAP = 1.5            # ft from the plan symbol of another device
-WALL_UP = 8.0           # ft: the wall stands at least this high over the floor (the STA lens tops out at 7'-2")
-_CURTAIN = [(WL._wall_rects(w), w["bbox"]) for w in _GLZ.get("walls", []) if w.get("kind") == "Curtain"]
+# STA ST.CO_PAIR ft along the wall from the detector, at the spot nearest the middle of their HVAC zone of the room
+# (devices.py x, y; hvac_zones) where both are (strobes.pair_spot): on a part of the room outline along the face of a
+# wall that is not a curtain wall or storefront and stands at least ST.WALL_UP over the floor, ST.CO_END from the end
+# of that part; backed by the wall and out of it on the plan; ST.CO_CLEAR from the leaf and swing of every door, from
+# every window and from every curtain wall (strobes.spot_ok); and ST.CO_GAP from the plan symbols of the other
+# devices, controls, fire alarm devices, panels and wall-mounted luminaires (co_others). Each faces its room (family
+# +Y), its center cl_in above the floor under it (hang).
+# Then the visual appliances of each of these rooms, by NFPA 720 (2015) 6.5, which 1 RCNY 3616-08 6.4.1.1 and 1 RCNY
+# 915-01(g) apply (strobes.py has the code basis and the rule): while the STAs so far leave a point of the room's
+# floor that none of them sees and reaches at the largest wall setting, a further STA goes on the spot of the room's
+# walls, clear as above, that covers the most of what is left (strobes.design, sta_spots), as fa:<n> after the
+# devices of devices.json (params cover=1, room, zone: the HVAC zone it is in), at the STA height of devices.py. Then
+# every STA of the room gets its wall setting (params cd): the set with the least total candela under which every
+# floor point of every HVAC zone of the room is seen by an STA and within the square room size its rating covers
+# (strobes.rate). The STAs of a room are on one notification circuit, synchronized, and flash on an alarm of any CO
+# detector of the room (915-01(g)(2); NFPA 720 6.5.5.4.2), so a point may be covered by the STA of another HVAC zone.
+STA_NOTE = "{cd} cd amber CO strobe, wall, lens 80-96 in AFF, room {num} coverage (NFPA 720 6.5), marked CARBON MONOXIDE"
 
 
-def _box(x, y, rot, rect, grow=0.0):
-    c = WL.sym_corners(x, y, rot, rect)
-    return (min(p[0] for p in c) - grow, min(p[1] for p in c) - grow, max(p[0] for p in c) + grow,
-            max(p[1] for p in c) + grow)
+def co_others(lvl, skip=()):
+    """Plan boxes of the symbols on level lvl that a wall CO device keeps ST.CO_GAP from (all but the keys skip)."""
+    return [ST.plan_box(e["x"], e["y"], e["rot"], local_rect(e)) for e in ELEMS
+            if e["level"] == lvl and e["key"] not in skip and e["params"].get("Comments") != "SCHEDULE LOAD"
+            and (e["cat"] in ("device", "control", "fa", "panel", "load")
+                 or e["key"].startswith(("exit:", "ext:ent:", "stair:")))]
 
 
-def _gap(a, b):
-    return math.hypot(max(a[0] - b[2], b[0] - a[2], 0.0), max(a[1] - b[3], b[1] - a[3], 0.0))
+def co_clear(others):
+    """The test strobes.pair_spot takes: a symbol (rect at x, y, facing rot) ST.CO_GAP from others and from also."""
+    def clear(x, y, rot, rect, also=()):
+        b = ST.plan_box(x, y, rot, rect)
+        return all(ST.box_gap(b, o) >= ST.CO_GAP for o in list(others) + list(also))
+    return clear
 
 
-def wall_spot_ok(lvl, num, z, x, y, rot, rect, others):
-    """True where a wall device (rect, facing rot) at (x, y) hangs on a wall of room num clear of the doors, windows,
-    curtain walls and the other symbols (others: plan boxes) of its level (wall_pairs)."""
-    if WL.in_wall(lvl, x, y, rot, rect) or not WL.backed(lvl, x, y, rot, rect) or not in_front(num, x, y, rot):
-        return False
-    b = _box(x, y, rot, rect)
-    if WL.in_door(lvl, x, y, rot, rect, tol=-CO_CLEAR):
-        return False
-    for wi in _GLZ.get("windows", []):
-        (wx0, wy0, wz0), (wx1, wy1, wz1) = wi["bbox"]
-        if wz0 < z + WALL_UP and wz1 > z and _gap(b, (wx0, wy0, wx1, wy1)) < CO_CLEAR:
-            return False
-    for rects, bb in _CURTAIN:
-        if bb[0][2] < z + WALL_UP and bb[1][2] > z and \
-                any(_gap(b, rb) < CO_CLEAR for _, rb in rects):
-            return False
-    return all(_gap(b, o) >= CO_GAP for o in others)
+def hang(e, x, y, rot, cl_in):
+    """Put the wall CO device e at (x, y), facing rot, its center cl_in above the floor under it."""
+    fz, _ = OH.floor_at(x, y, floor_ref(e["level"], x, y))
+    e.update(x=round(x, 3), y=round(y, 3), rot=round(rot, 4),
+             off=round(fz + cl_in / 12.0 - body(e)[1] / 2 - L.LEVEL_Z[e["level"]], 3))
+    e["params"]["wall"] = 1
+    CO_WALL.append(e["key"])
+
+
+def check_port(num):
+    """strobes.py keeps its own copy of wall_edges and of the facing of wall_snap (this script cannot be imported):
+    the two give the same walls of room num, facing the same way."""
+    z = ST.room(num)["z"]
+    tall = ST.tall_walls(z)
+    assert ST.edges(num, z, tall) == wall_edges(num, z, tall), f"room {num}: strobes.edges is not wall_edges"
+    for a, (ux, uy), ln, rot, _ in ST.wall_runs(num):
+        r = wall_snap(num, a[0] + ux * ln / 2, a[1] + uy * ln / 2)[2]
+        assert math.cos(r - rot) > 1 - 1e-9, f"room {num}: strobes.facing is not wall_snap at {a}"
 
 
 def wall_pairs():
     """Put each CO detector and its STA (consecutive in devices.py) on a wall of their room (see above)."""
     fa = [e for e in ELEMS if e["cat"] == "fa"]
-    pairs = [(a, b) for a, b in zip(fa, fa[1:]) if a["type"] == "CO" and b["type"] == "STA"]
-    for co, sta in pairs:
-        f = FA[int(co["key"].split(":")[1])]
+    for co, sta in [(a, b) for a, b in zip(fa, fa[1:]) if a["type"] == "CO" and b["type"] == "STA"]:
+        f, fs = FA[int(co["key"].split(":")[1])], FA[int(sta["key"].split(":")[1])]
         lvl, num = co["level"], f.get("room") or L.room_at(co["level"], f["x"], f["y"])
-        assert num in ROOMS, f"{co['key']}: no room for its CO detector and STA"
-        z = L.daylight.room_base(ROOMS[num], L.LEVEL_ELEV)
-        tall = [w for w in _GLZ.get("walls", []) if w.get("bbox") and w.get("kind") != "Curtain" and
-                w["bbox"][0][2] <= z + 4.0 and w["bbox"][1][2] >= z + WALL_UP]
-        others = [_box(e["x"], e["y"], e["rot"], local_rect(e)) for e in ELEMS
-                  if e["level"] == lvl and e["key"] not in (co["key"], sta["key"])
-                  and e["params"].get("Comments") != "SCHEDULE LOAD"
-                  and (e["cat"] in ("device", "control", "fa", "panel", "load")
-                       or e["key"].startswith(("exit:", "ext:ent:", "stair:")))]
-        rc, rs = local_rect(co), local_rect(sta)
-        best = None
-        for a, b in wall_edges(num, z, tall):
-            ln = math.hypot(b[0] - a[0], b[1] - a[1])
-            ux, uy = (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
-            _, _, rot, (nx, ny), _ = wall_snap(num, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-            t = CO_END
-            while t <= ln - CO_END + 1e-6:
-                for sg in (1, -1):
-                    ts = t + sg * CO_PAIR
-                    if not CO_END - 1e-6 <= ts <= ln - CO_END + 1e-6:
-                        continue
-                    px, py = a[0] + ux * t, a[1] + uy * t
-                    cx, cy = px + nx * (-rc[1] + 0.02), py + ny * (-rc[1] + 0.02)
-                    sx, sy = a[0] + ux * ts + nx * (-rs[1] + 0.02), a[1] + uy * ts + ny * (-rs[1] + 0.02)
-                    score = math.hypot((cx + sx) / 2 - f["x"], (cy + sy) / 2 - f["y"])
-                    if best is not None and score >= best[0]:
-                        continue
-                    if wall_spot_ok(lvl, num, z, cx, cy, rot, rc, others) and \
-                            wall_spot_ok(lvl, num, z, sx, sy, rot, rs, others + [_box(cx, cy, rot, rc)]):
-                        best = (score, cx, cy, sx, sy, rot)
-                t += 0.25
-        assert best is not None, f"{co['key']}: no wall of room {num} takes its CO detector and STA"
-        _, cx, cy, sx, sy, rot = best
-        for e, x, y in ((co, cx, cy), (sta, sx, sy)):
-            fz, _ = OH.floor_at(x, y, floor_ref(lvl, x, y))
-            fe = FA[int(e["key"].split(":")[1])]
-            e.update(x=round(x, 3), y=round(y, 3), rot=round(rot, 4),
-                     off=round(fz + fe["cl_in"] / 12.0 - body(e)[1] / 2 - L.LEVEL_Z[lvl], 3))
-            e["params"]["wall"] = 1
-            CO_WALL.append(e["key"])
+        assert num in ROOMS and fs.get("room", num) == num, f"{co['key']}: no room for its CO detector and STA"
+        check_port(num)
+        spot = ST.pair_spot(num, lvl, f["x"], f["y"], co_clear(co_others(lvl, (co["key"], sta["key"]))))
+        assert spot is not None, f"{co['key']}: no wall of room {num} takes its CO detector and STA"
+        cx, cy, sx, sy, rot = spot
+        hang(co, cx, cy, rot, f["cl_in"])
+        hang(sta, sx, sy, rot, fs["cl_in"])
+        CO_ROOM[co["key"]] = CO_ROOM[sta["key"]] = num
 
 
-CO_WALL = []
+def cover_rooms():
+    """Add the further STAs each room with CO detectors needs and rate every STA of the room (see above):
+    {room: dict(sta=[keys], more=[keys], cd=[ratings], points=floor points, zones={zone: floor points})}."""
+    out = {}
+    for num in sorted(set(CO_ROOM.values())):
+        stas = [e for e in ELEMS if CO_ROOM.get(e["key"]) == num and e["type"] == "STA"]
+        lvl, cl_in = stas[0]["level"], FA[int(stas[0]["key"].split(":")[1])]["cl_in"]
+        assert all(e["level"] == lvl for e in stas), f"room {num}: its STAs are on more than one level"
+        clear = co_clear(co_others(lvl))
+        spots = [s for s in ST.sta_spots(num, lvl) if clear(*s, ST.RECT["STA"])]
+        for x, y, rot in ST.design(num, [(e["x"], e["y"], e["rot"]) for e in stas], spots):
+            key = f"fa:{len(FA) + len(STA_MORE)}"
+            zone = ST.zone_at(num, np.array([x]), np.array([y]))[0]
+            el(key, "fa", "SNW Fire Alarm Device", "STA", lvl, x, y, 0.0, rot, cover=1, room=num, zone=zone,
+               cl_in=cl_in)
+            e = ELEMS[-1]
+            assert e["key"] == key and e["level"] == lvl, f"{key}: placed on {e['level']}, not {lvl}"
+            hang(e, x, y, rot, cl_in)
+            STA_MORE.append(key)
+            CO_ROOM[key] = num
+            stas.append(e)
+        pts = [(e["x"], e["y"], e["rot"]) for e in stas]
+        cds, lost = ST.rate(num, pts)
+        G, left = ST.room(num), ST.uncovered(num, pts, cds)
+        zones = {}
+        for zn in sorted(set(G["zone"]), key=str):
+            m = G["zone"] == zn
+            # every floor point of every HVAC zone of the room is seen by an STA whose rating covers it
+            assert not (left & m).any() and not (lost & m).any(), \
+                f"room {num}, HVAC zone {zn}: {int((left & m).sum())} floor points no STA sees and covers at its rating"
+            zones[zn] = int(m.sum())
+        for e, cd in zip(stas, cds):
+            note = STA_NOTE.format(cd=cd, num=num) if e["key"] in STA_MORE else \
+                f"{cd} cd {FA[int(e['key'].split(':')[1])]['note']}"
+            assert len(note) <= 120 and ST.rating(ST.reach(cd)) == cd, note
+            e["params"].update(cd=cd, SNW_DeviceNote=note)
+        out[num] = dict(sta=[e["key"] for e in stas], more=[e["key"] for e in stas if e["key"] in STA_MORE], cd=cds,
+                        points=len(G["X"]), zones=zones)
+    return out
+
+
+def co_zones(num):
+    """The HVAC zones of room num as devices.py hvac_zones names them (the heat recovery units named for the room)."""
+    us = [m for m, _ in ST.units(num)]
+    return us if len(us) > 1 else us[:1] or [None]
+
+
+CO_WALL, CO_ROOM, STA_MORE = [], {}, []
 wall_pairs()
-# every CO detector and visual appliance is one of a pair on a wall (a lone one would skip the wall checks below)
+STA_ROOMS = cover_rooms()
+# every CO detector and visual appliance is on a wall: one of a pair, or a further STA of its room (a lone one would
+# skip the wall checks below)
 assert sorted(CO_WALL) == sorted(e["key"] for e in ELEMS if e["cat"] == "fa" and e["type"] in FA_WALL), \
-    "a CO detector or visual appliance (STA) is not paired on a wall"
-# every CO detector has a visual appliance (STA) within CO_STA ft of it, measured in 3-D (1 RCNY 915-01(g)(1))
+    "a CO detector or visual appliance (STA) is not on a wall"
+# one CO detector in each HVAC zone of each of these rooms (devices.py hvac_zones; 1 RCNY 3616-08 5.8.5.3.1(2)), on a
+# wall of its own zone, and every CO detector with a visual appliance (STA) within CO_STA ft of it, measured in 3-D
+# (1 RCNY 915-01(g)(1))
 CO_STA = 10.0
 _FA_EL = [e for e in ELEMS if e["cat"] == "fa"]
+_CO_ZONE = {}
 for co in [e for e in _FA_EL if e["type"] == "CO"]:
+    f, num = FA[int(co["key"].split(":")[1])], CO_ROOM[co["key"]]
+    _CO_ZONE.setdefault((num, f.get("zone")), []).append(co["key"])
+    at = ST.zone_at(num, np.array([co["x"]]), np.array([co["y"]]))[0]
+    assert at == f.get("zone"), f"{co['key']}: the CO detector of HVAC zone {f.get('zone')} is in zone {at} of {num}"
     pc = (co["x"], co["y"], L.LEVEL_Z[co["level"]] + co["off"])
     d = min((math.dist(pc, (st["x"], st["y"], L.LEVEL_Z[st["level"]] + st["off"])) for st in _FA_EL
              if st["type"] == "STA"), default=math.inf)
     assert d <= CO_STA, f"{co['key']}: CO detector {d:.1f} ft from the nearest visual appliance (STA), over {CO_STA}"
+assert sorted(_CO_ZONE, key=str) == sorted(((num, z) for num in STA_ROOMS for z in co_zones(num)), key=str) and \
+    all(len(k) == 1 for k in _CO_ZONE.values()), "not one CO detector in each HVAC zone of each room"
+# the further STAs keep the faces of the panels clear as well
+check_wall_panels()
 
 # ------------------------------------------------------------------------------------------------ circuits
 CLASS = {"ltg": "Lighting", "rec": "Power", "hvac": "HVAC", "motor": "HVAC", "kitchen": "Power", "appl": "Power",
@@ -872,7 +911,7 @@ for e in ELEMS:
 # over part of it only) or on the deck against the chord of a joist. A type L luminaire under structure more than
 # lighting.UNIT_PENDANT over its floor (a two-story space) is a pendant, its bottom lighting.UNIT_MH above the floor.
 # A CO detector on a wall (CO_WALL) has its center at least as high as a light switch and its top CO_BELOW under the
-# ceiling; an amber CO visual appliance on a wall has its whole lens STA_LENS above the floor (NFPA 72 18.5.5.1); both
+# ceiling; an amber CO visual appliance on a wall has its whole lens STA_LENS above the floor (NFPA 720 6.5.5.1); both
 # hang on a wall. Any element that fails stops the build, listed.
 CEILING_DEV = ("Occupancy sensor", "Photosensor") + FA_CEILING
 STA_LENS = (80 / 12.0, 96 / 12.0)      # ft above the floor, the whole lens of a wall-mounted visual appliance
@@ -926,7 +965,7 @@ for e in HEIGHT_CHECKED:
         if e["type"] == "STA" and not (STA_LENS[0] - HEIGHT_TOL <= z - fz and
                                        z + depth - fz <= STA_LENS[1] + HEIGHT_TOL):
             HEIGHT_FAIL.append(f"{tell}: lens {12 * (z - fz):.0f} to {12 * (z + depth - fz):.0f} in above the floor, "
-                               "not within 80 to 96 in (NFPA 72 18.5.5.1)")
+                               "not within 80 to 96 in (NFPA 720 6.5.5.1)")
         ceil = min(v for v in (head, CEILING_Z.get(room)) if v is not None) if head is not None or \
             CEILING_Z.get(room) is not None else None
         if e["type"] == "CO" and (z + depth / 2 - fz < SWITCH_CL - HEIGHT_TOL or
@@ -961,3 +1000,8 @@ if __name__ == "__main__":
     from collections import Counter as _C
     print("ceiling devices and surface luminaires on:", dict(_C(ON_CEILINGS.values())),
           f"; {len(CO_WALL)} CO detectors and visual appliances on walls")
+    print(f"amber CO visual appliances (NFPA 720 6.5): {sum(len(r['sta']) for r in STA_ROOMS.values())}, "
+          f"{len(STA_MORE)} of them past the one by each CO detector; every floor point of each HVAC zone seen and "
+          "covered: " + "; ".join(f"{num} {len(r['sta'])} ({len(r['more'])} more) "
+                                   f"{'/'.join(str(c) for c in r['cd'])} cd, {r['points']} points"
+                                   for num, r in STA_ROOMS.items()))

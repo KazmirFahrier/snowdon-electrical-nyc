@@ -299,6 +299,15 @@ def bod():
                   + ", outdoors, where smoke detectors are not suitable (NFPA 72 17.7.1.8), a weatherproof 194 F heat "
                   "detector on the hoistway wall above the door (ASME A17.1 2.27.3.2.1; NFPA 72 21.3.9, 17.6.2.1)"
                   if hd_out else "") + ".")
+    # the amber CO visual appliances: the coverage of NFPA 720 6.5 and the ratings (sheetset.py from place.json)
+    cds = [c for v in SS.STA_CD.values() for c in v]
+    n_more = sum(1 for f in SS.FA if f["kind"] == "STA" and f.get("cover"))
+    sta = (f"The amber CO visible notification covers the whole floor of these rooms by NFPA 720 (2015) 6.5 (1 RCNY "
+           f"3616-08 6.4.1.1): {len(cds)} amber strobes, {n_more} of them past the one by each detector where a room "
+           f"needs them, each at the wall setting ({min(cds)} to {max(cds)} cd) whose room size in NFPA 720 Table "
+           "6.5.5.4.1(a) covers the floor in its sight, its rating under its label on the fire alarm plans; the strobes "
+           "of a room are on one synchronized NAC and flash on an alarm of any CO detector of the room (915-01(g)(2); "
+           "E-301 note 7). ") if cds else ""
     ft = SS.SCO_FT
     near = (f" Every alarm on a unit's cooktop story is within 20 ft of the cooktop ({min(ft):.0f} to {max(ft):.0f} "
             "ft), so the UL 217 8th edition listing is required (907.2.11.6)." if SS.SCO_OK else "")
@@ -313,7 +322,8 @@ def bod():
       f"cooktops (907.2.11.3 item 3, photoelectric).{near} Because the building has a fire alarm "
       "system and A-2, B and M occupancies, CO detectors with sounder bases monitored at the FACP are installed in the "
       "A-2 and M spaces over the enclosed garage (101, 102, 105, 108, 109), each with an amber visual appliance within "
-      "10 ft marked CARBON MONOXIDE (BC 915.1.2, 1 RCNY 915-01). FACP and annunciator at the residential lobby. "
+      "10 ft marked CARBON MONOXIDE (BC 915.1.2, 1 RCNY 915-01). " + sta + "FACP and annunciator at the residential "
+      "lobby. "
       "FACP power: a dedicated branch circuit from the fire-alarm meter and fused switch ahead of the service main "
       "(NYC EC 760.41(A)(1)); the switch is painted red, locked on and marked FIRE ALARM CIRCUIT (NYC EC 760.41(D)(2), "
       "(E)). Batteries in the FACP and the NAC and auxiliary power supplies are sized for 24 hours of supervisory load "

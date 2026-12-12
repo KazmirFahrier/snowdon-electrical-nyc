@@ -5,7 +5,8 @@ location point, with no check for collisions. Tags printed over symbols, room na
 are now worked out here, where they can be checked without Revit, and b5_views.py reads them:
 
   annot["tags"]   {key: [x, y, leader]}  head of the luminaire, panel and device tags (leader 1 = draw a leader)
-  annot["labels"] {key: [x, y]}          fire alarm type label (text note, top centre)
+  annot["labels"] {key: [x, y(, text)]}  fire alarm type label (text note, top centre); text where it is more than
+                                         the type: an amber CO strobe, its rating on a second line (place.json cd)
   annot["ckt"]    {key: [x, y, text]}    luminaire PANEL/CIRCUIT label (text note, top centre) under the type tag,
                                          or over it where the tag has a leader down to its luminaire. text is the
                                          circuit in data/qa_panels.json, "" where that file does not have it yet.
@@ -1230,8 +1231,13 @@ class View:
             if mark:
                 self.out["marks"][e["key"]] = [pts["note"][0], pts["note"][1], mark]
         elif e["cat"] == "fa":
-            pts, _ = self.tag_block(e, [(e["type"], "note")], None, NOTE_RINGS, leader=False)
-            self.out["labels"][e["key"]] = [pts["note"][0], pts["note"][1]]
+            # an amber CO strobe (STA) shows its rating (place.py cover_rooms) next to its type: one text note of two
+            # lines, "STA" over "15cd", narrow enough for the corridors and alcoves of its room
+            cd = e["params"].get("cd")
+            lines = [(e["type"], "note")] + ([(f"{cd}cd", "cd")] if cd else [])
+            pts, _ = self.tag_block(e, lines, None, NOTE_RINGS, leader=False)
+            self.out["labels"][e["key"]] = [pts["note"][0], pts["note"][1]] + \
+                (["\n".join(t for t, _ in lines)] if cd else [])
         elif e["key"] in labelled:
             _, _, text, exact, size = self.ckt[e["key"]]
             pts, lead = self.tag_block(e, [(e["type"].replace("Type ", ""), "tag"), (size, "note")])
