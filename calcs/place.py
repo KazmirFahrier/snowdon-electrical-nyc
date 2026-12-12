@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 import design as D  # noqa: E402
 import lighting as L  # noqa: E402
 import panels as P  # noqa: E402
+import walls as WL  # noqa: E402
+from annotate import FACING, local_rect  # noqa: E402  plan symbols at the size b2_families.py draws them
 
 ROOT = D.ROOT
 ARCH = D.ARCH
@@ -47,6 +49,58 @@ def el(key, cat, family, typ, level, x, y, off, rot=0.0, **params):
     KEYS.add(key)
     ELEMS.append(dict(key=key, cat=cat, family=family, type=typ, level=level, x=round(x, 3), y=round(y, 3),
                       off=round(off, 3), rot=round(rot, 4), params=params))
+
+
+# Wall-mounted devices, boxes and controls are inserted on the boundary of their room (wall_snap), facing the room
+# (family +Y), with the plan symbol in front of the insertion point. The boundary is not always the face of the wall:
+# the garage P01 boundary runs on the centreline of the south foundation wall and the retail boundaries on the outer
+# face of the storefront base, so the symbols of GFCI dev:17 and the storefront receptacles were drawn in the wall.
+# off_wall moves such a symbol clear of the wall bands of the linked plan of its level (walls.py), out from its wall
+# to the wall face, or along the wall, keeping it on a wall, out of the door swings it was clear of, and the point
+# in front of it in its room. It runs before el(), so nudges.json keeps matching (its "orig" is the position
+# place.json gives).
+WALL_MOVES = []
+
+
+def off_wall(key, level, room, x, y, rot, rect, log=True):
+    import numpy as np
+    inside = None
+    if room in ROOMS:
+        loops = L.loops_xy(room)
+        fx, fy = -math.sin(rot) * 0.5, math.cos(rot) * 0.5
+
+        def inside(px, py):
+            return bool(L.inside(np.array([px + fx]), np.array([py + fy]), loops)[0])
+    nx, ny, moved = WL.clear_of_walls(level, x, y, rot, rect, inside)
+    if log and moved is None:
+        print(f"place.py: {key} is in a wall of the linked plan and no clear spot was found near it")
+    elif log and moved:
+        WALL_MOVES.append((key, round(nx - x, 2), round(ny - y, 2)))
+    return nx, ny, moved
+
+
+def control_spot(key, num, typ, cx, cy, px, py, rot):
+    """A wall control goes 2.5 ft along the wall from its door (cx, cy; px, py is the door's point on the wall), which
+    can pass a corner into the next wall: the LV station of 107 and the dimmer of unit 409 were drawn in the wall
+    beside the door. Such a control is kept clear of the walls (off_wall) where a move of up to 0.5 ft does it, else
+    it goes to the same spot on the other side of the door where that is clear of the walls and the door swing, backed
+    by a wall and facing into its room, else to the nearest clear spot on either side."""
+    lvl = ROOMS[num]["level"]
+    rect = local_rect(dict(cat="control", family="SNW Lighting Control", type=typ))
+    a = off_wall(key, lvl, num, cx, cy, rot, rect, log=False)
+    if a[2] is False:
+        return cx, cy
+    mx, my = 2 * px - cx, 2 * py - cy
+    b = off_wall(key, lvl, num, mx, my, rot, rect, log=False)
+    for pick, x0, y0 in ((a if a[2] and math.hypot(a[0] - cx, a[1] - cy) <= 0.5 else None, cx, cy),
+                         (b if b[2] is False and not WL.in_door(lvl, mx, my, rot, rect) and
+                          WL.backed(lvl, mx, my, rot, rect) and in_front(num, mx, my, rot) else None, mx, my),
+                         (a if a[2] else None, cx, cy), (b if b[2] else None, mx, my)):
+        if pick is not None:
+            WALL_MOVES.append((key, round(pick[0] - cx, 2), round(pick[1] - cy, 2)))
+            return pick[0], pick[1]
+    print(f"place.py: {key} is in a wall of the linked plan and no clear spot was found near it")
+    return cx, cy
 
 
 def room_dims(num):
@@ -180,6 +234,18 @@ for i, d in enumerate(DEV["power"]):
                 x, y = x + nx * 0.27, y + ny * 0.27
         except Exception:
             rot = 0.0
+    rect = local_rect(dict(cat="device", family=fam, type=typ))
+    if room in ROOMS and typ in FACING:
+        x, y, _ = off_wall(f"dev:{i}", d["level"], room, x, y, rot, rect)
+    elif room in ROOMS and fam == "SNW Load Connection" and WL.in_wall(d["level"], x, y, rot, rect):
+        # an equipment, motor or junction box connection keeps its rotation (0 unless devices.py gives one), but its
+        # symbol is kept out of the walls the same way: the facing devices.py gives, else that of the nearest wall
+        # of its room (wall_snap), only gives the way out
+        try:
+            way = d["rot"] if "rot" in d else wall_snap(room, x, y)[2]
+            x, y, _ = off_wall(f"dev:{i}", d["level"], room, x, y, way, rect)
+        except Exception as ex:
+            print(f"place.py: dev:{i} ({typ}) not moved out of the walls: {ex}")
     # wall=1: on a wall, family +Y toward the room it serves (a facing from devices.py, or snapped here); annotate.py
     # puts its tag on that side. b3_place.py does not read it.
     el(f"dev:{i}", "device", fam, typ, d["level"], x, y, off, rot, SNW_DeviceNote=d["note"][:120],
@@ -221,6 +287,7 @@ for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["num
             typ = "Switch"
         else:
             typ = "LV station"
+        cx, cy = control_spot(f"ctrl:{num}", num, typ, cx, cy, px, py, rot)      # clear of the walls (LBL)
         # 44 in above the room's floor: its level plus its base offset (Retail 108 stands 3'-6" below its level)
         zf = L.daylight.room_base(ROOMS[num], L.LEVEL_ELEV)
         off = CTRL_OFF + (zf - L.LEVEL_Z[ROOMS[num]["level"]] if zf is not None else 0.0)
@@ -426,6 +493,21 @@ for p in P.PANELS.values():
 # LP-EM branch circuits are on 15 A Class J fuses (700.32): no branch may be rated above them
 assert all(c["a"] <= P.EM_A for c in CIRCUITS if c["panel"] == "LP-EM" and c["kind"] != "feeder"), "LP-EM rating"
 
+# Symbols still drawn in a wall of the linked plan of their level (a check, it does not stop the build): what
+# off_wall and control_spot could not move, and anything placed on a wall that is not moved at all. The load
+# connections that only stand for a circuit in a row in front of their panel (SCHEDULE LOAD) are left out.
+IN_WALL = []
+for e in ELEMS:
+    if e["params"].get("Comments") == "SCHEDULE LOAD":
+        continue
+    try:
+        hit = WL.in_wall(e["level"], e["x"], e["y"], e["rot"], local_rect(e))
+    except Exception:
+        hit = False
+    if hit:
+        IN_WALL.append(e)
+        print(f"place.py: {e['key']} ({e['type']}) symbol is in a wall of the linked plan")
+
 OUT = dict(elements=ELEMS, circuits=CIRCUITS,
            panels=[dict(name=p["name"], fed_from=p["fed_from"], phases=p["phases"], mains=p["bus_a"],
                         mcb=p["mains_a"], aic_ka=p["aic_ka"], family=p["family"], room=PANEL_ROOMS.get(p["name"]))
@@ -435,3 +517,7 @@ if __name__ == "__main__":
     from collections import Counter
     print(Counter(e["cat"] for e in ELEMS), len(CIRCUITS), "circuits,", len(EXITS), "exit signs")
     print(Counter((e["family"], e["type"]) for e in ELEMS if e["cat"] in ("device", "load", "control")))
+    print(f"{len(WALL_MOVES)} wall devices and controls moved out of the walls of the linked plans:",
+          ", ".join(f"{k} ({dx:+.2f}, {dy:+.2f})" for k, dx, dy in WALL_MOVES))
+    print(f"{len(IN_WALL)} symbols still in a wall of the linked plans" +
+          (": " + ", ".join(f"{e['key']} ({e['type']})" for e in IN_WALL) if IN_WALL else ""))

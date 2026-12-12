@@ -304,6 +304,40 @@ def clear_of(num, x, y, a, avoid, gap=2.0, step=3.0):
     return x, y
 
 
+def off_walls(num, x, y, need):
+    """Move a point of room num until it is at least need ft from every segment of the room's boundary. perim()
+    offsets each point from the wall it walks along only, so a point near a corner can sit on the next wall: the K2
+    range box was 0.22 ft from the north wall of kitchen 102 and printed on the wall line of E-202 (K7 0.23 ft, K11
+    0.65 ft from the walls beside them). Each step moves the point straight away from the nearest segment."""
+    import lighting as L
+    import numpy as np
+    loops = L.loops_xy(num)
+    segs = [(a, b) for lp in loops for a, b in zip(lp, lp[1:] + lp[:1]) if math.hypot(b[0] - a[0], b[1] - a[1]) > 0.01]
+
+    def nearest(px, py):
+        best = None
+        for (x0, y0), (x1, y1) in segs:
+            dx, dy = x1 - x0, y1 - y0
+            t = max(0.0, min(1.0, ((px - x0) * dx + (py - y0) * dy) / (dx * dx + dy * dy)))
+            qx, qy = x0 + t * dx, y0 + t * dy
+            d = math.hypot(px - qx, py - qy)
+            if best is None or d < best[0]:
+                best = (d, qx, qy)
+        return best
+    x0_, y0_ = x, y
+    for _ in range(8):
+        d, qx, qy = nearest(x, y)
+        if d >= need - 0.01:
+            break
+        if d < 1e-6:
+            break
+        x, y = qx + (x - qx) * need / d, qy + (y - qy) * need / d
+    if nearest(x, y)[0] < need - 0.01 or not L.inside(np.array([x]), np.array([y]), loops)[0]:
+        print(f"devices.py: no point {need} ft clear of the walls of room {num} near ({x0_:.2f}, {y0_:.2f})")
+        return x0_, y0_
+    return x, y
+
+
 # garage: EVSE at the four spaces nearest the EV panel, EV-capable stubs at twelve more
 spaces = sorted(ARCH["parking"], key=lambda p: math.hypot(p["loc"]["pt"][0] - D.EVP_XY[0],
                                                           p["loc"]["pt"][1] - D.EVP_XY[1]))
@@ -343,7 +377,8 @@ for num in ("105", "108", "109"):
         pw("DUP", ROOMS[num]["level"], x, y, f"RP-{num}", "duplex receptacle", num)
 for x, y, a in perim("101", 12.0, 1.0):
     pw("DUP", ROOMS["101"]["level"], x, y, "KP-101", "duplex receptacle, dining", "101")
-kx = perim("102", 5.0, 2.0)
+# kitchen equipment connection boxes: every 5 ft around the room, 2 ft out from the walls (all of them: off_walls)
+kx = [(*off_walls("102", x, y, 2.0), a) for x, y, a in perim("102", 5.0, 2.0)[:len(D.KITCHEN) + len(D.KITCHEN_OTHER)]]
 for (tag, desc, va, poles, brk), (x, y, a) in zip(D.KITCHEN, kx):
     pw("JBOX", ROOMS["102"]["level"], x, y, "KP-101", f"{tag} {desc}: {va / 1000:.1f} kW, {brk} A {poles}-pole", "102")
 for (tag, desc, va, poles, brk, note), (x, y, a) in zip(D.KITCHEN_OTHER, kx[len(D.KITCHEN):]):
@@ -352,8 +387,20 @@ for (tag, desc, va, poles, brk, note), (x, y, a) in zip(D.KITCHEN_OTHER, kx[len(
     kw = {"off": 8.0} if tag == "K9" else {}
     pw("JBOX", ROOMS["102"]["level"], x, y, "KP-101", f"{tag} {desc}: {va / 1000:.1f} kVA, {brk} A {poles}-pole", "102",
        **kw)
+# kitchen receptacles (GFCI, 210.8(B)(2)). Those on a wall with a counter or work table of the linked model in front
+# of them go above it at +44 in (E-701 detail 2: receptacle above counter); at the +18 in default they sat under the
+# counters and sinks, which hid part of their symbols on E-202 (the receptacles behind the sinks on the north wall).
+# The others (the north face of the core, the east wall) have no counter and stay at +18 in. KITCHEN_COUNTERS: plan
+# boxes (x0, y0, x1, y1) of the north counter and sink run and the two south work tables, read from the linked model
+# on E-202 (the export has no casework); a receptacle is at a counter when its wall point is within 0.25 ft of one.
+KITCHEN_COUNTERS = [(-99.07, 39.3, -71.0, 41.7), (-90.1, 25.45, -83.0, 28.0), (-82.2, 25.45, -70.52, 28.45)]
 for x, y, a in perim("102", 8.0, 1.0)[::2]:
-    pw("GFCI", ROOMS["102"]["level"], x, y, "KP-101", "GFCI duplex, kitchen (210.8(B)(2))", "102")
+    wx, wy = wall_point("102", x, y)
+    if any(x0 - 0.25 <= wx <= x1 + 0.25 and y0 - 0.25 <= wy <= y1 + 0.25 for x0, y0, x1, y1 in KITCHEN_COUNTERS):
+        pw("GFCI", ROOMS["102"]["level"], x, y, "KP-101",
+           "GFCI duplex, kitchen, +44 in above the counter (210.8(B)(2))", "102", off=round(44 / 12, 3))
+    else:
+        pw("GFCI", ROOMS["102"]["level"], x, y, "KP-101", "GFCI duplex, kitchen (210.8(B)(2))", "102")
 
 # office 401: perimeter every 12 ft, floor boxes on a 20 ft grid, half controlled (C405.13)
 import lighting as L  # noqa: E402
