@@ -121,7 +121,7 @@
  },
  {
   "tag": "L",
-  "desc": "LED round, surface or pendant (two-story spaces), dwelling units, 0-10 V dimming",
+  "desc": "LED round, dwelling units, surface or pendant (two-story), 0-10 V dimming",
   "lm": 1800,
   "w": 18,
   "cct": 3000,

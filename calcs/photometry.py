@@ -46,8 +46,9 @@ TYPES = {
               dist=("band", 75.0, 20.0), mount="ground", cct=3000),
     "K": dict(desc="LED wall sconce, exterior, full cutoff", lm=1800, w=16, dist=("direct", 2.0, 1.2),
               mount="wall", cct=3000),
-    # on the furred ceiling or the deck; a pendant at 8'-6" in the two-story spaces of the loft units (lighting.py)
-    "L": dict(desc="LED round, surface or pendant (two-story spaces), dwelling units, 0-10 V dimming", lm=1800, w=18,
+    # on the furred ceiling or the deck; a pendant at 8'-6" in the two-story spaces of the loft units (lighting.py).
+    # Descriptions stay short: the E-001 legend line (tag, desc, lumens, watts) must end before its second column.
+    "L": dict(desc="LED round, dwelling units, surface or pendant (two-story), 0-10 V dimming", lm=1800, w=18,
               dist=("direct", 1.5, 1.5), mount="surface/pendant", cct=3000),
     "X": dict(desc="LED exit sign, edge-lit, on central inverter", lm=0, w=2, dist=None, mount="ceiling/wall",
               cct=None),
