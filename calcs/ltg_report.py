@@ -464,7 +464,8 @@ def mep_section(w, placed):
       f"its bottom under {L.HEADROOM:.0f} ft over its floor if hung (BC 1003.3.1, 84 in headroom) or "
       f"{L.WALL_LOW * 12:.0f} in on a wall (BC 1003.3.3); a luminaire of a space that no such height clears moves in "
       f"plan to the nearest clear spot within {L.MEP_REACH:.0f} ft, out of the walls, inside its room and clear of the "
-      "hood; a surface or recessed one, which has no other height, only moves; a track head slides along its run and "
+      "hood, and a sconce to the next spot along its wall beside its door; a surface or recessed one, which has no "
+      "other height, only moves; a track head slides along its run and "
       f"the run hangs lower on its stems, down to {L.HEADROOM:.0f} ft. The ceiling devices (detectors, alarms, "
       f"sensors) move up to {OH.SHIFT:.0f} ft to a clear spot of the deck or ceiling, as they do off a beam or joist; "
       f"a box or device {OH.MEP_HIGH:.0f} ft or more above its floor moves up to 3 ft (along its wall where it is on "
@@ -473,7 +474,7 @@ def mep_section(w, placed):
       f"and stops the build if one is in a duct or pipe, or if a luminaire, a ceiling device or an element "
       f"{OH.MEP_HIGH:.0f} ft or more above its floor is within {clear} of one. The photometry takes each luminaire "
       "where it ends up. Supports go to the structure beside the ducts, never to a duct or pipe (26 51 00 3.1).\n")
-    rows = [(m["key"], m["frm"], m["to"], m["dz"], m.get("h"), m["what"])
+    rows = [(m["key"], m["frm"], m["to"], m["dz"], m["h"], m["off"], m["under"])
             for grp in ("spaces", "accent", "units") for s in LT[grp] for m in s.get("mep", [])]
     named = [(f"stair {s['number']} {p['level']}", p) for s in LT["stairs"] for p in s["points"]] + \
         [(f"exit sign {m.get('mark', '')}".strip(), m) for m in LT["exit_signs"]] + \
@@ -481,16 +482,19 @@ def mep_section(w, placed):
          for m in i.get("sconces") or []] + \
         [(f"exterior {g}", m) for g, ms in LT["exterior"]["mounts"].items() for m in ms]
     for name, m in named:
-        if m.get("mep_dz"):
+        # a wall luminaire hangs lower (mep_dz); a sconce slides along its wall off a wall air terminal (mep, frm)
+        if m.get("mep_dz") or m.get("mep"):
             xy = [m["x"], m["y"]] if "x" in m else None
-            rows.append((name, xy, xy, m["mep_dz"], m["h"], m["lim"]))
+            rows.append((name, m.get("frm", xy), xy, m.get("mep_dz", 0.0), m["h"], m.get("mep", ""),
+                         m["lim"] if m.get("mep_dz") else ""))
     if rows:
-        w("| Luminaire | From (x, y ft) | To | Lower, ft | Mounted, ft above the floor | Clear of |")
-        w("|---|---|---|---:|---:|---|")
-        for k, frm, to, dz, h, what in rows:
+        w(f"| Luminaire | From (x, y ft) | To | Lower, ft | Mounted, ft above the floor | Moved off | Hangs {clear} "
+          "under |")
+        w("|---|---|---|---:|---:|---|---|")
+        for k, frm, to, dz, h, off, under in rows:
             xy = (lambda p: "-" if p is None else f"{p[0]:.2f}, {p[1]:.2f}")
-            w(f"| {k} | {xy(frm)} | {'in place' if frm == to else xy(to)} | {dz:.2f} | "
-              f"{'-' if h is None else f'{h:.2f}'} | {what} |")
+            w(f"| {k} | {xy(frm)} | {'in place' if frm == to else xy(to)} | {dz:.2f} | {h:.2f} | {off or '-'} | "
+              f"{under or '-'} |")
         w("")
     pj = os.path.join(ROOT, "data", "place.json")
     dev = json.load(open(pj)).get("mep_moves", []) if os.path.exists(pj) else []

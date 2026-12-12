@@ -2209,22 +2209,24 @@ def ceilings_note():
     import overhead as OH
     pend = sorted(u["number"] for u in LT["units"] if any(o.startswith("pendant") for o in u.get("on", [])))
     chain = [t["tag"] for t in LUMS if t["mount"] == "chain-hung"]      # the garage's D and the back-of-house D1
-    # the pendant types on aircraft cable of a room of their own (the kitchen's D2, luminaires.json desc)
+    # the pendant types of the spaces (C, D2, H), and those on aircraft cable of a room of their own (the kitchen's
+    # D2, luminaires.json desc)
+    hung = [t["tag"] for t in LUMS if t["mount"] == "pendant" and any(sp["type"] == t["tag"] for sp in LT["spaces"])]
     cable = [(t["tag"], sp) for t in LUMS if t["mount"] == "pendant" and "aircraft cable" in t["desc"]
              for sp in LT["spaces"] if sp["type"] == t["tag"]]
     out = ("CEILINGS (LTG-01): EVERY ROOM WITHOUT A CEILING IN THE MODEL IS OPEN TO THE STRUCTURE, AS THE "
-           "ARCHITECTURAL MODEL SHOWS IT: ITS LUMINAIRES ARE PENDANT" + "".join(
-               f" (TYPE {t} IN {sheet_case(sp['name'] + ' ' + sp['number'])} ON AIRCRAFT CABLE)" for t, sp in cable) +
-           f", CHAIN-HUNG (TYPE{'S' if len(chain) > 1 else ''} {sheet_case(join(chain))}), ON TRACK, OR "
+           f"ARCHITECTURAL MODEL SHOWS IT: ITS LUMINAIRES ARE PENDANT (TYPE{'S' if len(hung) > 1 else ''} "
+           f"{sheet_case(join(hung))}" + "".join(
+               f"; {t} IN {sheet_case(sp['name'] + ' ' + sp['number'])} ON AIRCRAFT CABLE" for t, sp in cable) +
+           f"), CHAIN-HUNG (TYPE{'S' if len(chain) > 1 else ''} {sheet_case(join(chain))}), ON TRACK, OR "
            "SURFACE-MOUNTED ON THE DECK BETWEEN THE JOISTS, AT THE HEIGHTS IN LTG-01, AND ITS OCCUPANCY SENSORS, "
            "PHOTOSENSORS AND SMOKE AND HEAT DETECTORS ARE ON THE DECK OR SLAB BETWEEN THE BEAMS AND JOISTS. EVERY "
            f"LUMINAIRE AND CEILING DEVICE, AND EVERY BOX OR DEVICE {OH.MEP_HIGH:.0f} FT OR MORE ABOVE ITS FLOOR, "
-           "CLEARS "
-           f"THE DUCTS, PIPES AND EQUIPMENT OF THE LINKED HVAC AND PLUMBING MODELS BY {OH.MEP_CLEAR * 12:.0f} IN: A "
-           f"HUNG OR WALL LUMINAIRE GOES UP TO {L.HANG_DROP * 12:.0f} IN LOWER (A TRACK RUN LOWER ON ITS STEMS), NEVER "
-           f"UNDER {ft_in(L.HEADROOM)} ABOVE THE FLOOR IF HUNG (BC 1003.3.1) OR {ft_in(L.WALL_LOW)} ON A WALL (BC "
-           f"1003.3.3), OR MOVES UP TO {L.MEP_REACH:.0f} FT IN PLAN; A CEILING DEVICE OR BOX MOVES IN PLAN. LTG-01 "
-           "LISTS EACH. SUPPORTS GO TO THE STRUCTURE, NOT TO A DUCT OR PIPE.")
+           f"CLEARS THE DUCTS, PIPES AND EQUIPMENT OF THE LINKED HVAC AND PLUMBING MODELS BY {OH.MEP_CLEAR * 12:.0f} "
+           f"IN: A HUNG OR WALL LUMINAIRE GOES UP TO {L.HANG_DROP * 12:.0f} IN LOWER AND A TRACK RUN LOWER ON ITS "
+           f"STEMS, NEVER UNDER {ft_in(L.HEADROOM)} ABOVE THE FLOOR IF HUNG (BC 1003.3.1) OR {ft_in(L.WALL_LOW)} ON A "
+           f"WALL (BC 1003.3.3), OR MOVES UP TO {L.MEP_REACH:.0f} FT IN PLAN; A CEILING DEVICE OR BOX MOVES IN PLAN. "
+           "LTG-01 LISTS EACH. SUPPORTS GO TO THE STRUCTURE, NOT TO A DUCT OR PIPE.")
     if pend:
         out += (f" IN THE TWO-STORY SPACES OF UNIT{'S' if len(pend) > 1 else ''} {sheet_case(join(pend))}, TYPE L "
                 f"HANGS AS A PENDANT {ft_in(L.UNIT_MH)} ABOVE THE FLOOR.")

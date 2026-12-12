@@ -305,7 +305,10 @@ def mep_hang(tag, x, y, rot, m, on_ceiling, depth=None):
         lo = max(m["floor"] + low, m["z"] - HANG_DROP)
     z = OH.mep_free(pts, m["z"], depth, lo) if lo < m["z"] - 1e-9 else None
     if z is None:
-        return dict(out, mep=OH.mep_text(hits, m["floor"]))
+        # what it meets at its height and, where it may hang lower, the lowest body that stops it within its reach
+        low = OH.mep_hits(pts, lo, m["z"] + depth) if lo < m["z"] - 1e-9 else []
+        under = f", and under it {OH.mep_text(low, m['floor'])}" if low and low[0][0] is not hits[0][0] else ""
+        return dict(out, mep=OH.mep_text(hits, m["floor"]) + under)
     return dict(out, z=z, h=z - m["floor"], what=OH.mep_text(hits, m["floor"]), capped=True)
 
 
@@ -543,16 +546,17 @@ def kitchen_zones(pts, rots, zs, gfloor):
 
 def mep_rows(prefix, pts, mt, moved, level):
     """What the linked MEP did to a layout, for LTG-01: [dict(key, frm (plan point before a move), to, dz (ft the
-    insertion went down, 0 where it did not), what (the MEP it moved off or hangs under))]."""
+    insertion went down, 0 where it did not), h (ft above the floor under it, as placed), off (the MEP it moved off,
+    "" where it did not move), under (the MEP it hangs under, "" where it did not go down))]."""
     out = []
     mv = {k: (frm, what) for k, frm, _, what in moved}
     for k, ((x, y), m) in enumerate(zip(pts, mt)):
         dz = round(m.get("z0", m["z"]) - m["z"], 2)
         if k in mv or dz > 1e-3:
-            frm, what = mv.get(k, ((x, y), ""))
+            frm, off = mv.get(k, ((x, y), ""))
             out.append(dict(key=f"{prefix}:{k}", frm=[round(frm[0], 2), round(frm[1], 2)],
-                            to=[round(x, 2), round(y, 2)], dz=dz, what=what if k in mv else m["what"],
-                            h=round(m["h"], 2)))
+                            to=[round(x, 2), round(y, 2)], dz=dz, h=round(m["h"], 2), off=off,
+                            under=m["what"] if dz > 1e-3 else ""))
     return out
 
 
@@ -1031,10 +1035,14 @@ def accent(num):
             z, what = zh, OH.mep_text(hits, min(floors))
         floors = [OH.floor_at(px, py, d["floor_ft"])[0] for px, py in hp]
         for j, (q0, q1) in enumerate(zip(start, hp)):
-            if abs(q0[1] - q1[1]) > 1e-6 or z0 - z > 1e-3:
+            slid = abs(q0[1] - q1[1]) > 1e-6
+            if slid or z0 - z > 1e-3:
+                # a head that slid along its run moved off what its first spot meets at the run's final height; a
+                # run that went lower hangs under what set its height (what)
                 mep.append(dict(key=f"trk:{num}:{len(pts) + j}", frm=q0, to=q1, dz=round(z0 - z, 2),
-                                what=what if z0 - z > 1e-3 else "a duct or pipe at the run's height",
-                                h=round(z - floors[j], 2)))
+                                h=round(z - floors[j], 2),
+                                off=OH.mep_text(head_hits(q0[1], z), floors[j]) if slid else "",
+                                under=what if z0 - z > 1e-3 else ""))
         off = round(z - LEVEL_Z[r["level"]], 3)
         out.append(dict(x0=x, y0=round(a, 2), x1=x, y1=round(b, 2), length_ft=round(b - a, 1), heads=h,
                         limiter_w=lim, off=off, lim=what, dz=round(z0 - z, 2)))
@@ -1130,6 +1138,14 @@ def unit_mount(lvl, x, y, ok):
     return m["x"], m["y"], round(m["z"] - LEVEL_Z[lvl], 4), m["what"], OH.mep_text(was, fz)
 
 
+def unit_mep(key, lvl, frm, to, off, was):
+    """The LTG-01 row (mep_rows) of a type L luminaire that moved in plan off the linked MEP (unit_mount): it keeps its
+    height, measured from the floor under its new spot as place.py and LTG-01 measure it (floor_ref, a raised floor)."""
+    fz, _ = OH.floor_at(to[0], to[1], floor_ref(lvl, to[0], to[1]))
+    return dict(key=key, frm=[frm[0], frm[1]], to=[to[0], to[1]], dz=0.0, h=round(LEVEL_Z[lvl] + off - fz, 2),
+                off=was, under="")
+
+
 def tread_fc(num, lums):
     """[least direct illuminance on each tread run (fc, LLF)] of the loft stair of unit num, from the foot up
     (lofts.treads), from the luminaires lums (x, y, z above the unit's floor): 3 points along each tread by 5 across
@@ -1196,7 +1212,7 @@ def unit_layout(num):
         x0, y0 = x, y
         x, y, off, what, was = unit_mount(lvl, x, y, lambda px, py: clear(lvl, px, py, loops, True))
         if was:
-            mep.append(dict(key=f"unit_ltg:{num}:{i}", frm=[x0, y0], to=[x, y], dz=0.0, what=was))
+            mep.append(unit_mep(f"unit_ltg:{num}:{i}", lvl, (x0, y0), (x, y), off, was))
         pts[i] = (x, y)
         mount.append([lvl, off])
         on.append(what)
@@ -1215,7 +1231,7 @@ def unit_layout(num):
             x, y, off, what, was = unit_mount(f["level"], x, y,
                                               lambda px, py: clear(f["level"], px, py, lloops, False))
             if was:
-                mep.append(dict(key=f"unit_ltg:{num}:{len(pts)}", frm=[x0, y0], to=[x, y], dz=0.0, what=was))
+                mep.append(unit_mep(f"unit_ltg:{num}:{len(pts)}", f["level"], (x0, y0), (x, y), off, was))
             pts.append((x, y))
             mount.append([f["level"], off])
             on.append(what)
@@ -1679,6 +1695,8 @@ def entrance_sconces(signs, marks):
             best = min(cands, key=lambda c: c[:4])
             assert not best[0], f"no clear spot outside door {e['mark']} for its type K sconce"
             was = mep_at(first[4], first[5]) if first[4:6] != best[4:6] else ""
+        # where the linked MEP moved it: the insertion point it had (LTG-01 lists the move) and what it moved off
+        frm = place_body("K", first[4], first[5], ox, oy)[:2] if was else None
         placed.append(_aabb(best[6]))
         x, y, rot = place_body("K", best[4], best[5], ox, oy)
         # SCONCE_MOUNT above the ground or landing outside the door (from its sill), or lower under a soffit (mount)
@@ -1686,7 +1704,7 @@ def entrance_sconces(signs, marks):
         m = mep_clear(mount("K", x, y, d["bbox"][0][2] if d.get("bbox") else LEVEL_Z[e["level"]], SCONCE_MOUNT, rot),
                       f"sconce at door {e['mark']}")
         out.append(dict(mark=e["mark"], level=e["level"], x=x, y=y, rot=rot, **mount_row(m, e["level"]),
-                        **({"mep": was} if was else {})))
+                        **({"mep": was, "frm": [round(frm[0], 3), round(frm[1], 3)]} if was else {})))
     # no sconce on an exit sign (E-102 must show both symbols and both tags): body centres at least 2 ft apart
     mid = []
     for tag, items in (("K", out), ("X", signs)):
@@ -1795,7 +1813,8 @@ if __name__ == "__main__":
     for m_ in moved:
         print(f"mep {m_['key']}: " + (f"moved from ({m_['frm'][0]}, {m_['frm'][1]}) to ({m_['to'][0]}, {m_['to'][1]})"
                                       if m_["frm"] != m_["to"] else "in place") +
-              (f", {m_['dz']:.2f} ft lower" if m_["dz"] > 1e-3 else "") + f": {m_['what']}")
+              (f" off {m_['off']}" if m_["off"] else "") +
+              (f", {m_['dz']:.2f} ft lower, under {m_['under']}" if m_["dz"] > 1e-3 else ""))
     for tag, rows in ([(f"{s['number']} G", s["points"]) for s in st] + [("exit signs", signs),
                                                                           ("sconces", ent["sconces"])] +
                       [(f"exterior {g}", m) for g, m in ext["mounts"].items()]):

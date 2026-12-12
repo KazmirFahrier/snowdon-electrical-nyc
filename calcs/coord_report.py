@@ -110,10 +110,15 @@ w(f"Elements checked: {C['checked']}. Hard clashes: {FIRST_RUN} in the first run
   f"one head slid 6 in along its track (audit log, item 35). After the sheet-review fixes moved unit panels and "
   f"fixtures the check found {SEVENTH_RUN[0]}, and {SEVENTH_RUN[1]} once an exterior entrance light was lowered 1 ft "
   f"(audit log, item 41). With the exit signs and entrance sconces set on their door faces it found {EIGHTH_RUN}: two "
-  f"sconces, at doors 105C and 107C on the north facade, met wall air terminals of the sample's HVAC model, and {len(cl)} once they "
-  f"slid 1 ft and 6 in along the wall (audit log, item 42; {len(NUDGE)} moves in all: {n_l} luminaires and the track "
-  f"run, {n_w} wall-mounted items and devices, "
-  f"{n_p} panel{'' if n_p == 1 else 's'}). Dedicated spaces checked: {sum(1 for z in zones if z['kind'].startswith('dedicated'))}.")
+  f"sconces, at doors 105C and 107C on the north facade, met wall air terminals of the sample's HVAC model, and slid "
+  f"1 ft and 6 in along the wall (audit log, item 42). Since then the layout scripts keep every luminaire, ceiling "
+  f"device and box high on a wall clear of the ducts, pipes, air terminals and equipment of the linked HVAC and "
+  f"plumbing models before the model is built (LTG-01, clear of the linked HVAC and plumbing; calcs/place.py stops "
+  f"the build on one that is not), those two sconces among them, so the moves the check found for them, for exit sign "
+  f"102A and for the recessed luminaires of the earlier design ceilings of 102 and 105 are gone. This model has "
+  f"{len(cl)} ({len(NUDGE)} moves in all: {n_l} luminaires and the track run, {n_w} wall-mounted items and devices, "
+  f"{n_p} panel{'' if n_p == 1 else 's'}). Dedicated spaces checked: "
+  f"{sum(1 for z in zones if z['kind'].startswith('dedicated'))}.")
 w("")
 w("## Hard clashes by element and linked category")
 w("")

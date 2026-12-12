@@ -1222,8 +1222,9 @@ if __name__ == "__main__":
           "at one height lowered to what is over them" +
           (": " + ", ".join(f"{k} ({dz:+.2f} ft, {w})" for k, dz, w in SETTLED) if SETTLED else ""))
     print(f"linked MEP check: {MEP_CHECKED} luminaires, ceiling devices and elements {HIGH:.0f} ft or more above "
-          f"their floor clear by {OH.MEP_CLEAR * 12:.0f} in, none in a duct or pipe; {len(MEP_MOVES)} high boxes "
-          "moved off them: " + ", ".join(f"{k} ({dx:+.2f}, {dy:+.2f}, off {w})" for k, dx, dy, w in MEP_MOVES) +
+          f"their floor clear by {OH.MEP_CLEAR * 12:.0f} in, none in a duct or pipe; {len(MEP_MOVES)} high "
+          f"box{'' if len(MEP_MOVES) == 1 else 'es'} moved off them: " +
+          ", ".join(f"{k} ({dx:+.2f}, {dy:+.2f}, off {w})" for k, dx, dy, w in MEP_MOVES) +
           f"; {len(MEP_NEAR)} lower elements within {OH.MEP_CLEAR * 12:.0f} in, not moved: " + "; ".join(MEP_NEAR))
     from collections import Counter as _C
     print("ceiling devices and surface luminaires on:", dict(_C(ON_CEILINGS.values())),

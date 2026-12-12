@@ -377,11 +377,14 @@ MEP_WHAT = {"duct": "duct", "duct_fitting": "duct fitting", "flex_duct": "flex d
 
 
 def _mep_label(e):
-    """'return air duct (Round Duct Tees)': the system, what it is, its family and type."""
+    """'return air duct (Round Duct Tees)': the system, what it is, its family and type ('supply air terminal', not
+    'supply air air terminal')."""
     system = (e.get("system") or "").split(",")[0].strip().lower()
+    what = MEP_WHAT.get(e["kind"], e["kind"].replace("_", " "))
+    if system.endswith(" air") and what.startswith("air "):
+        what = what[4:]
     name = f"({e.get('family') or ''} {e.get('type') or ''})".replace("( ", "(").replace(" )", ")")
-    return " ".join(w for w in (system, MEP_WHAT.get(e["kind"], e["kind"].replace("_", " ")), name)
-                    if w and w != "()")
+    return " ".join(w for w in (system, what, name) if w and w != "()")
 
 
 _M = _load("export_mep.json")
