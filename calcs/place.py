@@ -941,7 +941,8 @@ for e in HEIGHT_CHECKED:
 # (overhead.head_at without ceilings), a ceiling of the model of its own story that is the ceiling of whole rooms or a
 # soffit whose box has its middle in the device's room (the box of the skewed soffit over the 109 entry recess reaches
 # past the storefront into the store), and the design ceiling of its room (CEILING_Z); no other element's body is in
-# it; one devices.py puts on a wall ("wall") has a wall of the plan behind it (walls.backed) and one hung from a
+# it, whatever level the other is placed on (the luminaires of mezzanine 200 are on L2, its elevator landing on M1);
+# one devices.py puts on a wall ("wall") has a wall of the plan behind it (walls.backed) and one hung from a
 # ceiling ("ceiling") has its top at what is over it. A sign outlet's bottom is at or over its door head; a show-window
 # receptacle's centre is within 18 in of the top of the glazing. Any that fails stops the build, with the others.
 SIGN_FAIL = []
@@ -985,7 +986,7 @@ for k, d in SIGN_CHECKED:
                          f"({d['sw_top']:.2f} ft): not within 18 in (210.62)")
     box = WL.sym_corners(e["x"], e["y"], e["rot"], rect)
     for o in ELEMS:
-        if o is e or o["params"].get("Comments") == "SCHEDULE LOAD" or o["level"] != e["level"] or \
+        if o is e or o["params"].get("Comments") == "SCHEDULE LOAD" or o["level"] not in L.LEVEL_Z or \
                 abs(o["x"] - e["x"]) > 6.0 or abs(o["y"] - e["y"]) > 6.0:
             continue
         orect, odepth = body(o)

@@ -260,7 +260,9 @@ _tb = [ln for t in [
     "Columns G and H: the storefronts of the stores are show windows (Article 100: windows used or designed to be "
     f"used for the display of goods). 220.43(A): {D.SHOW_WINDOW_VA_FT:.0f} VA per linear foot of show window "
     "along its base, the glazed storefront of each store without its doors and the open bay of its recessed entry (no "
-    "glazing stands above them), ft: " + ", ".join(f"{t['panel']} {t['show_window_ft']:.2f}" for t in _sw) +
+    "show-window glazing stands above them: the upper tier of glazing high over the 108 and 109 storefronts is "
+    "clerestory glazing for daylight, not for the display of goods), ft: " +
+    ", ".join(f"{t['panel']} {t['show_window_ft']:.2f}" for t in _sw) +
     ". 210.62: " + ", ".join(f"{t['panel']} {t['show_window_outlets']}" for t in _sw) + " receptacle outlets "
     "within 18 in of the top of the show window, on one circuit in each store. The cafe glazing faces its own covered "
     "dining 103: a dining-room window wall, not for the display of goods, so no show window. Show-window lighting is "

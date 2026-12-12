@@ -2250,14 +2250,18 @@ def check_kitchen_note(out):
 
 
 # ---- sign outlets (NEC 600.5(A)) and show windows (NEC Article 100, 220.43(A), 210.62): the notes after the power
-# notes of E-202 and E-203, from devices.json (the sign outlet boxes over the entrances of each tenant space, SIGN;
-# every door of a tenant space and what it is to 600.5(A), sign_doors; the show-window receptacles, SWR; each with its
-# center above the floor under it, aff, and a receptacle's center over the top of the glazing, sw_dz) and design.py
-# (the show windows of the stores, as CALC-01 and SPEC-01 give them). A sign outlet is noted on the sheet whose power
-# plan shows it; one on a level that no power plan shows (offices 301 and 501, laid out as office 401) on the sheet
-# that shows the sign outlets of the tenants of the same use, with its panel, as it has no tag. check_sign_notes()
-# checks the notes against the placement.
-SIGN_DOORS = json.load(open(os.path.join(ROOT, "data", "devices.json")))["sign_doors"]
+# notes of E-202 and E-203, from devices.json (the sign outlet boxes over the entrances of each tenant space, SIGN, a
+# box at an elevator landing with entry "elevator" and its hoistway as its door; every door of a tenant space and what
+# it is to 600.5(A), sign_doors; the show-window receptacles, SWR; each with its center above the floor under it, aff,
+# and a receptacle's center over the top of the glazing, sw_dz; the top of each show window and the upper tier of
+# glazing over it, show_windows) and design.py (the show windows of the stores, as CALC-01 and SPEC-01 give them). A
+# sign outlet is noted on the sheet whose power plan shows it; one on a level that no power plan shows (offices 301
+# and 501, laid out as office 401; the elevator E1 landing in mezzanine dining 200 on M1) on the sheet that shows the
+# sign outlets of the tenants of the same use, with its panel, as it has no tag. check_sign_notes() checks the notes
+# against the placement.
+_DEVJ = json.load(open(os.path.join(ROOT, "data", "devices.json")))
+SIGN_DOORS = _DEVJ["sign_doors"]
+SHOW_WINDOWS = _DEVJ["show_windows"]
 TENANT_OF = {t["panel"]: t for t in D.TENANT}
 SIGN_DEV = {f"dev:{i}": d for i, d in enumerate(PWR_DEV) if d["kind"] == "SIGN"}
 SW_DEV = {f"dev:{i}": d for i, d in enumerate(PWR_DEV) if d["kind"] == "SWR"}
@@ -2272,6 +2276,26 @@ def space_name(num):
 
 def door_list(marks):
     return ("DOORS " if len(marks) > 1 else "DOOR ") + join(marks)
+
+
+def entrance_list(lift, marks):
+    """The entrances marks as the sign note names them: 'DOORS 108C AND 108D'; 'THE ELEVATOR E1 LANDING' where they
+    are elevator landings (lift; the mark is the hoistway)."""
+    many = "S" * (len(marks) > 1)
+    return f"THE ELEVATOR{many} {join(marks)} LANDING{many}" if lift else door_list(marks)
+
+
+def spaces(nums):
+    """Tenant rooms as the notes name them together: 'RETAIL 105, 108 AND 109', 'OFFICE 301, 401 AND 501' for rooms of
+    one name; 'CAFE 101 AND MEZZANINE DINING 200' else."""
+    names = [space_name(n_) for n_ in nums]
+    words = {nm.rsplit(" ", 1)[0] for nm in names}
+    return f"{words.pop()} {join(nums)}" if len(words) == 1 else join(names)
+
+
+def level_names(levels):
+    """'LEVEL M1', 'LEVELS 3 AND 5' (L3, L5)."""
+    return f"LEVEL{'S' * (len(levels) > 1)} " + join([lv[1:] if re.fullmatch(r"L\d+", lv) else lv for lv in levels])
 
 
 def pwr_sheets(d):
@@ -2326,26 +2350,40 @@ def sign_note(sheet, n):
     tenants = [t for t in D.TENANT if any(d["circuit"] == t["panel"] for d, _ in mine)]
 
     def where(ds, panel=False):
-        """'RETAIL 108 AT DOORS 108C AND 108D, 9'-0"' for the sign outlets ds of one tenant, by mounting and height."""
-        by = {}
+        """'RETAIL 108 AT DOORS 108C AND 108D, 9'-0"' for the sign outlets ds of one tenant, by room, kind of
+        entrance (a door, an elevator landing), mounting and height."""
+        rooms = {}
         for d in ds:
-            by.setdefault(("HUNG FROM THE CEILING, " if d["on"] == "ceiling" else "") + ft_in(d["aff"]), []).append(
-                d["door"])
-        return f"{space_name(ds[0]['room'])} AT " + "; ".join(
-            f"{door_list(marks)}, {h}" for h, marks in by.items()) + (f" (ON {ds[0]['circuit']})" if panel else "")
+            rooms.setdefault(d["room"], {}).setdefault(
+                (d.get("entry") == "elevator", ("HUNG FROM THE CEILING, " if d["on"] == "ceiling" else "") +
+                 ft_in(d["aff"])), []).append(d["door"])
+        return "; ".join(f"{space_name(r)} AT " + " AND AT ".join(
+            f"{entrance_list(lift, marks)}, {h}" for (lift, h), marks in by.items()) for r, by in rooms.items()) + \
+            (f" (ON {ds[0]['circuit']})" if panel else "")
     shown = [where([d for d, s in mine if s and d["circuit"] == t["panel"]]) for t in tenants
              if any(s and d["circuit"] == t["panel"] for d, s in mine)]
     rest = [where([d for d, s in mine if not s and d["circuit"] == t["panel"]], True) for t in tenants
             if any(not s and d["circuit"] == t["panel"] for d, s in mine)]
+    assert shown, f"{sheet}: the sign note is written for a sheet that shows some of its sign outlets"
     levels = sorted({d["level"] for d, s in mine if not s}, key=LEVEL_ORDER.index)
     txt = (f"{n}. SIGN OUTLETS (600.5(A)): A JUNCTION BOX MARKED SIGN AT EACH ENTRANCE OF EACH TENANT SPACE ACCESSIBLE "
            "TO PEDESTRIANS, ON THE 20 A SIGN CIRCUIT OF ITS TENANT PANEL, WHICH SUPPLIES NO OTHER LOAD. EACH BOX IS "
            "OVER ITS DOOR, ITS BOTTOM AT OR ABOVE THE DOOR HEAD, ON THE WALL OR FRAME OVER THE DOOR UNLESS NOTED; "
            "HEIGHTS TO CENTER ABOVE FINISHED FLOOR: " + "; ".join(shown) + ".")
     if rest:
-        txt += (" THE SAME IN " + " AND ".join(rest) + f", ON LEVEL{'S' * (len(levels) > 1)} "
-                f"{join([lv[1:] for lv in levels])}, WHICH NO POWER PLAN IN THIS SET SHOWS.")
+        txt += f" THE SAME ON {level_names(levels)}, WHICH NO POWER PLAN IN THIS SET SHOWS: " + "; ".join(rest) + "."
     txt += "".join(" " + ENTRANCE_WHY[u] for u in dict.fromkeys(t["use"] for t in tenants) if u in ENTRANCE_WHY)
+    lifts = {}
+    for d, _ in mine:
+        if d.get("entry") == "elevator":
+            lifts.setdefault(d["door"], set()).add(d["room"])
+    for shaft, rooms in lifts.items():
+        many = len(rooms) > 1
+        txt += (f" ELEVATOR {shaft} OPENS STRAIGHT INTO {spaces(sorted(rooms))} AND ALSO STOPS OUTSIDE " +
+                ("THEM, SO ITS LANDINGS IN THEM ARE ENTRANCES: EACH" if many else
+                 "IT, SO ITS LANDING THERE IS AN ENTRANCE: THE") +
+                " BOX IS OVER THE HOISTWAY ENTRANCE, SURFACE-MOUNTED ON THE LANDING FACE OF THE HOISTWAY WALL, WITH "
+                "ITS RACEWAY ON THE LANDING SIDE, NOT IN THE HOISTWAY (620.37(A)).")
     other = {}
     for t in tenants:
         for mark, use in SIGN_DOORS[t["panel"]]:
@@ -2358,8 +2396,9 @@ def sign_note(sheet, n):
 
 def show_window_note(sheet, n):
     """Note n of the power plan sheet that shows the show-window receptacles: the show windows of the stores (the
-    storefronts; 220.43(A) load in the feeders, as CALC-01 takes it; 210.62 receptacles) and why the cafe glazing is
-    not one, as SPEC-01 and CALC-01 give it; None on another sheet."""
+    storefronts; 220.43(A) load in the feeders, as CALC-01 takes it; 210.62 receptacles), why the upper tier of glazing
+    of the two-story stores is not part of them (devices.py upper_glazing) and why the cafe glazing is not one, as
+    SPEC-01 and CALC-01 give it; None on another sheet."""
     if not any(pwr_sheets(d) == [sheet] for d in SW_DEV.values()):
         return None
     assert all(pwr_sheets(d) == [sheet] for d in SW_DEV.values()), "show-window receptacles on more than one sheet"
@@ -2373,9 +2412,15 @@ def show_window_note(sheet, n):
         D.ROOMS["103"]["name"] == "Outdoor Covered Dining", "the show-window note is written for cafe 101 and dining 103"
     assert any(sign_sheet(d)[0] == sheet for d in SIGN_DEV.values() if d["circuit"] == cafe[0]["panel"]), \
         f"the show-window note on {sheet} speaks of the cafe, which that sheet does not show"
-    words = {space_name(t["rooms"][0]).split()[0] for t in sw}
-    stores = (f"{words.pop()} {join([t['rooms'][0] for t in sw])}" if len(words) == 1
-              else join([space_name(t["rooms"][0]) for t in sw]))
+    stores = spaces([t["rooms"][0] for t in sw])
+    # the upper tier of glazing over the storefronts of the two-story stores (devices.py upper_glazing, which asserts
+    # that it is the only other glazing of their rooms, all of it above the show window): its height above the floor
+    # in front of it, store by store
+    assert sorted(SHOW_WINDOWS) == sorted(t["panel"] for t in sw), \
+        "the show windows of devices.json and design.py differ"
+    upper = [(t, min(g["aff0"] for g in SHOW_WINDOWS[t["panel"]]["upper"]),
+              max(g["aff1"] for g in SHOW_WINDOWS[t["panel"]]["upper"]))
+             for t in sw if SHOW_WINDOWS[t["panel"]]["upper"]]
 
     def at(t):
         """'2 IN RETAIL 108, ON THE FRAME OR WALL, 8 IN ABOVE THE TOP OF THE GLAZING, 9'-5"' for the receptacles of
@@ -2397,8 +2442,14 @@ def show_window_note(sheet, n):
         f"{D.SHOW_WINDOW_VA_FT:.0f} VA PER FOOT, CONTINUOUS, IN THE TENANT FEEDERS (220.43(A); CALC-01). RECEPTACLE "
         "OUTLETS MARKED SW, ONE FOR EACH 12 FT OR MAJOR FRACTION OF 12 FT, WITHIN 18 IN OF THE TOP OF THE SHOW WINDOW "
         "(210.62), ON THE SHOW-WINDOW CIRCUIT OF EACH STORE; HEIGHTS TO CENTER ABOVE FINISHED FLOOR: " +
-        "; ".join(at(t) for t in sw) + ". THE CAFE 101 GLAZING FACES ITS OWN COVERED DINING 103: A DINING-ROOM "
-        "WINDOW WALL, NOT FOR THE DISPLAY OF GOODS, SO NOT A SHOW WINDOW.")
+        "; ".join(at(t) for t in sw) + "." +
+        (f" THE UPPER TIER OF GLAZING OVER THE STOREFRONT{'S' * (len(upper) > 1)} OF "
+         f"{spaces([t['rooms'][0] for t, _, _ in upper])} (" +
+         join([f"{ft_in(a0)} TO {ft_in(a1)}" for _, a0, a1 in upper]) + " ABOVE THE FLOOR) IS CLERESTORY GLAZING FOR "
+         "DAYLIGHT, NOT USED OR DESIGNED FOR THE DISPLAY OF GOODS, SO NOT A SHOW WINDOW: THE TOP OF THE SHOW WINDOW IS "
+         "THE HEAD OF THE STOREFRONT GLAZING." if upper else "") +
+        " THE CAFE 101 GLAZING FACES ITS OWN COVERED DINING 103: A DINING-ROOM WINDOW WALL, NOT FOR THE DISPLAY OF "
+        "GOODS, SO NOT A SHOW WINDOW.")
 
 
 def next_note(text):
@@ -2421,10 +2472,13 @@ assert sorted({sign_sheet(d)[0] for d in SIGN_DEV.values()}) == SIGN_SHEETS and 
 def check_sign_notes(out):
     """The sign outlet and show-window notes against the placement (run after annotate.place(out)): each device a note
     says a power plan shows is tagged on that plan, marked as the E-001 legend gives it (annotate.dev_mark: SIGN, SW);
-    one the note gives on a level no plan shows is tagged nowhere."""
+    one the note gives on a level no plan shows is tagged nowhere. The boxes at the elevator landings are among them
+    (the one in office 401 tagged on E-203.1; those in offices 301 and 501 and mezzanine dining 200 on no plan), each
+    on the wall, as the note puts it on the hoistway wall."""
     want = {**{k: (sign_sheet(d), "SIGN") for k, d in SIGN_DEV.items()},
             **{k: ((pwr_sheets(d)[0], True), "SW") for k, d in SW_DEV.items()}}
-    bad = []
+    bad = [f"{k} at elevator {d['door']} is {d['on']}-mounted, not on the hoistway wall" for k, d in SIGN_DEV.items()
+           if d.get("entry") == "elevator" and d["on"] != "wall"]
     for k, ((sheet, shown), mark) in sorted(want.items()):
         on = [v_["name"].split()[0] for v_ in out["views"] if v_["kind"] == "pwr" and k in v_["annot"]["tags"]]
         marks = {v_["annot"].get("marks", {}).get(k, [None] * 3)[2] for v_ in out["views"] if k in v_["annot"]["tags"]}

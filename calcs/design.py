@@ -632,11 +632,14 @@ assert all(abs(TRACK_VA[a["number"]] - a.get("trk_w", TRACK_VA[a["number"]])) < 
 # Show windows (Article 100: any window used or designed to be used for the display of goods, open at the rear or
 # not, on a platform or not): the storefronts of the stores. 220.43(A) adds at least 200 VA per linear foot of show
 # window, measured along its base, to the feeder (lofts.show_windows: the glazed storefront of each store, its doors
-# and the open bay of a recessed entry left out; no glazing stands above them). It is lighting that is on for three
-# hours and more, so it is continuous, at 125 % (215.2(A)(1)(a)), as Annex D Example D3 takes it. 210.62 puts a
-# receptacle outlet within 18 in of the top of the show window for each 12 ft of its width, or major fraction of 12 ft
-# (panels.py: one circuit, 180 VA per outlet, 220.14(G)(1)). The cafe glazing faces its own covered dining 103: a
-# dining-room window wall, not used or designed for the display of goods, so the cafe has no show window.
+# and the open bay of a recessed entry left out; no show-window glazing stands above them: the upper tier of glazing
+# high over the storefronts of the two-story stores 108 and 109 is clerestory glazing for daylight, not used or
+# designed for the display of goods, so not part of the show window; devices.py upper_glazing, the E-202 note). It is
+# lighting that is on for three hours and more, so it is continuous, at 125 % (215.2(A)(1)(a)), as Annex D Example D3
+# takes it. 210.62 puts a receptacle outlet within 18 in of the top of the show window for each 12 ft of its width, or
+# major fraction of 12 ft (panels.py: one circuit, 180 VA per outlet, 220.14(G)(1)). The cafe glazing faces its own
+# covered dining 103: a dining-room window wall, not used or designed for the display of goods, so the cafe has no
+# show window.
 SHOW_WINDOW_USES = ("retail",)
 SHOW_WINDOW_VA_FT = 200.0
 # Each tenant: a sign circuit (600.5(A): an outlet at each entrance of each tenant space accessible to pedestrians;

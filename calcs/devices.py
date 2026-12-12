@@ -1164,6 +1164,14 @@ for num in LF.DRAWN:
 #             of the space (301A, 401C), not a way in;
 #   entrance  any other door: onto the floor corridor that visitors use, not a service corridor (the office suite doors
 #             301B, 401A and 501A; design.py).
+# An elevator landing (elevator_entrances) is an entrance of the tenant space it opens straight into, with no door or
+# lobby between, when the elevator also stops outside that space: it brings people in from its other stops, as a door
+# from a corridor does. Elevator E1 stops at the garage, its Block 35 street-level lobby (door S11B from pocket park
+# 104), the green roof and, inside tenant spaces, at mezzanine dining 200 of the cafe (M1; for the mezzanine the only
+# way in from outside the cafe) and offices 301, 401 and 501. E2 opens onto the garage, residential lobby 106, the
+# floor corridors and the green roof, none of them in a tenant space. An elevator that stops only inside one tenant
+# space is that space's own lift, not an entrance. The landing's room is the room on its side of the hoistway wall
+# whose floor is the floor of the landing (floor_rooms: 200 is a room of L2 set down to M1).
 # Each entrance gets one outlet: a junction box (SNW Load Connection "Junction box", BODY_H high) on the inside face of
 # the wall over the door, clear of the wall band of the linked plan (walls.clear_of_walls, as place.py off_wall), at the
 # height mount() finds: on what is solid behind it (backing: a wall of the linked model, or a curtain wall less its
@@ -1176,26 +1184,35 @@ for num in LF.DRAWN:
 # back in their entry recesses, in a curtain wall whose frame tops out a few inches over them, under the recess roof:
 # the box is on that head frame over the door, its bottom at the door head (108C, 108D, 109A), or, where the frame is
 # too short for it, hung from the lay-in ceiling of the store beside the exit sign over the door (105D). An accessible
-# location at the entrance, where a sign over it is fed.
+# location at the entrance, where a sign over it is fed. At an elevator landing the box is over the hoistway entrance
+# (its frame is the door) on the landing face of the hoistway wall, surface-mounted, its raceway on the landing side:
+# only wiring used directly in connection with the elevator may be inside the hoistway (620.37(A); the NYC EC amends
+# 620.13, 620.21, 620.24, 620.42 and 620.62, not 620.37).
 #
 # 210.62 (2020 NEC, not amended by the NYC EC): at least one 125 V, 15 or 20 A receptacle outlet within 18 in of the top
 # of a show window for each 12 linear ft or major fraction of the show window, measured horizontally at its maximum
 # width (design.show_window_outlets), on the store's show-window circuit (panels.py, "Show-window receptacles
 # (210.62)"). The glazed runs of the show windows (lofts.show_windows: the storefront curtain walls, glazed panels
-# merged across their mullions and up their transoms) are taken in the order of the storefront and split into as many
-# groups as outlets, of about equal glazed length. Each outlet goes over the middle of the longest run of its group
-# (of two as long, to 0.1 ft, the one whose middle is farther from the devices of the store: 109 has a run as long on
-# each side of its entrance recess, and the one by the stair core is the nearer to the receptacle at its corner, whose
-# tag then leaves the new one no room in the store on E-202), on the room boundary, facing in, moved along the run in
-# SLIDE_STEP steps (its middle RUN_END inside the ends of the run) until its wall point is AVOID_GAP from those of the
-# other devices of the room (two symbols at one spot print on top of each other) and it is clear of the wall band as
-# place.py off_wall would move it. Its height (mount): on the storefront over the glazing (backing: the solid band of
-# the curtain wall over the glazing and its frames), its bottom SW_ABOVE over the top of the glazing or as near that as
-# the backing lets it be (108, 109); else hung from the ceiling over it (105: the lay-in ceiling, 8'-6" above the
-# floor, is under the head of the storefront transoms). Either way its centre is within SW_REACH of the top of the
-# glazing. devices.json gives each sign outlet and show-window receptacle its centre above the floor under it (aff)
-# and each receptacle its centre over the top of the glazing (sw_dz, below it where negative), as the E-202 and E-203
-# notes state them (sheetset.py sign_note, show_window_note).
+# merged across their mullions and up their transoms) are taken in the order of the storefront, end to end, as one
+# glazed length. Outlet k of n goes at its target, (k + 1/2) / n of that length, so the outlets are spaced along the
+# window as 210.62 counts them, whether the window is one long run or many short ones (several outlets may share a
+# run). From its target it moves along the glazed length in SLIDE_STEP steps, out to either side and from run to run
+# (its middle RUN_END inside the ends of the run it is on), until it is on the room boundary, facing in, its wall
+# point AVOID_GAP from those of the other devices of the room (two symbols at one spot print on top of each other) and
+# clear of the wall band as place.py off_wall would move it. Its height (mount): on the storefront over the glazing
+# (backing: the solid band of the curtain wall over the glazing and its frames), its bottom SW_ABOVE over the top of
+# the glazing or as near that as the backing lets it be (108, 109); else hung from the ceiling over it (105: the
+# lay-in ceiling, 8'-6" above the floor, is under the head of the storefront transoms). Either way its centre is
+# within SW_REACH of the top of the glazing. devices.json gives each sign outlet and show-window receptacle its centre
+# above the floor under it (aff) and each receptacle its centre over the top of the glazing (sw_dz, below it where
+# negative), as the E-202 and E-203 notes state them (sheetset.py sign_note, show_window_note).
+# The top of the show window is the head of the street-level storefront glazing. Stores 108 and 109 are two stories
+# high, and high over their storefronts a second tier of glazing (curtain walls of L2, its sill 9'-7" and more above
+# the floor) lights the upper part of the room: clerestory glazing for daylight (the sidelit zones of LTG-01 count
+# it), not used or designed for the display of goods or advertising material (Article 100), so not part of the show
+# window. upper_glazing() finds every other glazing of each store's rooms and asserts that it is only such an upper
+# tier, all of it CLERESTORY_BAND or more above the top of the show window; devices.json gives its heights above the
+# floor for the E-202 note (show_windows).
 import overhead as OH  # noqa: E402
 import walls as WL  # noqa: E402
 from annotate import local_rect  # noqa: E402  the plan symbols, as annotate.py and place.py take them
@@ -1221,6 +1238,9 @@ BOX = dict(cat="device", family="SNW Load Connection", type="Junction box")
 REC = dict(cat="device", family="SNW Wiring Device", type="Duplex")
 _LTJ = json.load(open(os.path.join(ROOT, "data", "lighting.json")))
 DESIGN_CEILING = {s["number"]: s["ceiling_z"] for s in _LTJ["spaces"] if s.get("ceiling_z") is not None}
+HOISTWAY = re.compile(r"\bElevator\b")      # the hoistway rooms of the model (E1, E2), by name
+FLOOR_TOL = 1.0         # ft: a room whose floor is this close to a landing is on the landing's floor
+CLERESTORY_BAND = 1.0   # ft: glazing of a store this far or more above the top of its show window is an upper tier
 
 
 def _bb(pts, g=0.0):
@@ -1292,6 +1312,77 @@ def door_use(e):
         return "entrance" if public else "balcony"
     glazed = f["curtain"] or f["revolving"] or re.search(r"Lite|Glass|Storefront", d["family"] + " " + d["type"])
     return "entrance" if glazed or public else "service"
+
+
+def floor_rooms(level, z):
+    """The rooms whose floor is the floor at z of the story of level: its own rooms (on_story) and a room of another
+    level whose floor is within FLOOR_TOL of z (mezzanine dining 200, a room of L2 set down to M1 by its base
+    offset)."""
+    return [n for n in ROOMS if on_story(n, level) or abs(LF.room_floor(n) - z) <= FLOOR_TOL]
+
+
+def landing_face(f, num, s):
+    """How far the outline of room num is from the door point of frame f on side s of its n, ft: the nearest edge of
+    the outline parallel to the door within 2.5 ft, as lighting.door_frame takes its faces; None where none is."""
+    (wx, wy), (ux, uy), (nx, ny) = f["W"], f["u"], f["n"]
+    best = None
+    for lp in L.loops_xy(num):
+        for (ax, ay), (bx, by) in zip(lp, lp[1:] + lp[:1]):
+            ln = math.hypot(bx - ax, by - ay)
+            if ln < 0.2:
+                continue
+            sx, sy = (bx - ax) / ln, (by - ay) / ln
+            t = (wx - ax) * sx + (wy - ay) * sy
+            if abs(sx * ux + sy * uy) < math.cos(math.radians(15)) or not -0.5 <= t <= ln + 0.5:
+                continue
+            o = s * ((ax + t * sx - wx) * nx + (ay + t * sy - wy) * ny)
+            if 0.0 < o <= 2.5 and (best is None or o < best):
+                best = o
+    return best
+
+
+def _landings():
+    """Every elevator landing of the model (the Elevator Door specialty elements, one at each stop): dict(door, frame
+    (lighting.door_frame), shaft (the hoistway room on one side of the door), side (of the frame's n, away from the
+    hoistway), room (the room on that side whose floor is the landing's, floor_rooms; None where none is drawn: the
+    street-level lobby of E1))."""
+    out = []
+    for s in ARCH["specialty"]:
+        if not s["family"].startswith("Elevator Door") or not s.get("bbox") or s["level"] not in D.LEVEL_ELEV or \
+                L.door_xy(s) is None:
+            continue
+        f = L.door_frame(s)
+        (wx, wy), (nx, ny) = f["W"], f["n"]
+        here = {g: [n for n in ROOMS if L.in_rooms(wx + g * SIDE_OUT * nx, wy + g * SIDE_OUT * ny, [n])]
+                for g in (1, -1)}
+        shaft = {g: [n for n in here[g] if HOISTWAY.search(ROOMS[n].get("name") or "")] for g in (1, -1)}
+        assert len([g for g in (1, -1) if shaft[g]]) == 1, f"elevator door {s['id']}: no hoistway or one on each side"
+        g = -1 if shaft[1] else 1
+        z = s["loc"]["pt"][2] if (s.get("loc") or {}).get("pt") else s["bbox"][0][2]
+        out.append(dict(door=s, frame=f, side=g, shaft=shaft[-g][0],
+                        room=next((n for n in here[g] if n in floor_rooms(s["level"], z)), None)))
+    return out
+
+
+LANDINGS = _landings()
+
+
+def elevator_entrances(t):
+    """The elevator landings that are entrances of tenant space t (module comment), in the form tenant_doors gives the
+    doors, with lift True: the door is the elevator's door element, the mark its hoistway, the frame's face on the
+    landing side taken from the outline of the room it opens into."""
+    own = set(t["rooms"])
+    out = []
+    for e in LANDINGS:
+        if e["room"] not in own or all(o["room"] in own for o in LANDINGS if o["shaft"] == e["shaft"]):
+            continue
+        faces = dict(e["frame"]["faces"])
+        face = landing_face(e["frame"], e["room"], e["side"])
+        if face is not None:
+            faces[e["side"]] = (face, e["room"])
+        out.append(dict(door=e["door"], mark=e["shaft"], frame=dict(e["frame"], faces=faces), side=e["side"],
+                        room=e["room"], beyond=e["shaft"], lift=True))
+    return out
 
 
 def lid_over(num, x, y, rot, rect, fz):
@@ -1492,72 +1583,130 @@ def glazed_runs(nums):
                   (r["a"][1] + r["u"][1] * (r["s0"] + r["s1"]) / 2) * u0[1])
 
 
+def front_floors(n, pts, normals):
+    """The floors of room n in front of the points pts: along each of the normals, the floor under the first point
+    0.5 to 8 ft out that is inside the room."""
+    out = []
+    for px, py in pts:
+        for nx, ny in normals:
+            q = next(((px + nx * d, py + ny * d) for d in np.arange(0.5, 8.01, 0.5)
+                      if L.in_rooms(px + nx * d, py + ny * d, [n])), None)
+            if q is not None:
+                out.append(floor_under(ROOMS[n]["level"], *q))
+    return out
+
+
+def upper_glazing(t):
+    """The glazing of store t besides its show window (module comment): each straight curtain wall with glazed panels
+    whose ends are within lofts.SHOW_TOL of the outline of a room of the store and whose glazing is in the room's
+    height, not one of the show window (lofts.show_windows), and each window of the export within 1.5 ft of that
+    outline and in that height. Asserted to be an upper tier: its glazing all CLERESTORY_BAND or more above the top of
+    the show window. [dict(id, length, z0, z1 (bottom and top of its glazing), aff0, aff1 (the same above the floor of
+    the room in front of it, front_floors: at each foot of a curtain wall, at the middle of a window))], ft."""
+    nums = t["rooms"]
+    sw = {s["id"] for s in LF.show_windows(nums)}
+    top = max(r["top"] for r in glazed_runs(nums))
+    out = []
+    for n in nums:
+        z_lo, z_hi = LF.room_floor(n), LF.room_floor(n) + (ROOMS[n].get("height") or 0.0)
+        lp = LF.unit_floor(n)["loops"][0]
+        found = []
+        for cw in GLAZ["curtain_walls"]:
+            gl = [p["bbox"] for p in cw["panels"] if p["type"] == "Glazed" and p.get("bbox")]
+            if cw["id"] in sw or not gl or not cw.get("pts") or cw.get("curve", "Line") != "Line":
+                continue
+            (ax, ay), (bx, by) = cw["pts"][0][:2], cw["pts"][-1][:2]
+            z0, z1 = min(b[0][2] for b in gl), max(b[1][2] for b in gl)
+            ln = math.hypot(bx - ax, by - ay)
+            if ln < 0.1 or max(LF._to_loop(ax, ay, lp), LF._to_loop(bx, by, lp)) > LF.SHOW_TOL or z1 <= z_lo or \
+                    z0 >= z_hi:
+                continue
+            ux, uy = (bx - ax) / ln, (by - ay) / ln
+            pts = [(ax + ux * k, ay + uy * k) for k in range(1, int(ln))] or [((ax + bx) / 2, (ay + by) / 2)]
+            found.append((cw["id"], ln, z0, z1, pts, ((-uy, ux), (uy, -ux))))
+        for w in GLAZ["windows"]:
+            bb = w.get("bbox")
+            if not bb:
+                continue
+            c = ((bb[0][0] + bb[1][0]) / 2, (bb[0][1] + bb[1][1]) / 2)
+            if LF._to_loop(c[0], c[1], lp) <= 1.5 and bb[1][2] > z_lo and bb[0][2] < z_hi:
+                fx, fy = (w.get("facing") or [0.0, 1.0])[:2]
+                found.append((w["id"], w.get("width") or 0.0, bb[0][2], bb[1][2], [c], ((fx, fy), (-fx, -fy))))
+        for gid, ln, z0, z1, pts, normals in found:
+            floors = front_floors(n, pts, normals)
+            assert floors, f"{t['panel']}: glazing {gid} has no floor of room {n} in front of it"
+            out.append(dict(id=gid, length=round(ln, 2), z0=round(z0, 4), z1=round(z1, 4),
+                            aff0=round(z0 - max(floors), 4), aff1=round(z1 - min(floors), 4)))
+    bad = [g["id"] for g in out if g["z0"] < top + CLERESTORY_BAND]
+    assert not bad, (f"{t['panel']}: glazing {bad} besides the show window is not an upper tier over it (the top of "
+                     "the show window would not be the head of the storefront glazing, as the E-202 note says)")
+    return out
+
+
 def sw_spots(t):
     """The show-window receptacles of store t (module comment): [(room, x, y, rot, bottom z, top of the glazing, lid z,
-    on)], on "wall" or "ceiling"."""
+    on)], on "wall" or "ceiling", each from its target along the glazed length of the show window."""
     nums, n = t["rooms"], t["show_window_outlets"]
     runs = glazed_runs(nums)
-    total = sum(r["s1"] - r["s0"] for r in runs)
-    groups, acc = [[] for _ in range(n)], 0.0
+    starts, total = [], 0.0
     for r in runs:
-        groups[min(n - 1, int((acc + (r["s1"] - r["s0"]) / 2) / total * n))].append(r)
-        acc += r["s1"] - r["s0"]
-    assert all(groups), f"{t['panel']}: a group of the show window with no glazed run"
+        starts.append(total)
+        total += r["s1"] - r["s0"]
     taken = [(d["room"], wall_point(d["room"], d["x"], d["y"])) for d in POWER if d["room"] in nums]
     taken += [(n_, wall_point(n_, *t["panel_xy"])) for n_ in nums
               if L.in_rooms(t["panel_xy"][0], t["panel_xy"][1], [n_])]
-    near = [(d["x"], d["y"]) for d in POWER if d["room"] in nums]
-    near += [tuple(t["panel_xy"][:2])] if L.in_rooms(t["panel_xy"][0], t["panel_xy"][1], nums) else []
     out = []
     rect = local_rect(REC)
 
-    def clearance(r):
-        """How far the middle of glazed run r is from the nearest device symbol of the store (near)."""
-        s = (r["s0"] + r["s1"]) / 2
-        mx, my = r["a"][0] + r["u"][0] * s, r["a"][1] + r["u"][1] * s
-        return min((math.hypot(mx - qx, my - qy) for qx, qy in near), default=0.0)
+    def along(g):
+        """(run, ft along its curtain wall) of the point g ft along the glazed length, its middle RUN_END inside the
+        ends of the run; (None, None) where no run has it so."""
+        for r, g0 in zip(runs, starts):
+            s = r["s0"] + g - g0
+            if r["s0"] + RUN_END - TOL <= s <= r["s1"] - RUN_END + TOL:
+                return r, s
+        return None, None
 
-    for g in groups:
-        # the longest run of the group; of runs as long, the one farther from the devices of the store
-        run = max(g, key=lambda r: (round(r["s1"] - r["s0"], 1), clearance(r)))
-        (ax, ay), (ux, uy) = run["a"], run["u"]
-        top = run["top"]
-        steps = [0.0] + [k * SLIDE_STEP * sg for k in range(1, int((run["s1"] - run["s0"]) / 2 / SLIDE_STEP) + 1)
-                         for sg in (1, -1)]
+    for k in range(n):
+        target = (k + 0.5) * total / n
         spot = None
-        for dt in steps:
-            s = (run["s0"] + run["s1"]) / 2 + dt
-            if not run["s0"] + RUN_END <= s <= run["s1"] - RUN_END:
-                continue
-            px, py = ax + ux * s, ay + uy * s
-            num = next((n_ for n_ in nums for nx, ny in ((-uy, ux), (uy, -ux))
-                        if L.in_rooms(px + nx * 1.0, py + ny * 1.0, [n_])), None)
-            if num is None:
-                continue
-            wx, wy = wall_point(num, px, py)
-            if any(math.hypot(wx - qx, wy - qy) < AVOID_GAP for n_, (qx, qy) in taken if n_ == num):
-                continue
-            nx, ny = (-uy, ux) if L.in_rooms(wx - uy * 0.5, wy + ux * 0.5, [num]) else (uy, -ux)
-            rot = math.atan2(-nx, ny)
-            level = ROOMS[num]["level"]
-            x, y, moved = WL.clear_of_walls(level, wx, wy, rot, rect,
-                                            lambda qx, qy: L.in_rooms(qx + nx * 0.5, qy + ny * 0.5, [num]))
-            if moved is None:
-                continue
-            x, y = settle(level, x, y, rot, rect, nx, ny)
-            m = mount(x, y, rot, rect, num, floor_under(level, x + nx * 0.5, y + ny * 0.5),
-                      top - SW_REACH - BODY_H / 2, top + SW_ABOVE, top + SW_REACH - BODY_H / 2)
-            if m is not None:
-                spot = (num, x, y, rot) + m[:1] + (top,) + m[1:]
-                taken.append((num, (wx, wy)))
-                near.append((x, y))
+        for j in range(int(total / SLIDE_STEP) + 1):
+            for g in sorted({target + j * SLIDE_STEP, target - j * SLIDE_STEP}, key=lambda g_: -g_):
+                run, s = along(g) if 0.0 <= g <= total else (None, None)
+                if run is None:
+                    continue
+                (ax, ay), (ux, uy), top = run["a"], run["u"], run["top"]
+                px, py = ax + ux * s, ay + uy * s
+                num = next((n_ for n_ in nums for nx, ny in ((-uy, ux), (uy, -ux))
+                            if L.in_rooms(px + nx * 1.0, py + ny * 1.0, [n_])), None)
+                if num is None:
+                    continue
+                wx, wy = wall_point(num, px, py)
+                if any(math.hypot(wx - qx, wy - qy) < AVOID_GAP for n_, (qx, qy) in taken if n_ == num):
+                    continue
+                nx, ny = (-uy, ux) if L.in_rooms(wx - uy * 0.5, wy + ux * 0.5, [num]) else (uy, -ux)
+                rot = math.atan2(-nx, ny)
+                level = ROOMS[num]["level"]
+                x, y, moved = WL.clear_of_walls(level, wx, wy, rot, rect,
+                                                lambda qx, qy: L.in_rooms(qx + nx * 0.5, qy + ny * 0.5, [num]))
+                if moved is None:
+                    continue
+                x, y = settle(level, x, y, rot, rect, nx, ny)
+                m = mount(x, y, rot, rect, num, floor_under(level, x + nx * 0.5, y + ny * 0.5),
+                          top - SW_REACH - BODY_H / 2, top + SW_ABOVE, top + SW_REACH - BODY_H / 2)
+                if m is not None:
+                    spot = (num, x, y, rot) + m[:1] + (top,) + m[1:]
+                    taken.append((num, (wx, wy)))
+                    break
+            if spot is not None:
                 break
-        assert spot is not None, f"{t['panel']}: no spot for a show-window receptacle on curtain wall {run['id']}"
+        assert spot is not None, f"{t['panel']}: no spot for show-window receptacle {k + 1} of {n} on its window"
         out.append(spot)
     return out
 
 
-SIGN_DOORS = {}         # tenant panel: [(door mark, what it is to 600.5(A))], printed below and read by sheetset.py
+SIGN_DOORS = {}         # tenant panel: [(door mark, what it is to 600.5(A))], printed below and read by sheetset.py;
+                        # an elevator landing as ("elevator " + its hoistway, "entrance")
 for _t in D.TENANT:
     SIGN_DOORS[_t["panel"]] = []
     for _e in sorted(tenant_doors(_t), key=lambda e_: e_["mark"]):
@@ -1581,8 +1730,24 @@ for _t in D.TENANT:
            aff=round(_z + BODY_H / 2 - floor_under(_lv, _x, _y), 4), sw_dz=round(_z + BODY_H / 2 - _top, 4))
     assert sum(1 for d in POWER if d["kind"] == "SWR" and d["circuit"] == _t["panel"]) == _t["show_window_outlets"], \
         f"{_t['panel']}: show-window receptacles drawn and counted (210.62) differ"
+# the elevator landings that are entrances (elevator_entrances), after the door outlets and the receptacles so the
+# device numbers of those stay as they were: the box over the hoistway entrance, as sign_spot puts one over a door
+for _t in D.TENANT:
+    for _e in elevator_entrances(_t):
+        SIGN_DOORS[_t["panel"]].append(("elevator " + _e["mark"], "entrance"))
+        _x, _y, _rot, _z, _lid, _on = sign_spot(_e)
+        _lv = _e["door"]["level"]
+        assert _on == "wall", f"the sign outlet at elevator {_e['mark']} ({_lv}) is not on the hoistway wall"
+        pw("SIGN", _lv, _x, _y, _t["panel"], f"Sign outlet (600.5(A)) at elevator {_e['mark']} landing", _e["room"],
+           rot=round(_rot, 5), off=round(_z - D.LEVEL_ELEV[_lv], 4), ckt=SIGN_CKT, door=_e["mark"], entry="elevator",
+           door_head=round(_e["door"]["bbox"][1][2], 4), lid=None if _lid is None else round(_lid, 4), on=_on,
+           aff=round(_z + BODY_H / 2 - floor_under(_lv, _x, _y), 4))
+# the show windows of the stores for the E-202 note: the top of each (the head of its storefront glazing) and the
+# upper tier of glazing over it, which is not part of it (upper_glazing)
+SHOW_WINDOWS = {_t["panel"]: dict(top=round(max(r["top"] for r in glazed_runs(_t["rooms"])), 4),
+                                  upper=upper_glazing(_t)) for _t in D.TENANT if _t["show_window_outlets"]}
 
-OUT = dict(fire_alarm=FA, power=POWER, ev_spaces=EV, sign_doors=SIGN_DOORS)
+OUT = dict(fire_alarm=FA, power=POWER, ev_spaces=EV, sign_doors=SIGN_DOORS, show_windows=SHOW_WINDOWS)
 if __name__ == "__main__":
     json.dump(OUT, open(os.path.join(ROOT, "data", "devices.json"), "w"), indent=1)
     from collections import Counter
@@ -1590,6 +1755,10 @@ if __name__ == "__main__":
     print("power", Counter((d["kind"], d["level"]) for d in POWER))
     for _p, _ds in SIGN_DOORS.items():
         print(f"devices.py: {_p} doors (600.5(A)): " + ", ".join(f"{m} {u}" for m, u in _ds))
+    for _p, _w in SHOW_WINDOWS.items():
+        print(f"devices.py: {_p} show window top {_w['top']:.3f}; other glazing: " + (", ".join(
+            f"{g['id']} {g['length']:.2f} ft, {g['z0']:.2f} to {g['z1']:.2f} (above the floor {g['aff0']:.2f} to "
+            f"{g['aff1']:.2f})" for g in _w["upper"]) or "none"))
     for _i, _d in enumerate(POWER):
         if _d["kind"] in ("SIGN", "SWR"):
             _fz = floor_under(_d["level"], _d["x"], _d["y"])
