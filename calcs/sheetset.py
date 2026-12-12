@@ -1973,7 +1973,8 @@ def kitchen_note():
     v = next(v_ for v_ in VIEWS if v_["name"].startswith("E-202.4 "))
     drawn = [r["number"] for r in D.ARCH["rooms"] if r["level"] in view_levels(v) and r.get("loops")
              and r.get("area", 0) > 0 and A.drawn_whole(r, v["crop"])]
-    assert drawn == ["102"], f"the E-202 kitchen note is written for Cafe Kitchen 102 drawn whole on E-202.4, not {drawn}"
+    assert drawn == ["102"], \
+        f"the E-202 kitchen note is written for Cafe Kitchen 102 drawn whole on E-202.4, not {drawn}"
     kit = [d for d in PWR_DEV if d["room"] == "102" and d["level"] in view_levels(v)]
     ks = sorted(int(m.group(1)) for d in kit for m in [re.match(r"K(\d+) ", d["note"])] if m)
     assert ks and ks == list(range(ks[0], ks[-1] + 1)), f"kitchen equipment connections not numbered in a row: {ks}"
