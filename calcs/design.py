@@ -57,8 +57,10 @@ def bbox(loop):
 # ----------------------------------------------------------------------------------------------
 # Dwelling units
 # ----------------------------------------------------------------------------------------------
-# lofts (area scheme "Rentable", name "Loft") that belong to two-storey units
-LOFTS = {"204": 289.42, "406": 305.01, "405": 757.19}
+# the loft stories of the two-story units (204, 405, 406), ft2: each loft floor of the model (export_floors.json) over
+# its unit, measured from the outside dimensions (220.11 of the 2020 NEC; 220.12 in the 2017 edition): lofts.py
+import lofts  # noqa: E402
+LOFTS = dict(lofts.AREAS)
 
 DU_NUMBERS = [n for n, r in ROOMS.items() if "Unit" in r["name"] and "Office" not in r["name"]]
 DU_NUMBERS.sort(key=lambda n: (int("".join(c for c in n if c.isdigit()))))

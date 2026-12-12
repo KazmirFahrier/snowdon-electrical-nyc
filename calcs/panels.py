@@ -260,7 +260,14 @@ for a in LT["accent"]:
 for u in LT["units"]:
     num = u["number"]
     pts = list(range(len(u["points"])))
-    grps = chunk_by_va(pts, luminaire_va(u["type"]), 700.0)        # 15 A dwelling circuits, two per unit
+    story = u.get("story") or ["unit"] * len(pts)
+    if "loft" in story:
+        # a unit drawn with its loft story (unit 405): the unit story and the loft on circuits of their own, the loft
+        # one under the dimmers at the top and the foot of the loft stair (place.py, 210.70(A)(2)(3))
+        grps = [g for st in ("unit", "loft")
+                for g in chunk_by_va([i for i in pts if story[i] == st], luminaire_va(u["type"]), 700.0)]
+    else:
+        grps = chunk_by_va(pts, luminaire_va(u["type"]), 700.0)        # 15 A dwelling circuits, two per unit
     if len(grps) < 2 and len(pts) > 1:
         grps = [pts[: len(pts) // 2], pts[len(pts) // 2:]]
     for k, grp in enumerate(grps):
@@ -319,15 +326,20 @@ by = defaultdict(list)
 for i, d in enumerate(dev):
     if d.get("ckt"):
         continue          # joins a scheduled branch circuit of its panel (unit bathroom GFCI: unit panels below)
-    by[(d["circuit"], d["room"], d["kind"])].append(i)
-for (panel, room, kind), idx in sorted(by.items()):
+    # in a dwelling unit a floor box is a general-purpose receptacle (the loft of unit 405, at its guard: 210.52(A)(3))
+    # and joins the room's receptacle circuits; a room's devices on another story (that loft, L5) get circuits of their
+    # own
+    kind = "DUP" if d["kind"] == "FBOX" and d["circuit"].startswith("U-") else d["kind"]
+    by[(d["circuit"], d["room"], kind, d["level"])].append(i)
+for (panel, room, kind, lvl), idx in sorted(by.items()):
     if panel in ("HDP",) or kind in ("PANEL", "DISC"):
         continue
+    where = f"{room} loft" if room in D.LOFTS and lvl != D.ROOMS[room]["level"] else room
     if kind in ("DUP", "CDUP", "GFCI"):
         label = {"DUP": "Receptacles", "CDUP": "Controlled receptacles (C405.13)", "GFCI": "GFCI receptacles"}[kind]
         prot = "AFCI" if panel.startswith("U-") else ("GFCI" if kind == "GFCI" else "")
         for k, grp in enumerate([idx[j:j + MAX_REC] for j in range(0, len(idx), MAX_REC)]):
-            ckt(panel, f"{label} {room}" + (f" ({k + 1})" if len(idx) > MAX_REC else ""), 180 * len(grp), 1, 20,
+            ckt(panel, f"{label} {where}" + (f" ({k + 1})" if len(idx) > MAX_REC else ""), 180 * len(grp), 1, 20,
                 "rec", [dict(src="dev", i=i) for i in grp], prot=prot)
     elif kind == "FBOX":
         for k, grp in enumerate([idx[j:j + 2] for j in range(0, len(idx), 2)]):
@@ -385,6 +397,13 @@ erv_dev = {d["note"].split()[0].replace("HRU", "")[:3]: i for i, d in enumerate(
 # units drawn with their appliance and equipment outlets (devices.py UNIT_APPL; unit 405 on E-204.2)
 D_UNIT_APPL = {d["room"] for d in dev if d["circuit"].startswith("U-") and d.get("ckt")
                and d["ckt"] != "Bathroom receptacles"}
+# the loft drawn (lofts.DRAWN: 405): its luminaire count and its receptacles, the pattern for the loft stories of the
+# detailed floor that are not drawn
+import lofts as LOFTS  # noqa: E402
+REF_LOFT = LOFTS.DRAWN[0] if LOFTS.DRAWN else None
+REF_LOFT_LTG = sum(1 for u in LT["units"] if u["number"] == REF_LOFT for st in u.get("story", []) if st == "loft")
+REF_LOFT_REC = [i for i, d in enumerate(dev) if d["room"] == REF_LOFT and d["kind"] in ("DUP", "FBOX")
+                and d["level"] != D.ROOMS[REF_LOFT]["level"]] if REF_LOFT else []
 for u in D.UNITS:
     p = u["panel"]
     for c in D.unit_branch_circuits(u):
@@ -398,6 +417,17 @@ for u in D.UNITS:
         kind = ("ltg" if c["desc"].startswith("Lighting") else "rec" if "ecept" in c["desc"] or "SA" in c["desc"]
                 or "Laundry" in c["desc"] else "hvac" if "Heat pump" in c["desc"] or "ERV" in c["desc"] else "appl")
         ckt(p, c["desc"], c["va"], c["poles"], c["a"], kind, elems, prot=c.get("prot", ""), note=c.get("note", ""))
+    # a unit of the detailed floor whose loft story is not drawn (406): the loft is laid out as the drawn one (405, E-104
+    # and E-204 notes), so its panel gets the same loft circuits, without modeled outlets: the loft luminaires on a
+    # lighting circuit of their own and the loft receptacles on AFCI circuits of their own
+    if u["number"] in detailed_units and u["number"] in D.LOFTS and u["number"] not in LOFTS.DRAWN:
+        n_l = sum(1 for c in PANELS[p]["circuits"] if c["desc"].startswith("Lighting"))
+        ckt(p, f"Lighting {n_l + 1} (loft)", REF_LOFT_LTG * luminaire_va("L"), 1, 15, "ltg", [], prot="AFCI",
+            volts=120, note=f"loft story, as unit {REF_LOFT}")
+        grps = [REF_LOFT_REC[j:j + MAX_REC] for j in range(0, len(REF_LOFT_REC), MAX_REC)]
+        for k, grp in enumerate(grps):
+            ckt(p, f"Receptacles {u['number']} loft" + (f" ({k + 1})" if len(grps) > 1 else ""), 180 * len(grp), 1, 20,
+                "rec", [], prot="AFCI", note=f"loft story, as unit {REF_LOFT}")
     # a unit with modeled receptacles has its bathroom GFCI on the bathroom circuit (210.11(C)(3))
     if any(d["circuit"] == p and d["kind"] == "DUP" for d in dev):
         bath = [c for c in PANELS[p]["circuits"] if c["desc"] == "Bathroom receptacles"]

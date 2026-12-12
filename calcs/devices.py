@@ -617,7 +617,8 @@ def near_sink(d, bowls, faces):
 for u in D.UNITS:
     num, p = u["number"], u["panel"]
     bowls = sink_bowls(num, u["level"])
-    mine = [d for d in POWER if d["circuit"] == p and d["kind"] in RECEPTACLES and d["room"] == num]
+    mine = [d for d in POWER if d["circuit"] == p and d["kind"] in RECEPTACLES and d["room"] == num and
+            d["level"] == u["level"]]          # the sinks of the unit story (not a loft story above them)
     if not bowls or not mine:
         continue
     faces = wall_faces(u["level"])
@@ -632,6 +633,35 @@ for u in D.UNITS:
             "GFCI" not in ckts.get(d.get("ckt"), {}).get("prot", "")]
     assert not bare, f"unit {num}: receptacles within 6 ft of the sink without GFCI protection (210.8(A)(7)): " + \
         ", ".join(f"({d['x']}, {d['y']})" for d in bare)
+
+# The loft story of unit 405 (lofts.DRAWN; E-204.3), on L5 above the loft floor (L5 -2'-4"), last in the list so the
+# other devices keep their keys: receptacles spaced evenly along its floor line (lofts.FLOOR_LINE, from the top of the
+# stair round to it again), as few as keep every point of the line within 6 ft of one (210.52(A)(1)). On a wall, a
+# duplex on the wall face, 18 in to its center; along the
+# guard at the open edge of the loft floor, which is wall space (210.52(A)(2)(3)), a floor box 1 ft in from the guard,
+# within the 18 in that lets a floor receptacle count (210.52(A)(3)). Tamper resistant (406.12), AFCI (210.12(A)); they
+# make the unit's "Receptacles 405 loft" circuits (panels.py).
+import lofts as LF  # noqa: E402
+LOFT_REC_FT = 1.5       # ft above the loft floor to the center of a wall receptacle (DEV_MAP "DUP" in place.py)
+for num in LF.DRAWN:
+    f = LF.FLOORS[num]
+    lz = D.LEVEL_ELEV[f["level"]]
+    line = LF.floor_line(num)
+    total = sum(sg[-1] for sg in line)
+    n = math.ceil(total / 12.0)
+    at = [total / n * (k + 0.5) for k in range(n)]
+    probe = [k * 0.25 for k in range(int(total / 0.25) + 1)] + [total]
+    assert max(min(abs(p - a) for a in at) for p in probe) <= 6.0, f"loft {num}: floor line point over 6 ft from a receptacle"
+    for s in at:
+        x, y, edge, (ux, uy) = LF.at_line(num, s)
+        nx, ny = uy, -ux                    # toward the loft: right of the line's direction
+        if edge == "wall":
+            pw("DUP", f["level"], x, y, f"U-{num}", "duplex receptacle, AFCI/TR, loft story (210.12, 406.12, 210.52(A))",
+               num, rot=round(math.atan2(-nx, ny), 5), off=round(f["z"] + LOFT_REC_FT - lz, 4))
+        else:
+            pw("FBOX", f["level"], x + nx * 1.0, y + ny * 1.0, f"U-{num}",
+               "floor box, duplex receptacle, AFCI/TR, loft story, within 18 in of the guard (210.52(A)(2)(3), (A)(3))",
+               num, off=round(f["z"] - lz, 4))
 
 OUT = dict(fire_alarm=FA, power=POWER, ev_spaces=EV)
 if __name__ == "__main__":

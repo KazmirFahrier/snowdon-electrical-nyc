@@ -154,8 +154,11 @@ for s in LT["spaces"]:
         el(f"ltg:{num}:{i}", "luminaire", "SNW Luminaire", f"Type {t}", s["level"], x, y, s["mount_ft"], rot,
            SNW_Emergency=1 if num in EM and i % EM[num] == 0 else 0)
 for u in LT["units"]:
+    # level and height of each (lighting.py unit_layout): the unit story on its level, the loft of unit 405 on L5, its
+    # luminaires 8'-6" above the loft floor (L5 -2'-4")
     for i, (x, y) in enumerate(u["points"]):
-        el(f"unit_ltg:{u['number']}:{i}", "luminaire", "SNW Luminaire", f"Type {u['type']}", "L4", x, y, 8.5)
+        lvl, off = u["mount"][i] if "mount" in u else ("L4", 8.5)
+        el(f"unit_ltg:{u['number']}:{i}", "luminaire", "SNW Luminaire", f"Type {u['type']}", lvl, x, y, off)
 
 # stair luminaires (LTG-01): one at every floor landing and every intermediate landing, all on LP-EM
 for s in LT["stairs"]:
@@ -299,6 +302,23 @@ for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["num
     for j, (x, y) in enumerate(L.sensor_points(s) if num in ROOMS else []):
         el(f"os:{num}:{j}", "control", "SNW Lighting Control", "Occupancy sensor", ROOMS[num]["level"],
            x, y, s.get("mount_ft", 9.0), SNW_DeviceNote=ctl[:CTRL_NOTE])
+# The loft story of unit 405 (lofts.DRAWN): its luminaires (Lighting 2 of the unit panel, panels.py) on a pair of
+# multi-location dimmers, a master and a companion that each dim over the full range (210.70(A)(2)(4)): one at the top
+# of the loft stair, on the exterior wall of the landing, and one at its foot, on the exterior wall west of the first
+# step, so the stair lighting is controlled at each floor level (210.70(A)(2)(3)). Each 44 in above its floor.
+import lofts as LOFTS  # noqa: E402
+LOFT_CTRL = {"405": [("top", "loft", 3.094, -15.40, math.pi / 2), ("foot", "unit", -19.76, -14.80, -math.pi / 2)]}
+for num, spots in LOFT_CTRL.items():
+    lf = LOFTS.FLOORS[num]
+    for tag, story, x, y, rot in spots:
+        lvl = lf["level"] if story == "loft" else ROOMS[num]["level"]
+        zf = lf["z"] if story == "loft" else L.daylight.room_base(ROOMS[num], L.LEVEL_ELEV)
+        rect = local_rect(dict(cat="control", family="SNW Lighting Control", type="Dimmer"))
+        x, y, _ = off_wall(f"ctrl:{num}:{tag}", lvl, num, x, y, rot, rect)
+        el(f"ctrl:{num}:{tag}", "control", "SNW Lighting Control", "Dimmer", lvl, x, y,
+           round(zf + CTRL_OFF - L.LEVEL_Z[lvl], 3), rot,
+           SNW_DeviceNote=f"multi-location dimmer, {'top' if tag == 'top' else 'foot'} of the loft stair, loft "
+                          f"luminaires (210.70(A)(2)(3), (4))")
 # A space with no door of its own gets its LV station where people come in. Mezzanine dining 200 opens onto the top
 # landing of the cafe stair (lighting.py CAFE_STAIR), so its station goes on its own wall nearest that landing: the
 # manual dimming control within the room (C405.2.3.1) and the daylight calibration from within the space (C405.2.4.1

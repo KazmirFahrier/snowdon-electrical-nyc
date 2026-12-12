@@ -175,7 +175,9 @@ def bod():
       f"{S['house_demand_va'] / 1000:.1f} |")
     w(f"| **Service** | | **{S['service_va'] / 1000:.1f}** |")
     w("\nThe building is all electric (LL154): heat pumps, heat-pump water heaters, induction ranges, electric dryers "
-      "and an all-electric kitchen. Unit feeders are sized by 220.82 (each unit about 21 to 27 kVA, 110 to 150 A).\n")
+      "and an all-electric kitchen. Unit feeders are sized by 220.82 (each unit about "
+      f"{min(u['demand_va'] for u in S['units']) / 1000:.0f} to {max(u['demand_va'] for u in S['units']) / 1000:.0f} kVA, "
+      f"{min(u['feeder_ocpd'] for u in S['units'])} to {max(u['feeder_ocpd'] for u in S['units'])} A).\n")
     w("## 5. Distribution\n")
     w("| Feeder | Serves | OCPD A | Conductors | VD % (to panel) | Fault kA |\n|---|---|---:|---|---:|---:|")
     for name in ("MC-R", "MC-C", "HDP", "EVP", "LP-H", "MP-H", "RP-H", "EL-1", "EL-2", "ELI-1", "KP-101", "OP-401"):

@@ -407,16 +407,29 @@ def egress(num, every=1):
 # Dwelling units on the typical floor (L4) and the enlarged loft unit 405
 # --------------------------------------------------------------------------------------------
 TYPICAL_UNITS = ["403", "404", "405", "406", "407", "408", "409", "410"]
-# Unit luminaires that the 10 ft grid puts on a partition (E-104). The export has whole units and no partitions, so
-# the new points are read off the plan: 405/4 over the bathroom's laundry niche, 405/5 over the kitchen counter under
-# the loft floor, 409/3 in the hall below the wall stub. (unit, grid point i): (grid point, new point). These are
-# layout moves, not clash-check moves, so they are kept here and not in data/nudges.json (LTG-01 and COORD-01 count
-# that file as the moves found by the clash check).
+# Unit luminaires that the 10 ft grid puts on a partition or a stair (E-104). The export has whole units and no
+# partitions or stairs, so the new points are read off the plan: 405/4 over the bathroom's laundry niche, 405/5 over
+# the kitchen counter under the loft floor, 409/3 in the hall below the wall stub, 403/7 into the bathroom (the grid
+# put it in the bathroom door, in the bathroom's north wall, and the bathroom had no luminaire), 405/2 and 405/3 off
+# the loft stair (the grid put them over its foot and into its upper run) to the living room, 2 ft clear of it.
+# (unit, grid point i): (grid point, new point). These are layout moves, not clash-check moves, so they are kept here
+# and not in data/nudges.json (LTG-01 and COORD-01 count that file as the moves found by the clash check).
 UNIT_MOVES = {("405", 4): ((-14.05, -3.06), (-12.60, -3.60)), ("405", 5): ((-2.62, -3.06), (-1.00, -6.00)),
-              ("409", 3): ((56.16, -3.03), (56.16, -4.10))}
+              ("409", 3): ((56.16, -3.03), (56.16, -4.10)), ("403", 7): ((-34.89, -2.74), (-36.60, -5.90)),
+              ("405", 2): ((-14.05, -13.66), (-14.05, -18.45)), ("405", 3): ((-2.62, -13.66), (-2.62, -18.45))}
+UNIT_MH = 8.5           # ft above the floor under the luminaire (place.py lowers one to a ceiling lower than that)
+STAIR_CLEAR = 1.0       # ft: no unit luminaire of the story below within this of a loft stair in plan
 
 
 def unit_layout(num):
+    """The Type L luminaires of dwelling unit num: the 10 ft grid over the unit (3 ft in from its walls), with the
+    UNIT_MOVES, and for a loft drawn (lofts.DRAWN: 405) the same grid over the loft floor without its stair landing,
+    plus one over the landing, at the top of the stair. points: plan points; mount: [level, offset ft] of each, the
+    loft ones UNIT_MH above the loft floor; story: "unit" or "loft". Lighting 1 of the unit panel takes the unit
+    story, Lighting 2 the loft, which the dimmers at the top and the foot of the loft stair control (panels.py,
+    place.py; 210.70(A)(2)(3))."""
+    import lofts as LF
+    import walls as WL
     loops = loops_xy(num)
     pts = layout(loops, "L", 10.0, 10.0, 3.0)
     for (n, i), ((x0, y0), (x1, y1)) in UNIT_MOVES.items():
@@ -426,8 +439,27 @@ def unit_layout(num):
             assert inside(np.array([x1]), np.array([y1]), loops)[0], f"unit {num} luminaire {i} moved out of the unit"
             pts[i] = (x1, y1)
     pts = nudged(f"unit_ltg:{num}", pts)
+    lvl = ROOMS[num]["level"]
+    r = 0.58                # radius of the round Type L plan symbol (b2_families.py, annotate.py ROUND), as place.py checks
+    for i, (x, y) in enumerate(pts):
+        # no luminaire of the story below over or next to the loft stair, none in a wall of the plan (E-104.1)
+        assert not LF.on_stair(num, x, y, STAIR_CLEAR + r), f"unit {num} luminaire {i} at ({x}, {y}) is over its stair"
+        assert not WL.in_wall(lvl, x, y, 0.0, (-r, -r, r, r)), f"unit {num} luminaire {i} at ({x}, {y}) is in a wall"
+    mount = [[lvl, UNIT_MH]] * len(pts)
+    story = ["unit"] * len(pts)
+    if num in LF.DRAWN:
+        f = LF.FLOORS[num]
+        loft = layout(LF.main_floor(num), "L", 10.0, 10.0, 3.0)
+        lx0, ly0, lx1, ly1 = LF.LANDINGS[num]["box"]
+        loft.append((round((lx0 + lx1) / 2, 2), round((ly0 + ly1) / 2, 2)))
+        for x, y in loft:
+            assert not WL.in_wall(f["level"], x, y, 0.0, (-r, -r, r, r)), f"unit {num} loft luminaire ({x}, {y}) in a wall"
+        pts += nudged(f"unit_ltg:{num}", [(0.0, 0.0)] * len(pts) + loft)[len(pts):]
+        mount += [[f["level"], round(f["z"] + UNIT_MH - LEVEL_Z[f["level"]], 4)]] * len(loft)
+        story += ["loft"] * len(loft)
     return dict(number=num, type="L", count=len(pts), watts=len(pts) * TYPES["L"]["w"],
-                efficacy=round(TYPES["L"]["lm"] / TYPES["L"]["w"], 1), points=[[float(x), float(y)] for x, y in pts])
+                efficacy=round(TYPES["L"]["lm"] / TYPES["L"]["w"], 1), points=[[float(x), float(y)] for x, y in pts],
+                mount=mount, story=story)
 
 
 # --------------------------------------------------------------------------------------------
