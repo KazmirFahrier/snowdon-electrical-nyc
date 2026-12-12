@@ -1090,6 +1090,7 @@ def on_view(e, v):
 # b5_views.py draws them (labels in masked 3/32" text hanging from their top centre); annotate.py keeps the tags and
 # room tags off the labels, the leaders and the zone lines.
 DL_TEXT = "3/32m"
+DL_WARN = []                       # labels that found no clear spot (layout check)
 
 
 def clip_seg(p, q, b):
@@ -1343,7 +1344,14 @@ def daylight_plans():
                             best = (cost, cx, cy, leaders)
                 if best is not None:
                     break
-            assert best is not None, f"no spot for the daylight zone label {lines} of {room} on {key}"
+            if best is None:
+                # fail soft: the label at the anchor of the largest of its zones, without a leader, and a layout
+                # warning (layout check below), so the set is still written and the spot is looked at
+                r0 = max(rr, key=lambda r_: r_["area"])
+                DL_WARN.append("daylight zone label %s of %s on %s: no clear spot, put at its zone anchor"
+                               % (" ".join(lines), room, key))
+                put(rec, lines, r0["anchor"][0], r0["anchor"][1], hw, hh)
+                continue
             put(rec, lines, best[1], best[2], hw, hh, best[3])
         out.extend(recs)
     return out
@@ -1732,7 +1740,7 @@ def note_ext(sheet):
 # layout check (printed, not fatal): plan viewports with their titles inside the border (a box 0.3 in or more from
 # the left border, room for Revit's own title bubble), viewports and note blocks on a sheet apart, note blocks clear
 # of the title block and of the stamp. b5_sheets.py checks the placed viewports again in Revit.
-LAYOUT_WARN = []
+LAYOUT_WARN = list(DL_WARN)        # daylight zone labels without a clear spot (daylight_plans)
 _STAMP = (1.8, 2.3, 9.9, 2.65)
 _ext = {k: vp_ext(k) for k in LAYOUT}
 for _s in NOTE_POS:

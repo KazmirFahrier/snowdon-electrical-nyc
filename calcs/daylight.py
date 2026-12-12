@@ -680,7 +680,7 @@ def analyse_room(s, room, rooms, units, level_elev, outdoor, lum, watts, sofs, o
                 "-" + "".join(c["facades"]) if many[c["kind"]] > 1 else "")
     # photosensor of each channel: in its cells, clear of the luminaires, sensors and walls, nearest the middle of
     # its luminaires
-    sensors = []
+    sensors, warn = [], []
     if channels:
         Xf, Yf = g.X.ravel(), g.Y.ravel()
         wd = np.full(Xf.shape, np.inf)
@@ -710,7 +710,16 @@ def analyse_room(s, room, rooms, units, level_elev, outdoor, lum, watts, sofs, o
                     k = np.argmin(np.where(keep, np.hypot(cx - mx, cy - my), np.inf))
                     pick = (float(cx[k]), float(cy[k]))
                     break
-            assert pick is not None, f"no clear spot for the photosensor of daylight channel {c['id']}"
+            if pick is None:
+                # fail soft: the zone cell nearest the middle of the channel's luminaires, clearances waived, and a
+                # warning (lighting.py prints it) so the spot is looked at
+                cc = np.flatnonzero(cm.ravel())
+                if len(cc):
+                    k = np.argmin(np.hypot(Xf[cc] - mx, Yf[cc] - my))
+                    pick = (float(Xf[cc][k]), float(Yf[cc][k]))
+                else:
+                    pick = (mx, my)
+                warn.append(f"photosensor of daylight channel {c['id']}: no clear spot, put nearest its luminaires")
             sensors.append(dict(channel=c["id"], kind=c["kind"], facades=c["facades"], x=round(pick[0], 2),
                                 y=round(pick[1], 2), mount_ft=s["mount_ft"]))
             c["sensor"] = len(sensors) - 1
@@ -787,7 +796,7 @@ def analyse_room(s, room, rooms, units, level_elev, outdoor, lum, watts, sofs, o
                 secondary=dict(area=round(float(SEC.sum()) * CELL * CELL, 1),
                                lums=[L_["i"] for L_ in lums if L_["zone"] == "secondary"], watts=sw),
                 type=tag, unit_w=w, fenestration=rows, facades=sorted({u["facing"] for u in qual}),
-                channels=channels, sensors=sensors, lines=lines, regions=regions)
+                channels=channels, sensors=sensors, lines=lines, regions=regions, warnings=warn)
 
 
 def why_none(d):
@@ -799,7 +808,7 @@ def why_none(d):
     if any(r["shaded"] for r in rows):
         out.append("projection factor over the limit (C405.2.4.2 item 7)")
     if any(r["hidden"] for r in rows):
-        out.append("no floor in view of the glazing")
+        out.append("glazing with no zone inside the space")
     return ", ".join(out) or "no qualifying fenestration"
 
 

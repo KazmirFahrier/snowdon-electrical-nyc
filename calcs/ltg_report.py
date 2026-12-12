@@ -107,14 +107,17 @@ def daylight_section(w):
     w("|---|---|---|---:|---:|---:|---:|---:|")
     for d in dl:
         for f in d["fenestration"]:
-            why = [t for n, t in ((f["small"], "under 24 ft2"), (f["shaded"], "shaded"),
-                                  (f["hidden"], "no floor in view")) if n]
+            why = [f"{n} {t}" for n, t in ((f["small"], "under 24 ft2"), (f["shaded"], "over the projection factor"),
+                                           (f["hidden"], "with no zone in the space")) if n]
             h0, h1 = f["head_ft"]
             head = f"{h0:.1f}" if abs(h1 - h0) < 0.05 else f"{h0:.1f} to {h1:.1f}"
             w(f"| {d['number']} {d['name']} | {fac[f['facade']]} | {GLAZING.get(f['kind'], f['kind'])} | "
               f"{f['units']} ({f['counted']}{'; ' + ', '.join(why) if why else ''}) | {f['width_ft']:.1f} | "
               f"{head} | {f['area_ft2']:.1f} | {f['pf_max']:.2f} ({f['pf_limit']:.1f}) |")
-    w("\n### Zones, threshold check and controls\n")
+    w("\nArea ft2 is the sum over the units of the row. A unit counts when it has 24 ft2 or more together with the "
+      "glazing whose primary zones touch its own (item 4), its projection factor is within the limit (item 7) and its "
+      "primary zone reaches into the space.\n")
+    w("### Zones, threshold check and controls\n")
     w("| Space | Occupancy, level | Primary zone | Secondary zone | C405.2.4 (over 75 W primary or 150 W in all) | "
       "Control |")
     w("|---|---|---|---|---|---|")
@@ -173,14 +176,32 @@ def daylight_section(w):
         w("Cardinal orientations (item 8): " + "; ".join(f"in {n} " + " and ".join(v) for n, v in mixed.items())
           + f", as exception{'s' if len(ex) > 1 else ''} {' and '.join(str(e) for e in ex)} "
           f"allow{'' if len(ex) > 1 else 's'} for 100 W or less of a zone.\n")
-    on = [f"{d['number']} ({plans[d['number']]})" for d in req if d["number"] in plans]
-    off = [d["number"] for d in req if d["number"] not in plans]
-    tail = ""
+    def and_(xs):
+        return " and ".join([", ".join(xs[:-1]), xs[-1]] if len(xs) > 1 else xs)
+
+    zoned = [d for d in dl if d["primary"]["area"] > 0 or d["secondary"]["area"] > 0]
+    by_view = {}
+    for d in zoned:
+        if d["number"] in plans:
+            by_view.setdefault(plans[d["number"]], []).append(d["number"])
+    out = []
+    if by_view:
+        ps_on = [d["number"] for d in req if d["number"] in plans]
+        out.append("The zones are dashed and labeled on the lighting plans "
+                   + and_([f"{v} ({and_(sorted(ns))})" for v, ns in sorted(by_view.items())])
+                   + (f"; the photosensors of {and_(ps_on)} are shown there too" if ps_on else "") + ".")
+    off = [d["number"] for d in zoned if d["number"] not in plans]
     if off:
-        tail = (f"; {' and '.join(off)} {'are' if len(off) > 1 else 'is'} on no lighting plan in this set, and "
-                f"{'their' if len(off) > 1 else 'its'} photosensors are placed in the Revit model only")
-    shown = " and ".join([", ".join(on[:-1]), on[-1]] if len(on) > 1 else on) or "no space"
-    w(f"Zones and photosensors are drawn on the lighting plans for {shown}{tail}.\n")
+        many = len(off) > 1
+        off_ps = [n for n in off if n in [d["number"] for d in req]]
+        ps = ""
+        if off_ps:
+            ps = (", and " + (("their" if many else "its") if off_ps == off else "the") + " photosensors"
+                  + ("" if off_ps == off else " of " + and_(off_ps)) + " are placed in the Revit model only")
+        out.append(f"{and_(off)} {'are' if many else 'is'} on no lighting plan in this set: {'their' if many else 'its'} "
+                   f"zones are in the tables above{ps}.")
+    if out:
+        w(" ".join(out) + "\n")
 
 
 def daylight_check():

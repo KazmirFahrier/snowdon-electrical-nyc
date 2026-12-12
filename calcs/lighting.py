@@ -872,5 +872,7 @@ if __name__ == "__main__":
         print(f"daylight {d['number']}: {d['status']}, primary {d['primary']['area']:.0f} ft2 {d['primary']['watts']} W, "
               f"secondary {d['secondary']['area']:.0f} ft2 {d['secondary']['watts']} W, "
               f"{len(d['sensors'])} photosensors")
+        for w_ in d.get("warnings", []):
+            print(f"DAYLIGHT WARNING {d['number']}: {w_}", file=sys.stderr)
     for i in ext["items"]:
         print("  ", i["area"], i["count"], i["watts"], i["allowance"])
