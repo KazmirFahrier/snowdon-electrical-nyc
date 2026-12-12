@@ -186,7 +186,10 @@ for e in P["elements"]:
     if e["cat"] != "panel" or e["params"]["panel_name"] in DEDIC or e["level"] not in LV:
         continue
     w, dep, ht = 1.67, 0.5, 6.5
-    lz = LV[e["level"]]
+    # from the panel's own floor: its offset from the level (place.py: RP-108 stands on the floor of retail 108,
+    # 3.458 ft below its level)
+    off = float(e.get("off") or 0.0)
+    lz = LV[e["level"]] + off
     r = e["rot"]
     ux, uy, nx, ny = math.cos(r), math.sin(r), -math.sin(r), math.cos(r)
     c = [(e["x"] - ux * w / 2, e["y"] - uy * w / 2), (e["x"] + ux * w / 2, e["y"] + uy * w / 2),
@@ -195,7 +198,7 @@ for e in P["elements"]:
     for a, b in zip(c, c[1:] + c[:1]):
         loop.Append(Line.CreateBound(XYZ(a[0], a[1], lz + 0.05), XYZ(b[0], b[1], lz + 0.05)))
     ds = GeometryCreationUtilities.CreateExtrusionGeometry(List[CurveLoop]([loop]), XYZ.BasisZ,
-                                                           min(ht + 6.0, struct_ceiling(e["level"]) - 0.05))
+                                                           min(ht + 6.0, struct_ceiling(e["level"]) - off - 0.05))
     found = []
     for lk, cats in FOREIGN.items():
         if lk in LINKS:
@@ -255,7 +258,7 @@ for z in zones:
         continue
     ds, e = DS[name]
     w, dep = 1.67, 0.5
-    lz = LV[e["level"]]
+    lz = LV[e["level"]] + float(e.get("off") or 0.0)
     r = e["rot"]
     ux, uy, nx, ny = math.cos(r), math.sin(r), -math.sin(r), math.cos(r)
     ww = max(2.5, w)
