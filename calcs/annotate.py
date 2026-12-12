@@ -18,9 +18,12 @@ are now worked out here, where they can be checked without Revit, and b5_views.p
 Every symbol, at the size revit/py/b2_families.py draws it, and every piece of text, Arial at its sheet size
 scaled to the view, is a box in model feet. A view shows the elements and rooms of its level and of its "also"
 levels (b5_views.py tags them all). Room tags go first, inside their room and clear of the symbols, where they can
-ROOM_SYM from them (the space next to a symbol is for its own tag). Then come the zone labels, panel tags, device
-tags, fire alarm labels and luminaire tags. Each goes to the cheapest clear spot near its element; a tag that cannot
-sit next to its element gets a leader. Text never crosses a zone edge. Extra costs keep text where it reads:
+ROOM_SYM from them (the space next to a symbol is for its own tag), and never over a wall of the linked plan, a door
+leaf and its swing or a stair (a room of the export is a whole unit, with no partitions and no stairs, so a spot
+clear of the room's own boundary could still be on the bathroom wall or the loft stair inside it). Then come the
+zone labels, panel tags, device tags, fire alarm labels and luminaire tags. Each goes to the cheapest clear spot near
+its element; a tag that cannot sit next to its element gets a leader. Text never crosses a zone edge. Extra costs keep
+text where it reads:
   - a text box that crosses a room boundary or leaves its element's room (WALL_COST, ROOM_COST);
   - a line of text over a wall of the linked plan, as calcs/walls.py draws its band from the exported wall lines
     and widths (BAND_COST), over a door leaf and its swing (DOOR_COST), or across a column grid line (GRID_COST);
@@ -428,7 +431,9 @@ class View:
             elif self.tags(e, off_view_rule=False):
                 self.off_view.append(e["key"])
         self.rooms = [r for r in rooms if r["level"] in self.levels]
+        import lofts as LF                      # the straight loft stairs, which the export does not have either
         self.keep_out = []                      # (x, y, radius): spiral stairs, from their centre poles
+        self.stair_boxes = []                   # plan boxes of the straight loft stairs in the rooms (lofts.STAIRS)
         for r in self.rooms:
             for p, q in loop_segs(r["loops"]):
                 self.walls.add(bbox([p, q]), "wall", r["number"], (p, q))
@@ -436,6 +441,9 @@ class View:
                 b = bbox(lp)
                 if len(lp) >= 12 and b[2] - b[0] <= 1.0 and b[3] - b[1] <= 1.0:      # round and under 1 ft
                     self.keep_out.append(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, SPIRAL_R))
+            st = LF.STAIRS.get(r["number"])
+            if st:
+                self.stair_boxes.append((st["x0"], st["y0"], st["x1"], st["y1"]))
         self.zones = zones if self.kind == "room" else []
         for z in self.zones:
             pts = [tuple(p) for p in z["pts"]]
@@ -902,14 +910,16 @@ class View:
             for it in self.walls.hits(b):
                 if it[2] == r["number"]:
                     return False
-            if self.door_or_stair(b):
+            if self.door_or_stair(b) or self.on_wall([b]):
                 return False
         return True
 
     def door_or_stair(self, b):
-        """True when box b overlaps a door's leaf and swing (the room tag of unit 406 printed across door 406A) or
-        a spiral stair (keep_out). Room tags only: tags and labels mask what is under them."""
-        return any(True for _ in self.doors.hits(b)) or any(pt_box(x, y, b) < rr for x, y, rr in self.keep_out)
+        """True when box b overlaps a door's leaf and swing (the room tag of unit 406 printed across door 406A), a
+        spiral stair (keep_out) or a straight loft stair (stair_boxes: the room tag of unit 405 went onto its stair on
+        E-104.1 once no luminaire was over the stair). Room tags only: tags and labels mask what is under them."""
+        return (any(True for _ in self.doors.hits(b)) or any(pt_box(x, y, b) < rr for x, y, rr in self.keep_out) or
+                any(overlap(b, sb) for sb in self.stair_boxes))
 
     def on_grid(self, b):
         """True when a column grid line crosses box b."""

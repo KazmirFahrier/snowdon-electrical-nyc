@@ -519,15 +519,20 @@ for spec in S["views"]:
         pa.Set(1)
     try:
         top_, cut_ = spec.get("range", (30.0, 29.0))      # E-102.4: 13 / 12.5 ft, below L3 (sheetset.py)
+        # bottom and view depth, ft from the level: 0, or the spec's "bottom" (E-104.3 and E-204.3: -3 ft, the loft
+        # of unit 405 is 2'-4" below L5); the other levels' elements stay hidden by the level filter below
+        bot_ = float(spec.get("bottom", 0.0))
         pvr = v.GetViewRange()
         pvr.SetLevelId(PlanViewPlane.TopClipPlane, lv.Id)
         pvr.SetOffset(PlanViewPlane.TopClipPlane, top_)
         pvr.SetOffset(PlanViewPlane.CutPlane, cut_)
         pvr.SetLevelId(PlanViewPlane.BottomClipPlane, lv.Id)
-        pvr.SetOffset(PlanViewPlane.BottomClipPlane, 0.0)
+        pvr.SetOffset(PlanViewPlane.BottomClipPlane, bot_)
         pvr.SetLevelId(PlanViewPlane.ViewDepthPlane, lv.Id)
-        pvr.SetOffset(PlanViewPlane.ViewDepthPlane, 0.0)
+        pvr.SetOffset(PlanViewPlane.ViewDepthPlane, bot_)
         v.SetViewRange(pvr)
+        if bot_:
+            RESULT.setdefault("view_bottom", {})[key] = bot_
     except Exception as ex:
         LOG_ERR.append("view range %s: %s" % (key, ex))
     for bic in HIDE[spec["kind"]]:

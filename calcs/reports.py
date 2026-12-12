@@ -122,9 +122,11 @@ def bod():
       f"({sum(u['area'] for u in S['units']):,.0f} ft2 including lofts), three office tenants "
       f"({sum(t['area'] for t in S['tenants'] if t['use'] == 'office'):,.0f} ft2), three retail tenants "
       f"({sum(t['area'] for t in S['tenants'] if t['use'] == 'retail'):,.0f} ft2), a cafe/restaurant with mezzanine "
-      f"and a 20-space garage. Areas are measured from the rooms in the architectural model. Scope: service, "
-      "distribution, lighting and controls, power, fire alarm design intent, emergency lighting. Out of scope: "
-      "medium voltage, telecom and security design, cost, DOB filing.\n")
+      "and a 20-space garage. The dwelling unit areas are measured from the outside dimensions of each floor of the "
+      "unit, the lofts included (NEC 220.11, 220.82(B)(1)), for the 3 VA/ft2 general lighting load; the heat pumps "
+      "are sized on the conditioned area inside the walls. The other areas are the rooms in the architectural model. "
+      "Scope: service, distribution, lighting and controls, power, fire alarm design intent, emergency lighting. Out "
+      "of scope: medium voltage, telecom and security design, cost, DOB filing.\n")
     w("## 2. Codes and standards\n")
     for c in ["2025 NYC Electrical Code (NFPA 70-2020 with NYC amendments), in full effect December 21, 2025",
               "2025 NYC Energy Conservation Code, commercial provisions (C401.2.1; the 2025 NYC ASHRAE 90.1 path, "
@@ -175,7 +177,10 @@ def bod():
       f"{S['house_demand_va'] / 1000:.1f} |")
     w(f"| **Service** | | **{S['service_va'] / 1000:.1f}** |")
     w("\nThe building is all electric (LL154): heat pumps, heat-pump water heaters, induction ranges, electric dryers "
-      "and an all-electric kitchen. Unit feeders are sized by 220.82 (each unit about 21 to 27 kVA, 110 to 150 A).\n")
+      "and an all-electric kitchen. Unit feeders are sized by 220.82 (each unit about "
+      f"{min(u['demand_va'] for u in S['units']) / 1000:.0f} to "
+      f"{max(u['demand_va'] for u in S['units']) / 1000:.0f} kVA, "
+      f"{min(u['feeder_ocpd'] for u in S['units'])} to {max(u['feeder_ocpd'] for u in S['units'])} A).\n")
     w("## 5. Distribution\n")
     w("| Feeder | Serves | OCPD A | Conductors | VD % (to panel) | Fault kA |\n|---|---|---:|---|---:|---:|")
     for name in ("MC-R", "MC-C", "HDP", "EVP", "LP-H", "MP-H", "RP-H", "EL-1", "EL-2", "ELI-1", "KP-101", "OP-401"):

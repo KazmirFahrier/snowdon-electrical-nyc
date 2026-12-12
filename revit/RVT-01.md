@@ -10,7 +10,7 @@ Portfolio study - not for construction.
 | Electrical model | `SNW-E.rvt`, started from Autodesk's Electrical-Default template (not in this repository) |
 | Links | Snowdon Towers sample architecture, structure, HVAC and plumbing, origin to origin |
 | Levels | 11 of the architectural model's 18 levels, copied into the electrical model (the five parapet levels and roofs R1 and R3 are left out) |
-| Elements placed by script | 1,318: 535 luminaires (36 exit signs, 83 retail track heads, 42 stair luminaires and the exterior lights included), 213 devices and connections, 63 lighting controls (11 daylight photosensors included), 70 fire alarm devices, 38 panels and switchboards, plus 399 loads that appear only on panel schedules |
+| Elements placed by script | 1,333: 538 luminaires (36 exit signs, 83 retail track heads, 42 stair luminaires and the exterior lights included), 232 devices and connections, 65 lighting controls (11 daylight photosensors included), 70 fire alarm devices, 38 panels and switchboards, plus 390 loads that appear only on panel schedules |
 | Circuits | 585 power circuits and the CALC-01 spare on 38 panels, created through the API; the panel schedules are Revit panel schedule views of those circuits, on the SNW panel schedule templates (step 4). Each panel's mains type, main device rating, short-circuit rating, mounting, enclosure and schedule notes are written to its built-in parameters, and each breaker gets the smallest standard frame at or above its trip (fused switches on the MSB and HDP) |
 | Views | 26 floor plans, 6 drafting views (legend, one-line, feeder schedule, fire alarm riser, grounding riser, mounting heights), 3 schedules, 38 panel schedules |
 | Sheets | 27: E-001 to E-701 on a 30 x 42 title block, panel schedules on E-601 to E-610 |
@@ -51,7 +51,9 @@ the equipment connection schedule possible: plain family parameters cannot be sc
   doors, stairs, casework, furniture and grids, with the sample's own tags, dimensions and entourage turned off.
   There is one for each plan level: Parking, the three L1 blocks, M1, L2, L3, L4, L5 and R2 (the levels of the
   plans in `data/sheetset.json` are added to that list). A plan whose level has none falls back to the sample's
-  own floor plan, and `b5_views.py` logs an error for it.
+  own floor plan, and `b5_views.py` logs an error for it. Each is cut 4 ft above its level and stops at the level,
+  or lower where a plan of that level reaches lower (`"bottom"` in `data/sheetset.json`: the loft story of unit
+  405, E-104.3 and E-204.3, 3 ft below L5 because the loft floor is 2'-4" below the level).
 
 ## Template
 
@@ -81,7 +83,11 @@ queues it and prints the result.
 through `b5_sheets.py` and the PDF export in one go (about 10 minutes); steps 1, 2, 5a and 5d are one-time steps
 (step 2 again when a family changes). Step 5a runs again, before 5b, when a plan view is added on a new level, as
 M1 was for E-102.4 and L2, L3, L5 and R2 were for the fire alarm plans on E-303 and E-304:
-`revit/vm/rvt.sh run b5_underlay.py`, then `revit/vm/rebuild.sh`.
+`revit/vm/rvt.sh run b5_underlay.py`, then `revit/vm/rebuild.sh`. It runs again too when a plan reaches below its
+level, as the L5 loft plans E-104.3 and E-204.3 do. It reads the depth from `data/sheetset.json` in the VM, which
+`rebuild.sh` pushes only later, so push that file first:
+`revit/vm/rvt.sh push data/sheetset.json 'C:\Users\Public\RVT\data\sheetset.json'`, then
+`revit/vm/rvt.sh run b5_underlay.py '{"levels": ["L5"]}'`, then `revit/vm/rebuild.sh`.
 
 The clash check runs in about 30 seconds: a bounding-box filter (a quick filter) goes ahead of the
 `ElementIntersectsSolidFilter` (a slow one), so Revit only tests solids against the few linked elements near each
