@@ -957,9 +957,20 @@ mh = dv("E-701.2 TYPICAL MOUNTING HEIGHTS", 1, "TYPICAL MOUNTING HEIGHTS (TO CEN
         scale_name=NTS)
 L(mh, 0, 0, 10 * IN, 0, "thick")
 T(mh, 0, -0.25 * IN, "FINISHED FLOOR", "1/16")
+# The exit sign and the exterior sconce to their centerline as the model has them: the design height of their
+# bottom above the floor at the door (lighting.json, the typical one) plus half the body (luminaires.json D)
+
+
+def _cl(rows, tag):
+    h = Counter(round(r["h"], 2) for r in rows).most_common(1)[0][0]
+    return round((h + next(t["D"] for t in LUMS if t["tag"] == tag) / 2) * 12)
+
+
+_SC = next((i["sconces"] for i in LT["exterior"]["items"] if i.get("sconces")), [])
 HT = [("RECEPTACLE", 18), ("RECEPTACLE ABOVE COUNTER", 44), ("SWITCH / DIMMER / LV STATION", 46), ("THERMOSTAT (BY HVAC)", 44),
-      ("FIRE ALARM ANNUNCIATOR", 60), ("PANELBOARD TOP CB HANDLE <= 6'-7\" (240.24(A))", 79), ("EXIT SIGN (BOTTOM >= 80 IN)", 90),
-      ("WALL SCONCE (EXTERIOR)", 96)]
+      ("FIRE ALARM ANNUNCIATOR", 60), ("PANELBOARD TOP CB HANDLE <= 6'-7\" (240.24(A))", 79),
+      ("EXIT SIGN (BOTTOM >= 80 IN)", _cl(LT["exit_signs"], "X"))] + \
+    ([("WALL SCONCE (EXTERIOR)", _cl(_SC, "K"))] if _SC else [])
 for i, (s, inch) in enumerate(HT):
     xx = 0.4 + i * 1.2
     y = inch / 96.0 * 3.0           # 1 in on paper = 32 in of height
@@ -2072,6 +2083,22 @@ for _n, _l in NOTES.items():
 # device on it is reported too.
 FA_TOP = {"SD": 0.15, "HD": 0.15, "BELL": 0.15, "SCO": 0.15, "CO": 0.15, "DD": 0.4, "WF": 0.4, "TS": 0.4,
           "STA": 0.4, "ANN": 0.8, "FACP": 3.0}
+# Plan view ranges: the cut plane of a plan view (b5_views.py 'range', (top, cut) in ft over its level, default 30 and
+# 29) takes in every luminaire, lighting control and fire alarm device the view shows, whole. Where the top of one is
+# higher (a ceiling sensor on the structure of the lobby 106 atrium; the photosensors of mezzanine 200 on the L3
+# deck, over the E-102.4 cut that keeps that view below L3), the cut goes up to 0.05 ft or more over it and the top
+# to 0.1 ft over the cut, or stays where the view's own top is higher. Only the categories the view draws count.
+from annotate import SHOWN  # noqa: E402  the categories each kind of plan draws (b5_views.py HIDE)
+_TOP = {"luminaire": lambda e: next(t["D"] for t in LUMS if f"Type {t['tag']}" == e["type"]),
+        "control": lambda e: 4.0 / 12, "fa": lambda e: FA_TOP.get(e["type"], 3.0)}   # control body 4 in (b2_families)
+for _v in VIEWS:
+    _top, _cut = _v.get("range", (30.0, 29.0))
+    _hi = max((D.LEVEL_ELEV[_e["level"]] + _e["off"] + _TOP[_e["cat"]](_e) - D.LEVEL_ELEV[_v["level"]]
+               for _e in PLACE["elements"] if _e["cat"] in _TOP and _e["cat"] in SHOWN[_v["kind"]] and
+               on_view(_e, _v)), default=0.0)
+    if _hi > _cut:
+        _cut = math.ceil((_hi + 0.05) * 10) / 10
+        _v["range"] = [round(max(_top, _cut + 0.1), 1), _cut]
 _fa_views = [v for v in VIEWS if v["kind"] == "fa"]
 _fa_el = [e for e in PLACE["elements"] if e["cat"] == "fa"]
 _fa_used = Counter()

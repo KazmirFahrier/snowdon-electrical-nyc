@@ -150,6 +150,7 @@ def loops_xy(num):
 # at its own height and each grid point at the floor under it.
 LINEAR = ("A", "C", "D", "G")      # linear bodies run along the room's longer side (place.py)
 ON_CEILING = ("surface", "recessed")  # types that are on or in a ceiling: at the model's ceiling where it has one
+WALL_REACH = 2.0                    # ft: the farthest a linear luminaire moves to come clear of a wall (design_space)
 _MOUNT = {}
 
 
@@ -163,20 +164,71 @@ def space_rot(num, tag):
     return math.pi / 2 if max(ys) - min(ys) > max(xs) - min(xs) else 0.0
 
 
-def mount(tag, x, y, z_ref, h, rot=0.0, floor_min=None, on_ceiling=None):
+def mount(tag, x, y, z_ref, h, rot=0.0, floor_min=None, on_ceiling=None, outdoor=False):
     """A luminaire of type tag inserted at (x, y), h ft above the floor under it (found from z_ref, the room's
     floor; at least floor_min, for a walking surface the export does not have, such as a stair tread), or lower where
     its body would reach above what is over it: dict(floor, z insertion elevation, h above the floor, what sets it
     ("" where the design height holds)). A surface or recessed type (on_ceiling, by default from its mounting) is on
-    or in a ceiling of the model over it at whatever height that is; h is then the height of the ceiling it needs where
-    the model has none."""
+    or in a ceiling of the model over it at whatever height that is, a recessed one with its face at the ceiling and
+    its body above it; h is then the height of the ceiling it needs where the model has none. outdoor: the luminaire
+    is in an outdoor space, where a ceiling of any level over it counts (overhead.head_at: the soffit over 103)."""
     if on_ceiling is None:
         on_ceiling = TYPES[tag]["mount"] in ON_CEILING
-    k = (tag, round(x, 3), round(y, 3), round(z_ref, 3), round(h, 3), round(rot, 4), floor_min, on_ceiling)
+    k = (tag, round(x, 3), round(y, 3), round(z_ref, 3), round(h, 3), round(rot, 4), floor_min, on_ceiling, outdoor)
     if k not in _MOUNT:
         _MOUNT[k] = OH.mount(x, y, rot, local_rect(dict(cat="luminaire", family="SNW Luminaire", type=f"Type {tag}")),
-                             z_ref, h, LUM[tag]["D"], floor_min=floor_min, at_head="ceiling" if on_ceiling else False)
+                             z_ref, h, LUM[tag]["D"], floor_min=floor_min, at_head="ceiling" if on_ceiling else False,
+                             outdoor=outdoor, recessed=on_ceiling and TYPES[tag]["mount"] == "recessed")
     return _MOUNT[k]
+
+
+def ceiling_plane(tag, mt):
+    """The ceiling a space's luminaires need where the model has none (absolute elevation, ft), or None: the lowest
+    face of its recessed luminaires or top of its surface ones among those not on a ceiling of the model (mounts mt).
+    The space's ceiling devices go on it (place.py: spot detectors, smoke alarms, CO detectors and their visual
+    appliances, occupancy sensors; daylight.ps_mount: photosensors). A pendant, track or wall type needs no ceiling."""
+    mode = TYPES[tag]["mount"]
+    if mode not in ON_CEILING:
+        return None
+    zs = [m["z"] + (LUM[tag]["D"] if mode == "surface" else 0.0) for m in mt if not m["what"].startswith("ceiling ")]
+    return round(min(zs), 3) if zs else None
+
+
+ROOMS_ON = {}
+for _n, _r in ROOMS.items():
+    if _r.get("loops"):
+        ROOMS_ON.setdefault(_r["level"], []).append(_n)
+FLOOR_SUNK = 8.0      # ft: a room whose floor is more than this below its level is a shaft through several stories
+
+
+def room_at(level, x, y):
+    """The room of `level` whose outline takes in (x, y), or None."""
+    for num in ROOMS_ON.get(level, []):
+        if inside(np.array([x]), np.array([y]), loops_xy(num))[0]:
+            return num
+    return None
+
+
+def floor_ref(level, x, y):
+    """The floor an element on `level` at (x, y) is measured from, before a raised floor under it (overhead.floor_at
+    takes it from there): the floor of a room of that level whose outline takes in the point (its level plus its Base
+    Offset: retail 108 at -3'-6", mezzanine 200 at M1), unless that room is a shaft through several stories (stair S3
+    is a room of L2 that starts at the garage); else the floor of that level over the point nearest the level (a floor
+    set below its level: the loft of unit 405, on L5 at -2'-4"; a stair landing); else the level itself. In an outdoor
+    room it is the highest floor slab over the point up to the room's height over its floor: nothing is built over an
+    outdoor floor, and the seating steps of the bandstand R101 rise 6 ft over its stage, more than overhead.floor_at
+    climbs from one slab to the next. place.py, the exterior luminaires and the LTG-01 mounting table
+    (ltg_report.py) measure from it."""
+    lz = LEVEL_Z[level]
+    for num in ROOMS_ON.get(level, []):
+        base = daylight.room_base(ROOMS[num], LEVEL_ELEV)
+        if base is not None and lz - base <= FLOOR_SUNK and inside(np.array([x]), np.array([y]), loops_xy(num))[0]:
+            if num in DAYLIGHT_OUTDOOR:
+                return max([s["top"] for s in OH.SLABS if s["kind"] == "floor" and OH.slab_over(s, x, y) and
+                            base - OH.FLOOR_DOWN <= s["top"] <= base + ROOMS[num]["height"]] + [base])
+            return base
+    tops = [s["top"] for s in OH.SLABS if s["kind"] == "floor" and s["level"] == level and OH.slab_over(s, x, y)]
+    return min(tops, key=lambda t: abs(t - lz)) if tops else lz
 
 
 def mount_row(m, level):
@@ -251,8 +303,8 @@ def design_space(num):
     def gfloor(X, Y):                               # floor under each grid point, ft above the room's floor
         return OH.floors_at(X, Y, base) - base
 
-    def mounts(pts):
-        mt = [mount(tag, x, y, base, mh, rot) for x, y in pts]
+    def mounts(pts, rots=None):
+        mt = [mount(tag, x, y, base, mh, a) for (x, y), a in zip(pts, rots or [rot] * len(pts))]
         if TYPES[tag]["mount"] == "recessed" and mt:
             # recessed luminaires sit in one ceiling plane: the lowest of their heights, which clears what is over
             # each of them (a modeled ceiling, or the structure where the space's ceiling is not modeled)
@@ -272,6 +324,40 @@ def design_space(num):
         ok = st["avg"] >= target and (tmin == 0 or st["min"] >= tmin) and (
             k is None or egress_stats(loops, pts[::k], tag, mh, None if zs is None else zs[::k], gf)["ok"])
         return ok, E, X, Y, st
+
+    def clear(pts):
+        """(points, rotations) of a layout with its linear luminaires (LINEAR) clear of the walls of the linked plan:
+        one whose body is in a wall turns to run the other way where that clears it (along the north-south leg of an
+        L-shaped corridor), or else moves to the nearest spot within WALL_REACH ft where its body is clear of the
+        walls and inside the room, run either way (at a slanted wall)."""
+        rots = [rot] * len(pts)
+        if tag not in LINEAR:
+            return pts, rots
+        rect = local_rect(dict(cat="luminaire", family="SNW Luminaire", type=f"Type {tag}"))
+        turned = (rot + math.pi / 2) % math.pi
+
+        def fits(x, y, a):
+            c = OH.foot(x, y, a, rect, shrink=0.0)
+            return not WL.in_wall(r["level"], x, y, a, rect) and \
+                bool(inside(np.array([p[0] for p in c]), np.array([p[1] for p in c]), loops).all())
+        out = []
+        n = int(round(WALL_REACH / 0.25))
+        steps = sorted((i * i + j * j, i, j) for i in range(-n, n + 1) for j in range(-n, n + 1)
+                       if 0 < i * i + j * j <= n * n)
+        for k, (x, y) in enumerate(pts):
+            if not WL.in_wall(r["level"], x, y, rot, rect):
+                out.append((x, y))
+                continue
+            if fits(x, y, turned):
+                rots[k] = turned
+                out.append((x, y))
+                continue
+            spot = next(((round(x + i * 0.25, 2), round(y + j * 0.25, 2), a) for _, i, j in steps
+                         for a in (rot, turned) if fits(x + i * 0.25, y + j * 0.25, a)), None)
+            assert spot is not None, f"type {tag} luminaire {k} of {num} at ({x}, {y}): no spot clear of the walls"
+            out.append(spot[:2])
+            rots[k] = spot[2]
+        return out, rots
 
     def lay(s, inset):
         # corridors: one row along the corridor (6 ft row pitch keeps a single line in the 6-8 ft corridors)
@@ -297,14 +383,14 @@ def design_space(num):
     # then each luminaire at its own height over the floor under it (coordination moves applied); where the layout
     # no longer meets the target that way, the spacing tightens on until it does
     for _ in range(0 if num in FIXED else 40):
-        moved = nudged(f"ltg:{num}", pts)
-        if check(moved, mounts(moved))[0]:
+        moved, rots = clear(nudged(f"ltg:{num}", pts))
+        if check(moved, mounts(moved, rots))[0]:
             break
         s *= 0.93
         inset = min(3.0, s / 2)
         pts = lay(s, inset) or pts
-    pts = nudged(f"ltg:{num}", pts)
-    mt = mounts(pts)
+    pts, rots = clear(nudged(f"ltg:{num}", pts))
+    mt = mounts(pts, rots)
     ok, E, X, Y, st = check(pts, mt)
     watts = len(pts) * t["w"]
     allow = nycecc.SBS_LPD[space] * area
@@ -315,7 +401,8 @@ def design_space(num):
                 avg_min=round(st["avg_min"], 1), max_min=round(st["max_min"], 1), n_pts=st["n"], panel=panel,
                 controls=controls, area_tag=area_tag, em_every=EM_EVERY.get(num, 0), meets=ok, floor_ft=round(base, 3),
                 points=[[float(x), float(y)] for x, y in pts], rot=round(rot, 4),
-                mounts=[mount_row(m, r["level"]) for m in mt],
+                mounts=[dict(mount_row(m, r["level"]), **({"rot": round(a, 4)} if abs(a - rot) > 1e-6 else {}))
+                        for m, a in zip(mt, rots)], ceiling_z=ceiling_plane(tag, mt),
                 grid=dict(x=X.round(1).tolist(), y=Y.round(1).tolist(), e=E.round(1).tolist()) if area_tag else None)
 
 
@@ -544,6 +631,9 @@ def accent(num):
     heads = [int(s) for s in share]
     for k in sorted(range(len(runs)), key=lambda k: heads[k] - share[k])[:n - sum(heads)]:
         heads[k] += 1
+    # a run that gets no head (more runs than heads in a small store) is not built
+    runs, heads = [r_ for r_, h in zip(runs, heads) if h > 0], [h for h in heads if h > 0]
+    total = sum(b - a for _, a, b, _ in runs)
     out, pts, mts = [], [], []
     for (x, a, b, smp), h in zip(runs, heads):
         lim = math.ceil(h * TYPES["E"]["w"] / PF_LED / LIMITER_STEP) * LIMITER_STEP
@@ -867,24 +957,29 @@ def clear_of_walls(num, tag, pts, step=0.25, reach=6.0):
 
 
 # exterior luminaires: room, type and design height above the floor under each (overhead.floor_at): the bollards on the
-# walk, lawn or bed of the pocket park and the green roof, the canopy downlights 9 ft over the deck of the covered
-# dining and over the stage or the seating steps of the bandstand (its canopy, a generic model with only a bounding box
-# in the export, is not checked: lighting note in LTG-01)
+# walk, lawn or bed of the pocket park and the green roof, and around the seating steps and the stage of the bandstand,
+# and the downlights of the covered dining, recessed in the Exterior Soffit of the floors over it (the ceiling of the
+# model over an outdoor space, whatever its level: overhead.head_at outdoor), 19.8 to 20.8 ft over its deck. Nothing is
+# hung from the bandstand canopy: the export gives the canopy and its ribs as bounding boxes only (the ribs come down
+# to 6.8 ft over the stage at its edge), so the bandstand is lit from the ground, like the rest of the green roof.
+# Bollards: perimeter rows 3 ft in from the room's edge, the spacing of each space below.
 EXT_MOUNT = {"park": ("104", "J", 0.0), "roof": ("R100", "J", 0.0), "canopy": ("103", "B", 9.0),
-             "band": ("R101", "B", 9.0)}
+             "band": ("R101", "J", 0.0)}
+BOLLARD_SPACING = {"park": 18.0, "roof": 24.0, "band": 12.0}     # ft; the bandstand's seating steps closer
 
 
 def exterior():
     z = nycecc.EXT[2]
-    park = clear_of_walls("104", "J", perimeter_points("104", 18.0, 3.0))
-    roof = clear_of_walls("R100", "J", perimeter_points("R100", 24.0, 3.0))
+    park = clear_of_walls("104", "J", perimeter_points("104", BOLLARD_SPACING["park"], 3.0))
+    roof = clear_of_walls("R100", "J", perimeter_points("R100", BOLLARD_SPACING["roof"], 3.0))
     canopy = layout(loops_xy("103"), "B", 9.0, 9.0, 2.0)
-    band = layout(loops_xy("R101"), "B", 8.0, 8.0, 2.0)
+    band = clear_of_walls("R101", "J", perimeter_points("R101", BOLLARD_SPACING["band"], 3.0))
     mounts = {}
     for grp, pts in (("park", park), ("roof", roof), ("canopy", canopy), ("band", band)):
         num, tag, h = EXT_MOUNT[grp]
-        base = daylight.room_base(ROOMS[num], LEVEL_Z)
-        mounts[grp] = [mount_row(mount(tag, x, y, base, h), ROOMS[num]["level"]) for x, y in pts]
+        lvl = ROOMS[num]["level"]
+        mounts[grp] = [mount_row(mount(tag, x, y, floor_ref(lvl, x, y), h, outdoor=num in DAYLIGHT_OUTDOOR), lvl)
+                       for x, y in pts]
     doors = exterior_exit_doors()
     sconces = len(doors)
     door_ft = sum(d["width_ft"] for d in doors)
@@ -895,8 +990,8 @@ def exterior():
              allowance=round(z["plaza_ft2"] * ROOMS["R100"]["area"], 1), basis="plaza 0.049 W/ft2"),
         dict(area="Outdoor covered dining 103", type="B", count=len(canopy), watts=len(canopy) * TYPES["B"]["w"],
              allowance=round(z["dining_ft2"] * ROOMS["103"]["area"], 1), basis="outdoor dining 0.273 W/ft2"),
-        dict(area="Bandstand R101 (canopy)", type="B", count=len(band), watts=len(band) * TYPES["B"]["w"],
-             allowance=round(z["canopy_ft2"] * ROOMS["R101"]["area"], 1), basis="canopy 0.126 W/ft2"),
+        dict(area="Bandstand R101 (plaza)", type="J", count=len(band), watts=len(band) * TYPES["J"]["w"],
+             allowance=round(z["plaza_ft2"] * ROOMS["R101"]["area"], 1), basis="plaza 0.049 W/ft2"),
         dict(area=f"Building entrances and exit landings ({sconces} doors, {door_ft:.0f} ft of door width)", type="K",
              count=sconces, watts=sconces * TYPES["K"]["w"], allowance=round(z["entrance_lf"] * door_ft, 1),
              basis="entrance 9.8 W/lf of door width", doors=[d["mark"] for d in doors]),
@@ -905,7 +1000,8 @@ def exterior():
     allow = z["base"] + sum(i["allowance"] for i in items)
     return dict(zone=2, items=items, total_w=total_w, base_allowance=z["base"], total_allowance=round(allow, 1),
                 complies=total_w <= allow, points=dict(park=park, roof=roof, canopy=canopy, band=band), mounts=mounts,
-                levels={grp: ROOMS[num]["level"] for grp, (num, _, _) in EXT_MOUNT.items()})
+                levels={grp: ROOMS[num]["level"] for grp, (num, _, _) in EXT_MOUNT.items()},
+                types={grp: tag for grp, (_, tag, _) in EXT_MOUNT.items()})
 
 
 def _aabb(pts, grow=0.0):

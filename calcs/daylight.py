@@ -37,9 +37,10 @@ it is taken as a floor of its own, not part of the first floor: exception 2 is n
 reading). Channels (C405.2.4.1): primary separate from secondary (item 2) and each cardinal facade separate (item
 8), except that up to 100 W of a zone may go with the zone of another orientation (item 8 exceptions 1 and 2). One
 ceiling photosensor per channel, in the zone it serves, clear of the luminaires, the occupancy sensors and the
-walls, nearest the middle of the channel's luminaires, mounted as the occupancy sensors are: on a ceiling of the model
-over it; where the model has none, at the luminaires' design height above the floor under it, or on what is over it
-where that is lower (ps_mount, overhead.py: the north part of lobby 106 is under the ceiling below the L2 corridor).
+walls, nearest the middle of the channel's luminaires, mounted as the occupancy sensors are, on the ceiling of its
+space (ps_mount, overhead.on_ceiling): a ceiling of the model over it (the north part of lobby 106 is under the
+ceiling below the L2 corridor); else the ceiling the space's luminaires need; else, in a space open to the structure,
+the underside of the deck or slab over it, between the beams and joists.
 """
 import json
 import math
@@ -583,17 +584,18 @@ def room_base(r, level_elev):
     return None if lv is None else lv + ((r["params"].get("Base Offset") or [0.0])[0] or 0.0)
 
 
-def ps_mount(num, room, rooms, level_elev, x, y, mount):
-    """Mounting height of a ceiling photosensor at x, y, ft above its space's level, and what over it sets that
-    height (None where nothing does): on a ceiling of the model over it; elsewhere the luminaires' design height
-    `mount` above the floor under it, or on what is over it where that is lower (overhead.py: the floor, roof or deck
-    above, a beam, the bottom chords of a joist bay), as the luminaires and the occupancy sensors are mounted
-    (LTG-01)."""
+def ps_mount(num, room, rooms, level_elev, x, y, plane, ok=None):
+    """Mounting of a ceiling photosensor at x, y on the ceiling of its space, as the occupancy sensors and the ceiling
+    fire alarm devices are (overhead.on_ceiling): on a ceiling of the model over it; else on the ceiling its space's
+    luminaires need, `plane` (lighting.py ceiling_plane: the face of the recessed ones, the top of the surface ones);
+    else, where the space is open to the structure (pendant luminaires), on the underside of the deck or slab over it,
+    moved clear of the beams and joists (to a spot where ok(x, y) holds: in its daylight zone). Returns (offset above
+    its space's level ft, what over it sets the height or None, x, y)."""
     import overhead
     from annotate import CONTROL           # plan body of the photosensor, as b2_families.py draws it
-    m = overhead.mount(x, y, 0.0, CONTROL["Photosensor"], room_base(room, level_elev), mount, overhead.CONTROL_DEPTH,
-                       at_head="ceiling")
-    return round(m["z"] - level_elev[room["level"]], 2), (m["what"] or None)
+    m = overhead.on_ceiling(x, y, CONTROL["Photosensor"], room_base(room, level_elev), overhead.CONTROL_DEPTH,
+                            plane=plane, ok=ok)
+    return round(m["z"] - level_elev[room["level"]], 2), (m["what"] or None), m["x"], m["y"]
 
 
 def analyse_room(s, room, rooms, units, level_elev, outdoor, lum, watts, sofs, os_pts):
@@ -751,9 +753,13 @@ def analyse_room(s, room, rooms, units, level_elev, outdoor, lum, watts, sofs, o
                 else:
                     pick = (mx, my)
                 warn.append(f"photosensor of daylight channel {c['id']}: no clear spot, put nearest its luminaires")
-            mount, under = ps_mount(num, room, rooms, level_elev, pick[0], pick[1], s["mount_ft"])
-            sensors.append(dict(channel=c["id"], kind=c["kind"], facades=c["facades"], x=round(pick[0], 2),
-                                y=round(pick[1], 2), mount_ft=mount, under=under))
+            def in_zone(px, py, cm=cm):
+                iy, ix, okc = g.cells(np.array([px]), np.array([py]))
+                return bool(okc[0] and cm[iy[0], ix[0]])
+            mount, under, px, py = ps_mount(num, room, rooms, level_elev, pick[0], pick[1], s.get("ceiling_z"),
+                                            in_zone)
+            sensors.append(dict(channel=c["id"], kind=c["kind"], facades=c["facades"], x=round(px, 2),
+                                y=round(py, 2), mount_ft=mount, under=under))
             c["sensor"] = len(sensors) - 1
     # drawing: zone lines (not along the walls) and the label regions. A label is short, to fit between the
     # luminaires on a 1/8" plan: the zone (PRIMARY or SECONDARY, with its facades where a kind has more than one

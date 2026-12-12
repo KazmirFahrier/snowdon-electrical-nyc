@@ -37,13 +37,23 @@ Sources (model feet, the electrical model's coordinates, as every other export):
                                  not a floor slab that starts less than STACK above it (a raised floor whose edge a
                                  body reaches over). zone=True takes a joist as over the point anywhere within
                                  JOIST_ZONE of it (the bottom chords of a joist bay set the height of a luminaire row
-                                 under it, wherever a luminaire falls between two joists). Returns (elevation or None,
-                                 description).
+                                 under it, wherever a luminaire falls between two joists). joists=False and
+                                 beams=False leave the open-web joists or the beams out (the deck over them is the
+                                 ceiling of an exposed-structure room), ceilings=False the ceilings (what is over the
+                                 body of a luminaire recessed in a ceiling), and outdoor=True takes the ceiling of a
+                                 higher story as the ceiling of an outdoor space under it (the L2 Exterior Soffit
+                                 over covered dining 103). Returns (elevation or None, description).
+  members_at(x, y, z_floor, foot, below)
+                                 the beams and joists whose plan band, MEMBER_CLEAR wider on each side, meets the
+                                 footprint, that carry a slab there and whose underside is below `below`: what a
+                                 device on the deck must keep clear of.
   fit(...), mount(...)           an element's insertion: h above the floor under it where its body fits under what is
                                  overhead, otherwise with the top of its body at that underside. at_head=True (ceiling
                                  fire alarm devices) puts it at the underside wherever something is overhead;
                                  at_head="ceiling" (surface and recessed luminaires, ceiling sensors) where that is a
-                                 ceiling of the model, and at h, capped, where the model has no ceiling.
+                                 ceiling of the model, and at h, capped, where the model has no ceiling. A recessed
+                                 type (recessed=True) in a ceiling of the model has its face at the ceiling and its
+                                 body above it, in the space between the ceiling and the structure.
 """
 import json
 import math
@@ -63,6 +73,7 @@ AISC = {"W8X10": (7.89, 3.94), "W12X26": (12.2, 6.49), "W14X30": (13.8, 6.73), "
         "W18X55": (18.1, 7.53), "W18X86": (18.4, 11.1), "W30X235": (31.3, 15.1), "W36X232": (37.1, 12.1),
         "C8X11.5": (8.0, 2.26)}
 JOIST_CHORD = 5.0       # in: top chord width of the K and LH joists (two angles), taken for the plan band
+MEMBER_CLEAR = 2.0 / 12  # ft: a device on the deck keeps this clear of a beam flange or a joist top chord (members_at)
 CARRIED = 0.6           # share of a roof's box a structural deck must span to stand for the roof (its openings kept)
 # bodies of the electrical families, ft above their insertion point (revit/py/b2_families.py): SNW Luminaire Depth
 # (data/luminaires.json D), SNW Fire Alarm Device by shape (annotate.FA_SHAPE), SNW Lighting Control (4 in)
@@ -297,9 +308,12 @@ def floor_at(x, y, z_ref):
         z = best["top"]
 
 
-def head_at(x, y, z_floor, pts=None, zone=False, min_gap=MIN_GAP):
+def head_at(x, y, z_floor, pts=None, zone=False, min_gap=MIN_GAP, joists=True, beams=True, ceilings=True,
+            outdoor=False):
     """(lowest underside over the footprint, what it is) above z_floor + min_gap; (None, "") where nothing is.
-    pts: the plan footprint (foot()); None for the point alone."""
+    pts: the plan footprint (foot()); None for the point alone. joists, beams, ceilings: False leaves those out;
+    outdoor: the ceiling of a higher story counts as well as one of the floor's own story (the exterior soffit over
+    an outdoor space); never one of a lower story, whose box may reach over a raised outdoor floor."""
     pts = pts or [(x, y)]
     sm = _samples(x, y, pts if len(pts) > 1 else [])
     lo = z_floor + min_gap
@@ -321,16 +335,20 @@ def head_at(x, y, z_floor, pts=None, zone=False, min_gap=MIN_GAP):
             continue
         if any(slab_over(s, px, py) for px, py in sm):
             take(s["bottom"], f"{s['kind']} {s['type']} ({s['link'][:4]}. {s['level']})")
-    for c in CEILINGS:
+    for c in CEILINGS if ceilings else []:
         # a ceiling of the floor's own story: its level within STORY of the floor (the street-level blocks step 2.5
         # to 3.5 ft, and the lobby 106 ceiling is on L1 - Block 43). The export gives ceilings as boxes only, and the
-        # box of an L-shaped corridor ceiling reaches over the bandstand R101 a story higher
+        # box of an L-shaped corridor ceiling reaches over the bandstand R101 a story higher. Over an outdoor space a
+        # ceiling of a higher story counts too, where nothing lower is over the point (the soffit of the floors above:
+        # the L2 Exterior Soffit over covered dining 103, 20 ft over its deck)
         if c["bottom"] <= lo or (best[0] is not None and c["bottom"] >= best[0]) or c["level_z"] is None or \
-                abs(c["level_z"] - z_floor) > STORY:
+                c["level_z"] < z_floor - STORY or (not outdoor and c["level_z"] > z_floor + STORY):
             continue
         if any(_in_box(px, py, c["box"]) for px, py in sm):
             take(c["bottom"], f"ceiling {c['type']} ({c['level']})")
     for m in FRAMING:
+        if (m["joist"] and not joists) or (not m["joist"] and not beams):
+            continue
         if m["under"] <= lo or (best[0] is not None and m["under"] >= best[0]):
             continue
         reach = m["half"] + (JOIST_ZONE if zone and m["joist"] else 0.0)
@@ -342,33 +360,106 @@ def head_at(x, y, z_floor, pts=None, zone=False, min_gap=MIN_GAP):
     return best
 
 
-def fit(x, y, z_floor, h, depth, pts=None, zone=True, at_head=False):
+def members_at(x, y, z_floor, pts=None, below=None):
+    """The beams and joists over the footprint pts (or the point) that a device on the deck or slab over it would
+    touch: their plan band MEMBER_CLEAR wider on each side meets the footprint, they carry a slab there, and their
+    underside is more than MIN_GAP above z_floor and below `below` (the underside of that slab)."""
+    pts = pts or [(x, y)]
+    out = []
+    for m in FRAMING:
+        if m["under"] <= z_floor + MIN_GAP or (below is not None and m["under"] >= below):
+            continue
+        reach = m["half"] + MEMBER_CLEAR
+        if _foot_dist(m, pts) <= reach and carries(m, x, y):
+            out.append(m)
+    return out
+
+
+def fit(x, y, z_floor, h, depth, pts=None, zone=True, at_head=False, outdoor=False, recessed=False):
     """Mounting of an element whose body rises `depth` ft above its insertion point, at (x, y) over the floor at
     z_floor. The insertion goes h ft above the floor where the body fits under what is overhead (head_at over its
     footprint pts); otherwise the top of the body goes at the head. at_head=True (a ceiling-mounted device) puts it
-    at the head wherever something is overhead; at_head="ceiling" (a surface or recessed luminaire, a ceiling sensor)
-    where that is a ceiling of the model, so it is on or in the ceiling the model has, and at h, the height of a
-    ceiling the model does not have, elsewhere. Returns dict(z insertion elevation, h above the floor, head, what is
-    overhead where it sets the height ("" where not), capped)."""
-    head, what = head_at(x, y, z_floor, pts, zone=zone)
+    at the head wherever something is overhead; at_head="ceiling" (a surface or recessed luminaire) where that is a
+    ceiling of the model, so it is on or in the ceiling the model has, and at h, the height of a ceiling the model
+    does not have, elsewhere. A recessed type (recessed=True) in a ceiling of the model has its face at the ceiling
+    and its body above it, up to what is over the ceiling (its face lower where the space above is shallower than the
+    body). Returns dict(z insertion elevation, h above the floor, head, what is overhead where it sets the height (""
+    where not), capped)."""
+    head, what = head_at(x, y, z_floor, pts, zone=zone, outdoor=outdoor)
     z, capped = z_floor + h, False
-    on = at_head is True or (at_head == "ceiling" and what.startswith("ceiling "))
+    ceiling = what.startswith("ceiling ")
+    on = at_head is True or (at_head == "ceiling" and ceiling)
     if head is not None and (on or z + depth > head + 1e-6):
         z, capped = head - depth, True
+        if recessed and ceiling:
+            over, _ = head_at(x, y, z_floor, pts, zone=zone, ceilings=False, outdoor=outdoor)
+            z = head if over is None else min(head, over - depth)
     return dict(z=z, h=z - z_floor, head=head, what=what if capped else "", capped=capped)
 
 
-def mount(x, y, rot, rect, z_ref, h, depth, zone=True, at_head=False, floor_min=None):
+def mount(x, y, rot, rect, z_ref, h, depth, zone=True, at_head=False, floor_min=None, outdoor=False,
+          recessed=False):
     """An element inserted at (x, y), turned by rot, its plan body `rect` in its own axes (None for a point) rising
     `depth` ft above the insertion: the floor under the middle of its body (floor_at from z_ref, at least floor_min)
-    and its insertion h ft above that floor, or with its top at what is overhead (fit; at_head as there). Returns
-    dict(floor, z, h, head, what, capped)."""
+    and its insertion h ft above that floor, or with its top at what is overhead (fit; at_head, outdoor and recessed
+    as there). Returns dict(floor, z, h, head, what, capped)."""
     pts = foot(x, y, rot, rect)
     cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
     fz, _ = floor_at(cx, cy, z_ref)
     if floor_min is not None:
         fz = max(fz, floor_min)
-    return dict(floor=fz, **fit(cx, cy, fz, h, depth, pts, zone=zone, at_head=at_head))
+    return dict(floor=fz, **fit(cx, cy, fz, h, depth, pts, zone=zone, at_head=at_head, outdoor=outdoor,
+                                recessed=recessed))
+
+
+SHIFT = 3.0             # ft: the farthest a ceiling device moves in plan to come clear of a beam or joist (on_ceiling)
+SHIFT_STEP = 0.25       # ft
+
+
+def on_ceiling(x, y, rect, z_ref, depth, plane=None, ok=None, outdoor=False, h=9.0):
+    """A ceiling device (a spot detector, a smoke alarm, a ceiling sensor: plan body rect, body depth ft) at (x, y) on
+    the ceiling of its room, the top of its body at it:
+      a ceiling of the model over it (head_at), where there is one;
+      else `plane` (absolute elevation): the ceiling the room's luminaires need where the model has none (the face of
+      its recessed luminaires, the top of its surface ones), or lower where something is over the device below it;
+      else, a room open to the structure: the underside of the deck or slab over it. The open-web joists are not the
+      ceiling (the deck between them is: NFPA 72's smooth ceiling), and the device moves, by up to SHIFT ft in plan,
+      to the nearest spot where it is clear of the beams and joists by MEMBER_CLEAR (members_at), so it is on the deck
+      between them; ok(x, y), where given, must hold there (in its room, clear of the walls). Where no such spot is
+      found it stays, under what is over it with the joists left out (a beam bottom). Where nothing at all is over
+      it, h ft above the floor.
+    Returns dict(x, y, floor, z insertion, h above the floor, head, what is overhead, moved)."""
+    def at(px, py):
+        pts = foot(px, py, 0.0, rect)
+        fz, _ = floor_at(px, py, z_ref)
+        return pts, fz
+    pts, fz = at(x, y)
+    head, what = head_at(x, y, fz, pts, outdoor=outdoor)
+    out = dict(x=x, y=y, floor=fz, moved=False)
+    if head is not None and what.startswith("ceiling "):
+        return dict(out, z=head - depth, h=head - depth - fz, head=head, what=what)
+    if plane is not None and plane > fz + MIN_GAP:
+        top = plane if head is None else min(plane, head)
+        return dict(out, z=top - depth, h=top - depth - fz, head=top,
+                    what="ceiling plane of the room's luminaires" if top == plane else what)
+    deck, dwhat = head_at(x, y, fz, pts, joists=False, beams=False, outdoor=outdoor)
+    if deck is None:
+        return dict(out, z=fz + h, h=h, head=None, what="")
+    if members_at(x, y, fz, pts, deck):
+        n = int(round(SHIFT / SHIFT_STEP))
+        cands = sorted((i * i + j * j, i, j) for i in range(-n, n + 1) for j in range(-n, n + 1)
+                       if 0 < (i * i + j * j) * SHIFT_STEP ** 2 <= SHIFT ** 2)
+        for _, i, j in cands:
+            px, py = round(x + i * SHIFT_STEP, 3), round(y + j * SHIFT_STEP, 3)
+            if ok is not None and not ok(px, py):
+                continue
+            ppts, pfz = at(px, py)
+            pdeck, pwhat = head_at(px, py, pfz, ppts, joists=False, beams=False, outdoor=outdoor)
+            if pdeck is not None and not members_at(px, py, pfz, ppts, pdeck):
+                return dict(x=px, y=py, floor=pfz, moved=True, z=pdeck - depth, h=pdeck - depth - pfz, head=pdeck,
+                            what=pwhat)
+        deck, dwhat = head_at(x, y, fz, pts, joists=False, outdoor=outdoor)
+    return dict(out, z=deck - depth, h=deck - depth - fz, head=deck, what=dwhat)
 
 
 def _pip_np(X, Y, lp):
