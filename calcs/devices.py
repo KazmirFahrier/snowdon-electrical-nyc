@@ -1,4 +1,4 @@
-"""Fire alarm devices (E-301) and power devices / equipment connections (E-2xx) for the detailed areas.
+"""Fire alarm devices (E-301 to E-304) and power devices / equipment connections (E-2xx) for the detailed areas.
 
 Fire alarm basis (2022 NYC Building Code, read December 2026):
   * 907.2.9 Group R-2 (21 units, units three or more stories above exit discharge): a fire alarm system
@@ -25,6 +25,7 @@ Run: python3 calcs/devices.py -> data/devices.json
 import json
 import math
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -77,11 +78,23 @@ for s in ARCH["specialty"]:
         if s["level"] == "R2":
             note += "; if the roof landing is open to the outdoors, a heat detector per NFPA 72 21.3"
         fa("SD", s["level"], x + 5 * dx, y + 5 * dy, note, z=z)
-# sprinkler floor control valves in stair S3 at each level: waterflow + tamper
-for lvl in ("Parking", "L1 - Block 37", "L2", "L3", "L4", "L5"):
-    x, y = ROOMS["S3"]["pt"][0], ROOMS["S3"]["pt"][1]
-    fa("WF", lvl, x - 2, y, "waterflow switch, floor control valve (903.4)")
-    fa("TS", lvl, x - 2, y + 2, "valve tamper switch (903.4)")
+# sprinkler floor control valves in stair S3, one on the floor landing of each level: waterflow + tamper. The floor
+# landing is the end of the stair at that level's S3 door, as lighting.py stair_points() finds it: the north end on
+# every level but the street level, where the S3 doors (S31A, S31B) are at the south end and on L1 - Block 43
+# (el. 0.0 ft), the level of the stair's street floor. The pair at the south end mirrors the one at the north end.
+import lighting as L  # noqa: E402
+S3_X, S3_Y = ROOMS["S3"]["pt"][0], ROOMS["S3"]["pt"][1]
+S3_LO = min(p[1] for p in L.loops_xy("S3")[0])
+S3_HI = max(p[1] for p in L.loops_xy("S3")[0])
+S3_DOOR = {}
+for d_ in ARCH["doors"]:
+    if re.match(r"^S3\d", L.door_mark(d_)) and L.door_xy(d_) and d_["level"] not in S3_DOOR:
+        S3_DOOR[d_["level"]] = L.door_xy(d_)[1]
+for lvl in ("Parking", "L1 - Block 43", "L2", "L3", "L4", "L5"):
+    south = abs(S3_DOOR[lvl] - S3_LO) < abs(S3_DOOR[lvl] - S3_HI)
+    y, dy = (S3_LO + S3_HI - S3_Y, -2) if south else (S3_Y, 2)
+    fa("WF", lvl, S3_X - 2, y, "waterflow switch, floor control valve (903.4)")
+    fa("TS", lvl, S3_X - 2, y + dy, "valve tamper switch (903.4)")
 fa("BELL", "L1 - Block 43", 66.0, -30.0, "exterior waterflow alarm at the FDC (903.4.2)")
 # duct detectors: HRUs are under 2,000 cfm (500 cfm each); corridor make-up ERV 2,400 cfm on the roof
 fa("DD", "R2", 50.0, 14.0, "duct smoke detector, corridor make-up air unit > 2,000 cfm (MC 606.2.1)")
