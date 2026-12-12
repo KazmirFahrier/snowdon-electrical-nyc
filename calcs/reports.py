@@ -173,9 +173,10 @@ def bod():
         w(f"| {name} | {f['note']} | {f['ocpd']} | {f['sets']} x ({4 if f['neutral'] else 3}) {f['size']} + "
           f"{f['egc']} EGC, {f['conduit']} in EMT | {f['vd_total_feeder']} | {f['isc_a'] / 1000:.1f} |")
     sz = sorted({f["size"] for f in UF}, key=nec.SIZES.index)
-    w(f"\nUnit feeders run from MC-R up an electrical riser closet stacked at the east end of the corridors; their "
-      f"sizes are set by voltage drop ({sz[0]} to {sz[-1]} AWG Cu for {min(f['ocpd'] for f in UF)}-"
-      f"{max(f['ocpd'] for f in UF)} A). {vd_text()}\n")
+    w(f"\nUnit feeders run from MC-R in conduit up a riser at the east end of the corridors (the route that sets the "
+      f"feeder lengths; it is not an electrical room and is not drawn on the plans); their sizes are set by voltage "
+      f"drop ({sz[0]} to {sz[-1]} AWG Cu for {min(f['ocpd'] for f in UF)}-{max(f['ocpd'] for f in UF)} A). "
+      f"{vd_text()}\n")
     w(f"Selective coordination. Emergency system (700.32): the ELI-1 input device is a non-automatic switch, so its "
       f"overcurrent device is the {F['ELI-1']['ocpd']} A Class J fuse in HDP. The pairs are the {F['HDP']['ocpd']} A "
       f"Class L HDP feeder fuses over the {F['ELI-1']['ocpd']} A Class J ELI-1 input fuse, the {F['ELI-1']['ocpd']} A "
