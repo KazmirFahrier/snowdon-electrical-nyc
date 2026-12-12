@@ -54,7 +54,7 @@ def fa(kind, level, x, y, note, z=None):
 lx, ly = centroid("106")
 fa("FACP", "L1 - Block 37", lx + 6, ly - 12, "fire alarm control panel, central-station reporting (907.2.9)")
 fa("ANN", "L1 - Block 37", lx + 6, ly - 16, "remote annunciator at the lobby entrance")
-# smoke detectors: equipment rooms, machine rooms, elevator lobbies, riser closets
+# smoke detectors: equipment rooms, machine rooms, elevator lobbies
 for num, note in (("P05", "electrical/meter room"), ("P02", "elevator 1 machine room"), ("P03", "elevator 2 machine room"),
                   ("107", "L1 utility room: central inverter"), ("P04", "storage")):
     x, y = centroid(num)
@@ -63,9 +63,6 @@ for num, note in (("P05", "electrical/meter room"), ("P02", "elevator 1 machine 
     fa("SD", ROOMS[num]["level"] if num != "107" else "L1 - Block 37", x, y, f"smoke detector, {note} (907.2.9 item 1/3)")
     if num in ("P02", "P03"):
         fa("HD", "Parking", x + 2.5, y, "heat detector, machine room (sprinklered), ASME A17.1 2.8.3")
-for lvl in ("L2", "L3", "L4", "L5"):
-    # COORD-01: 0.75 ft east of the riser line, clear of the 16K6 joist over the closet
-    fa("SD", lvl, D.RISER_XY[0] + 0.75, D.RISER_XY[1] + 2, "smoke detector, electrical riser closet (907.2.9 item 1)")
 # elevator lobbies: in front of every elevator door (14 landings), 5 ft out, on the landing's own level
 for s in ARCH["specialty"]:
     if s["family"].startswith("Elevator Door"):
@@ -186,6 +183,51 @@ def perim(num, spacing, offset=1.0):
     return pts
 
 
+def wall_point(num, x, y):
+    """Nearest point of room num's boundary, where place.py (wall_snap) puts a wall device, box or panel."""
+    import lighting as L
+    best = None
+    for loop in L.loops_xy(num):
+        for (x0, y0), (x1, y1) in zip(loop, loop[1:] + loop[:1]):
+            dx, dy = x1 - x0, y1 - y0
+            if math.hypot(dx, dy) < 0.5:
+                continue
+            t = max(0.0, min(1.0, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy)))
+            px, py = x0 + t * dx, y0 + t * dy
+            if best is None or math.hypot(x - px, y - py) < best[0]:
+                best = (math.hypot(x - px, y - py), px, py)
+    return best[1], best[2]
+
+
+def clear_of(num, x, y, a, avoid, gap=2.0, step=3.0):
+    """Slide a perimeter device at (x, y), on a wall that runs at angle a, along that wall step ft at a time until
+    its wall point is at least gap ft from the wall point of every avoid point (a panel or an EV box). place.py puts
+    all of them on the wall, so two at one spot would be drawn on top of each other. It moves away from the nearest
+    one, or the other way where that leaves the room."""
+    import lighting as L
+    import numpy as np
+    ux, uy = math.cos(a), math.sin(a)
+    spots = [wall_point(num, px, py) for px, py in avoid]
+    for k in range(4):
+        wx, wy = wall_point(num, x, y)
+        near = sorted((math.hypot(wx - px, wy - py), px, py) for px, py in spots)
+        if not near or near[0][0] >= gap:
+            return x, y
+        if k == 3:
+            break
+        _, px, py = near[0]
+        s0 = 1.0 if (wx - px) * ux + (wy - py) * uy > 0 else -1.0
+        for s in (s0, -s0):
+            nx, ny = x + s * step * ux, y + s * step * uy
+            if L.inside(np.array([nx]), np.array([ny]), L.loops_xy(num))[0]:
+                x, y = nx, ny
+                break
+        else:
+            break
+    print(f"devices.py: no clear spot on the wall of room {num} near ({x:.2f}, {y:.2f})")
+    return x, y
+
+
 # garage: EVSE at the four spaces nearest the EV panel, EV-capable stubs at twelve more
 spaces = sorted(ARCH["parking"], key=lambda p: math.hypot(p["loc"]["pt"][0] - D.EVP_XY[0],
                                                           p["loc"]["pt"][1] - D.EVP_XY[1]))
@@ -204,7 +246,10 @@ for i, sp in enumerate(spaces):
         continue
     EV.append(sp["params"]["Mark"][1])
     pw(kind, "Parking", hx, hy, "EVP", note, "P01")
+# garage GFCIs keep 2 ft along the wall from the EV boxes (they were drawn on top of the P11 and P15 boxes)
+ev_boxes = [(d["x"], d["y"]) for d in POWER if d["kind"] in ("EVSE", "EVCAP")]
 for i, (x, y, a) in enumerate(perim("P01", 50.0, 1.0)):
+    x, y = clear_of("P01", x, y, a, ev_boxes)
     pw("GFCI", "Parking", x, y, "LP-H", "GFCI duplex, garage (210.8(B))", "P01")
 pw("MOTOR", "Parking", -108.0, 0.0, "MP-H", "garage exhaust fan EF-1, 5 hp, with disconnect", "P01")
 pw("MOTOR", "Parking", 64.0, 38.0, "MP-H", "garage exhaust fan EF-2, 5 hp, with disconnect", "P01")
@@ -213,9 +258,12 @@ pw("MOTOR", "Parking", -60.0, -26.0, "MP-H", "duplex sump/ejector pumps, 2 x 2 h
 pw("DISC", "Parking", -95.0, 38.5, "HDP", "elevator 1 fused disconnect, shunt-trip not used (hydraulic)", "P02")
 pw("DISC", "Parking", -1.0, 31.5, "HDP", "elevator 2 fused disconnect", "P03")
 
-# street level: retail perimeter receptacles every 15 ft, cafe and kitchen
+# street level: retail perimeter receptacles every 15 ft, kept 2 ft along the wall from the store's panel (one was
+# drawn on top of RP-109); cafe and kitchen
 for num in ("105", "108", "109"):
+    panel = next(t["panel_xy"] for t in D.TENANT if t["panel"] == f"RP-{num}")
     for x, y, a in perim(num, 15.0, 1.0):
+        x, y = clear_of(num, x, y, a, [panel])
         pw("DUP", ROOMS[num]["level"], x, y, f"RP-{num}", "duplex receptacle", num)
 for x, y, a in perim("101", 12.0, 1.0):
     pw("DUP", ROOMS["101"]["level"], x, y, "KP-101", "duplex receptacle, dining", "101")

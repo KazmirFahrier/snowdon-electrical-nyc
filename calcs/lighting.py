@@ -447,22 +447,150 @@ def perimeter_points(num, spacing, offset):
 # S11B: stair S1 vestibule door to the pocket park; 101D: cafe 101 door to the pocket park. Both are passage-door
 # types that open to the exterior.
 OUTSIDE_DOORS = {"S11B", "101D"}
+EXTERIOR_ROOMS = {"103", "104"}      # covered dining and the pocket park: rooms in the model, but outside the walls
+LUM = {t["tag"]: t for t in json.load(open(os.path.join(ROOT, "data", "luminaires.json")))}
+LEVEL_ELEV = {lv["name"]: lv["elev"] for lv in ARCH["levels"]}
+
+
+def is_exterior_door(d):
+    """Street-level exterior exit door: an exit sign inside and a type K sconce outside."""
+    return d["level"].startswith("L1") and ("Exterior" in d["type"] or "Storefront" in d["type"]
+                                            or "Store" in d["family"] or "Revolving" in d["family"]
+                                            or door_mark(d) in OUTSIDE_DOORS)
+
+
+def place_body(tag, bx, by, nx, ny):
+    """Insertion point and rotation that put the body of a wall-mounted SNW Luminaire (types K and X) with its centre
+    at (bx, by), long side along the wall and hanging toward the unit normal (nx, ny). The body hangs off the SNW Left
+    and SNW Front reference planes (family x -2, y -1), not off the insertion point (annotate.local_rect,
+    b2_families.py), so the insertion is set back from the body; the family's -Y side faces (nx, ny)."""
+    rot = math.atan2(nx, -ny) % (2 * math.pi)
+    cx, cy = -2.0 + LUM[tag]["L"] / 2, -1.0 + LUM[tag]["W"] / 2
+    c, s = math.cos(rot), math.sin(rot)
+    return round(bx - (cx * c - cy * s), 3), round(by - (cx * s + cy * c), 3), round(rot, 5)
+
+
+def body_box(tag, bx, by, ux, uy):
+    """Plan corners of a type K or X body centred at (bx, by) with its long side along (ux, uy)."""
+    hl, hw = LUM[tag]["L"] / 2, LUM[tag]["W"] / 2
+    return [(bx + a * hl * ux - b * hw * uy, by + a * hl * uy + b * hw * ux) for a, b in ((-1, -1), (1, -1), (1, 1),
+                                                                                         (-1, 1))]
+
+
+def rooms_at(level):
+    """Rooms whose space takes in a level: its own (every street-level block for an L1 level) and the stair and
+    elevator shafts that run through it."""
+    z = LEVEL_ELEV[level] + 1.0
+    out = []
+    for n, r in ROOMS.items():
+        z0 = LEVEL_ELEV.get(r["level"], -1e9)
+        if r["level"] == level or (level.startswith("L1") and r["level"].startswith("L1")) or \
+                z0 < z < z0 + (r.get("height") or 0.0):
+            out.append(n)
+    return out
+
+
+def in_rooms(x, y, nums):
+    return any(inside(np.array([x]), np.array([y]), loops_xy(n))[0] for n in nums)
+
+
+def door_frame(d):
+    """The wall at a door, found from the room boundaries (the export has no walls; room boundaries run on the wall
+    faces). W is the door point (on the wall centre line for passage doors; for the curtain-wall store doors the
+    middle of the frame and the open leaves). u runs along the wall: the door's own axis, or the boundary beside it
+    where the wall is skewed (109A). faces[s] is the nearest boundary parallel to the wall on side s of
+    n = (-u_y, u_x), within 2.5 ft and with its room beyond it: (offset ft, room). ext[s] is how far the door's
+    bounding box reaches on side s of n (the leaves open toward the larger); half_w and depth are the door's width
+    and depth taken out of its bounding box. For an exterior door, out is the side that faces the street."""
+    W = door_xy(d)[:2]
+    rot = door_xy(d)[2]
+    ux, uy = math.cos(rot), math.sin(rot)
+    nums = rooms_at(d["level"])
+    segs = []
+    for num in nums:
+        for lp in loops_xy(num):
+            for (ax, ay), (bx, by) in zip(lp, lp[1:] + lp[:1]):
+                ln = math.hypot(bx - ax, by - ay)
+                if ln < 0.2:
+                    continue
+                sx, sy = (bx - ax) / ln, (by - ay) / ln
+                t = (W[0] - ax) * sx + (W[1] - ay) * sy
+                dist = abs((W[0] - ax) * sy - (W[1] - ay) * sx)
+                if -0.5 <= t <= ln + 0.5 and dist <= 2.5 and abs(sx * ux + sy * uy) > math.cos(math.radians(15)):
+                    segs.append((dist, num, sx, sy, ax + t * sx, ay + t * sy))
+    if segs:                                     # a skewed wall: take its direction from the nearest boundary
+        _, _, sx, sy = min(segs)[:4]
+        ux, uy = (sx, sy) if sx * ux + sy * uy > 0 else (-sx, -sy)
+    nx, ny = -uy, ux
+    faces = {}
+    for dist, num, sx, sy, fx, fy in segs:      # (fx, fy): the foot of the door point on the boundary
+        o = (fx - W[0]) * nx + (fy - W[1]) * ny
+        s = 1 if o > 0 else -1
+        if in_rooms(W[0] + (o + 0.15 * s) * nx, W[1] + (o + 0.15 * s) * ny, [num]) and \
+                (s not in faces or abs(o) < faces[s][0]):
+            faces[s] = (abs(o), num)
+    (x0, y0, _), (x1, y1, _) = d["bbox"]
+    cs = ((x0, y0), (x1, y0), (x1, y1), (x0, y1))
+    ext = {s: max(s * ((cx - W[0]) * nx + (cy - W[1]) * ny) for cx, cy in cs) for s in (1, -1)}
+    ext_u = {s: max(s * ((cx - W[0]) * ux + (cy - W[1]) * uy) for cx, cy in cs) for s in (1, -1)}
+    # width and depth of the door out of its axis-aligned bounding box, for a wall at angle t
+    c, s_ = abs(ux), abs(uy)
+    det = c * c - s_ * s_
+    width, depth = (((x1 - x0) * c - (y1 - y0) * s_) / det, ((y1 - y0) * c - (x1 - x0) * s_) / det) \
+        if abs(det) > 0.3 else (x1 - x0, y1 - y0)
+    out = None
+    if is_exterior_door(d):
+        bld = {s for s, (_, num) in faces.items() if num not in EXTERIOR_ROOMS}
+        park = {s for s, (_, num) in faces.items() if num in EXTERIOR_ROOMS}
+        if len(bld) == 1:
+            out = -bld.pop()
+        elif park:
+            out = park.pop()
+        else:
+            # no room at either face (S31B, the stair S3 discharge): the street side is the one with the fewer
+            # rooms of any level 2 to 14 ft out (roofs left out)
+            hits = {s: sum(in_rooms(W[0] + s * k * nx, W[1] + s * k * ny,
+                                    [n for n in ROOMS if n not in EXTERIOR_ROOMS and not n.startswith("R")])
+                           for k in range(2, 15, 2)) for s in (1, -1)}
+            out = 1 if hits[1] < hits[-1] else -1
+    return dict(W=W, u=(ux, uy), n=(nx, ny), faces=faces, ext=ext, ext_u=ext_u, half_w=abs(width) / 2,
+                depth=abs(depth), curtain="Curtain-Wall" in d["family"], revolving="Revolving" in d["family"], out=out)
+
+
+def exit_sign_spot(d, f):
+    """Exit sign body over the door, centred on it, on the face of the wall it is seen from: the inside of an
+    exterior door; at a stair door the side it is approached from, the side its leaf does not swing to (exit doors
+    swing the way people leave). Returns the body centre and the normal it hangs toward."""
+    (wx, wy), (nx, ny) = f["W"], f["n"]
+    hw = LUM["X"]["W"] / 2
+    if f["out"] is not None:
+        s = -f["out"]
+    else:
+        s = 1 if f["ext"][-1] > f["ext"][1] else -1
+    if f["curtain"]:                             # store doors in the curtain wall: just inside the frame line
+        off = f["depth"] / 2 + 0.05 + hw
+    elif f["revolving"]:                         # revolving door: inside, at the drum
+        off = f["half_w"] + 0.05 + hw
+    else:
+        face = f["faces"].get(s) or f["faces"].get(-s)
+        off = (face[0] if face else 0.5) + hw
+    return wx + s * off * nx, wy + s * off * ny, s * nx, s * ny
 
 
 def exit_signs():
     """Exit signs (BC 1013.1): over every stair door on every level and every exterior exit door at street level, then
-    a directional sign at the head of the cafe stair on M1, facing the mezzanine, from which the exit is not seen."""
+    a directional sign at the head of the cafe stair on M1, facing the mezzanine, from which the exit is not seen.
+    Each sign body is centred on its door, on the wall face it is seen from (exit_sign_spot); x, y and rot are the
+    family insertion that puts it there (place_body)."""
     import re
     out, extra = [], []
     for d in ARCH["doors"]:
         mark = door_mark(d)
         stair = re.match(r"^S\d", mark) is not None
-        exterior = d["level"].startswith("L1") and ("Exterior" in d["type"] or "Storefront" in d["type"]
-                                                    or "Store" in d["family"] or "Revolving" in d["family"]
-                                                    or mark in OUTSIDE_DOORS)
-        if not (stair or exterior) or door_xy(d) is None:
+        if not (stair or is_exterior_door(d)) or door_xy(d) is None:
             continue
-        x, y, rot = door_xy(d)
+        bx, by, nx, ny = exit_sign_spot(d, door_frame(d))
+        x, y, rot = place_body("X", bx, by, nx, ny)
         # doors taken in by OUTSIDE_DOORS go last, so the earlier sign keys (and their coordination moves) stay put
         (extra if mark in OUTSIDE_DOORS and not stair else out).append(dict(level=d["level"], x=x, y=y, rot=rot,
                                                                            mark=mark, kind="exit"))
@@ -520,38 +648,136 @@ def exterior():
                 complies=total_w <= allow, points=dict(park=park, roof=roof, canopy=canopy, band=band))
 
 
+def _aabb(pts, grow=0.0):
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs) - grow, min(ys) - grow, max(xs) + grow, max(ys) + grow
+
+
+def _overlap(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def sign_body(tag, x, y, rot):
+    """Plan corners of the body of a type K or X luminaire inserted at (x, y) with rotation rot."""
+    c, s = math.cos(rot), math.sin(rot)
+    cx, cy = -2.0 + LUM[tag]["L"] / 2, -1.0 + LUM[tag]["W"] / 2
+    return body_box(tag, x + cx * c - cy * s, y + cx * s + cy * c, c, s)
+
+
+def _cast(px, py, dx, dy, segs, maxd):
+    """Distance from (px, py) along the unit vector (dx, dy) to the first of the segments, or None within maxd."""
+    best = None
+    for (ax, ay), (bx, by) in segs:
+        ex, ey = bx - ax, by - ay
+        den = dx * ey - dy * ex
+        if abs(den) < 1e-9:
+            continue
+        t = ((ax - px) * ey - (ay - py) * ex) / den
+        s = ((ax - px) * dy - (ay - py) * dx) / den
+        if 0.0 <= s <= 1.0 and 0.0 < t <= maxd and (best is None or t < best):
+            best = t
+    return best
+
+
+def _seg_dist(px, py, segs):
+    best = 1e9
+    for (ax, ay), (bx, by) in segs:
+        ex, ey = bx - ax, by - ay
+        ln2 = ex * ex + ey * ey
+        t = 0.0 if ln2 < 1e-12 else max(0.0, min(1.0, ((px - ax) * ex + (py - ay) * ey) / ln2))
+        best = min(best, math.hypot(px - ax - t * ex, py - ay - t * ey))
+    return best
+
+
+# Exterior doors whose own wall has no room for a sconce beside the door (the export has no walls, so the spot is
+# read off the architectural plan): 109D opens east onto a recessed porch no wider than the door, so its sconce goes
+# on the porch's south wall (face y 36.64), east of the open leaf, facing north. Body centre x, y and its normal.
+SCONCE_SPOT = {"109D": (59.4, 36.887, 0.0, 1.0)}
+STOREFRONT_DEPTH = 0.35      # ft, frame and mullions of the curtain-wall store doors, outside the room boundary
+
+
 def entrance_sconces(signs, marks):
     """Type K landing sconces, one per exterior exit door, in the order of the exit signs at those doors (place.py
-    keys them ext:ent:<i>). The exit sign stays over the door; the sconce goes on the wall line 1 ft past the jamb, so
-    the plan shows both. Of the two sides it takes the one with building wall behind it (a street-level room within
-    the fewest feet across the wall line), and on a tie the side away from the nearest other door."""
-    width = {d["mark"]: d["width_ft"] for d in exterior_exit_doors()}
-    others = [(door_mark(d), door_xy(d)) for d in ARCH["doors"] if d["level"].startswith("L1") and door_xy(d)]
-    l1 = [n for n, r in ROOMS.items() if r["level"].startswith("L1")]
+    keys them ext:ent:<i>). The exit sign stays inside over the door; the sconce body goes on the outside face of the
+    wall beside the door, 0.5 ft past the door frame, or further along the wall where that does not fit (past the
+    recessed bay of a curtain-wall store door), so the plan shows both.
 
-    def wall_gap(x, y, nx, ny):
-        for s in (0.6, 1.5, 2.5):
-            for sg in (1, -1):
-                px, py = np.array([x + sg * s * nx]), np.array([y + sg * s * ny])
-                if any(inside(px, py, loops_xy(n))[0] for n in l1):
-                    return s
-        return 99.0
-
+    The export has no walls, so the wall face is found from the room boundaries: a ray from the street toward the
+    building finds the inside face behind the body, and the outside face is the wall thickness beyond it (the door's
+    own wall: twice the door point's distance to the inside face; a storefront: STOREFRONT_DEPTH), and never inside
+    the door's own outside face. A spot is used only if the body is outside every room and every interior ceiling, at
+    least 0.3 ft from every room boundary (so not in a wall or a bay return), clear of every door and its swing and at
+    least 1 ft from the other sconce and exit sign bodies. Of those it takes a spot with the wall behind the whole
+    body, then the side away from the nearest other door, then the smaller step along the wall."""
+    doors = {(door_mark(d), d["level"]): d for d in ARCH["doors"] if d["level"].startswith("L1") and door_xy(d)}
+    others = [(m, door_xy(d)) for (m, _), d in doors.items()]
+    door_boxes = [_aabb([b[:2] for b in d["bbox"]]) for d in doors.values() if d.get("bbox")]
+    # interior ceilings mark rooms the export leaves out (the cafe toilet beside 102A); exterior soffits do not
+    ceilings = [_aabb([b[:2] for b in c["bbox"]], -0.05) for c in ARCH["ceilings"]
+                if c["level"].startswith("L1") and c.get("bbox") and "Exterior" not in c["type"]]
+    placed = [_aabb(sign_body("X", s["x"], s["y"], s["rot"])) for s in signs if s["level"].startswith("L1")]
+    kl, kw = LUM["K"]["L"], LUM["K"]["W"]
     out = []
     for e in signs:
         if e["mark"] not in marks:
             continue
-        ux, uy = math.cos(e["rot"]), math.sin(e["rot"])
-        a = width.get(e["mark"], 3.0) / 2 + 1.0
-        _, (ox, oy, _) = min(((math.hypot(p[0] - e["x"], p[1] - e["y"]), p) for m, p in others if m != e["mark"]),
+        f = door_frame(doors[(e["mark"], e["level"])])
+        (wx, wy), (ux, uy), (nx, ny), so = f["W"], f["u"], f["n"], f["out"]
+        ox, oy = so * nx, so * ny                # unit normal toward the street
+        bld = [n for n in rooms_at(e["level"]) if n not in EXTERIOR_ROOMS]
+        segs = [(a, b) for n in bld for lp in loops_xy(n) for a, b in zip(lp, lp[1:] + lp[:1])]
+        park, room = f["faces"].get(so), f["faces"].get(-so)
+        if f["curtain"]:                         # door face: the frame line plus the storefront
+            face0, thick, steps = -f["depth"] / 2 + STOREFRONT_DEPTH, STOREFRONT_DEPTH, (0.5, 1.0, 1.5, 2.0, 2.5)
+        else:                                    # the wall is centred on the door point
+            face0 = park[0] if park else (room[0] if room else 0.5)
+            thick, steps = 2 * (room[0] if room else face0), (0.5, 1.0, 1.5, 2.0)
+        _, (px, py, _) = min(((math.hypot(p[0] - wx, p[1] - wy), p) for m, p in others if m != e["mark"]),
                              key=lambda t: t[0])
-        away = -1.0 if (ox - e["x"]) * ux + (oy - e["y"]) * uy > 0 else 1.0
-        sg = min((away, -away), key=lambda s: wall_gap(e["x"] + s * a * ux, e["y"] + s * a * uy, -uy, ux))
-        out.append(dict(mark=e["mark"], level=e["level"], x=round(e["x"] + sg * a * ux, 3),
-                        y=round(e["y"] + sg * a * uy, 3), rot=e["rot"]))
-    # no sconce on an exit sign (E-102 must show both symbols and both tags)
-    assert all(math.hypot(k["x"] - s["x"], k["y"] - s["y"]) >= 2.0 for k in out for s in signs
-               if s["level"] == k["level"]), "type K sconce on an exit sign"
+        away = -1 if (px - wx) * ux + (py - wy) * uy > 0 else 1
+
+        def check(bx, by, bux, buy):
+            body = body_box("K", bx, by, bux, buy)
+            pts = [(bx + 0.96 * (cx - bx), by + 0.96 * (cy - by)) for cx, cy in body]
+            pts += [((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) for p, q in zip(pts, pts[1:] + pts[:1])] + [(bx, by)]
+            ok = not any(in_rooms(qx, qy, bld) for qx, qy in pts) and \
+                min(_seg_dist(qx, qy, segs) for qx, qy in pts) >= 0.3 and \
+                not any(_overlap(_aabb(body, -0.02), b) for b in door_boxes + ceilings) and \
+                not any(_overlap(_aabb(body, 1.0), b) for b in placed)
+            return ok, body
+
+        if e["mark"] in SCONCE_SPOT:
+            bx, by, ox, oy = SCONCE_SPOT[e["mark"]]
+            ok, body = check(bx, by, oy, -ox)
+            assert ok, f"type K sconce spot at door {e['mark']} is not clear"
+            best = (False, False, False, 0, bx, by, body)
+        else:
+            cands = []
+            for side in (away, -away):
+                reach = f["half_w"] if f["curtain"] else f["ext_u"][side]
+                for rank, step in enumerate(steps):
+                    a = reach + step + kl / 2
+                    cx0, cy0 = wx + side * a * ux, wy + side * a * uy        # on the door's wall line
+                    hits = [_cast(cx0 + t * ux + 4.0 * ox, cy0 + t * uy + 4.0 * oy, -ox, -oy, segs, 6.5)
+                            for t in (-kl / 2, 0.0, kl / 2)]
+                    face = max(face0, 4.0 - hits[1] + thick) if hits[1] is not None else face0
+                    behind = None not in hits and max(hits) - min(hits) < 0.1
+                    bx, by = cx0 + (face + kw / 2) * ox, cy0 + (face + kw / 2) * oy
+                    ok, body = check(bx, by, ux, uy)
+                    cands.append((not ok, not behind, side != away, rank, bx, by, body))
+            best = min(cands, key=lambda c: c[:4])
+            assert not best[0], f"no clear spot outside door {e['mark']} for its type K sconce"
+        placed.append(_aabb(best[6]))
+        x, y, rot = place_body("K", best[4], best[5], ox, oy)
+        out.append(dict(mark=e["mark"], level=e["level"], x=x, y=y, rot=rot))
+    # no sconce on an exit sign (E-102 must show both symbols and both tags): body centres at least 2 ft apart
+    mid = []
+    for tag, items in (("K", out), ("X", signs)):
+        for k in items:
+            b = _aabb(sign_body(tag, k["x"], k["y"], k["rot"]))
+            mid.append((tag, k["level"][:2], (b[0] + b[2]) / 2, (b[1] + b[3]) / 2))
+    assert all(math.hypot(k[2] - s[2], k[3] - s[3]) >= 2.0 for k in mid if k[0] == "K" for s in mid
+               if s[0] == "X" and s[1] == k[1]), "type K sconce on an exit sign"
     return out
 
 

@@ -958,17 +958,13 @@ def fa_off_plan():
             lofts.setdefault(f["level"], []).append(m.group(1))
     sco_lv = sorted({f["level"][1:] for f in FA if f["kind"] == "SCO" and f["level"] != "L4"})
     co = sorted({m.group(1) for f in FA if f["kind"] == "CO" for m in [re.search(r"room (\d+)", f["note"])] if m})
-    # riser closets with a smoke detector (devices.py: L2 to L5 only), except level 4, which this plan shows
-    rc = sorted({f["level"] for f in FA if f["kind"] == "SD" and "riser closet" in f["note"] and f["level"] != "L4"})
-    rc_txt = (f", THE ELECTRICAL RISER CLOSET{'S' if len(rc) > 1 else ''} ON LEVEL{'S' if len(rc) > 1 else ''} "
-              + join([re.sub(r"^L(\d+)$", r"\1", x) for x in rc]) + ",") if rc else ""
     return (f"9. THIS PLAN SHOWS LEVEL 4 ONLY. LEVELS {join(sco_lv)} HAVE OTHER UNIT LAYOUTS, AND NO OTHER LEVEL IS "
             "DRAWN; THE RISER LISTS THE DEVICES ON EVERY LEVEL. ON THE OTHER LEVELS: FACP AND ANNUNCIATOR IN LOBBY "
             f"106; SMOKE/CO ALARMS IN THE UNITS ON LEVELS {join(sco_lv)}, INCLUDING THE LOFT STORIES OF UNITS "
             + ", ".join(f"{join(sorted(u))} ({lv(k)})" for k, u in sorted(lofts.items()))
             + f"; CO DETECTORS WITH AMBER VISUAL APPLIANCES IN {join(co)} (NOTE 7); SMOKE DETECTORS IN ELECTRICAL "
-            "ROOM P05, UTILITY 107, ELEVATOR MACHINE ROOMS P02 AND P03 (ALSO HEAT DETECTORS)" + rc_txt
-            + " AND EACH ELEVATOR LOBBY (NOTE 3); WATERFLOW AND TAMPER SWITCHES AT EACH FLOOR "
+            "ROOM P05, UTILITY 107, ELEVATOR MACHINE ROOMS P02 AND P03 (ALSO HEAT DETECTORS)"
+            " AND EACH ELEVATOR LOBBY (NOTE 3); WATERFLOW AND TAMPER SWITCHES AT EACH FLOOR "
             "CONTROL VALVE AND THE BELL AT THE FDC (NOTE 4); DUCT DETECTOR AT THE CORRIDOR MAKE-UP AIR UNIT ON R2."
             ).upper()
 
