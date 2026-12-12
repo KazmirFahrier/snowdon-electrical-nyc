@@ -1,0 +1,321 @@
+"""What an element stands on and what is over it: the floor under a point and the lowest thing overhead, from the
+floors, roofs, ceilings and structural framing of the linked models.
+
+Sources (model feet, the electrical model's coordinates, as every other export):
+  data/export_floors.json        (revit/py/extract_floors.py) the floors and roofs of the linked architectural and
+                                 structural models: kind, type, level, level elevation, offset (top above the level),
+                                 thickness, bounding box and the sketch outline loops (outer and openings; tested
+                                 even-odd). Roofs have no loops: their bounding box is their outline, and its bottom
+                                 their underside (the lowest point of a sloped roof).
+  data/export_Architectural.json "ceilings": bounding boxes only; a ceiling is over a point when its box is.
+  data/export_Structural.json    "framing": beam and joist location lines at the top of steel, and type names. The
+                                 depth comes from the type name: W and C shapes from the AISC tables of the sizes the
+                                 model uses (AISC Steel Construction Manual, Table 1-1 and 1-5, depth d and flange width
+                                 bf), open-web steel joists from their designation (16K6: 16 in deep, SJI), concrete
+                                 beams CBbxh from their larger dimension. A W or C beam that carries joists bears 2.5 in
+                                 below the joists' top chord (the standard K-series bearing seat depth, SJI), so its top
+                                 is taken 2.5 in below its location line: the model check of COORD-01 measured the
+                                 W18x55 under L2 at 9.33 ft above L1 - Block 37 (7.583 - 0.208 - 1.508 = 5.867 ft) and
+                                 the 16K6 joists at 9.71 ft (7.583 - 1.333 = 6.250 ft), as these rules give. Members
+                                 of unknown size ("_Size", the edge angles of the shaft roofs) are left out.
+
+  floor_at(x, y, z_ref)          top of the floor under (x, y): from z_ref (the room's floor: its level plus its Base
+                                 Offset) up through the floor slabs over the point that start less than STACK above
+                                 the floor below them, so a raised part of a room (the storefront floor of retail 108,
+                                 the terrazzo floor of lobby 106, the planting beds of a green roof, the seating steps
+                                 of the bandstand) counts; z_ref where no floor is modeled there.
+  head_at(x, y, z_floor, foot=None, zone=False)
+                                 the lowest underside overhead: floors, roofs and structural decks whose outline
+                                 takes in the point (or any point of the plan footprint `foot`), ceilings whose box
+                                 does, and beams and joists whose plan band (line +- half the flange width) meets the
+                                 footprint; only what starts more than MIN_GAP above z_floor. zone=True takes a joist
+                                 as over the point anywhere within JOIST_ZONE of it (the bottom chords of a joist bay
+                                 set the height of a luminaire row under it, wherever a luminaire falls between two
+                                 joists). Returns (elevation or None, description).
+"""
+import json
+import math
+import os
+import re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STACK = 4.0             # ft: a floor slab that starts less than this above the floor under it is part of that floor
+FLOOR_DOWN = 1.0        # ft: the room's floor may be this far below its level plus Base Offset (a slab top under
+#                         the finish floor)
+MIN_GAP = 0.5           # ft: only what starts this far above the floor is overhead
+JOIST_ZONE = 2.0        # ft: half the widest joist spacing of the model (3.6 to 4.0 ft), zone=True
+STORY = 4.0             # ft: a ceiling belongs to the story of a floor when its level is within this of the floor
+SEAT = 2.5 / 12         # ft: K-series joist bearing seat depth (SJI): W and C beams carrying joists sit this far down
+# AISC Steel Construction Manual Table 1-1 (W shapes) and 1-5 (C shapes): depth d and flange width bf, in
+AISC = {"W8X10": (7.89, 3.94), "W12X26": (12.2, 6.49), "W14X30": (13.8, 6.73), "W16X26": (15.7, 5.50),
+        "W18X55": (18.1, 7.53), "W18X86": (18.4, 11.1), "W30X235": (31.3, 15.1), "W36X232": (37.1, 12.1),
+        "C8X11.5": (8.0, 2.26)}
+JOIST_CHORD = 5.0       # in: top chord width of the K and LH joists (two angles), taken for the plan band
+
+
+def _load(name):
+    p = os.path.join(ROOT, "data", name)
+    return json.load(open(p)) if os.path.exists(p) else {}
+
+
+_F = _load("export_floors.json")
+_A = _load("export_Architectural.json")
+_S = _load("export_Structural.json")
+
+
+def _poly_in(x, y, lp):
+    c = False
+    n = len(lp)
+    for i in range(n):
+        (x0, y0), (x1, y1) = lp[i], lp[(i + 1) % n]
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            c = not c
+    return c
+
+
+def _box(pts):
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _in_box(x, y, b, grow=0.0):
+    return b[0] - grow <= x <= b[2] + grow and b[1] - grow <= y <= b[3] + grow
+
+
+# ------------------------------------------------------------------------------------------------ slabs
+SLABS = []
+for _link, _items in (_F.get("links") or {}).items():
+    for f in _items:
+        bb = f.get("bbox")
+        if not bb:
+            continue
+        loops = [[(p[0], p[1]) for p in lp] for lp in (f.get("loops") or []) if len(lp) >= 3]
+        top_bb, bot_bb = bb[1][2], bb[0][2]
+        th = f.get("thickness")
+        if f["kind"] == "floor" and f.get("offset") is not None and th:
+            top = f["level_elev"] + f["offset"]
+            sloped = (top_bb - bot_bb) > th + 0.05      # a ramp or sloped slab: its box, both ways
+            bottom = bot_bb if sloped else top - th
+            top = top_bb if sloped else top
+        else:                                           # roofs, and floors without a thickness: the box
+            top, bottom = top_bb, bot_bb
+        SLABS.append(dict(link=_link, id=f.get("id"), kind=f["kind"], type=f["type"], level=f["level"], top=top,
+                          bottom=bottom, loops=loops or None,
+                          box=_box([p for lp in loops for p in lp]) if loops else _box([bb[0], bb[1]])))
+
+
+def slab_over(s, x, y):
+    """True when the outline of slab s takes in (x, y) (its loops even-odd; a roof: its box)."""
+    if not _in_box(x, y, s["box"]):
+        return False
+    if not s["loops"]:
+        return True
+    c = False
+    for lp in s["loops"]:
+        if _poly_in(x, y, lp):
+            c = not c
+    return c
+
+
+def _carried(r):
+    """A roof without an outline that a structural deck of the linked model carries: the deck spans at least
+    CARRIED of the roof's box (5 x 5 sample points) with its top or bottom within 1 ft of the roof's underside. The
+    deck's outline, which has the openings (stair shafts, the bandstand), then stands for the roof's box."""
+    x0, y0, x1, y1 = r["box"]
+    pts = [(x0 + (i + 0.5) * (x1 - x0) / 5, y0 + (j + 0.5) * (y1 - y0) / 5) for i in range(5) for j in range(5)]
+    for d in SLABS:
+        if d["link"] != "Structural" or not d["loops"] or \
+                min(abs(d["top"] - r["bottom"]), abs(d["bottom"] - r["bottom"])) > 1.0:
+            continue
+        if sum(slab_over(d, px, py) for px, py in pts) >= CARRIED * len(pts):
+            return d
+    return None
+
+
+CARRIED = 0.6
+for _r in [s for s in SLABS if not s["loops"]]:
+    _d = _carried(_r)
+    if _d is not None:
+        _r["carried_by"] = _d["id"]
+SLABS = [s for s in SLABS if not s.get("carried_by")]
+
+
+# ------------------------------------------------------------------------------------------------ ceilings
+LEVEL_Z = {lv["name"]: lv["elev"] for lv in _A.get("levels", [])}
+CEILINGS = []
+for c in _A.get("ceilings", []):
+    bb = c.get("bbox")
+    if bb:
+        CEILINGS.append(dict(id=c.get("id"), type=c["type"], level=c["level"], level_z=LEVEL_Z.get(c["level"]),
+                             bottom=bb[0][2], top=bb[1][2], box=(bb[0][0], bb[0][1], bb[1][0], bb[1][1])))
+
+
+# ------------------------------------------------------------------------------------------------ framing
+def member_size(name):
+    """(depth ft, half width ft, seat ft, joist) of a framing type name; None for a name that gives no size."""
+    t = (name or "").upper().replace(" ", "")
+    if t in AISC:
+        d, bf = AISC[t]
+        return d / 12, bf / 24, SEAT, False
+    m = re.match(r"^W(\d+)X[\d.]+$", t)
+    if m:                                              # a W size not in the table: nominal + 2 in, 12 in flange
+        return (int(m.group(1)) + 2.0) / 12, 0.5, SEAT, False
+    m = re.match(r"^C(\d+)X[\d.]+$", t)
+    if m:
+        return int(m.group(1)) / 12, 0.25, SEAT, False
+    m = re.match(r"^(\d+)(K|KCS|LH|DLH)\d+$", t)
+    if m:                                              # open-web steel joists: depth in the designation (SJI)
+        return int(m.group(1)) / 12, JOIST_CHORD / 24, 0.0, True
+    m = re.match(r"^CB(\d+)X(\d+)$", t)
+    if m:                                              # concrete beam b x h: the larger dimension as the depth
+        a, b = int(m.group(1)), int(m.group(2))
+        return max(a, b) / 12, min(a, b) / 24, 0.0, False
+    return None
+
+
+FRAMING = []
+SKIPPED = {}
+for f in _S.get("framing", []):
+    loc = f.get("loc") or {}
+    if not loc.get("p0") or not loc.get("p1"):
+        continue
+    sz = member_size(f.get("type"))
+    if sz is None:
+        SKIPPED[f.get("type")] = SKIPPED.get(f.get("type"), 0) + 1
+        continue
+    d, hw, seat, joist = sz
+    p0, p1 = loc["p0"], loc["p1"]
+    z = min(p0[2], p1[2])
+    bx_ = _box([p0, p1])
+    # the slabs it can carry: a floor or deck at its top (steel: the deck bottom at the top of steel; a concrete
+    # beam: its line at the slab top) whose box comes within 1 ft of the member
+    decks = [s for s in SLABS if s["loops"] and s["bottom"] - 0.6 <= z <= s["top"] + 0.1 and
+             not (s["box"][0] > bx_[2] + 1 or s["box"][2] < bx_[0] - 1 or s["box"][1] > bx_[3] + 1 or
+                  s["box"][3] < bx_[1] - 1)]
+    FRAMING.append(dict(type=f["type"], a=(p0[0], p0[1]), b=(p1[0], p1[1]), z=z, under=z - seat - d, half=hw,
+                        joist=joist, box=bx_, decks=decks))
+
+
+def carries(m, x, y):
+    """True when member m carries a slab beside its nearest point to (x, y): a slab of m["decks"] spans the point
+    half the flange width plus 0.3 ft out on either side of its line. Members the structural model shows where no
+    floor or deck is (the R2 joists over the sunken bandstand R101, under its canopy) do not count."""
+    ax, ay = m["a"]
+    ex, ey = m["b"][0] - ax, m["b"][1] - ay
+    ln = math.hypot(ex, ey)
+    if ln < 1e-9:
+        return False
+    t = max(0.0, min(ln, ((x - ax) * ex + (y - ay) * ey) / ln))
+    qx, qy = ax + ex / ln * t, ay + ey / ln * t
+    nx, ny = -ey / ln, ex / ln
+    off = m["half"] + 0.3
+    return any(slab_over(s, qx + k * off * nx, qy + k * off * ny) for s in m["decks"] for k in (1, -1))
+
+
+def _seg_pt(px, py, a, b):
+    ex, ey = b[0] - a[0], b[1] - a[1]
+    l2 = ex * ex + ey * ey
+    t = 0.0 if l2 < 1e-12 else max(0.0, min(1.0, ((px - a[0]) * ex + (py - a[1]) * ey) / l2))
+    return math.hypot(px - a[0] - t * ex, py - a[1] - t * ey)
+
+
+def _seg_seg(a, b, c, d):
+    """Distance between segments ab and cd (0 where they cross)."""
+    def orient(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    o1, o2, o3, o4 = orient(a, b, c), orient(a, b, d), orient(c, d, a), orient(c, d, b)
+    if (o1 > 0) != (o2 > 0) and (o3 > 0) != (o4 > 0):
+        return 0.0
+    return min(_seg_pt(c[0], c[1], a, b), _seg_pt(d[0], d[1], a, b), _seg_pt(a[0], a[1], c, d),
+               _seg_pt(b[0], b[1], c, d))
+
+
+def _foot_dist(m, pts):
+    """Plan distance from member m's line to the footprint polygon pts (0 inside)."""
+    if len(pts) >= 3:
+        mid = ((m["a"][0] + m["b"][0]) / 2, (m["a"][1] + m["b"][1]) / 2)
+        for q in (m["a"], m["b"], mid):
+            if _poly_in(q[0], q[1], pts):
+                return 0.0
+        return min(_seg_seg(m["a"], m["b"], pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts)))
+    return min(_seg_pt(p[0], p[1], m["a"], m["b"]) for p in pts)
+
+
+# ------------------------------------------------------------------------------------------------ queries
+def foot(x, y, rot=0.0, rect=None):
+    """Plan footprint of an element at (x, y) turned by rot: the corners of rect (x0, y0, x1, y1 in its own axes;
+    None for a point)."""
+    if rect is None:
+        return [(x, y)]
+    c, s = math.cos(rot), math.sin(rot)
+    return [(x + px * c - py * s, y + px * s + py * c) for px, py in ((rect[0], rect[1]), (rect[2], rect[1]),
+                                                                      (rect[2], rect[3]), (rect[0], rect[3]))]
+
+
+def _samples(x, y, pts):
+    """The point, the footprint corners and the middles of its sides."""
+    out = [(x, y)] + list(pts)
+    if len(pts) >= 3:
+        out += [((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) for p, q in zip(pts, pts[1:] + pts[:1])]
+    return out
+
+
+def floor_at(x, y, z_ref):
+    """(top of the floor under (x, y), slab): starting from z_ref (the room's floor, its level plus its Base Offset),
+    the highest floor top over the point from FLOOR_DOWN below it, then on up through every floor slab over the
+    point that starts less than STACK above the floor found so far (a raised floor, a step, a planting bed: nobody
+    stands under it); (z_ref, None) where no floor is modeled there."""
+    z, best = z_ref, None
+    while True:
+        lo = z - FLOOR_DOWN if best is None else z + 1e-6
+        cands = [s for s in SLABS if s["kind"] == "floor" and s["top"] >= lo and s["bottom"] <= z + STACK and
+                 slab_over(s, x, y)]
+        if not cands:
+            return (best["top"], best) if best else (z_ref, None)
+        best = max(cands, key=lambda s: s["top"])
+        z = best["top"]
+
+
+def head_at(x, y, z_floor, pts=None, zone=False, min_gap=MIN_GAP):
+    """(lowest underside over the footprint, what it is) above z_floor + min_gap; (None, "") where nothing is.
+    pts: the plan footprint (foot()); None for the point alone."""
+    pts = pts or [(x, y)]
+    sm = _samples(x, y, pts if len(pts) > 1 else [])
+    lo = z_floor + min_gap
+    best = (None, "")
+
+    def take(z, what):
+        nonlocal best
+        if z > lo and (best[0] is None or z < best[0]):
+            best = (z, what)
+    bx = _box(sm)
+    for s in SLABS:
+        if s["bottom"] <= lo or (best[0] is not None and s["bottom"] >= best[0]):
+            continue
+        if s["box"][0] > bx[2] or s["box"][2] < bx[0] or s["box"][1] > bx[3] or s["box"][3] < bx[1]:
+            continue
+        if any(slab_over(s, px, py) for px, py in sm):
+            take(s["bottom"], f"{s['kind']} {s['type']} ({s['link'][:4]}. {s['level']})")
+    for c in CEILINGS:
+        # a ceiling of the floor's own story: its level within STORY of the floor (the street-level blocks step 2.5
+        # to 3.5 ft, and the lobby 106 ceiling is on L1 - Block 43). The export gives ceilings as boxes only, and the
+        # box of an L-shaped corridor ceiling reaches over the bandstand R101 a story higher
+        if c["bottom"] <= lo or (best[0] is not None and c["bottom"] >= best[0]) or c["level_z"] is None or \
+                abs(c["level_z"] - z_floor) > STORY:
+            continue
+        if any(_in_box(px, py, c["box"]) for px, py in sm):
+            take(c["bottom"], f"ceiling {c['type']} ({c['level']})")
+    for m in FRAMING:
+        if m["under"] <= lo or (best[0] is not None and m["under"] >= best[0]):
+            continue
+        reach = m["half"] + (JOIST_ZONE if zone and m["joist"] else 0.0)
+        if m["box"][0] - reach > bx[2] or m["box"][2] + reach < bx[0] or m["box"][1] - reach > bx[3] or \
+                m["box"][3] + reach < bx[1]:
+            continue
+        if _foot_dist(m, pts if len(pts) > 1 else [(x, y)]) <= reach and carries(m, x, y):
+            take(m["under"], f"{m['type']} (top of steel {m['z']:.2f})")
+    return best
+
+
+if __name__ == "__main__":
+    print(f"{len(SLABS)} slabs, {len(CEILINGS)} ceilings, {len(FRAMING)} framing members; left out: {SKIPPED}")
