@@ -10,7 +10,8 @@ are now worked out here, where they can be checked without Revit, and b5_views.p
                                          or over it where the tag has a leader down to its luminaire. text is the
                                          circuit in data/qa_panels.json, "" where that file does not have it yet.
                                          b5_views.py prints the circuit the model gives the luminaire, never text.
-  annot["marks"]  {key: [x, y, text]}    line under (or over) an EV tag: EV or EVC and the parking space
+  annot["marks"]  {key: [x, y, text]}    line under (or over) a device tag (dev_mark): EV or EVC and the parking
+                                         space, SIGN (sign outlet) or SW (show-window receptacle)
   annot["rooms"]  {number: [x, y]}       linked room tag point; [x, y, ex, ey] for a room too small for its tag:
                                          the tag sits outside, in a large room, with a leader to (ex, ey)
   zone["label_at"], zone["label_text"]   working-space label of each zone on the electrical room view
@@ -1222,7 +1223,7 @@ class View:
         elif e["cat"] in ("device", "load"):
             lab = self.ckt.get(e["key"], ("", 0, "/", False, "/"))[4]       # sizes the tag; Revit prints it
             lines = [(lab, "tag")]
-            mark = ev_mark(e)
+            mark = dev_mark(e)
             if mark:
                 lines.append((mark, "note"))
             pts, lead = self.tag_block(e, lines, facing(e))
@@ -1318,13 +1319,18 @@ class View:
         return out
 
 
-def ev_mark(e):
-    """Second line under (or over) an EV tag, as the E-001 legend marks them: EV (EVSE) or EVC (EV-capable) and the
-    space."""
-    if e["type"] not in ("EVSE", "EV-capable box"):
-        return None
-    m = re.search(r"space (P\d+)", e["params"].get("SNW_DeviceNote", ""))
-    return ("EV " if e["type"] == "EVSE" else "EVC ") + (m.group(1) if m else "")
+# devices whose tag gets a second line, by the start of their note (devices.py), as the E-001 legend marks them
+DEV_MARKS = (("Sign outlet (600.5(A))", "SIGN"), ("Show-window receptacle (210.62)", "SW"))
+
+
+def dev_mark(e):
+    """Second line under (or over) a device tag, as the E-001 legend marks them: EV (EVSE) or EVC (EV-capable) and the
+    space; SIGN for the sign outlet over a tenant entrance (600.5(A)), SW for a show-window receptacle (210.62)."""
+    note = e["params"].get("SNW_DeviceNote", "")
+    if e["type"] in ("EVSE", "EV-capable box"):
+        m = re.search(r"space (P\d+)", note)
+        return ("EV " if e["type"] == "EVSE" else "EVC ") + (m.group(1) if m else "")
+    return next((mark for head, mark in DEV_MARKS if note.startswith(head)), None)
 
 
 GRID_NAME = re.compile(r"^([0-9]+|[A-Z](\.[0-9])?)$")   # the column grids b5_underlay.py leaves on the plans

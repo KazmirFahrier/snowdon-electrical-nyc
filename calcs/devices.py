@@ -1184,13 +1184,18 @@ for num in LF.DRAWN:
 # (210.62)"). The glazed runs of the show windows (lofts.show_windows: the storefront curtain walls, glazed panels
 # merged across their mullions and up their transoms) are taken in the order of the storefront and split into as many
 # groups as outlets, of about equal glazed length. Each outlet goes over the middle of the longest run of its group
-# (the first in that order where two are as long), on the room boundary, facing in, moved along the run in SLIDE_STEP
-# steps (its middle RUN_END inside the ends of the run) until its wall point is AVOID_GAP from those of the other
-# devices of the room (two symbols at one spot print on top of each other) and it is clear of the wall band as place.py
-# off_wall would move it. Its height (mount): on the storefront over the glazing (backing: the solid band of the
-# curtain wall over the glazing and its frames), its bottom SW_ABOVE over the top of the glazing or as near that as the
-# backing lets it be (108, 109); else hung from the ceiling over it (105: the lay-in ceiling, 8'-6" above the floor,
-# is under the head of the storefront transoms). Either way its centre is within SW_REACH of the top of the glazing.
+# (of two as long, to 0.1 ft, the one whose middle is farther from the devices of the store: 109 has a run as long on
+# each side of its entrance recess, and the one by the stair core is the nearer to the receptacle at its corner, whose
+# tag then leaves the new one no room in the store on E-202), on the room boundary, facing in, moved along the run in
+# SLIDE_STEP steps (its middle RUN_END inside the ends of the run) until its wall point is AVOID_GAP from those of the
+# other devices of the room (two symbols at one spot print on top of each other) and it is clear of the wall band as
+# place.py off_wall would move it. Its height (mount): on the storefront over the glazing (backing: the solid band of
+# the curtain wall over the glazing and its frames), its bottom SW_ABOVE over the top of the glazing or as near that as
+# the backing lets it be (108, 109); else hung from the ceiling over it (105: the lay-in ceiling, 8'-6" above the
+# floor, is under the head of the storefront transoms). Either way its centre is within SW_REACH of the top of the
+# glazing. devices.json gives each sign outlet and show-window receptacle its centre above the floor under it (aff)
+# and each receptacle its centre over the top of the glazing (sw_dz, below it where negative), as the E-202 and E-203
+# notes state them (sheetset.py sign_note, show_window_note).
 import overhead as OH  # noqa: E402
 import walls as WL  # noqa: E402
 from annotate import local_rect  # noqa: E402  the plan symbols, as annotate.py and place.py take them
@@ -1209,7 +1214,7 @@ RUN_END = 0.25          # ft: a receptacle's middle stays this far inside the en
 BACK_REACH = 0.3        # ft behind the back of a wall body that what it hangs on may be: the plan draws a curtain wall
                         # walls.CURTAIN_W deep about its line (the export gives no depth) and a room boundary can run on
                         # the face of a low wall under the storefront, in front of the curtain wall
-SOLID_PANELS = ("Solid", "Wall")        # curtain wall panels a box can hang on; glazed, empty, door and other panels not
+SOLID_PANELS = ("Solid", "Wall")        # curtain wall panels a box can hang on (not glazed, empty, door or other)
 TOL = 0.005             # ft
 BODY_H = OH.CONTROL_DEPTH       # ft: height of a wiring device or load connection body (b2_families.py, place.body)
 BOX = dict(cat="device", family="SNW Load Connection", type="Junction box")
@@ -1392,7 +1397,8 @@ def backing(x, y, rot, rect):
 def mount(x, y, rot, rect, num, fz, lo, want, hi=math.inf):
     """(bottom z, lid z, on) of a wall box or receptacle body at (x, y, rot) (plan rect) in room num, on the floor at
     fz: its bottom from lo to hi and as near want as it can be, on the backing behind it (on "wall"), or hung from the
-    ceiling over it, its top at that ceiling (on "ceiling"), under what is over it (lid_over); None where neither fits."""
+    ceiling over it, its top at that ceiling (on "ceiling"), under what is over it (lid_over); None where neither
+    fits."""
     lid, what = lid_over(num, x, y, rot, rect, fz)
     hi = min(hi, lid - BODY_H) if lid is not None else hi
     cands = [(min(max(want, max(lo, z0)), min(hi, z1 - BODY_H)), "wall") for z0, z1 in backing(x, y, rot, rect)
@@ -1500,10 +1506,20 @@ def sw_spots(t):
     taken = [(d["room"], wall_point(d["room"], d["x"], d["y"])) for d in POWER if d["room"] in nums]
     taken += [(n_, wall_point(n_, *t["panel_xy"])) for n_ in nums
               if L.in_rooms(t["panel_xy"][0], t["panel_xy"][1], [n_])]
+    near = [(d["x"], d["y"]) for d in POWER if d["room"] in nums]
+    near += [tuple(t["panel_xy"][:2])] if L.in_rooms(t["panel_xy"][0], t["panel_xy"][1], nums) else []
     out = []
     rect = local_rect(REC)
+
+    def clearance(r):
+        """How far the middle of glazed run r is from the nearest device symbol of the store (near)."""
+        s = (r["s0"] + r["s1"]) / 2
+        mx, my = r["a"][0] + r["u"][0] * s, r["a"][1] + r["u"][1] * s
+        return min((math.hypot(mx - qx, my - qy) for qx, qy in near), default=0.0)
+
     for g in groups:
-        run = max(g, key=lambda r: round(r["s1"] - r["s0"], 1))          # max() keeps the first of equals
+        # the longest run of the group; of runs as long, the one farther from the devices of the store
+        run = max(g, key=lambda r: (round(r["s1"] - r["s0"], 1), clearance(r)))
         (ax, ay), (ux, uy) = run["a"], run["u"]
         top = run["top"]
         steps = [0.0] + [k * SLIDE_STEP * sg for k in range(1, int((run["s1"] - run["s0"]) / 2 / SLIDE_STEP) + 1)
@@ -1534,6 +1550,7 @@ def sw_spots(t):
             if m is not None:
                 spot = (num, x, y, rot) + m[:1] + (top,) + m[1:]
                 taken.append((num, (wx, wy)))
+                near.append((x, y))
                 break
         assert spot is not None, f"{t['panel']}: no spot for a show-window receptacle on curtain wall {run['id']}"
         out.append(spot)
@@ -1552,14 +1569,16 @@ for _t in D.TENANT:
         _lv = _e["door"]["level"]
         pw("SIGN", _lv, _x, _y, _t["panel"], f"Sign outlet (600.5(A)) at entrance {_e['mark']}", _e["room"],
            rot=round(_rot, 5), off=round(_z - D.LEVEL_ELEV[_lv], 4), ckt=SIGN_CKT, door=_e["mark"],
-           door_head=round(_e["door"]["bbox"][1][2], 4), lid=None if _lid is None else round(_lid, 4), on=_on)
+           door_head=round(_e["door"]["bbox"][1][2], 4), lid=None if _lid is None else round(_lid, 4), on=_on,
+           aff=round(_z + BODY_H / 2 - floor_under(_lv, _x, _y), 4))
     assert any(u == "entrance" for _, u in SIGN_DOORS[_t["panel"]]), f"{_t['panel']}: no entrance found (600.5(A))"
 for _t in D.TENANT:
     for _num, _x, _y, _rot, _z, _top, _lid, _on in (sw_spots(_t) if _t["show_window_outlets"] else []):
         _lv = ROOMS[_num]["level"]
         pw("SWR", _lv, _x, _y, _t["panel"], "Show-window receptacle (210.62), within 18 in of the top of the show "
            "window", _num, rot=round(_rot, 5), off=round(_z - D.LEVEL_ELEV[_lv], 4), ckt=SW_CKT,
-           sw_top=round(_top, 4), lid=None if _lid is None else round(_lid, 4), on=_on)
+           sw_top=round(_top, 4), lid=None if _lid is None else round(_lid, 4), on=_on,
+           aff=round(_z + BODY_H / 2 - floor_under(_lv, _x, _y), 4), sw_dz=round(_z + BODY_H / 2 - _top, 4))
     assert sum(1 for d in POWER if d["kind"] == "SWR" and d["circuit"] == _t["panel"]) == _t["show_window_outlets"], \
         f"{_t['panel']}: show-window receptacles drawn and counted (210.62) differ"
 
