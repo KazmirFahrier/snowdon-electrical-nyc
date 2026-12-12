@@ -312,7 +312,7 @@ for i, s in enumerate(LT["exterior"]["items"][-1]["sconces"]):
 # its room and clear of the other elements (mep_slide). The check after the mounting height check stops the build on
 # any that is left; an element under HIGH within MEP_CLEAR of a pipe or duct (a receptacle under a sink's drain, an EV
 # box beside a garage drain) is listed there, not moved, and none may be in one.
-HIGH = 6.0              # ft: an element whose body is this high or more above the floor under it keeps MEP_CLEAR
+HIGH = OH.MEP_HIGH      # ft: an element whose body is this high or more above the floor under it keeps MEP_CLEAR
 MEP_SLIDE = 3.0         # ft: the farthest a high device or box moves to come clear of the linked MEP
 MEP_MOVES = []          # (key, dx, dy, what it moved off)
 
@@ -1199,7 +1199,10 @@ OUT = dict(elements=ELEMS, circuits=CIRCUITS,
                                                   round(E["box"][2] + ST.FLOOR_STEP / 2, 3),
                                                   round(E["box"][3] + ST.FLOOR_STEP / 2, 3)]
                                        for E in ST.enclosures(num) if E["occupiable"]})
-                      for num, r in STA_ROOMS.items()})
+                      for num, r in STA_ROOMS.items()},
+           # the ceiling devices and high boxes moved off the linked MEP (LTG-01 Mounting heights): key, plan move ft,
+           # what it moved off (the ceiling devices moved off a beam or joist only are left out)
+           mep_moves=[dict(key=k, dx=dx, dy=dy, what=w) for k, dx, dy, w in CEILING_MOVES + MEP_MOVES if w])
 if __name__ == "__main__":
     json.dump(OUT, open(os.path.join(ROOT, "data", "place.json"), "w"), indent=0)
     from collections import Counter

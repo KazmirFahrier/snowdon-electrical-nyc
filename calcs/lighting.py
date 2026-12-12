@@ -181,13 +181,16 @@ LIMITER_STEP = 50
 # (an inner loop of the room outline), so a row lights only its own side of it (evaluate: walls). Ten D2 (380 W) are
 # within the space's allowance (Food preparation area 0.92 W/ft2, 398.7 W): the points are the insertions, each body
 # 0.75 ft south of its point (local_rect), and the photometry of a designed layout takes each luminaire at the middle
-# of its body, turned as it is placed (photo_xy).
+# of its body, turned as it is placed (photo_xy). The room is open to the structure, as the architect shows it (no
+# ceiling); its finish against 81.17(e)(2) is an RFI to the architect (KITCHEN_RFI, COORD-01, E-102 kitchen note): the
+# luminaires hang under the ductwork either way.
 FIXED = {"P05": [(57.2, -21.0), (57.2, -13.0), (62.0, -16.0), (57.2, -4.0), (62.0, -4.0)],
          "102": [(-87.0, 40.35), (-80.6, 40.35), (-74.2, 40.35), (-84.6, 33.35), (-78.8, 33.35), (-73.0, 33.35),
                  (-87.6, 28.35), (-83.2, 28.35), (-76.4, 28.35), (-72.5, 28.35)]}
 KITCHEN = "102"
 HOOD = (-99.07, 34.65, -90.10, 41.70)      # the Type I hood: the whole west alcove of 102, 9.0 ft by 7.05 ft
 HOOD_CLEAR = 0.5                           # ft: no general luminaire's body this close to the hood in plan
+KITCHEN_RFI = "RFI-04"                     # COORD-01 (coord_report.py issues): the ceiling finish of 102 (OPEN3)
 # the work zones of 102: (name, box x0, y0, x1, y1, work plane ft, least fc (81.19(a)), what it is)
 KITCHEN_ZONES = [
     ("north counter, prep tables", (-89.79, 39.3, -78.3, 41.7), 3.0, 50.0, "prep"),
@@ -1036,7 +1039,8 @@ def accent(num):
         out.append(dict(x0=x, y0=round(a, 2), x1=x, y1=round(b, 2), length_ft=round(b - a, 1), heads=h,
                         limiter_w=lim, off=off, lim=what, dz=round(z0 - z, 2)))
         pts += hp
-        mts += [dict(floor=round(f, 3), h=round(z - f, 2), off=off, lim=what) for f in floors]
+        mts += [dict(floor=round(f, 3), h=round(z - f, 2), off=off, lim=what,
+                     **({"mep_dz": round(z0 - z, 2)} if z0 - z > 1e-3 else {})) for f in floors]
     lim_w = sum(o["limiter_w"] for o in out)
     return dict(number=num, name=r["name"], level=r["level"], type="E", count=n, watts=n * TYPES["E"]["w"],
                 track_ft=round(total, 1), limiter_w=lim_w, trk_w=lim_w, mount_ft=d["mount_ft"], panel=d["panel"],

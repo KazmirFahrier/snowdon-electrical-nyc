@@ -49,8 +49,8 @@ TYPES = {
     # nothing can break and fall onto food or food-contact surfaces (81.19(b)); listed to NSF/ANSI 2 (food equipment)
     # for the food zone; hung on stainless aircraft cable, not chain, because a smooth cable wipes clean where chain
     # links and S-hooks hold grease (81.17(e)(3): easily cleanable). Its lighting is on the kitchen's manual-on sensor.
-    "D2": dict(desc="LED vapor-tight linear 4 ft, kitchen, NSF/ANSI 2, aircraft cable", lm=5200, w=38,
-               dist=("direct", 1.6, 0.7), mount="pendant", cct=4000, base="D"),
+    "D2": dict(desc="LED vapor-tight linear 4 ft, kitchen, end caps, NSF/ANSI 2, aircraft cable",
+               lm=5200, w=38, dist=("direct", 1.6, 0.7), mount="pendant", cct=4000, base="D"),
     "E": dict(desc="LED track head, retail accent, 25 deg", lm=1200, w=12, dist=("direct", 14.0, 14.0),
               mount="track", cct=3000),
     # G is the stairs' luminaire, with the integral bi-level sensor that controls it there (the stairs have no other

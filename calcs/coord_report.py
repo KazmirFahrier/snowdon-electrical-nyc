@@ -205,7 +205,21 @@ issues.append(("RFI-03", f"Cafe 101 has a design occupant load of {_OCC['101'] +
                "BC Table 1006.2.1, 1016.2",
                "Architect to provide a second exit. The egress lighting, exit signs and their LP-EM circuits follow it "
                "(LTG-01).", "Architect", "Open"))
-n = 4
+# found while designing the kitchen lighting (LTG-01): the ceiling of cafe kitchen 102, a food preparation area the
+# architect shows open to the structure (lighting.KITCHEN_RFI, which the E-102 kitchen note cites)
+issues.append((LG.KITCHEN_RFI, "Cafe kitchen 102 is open to the structure in the architectural model (Ceiling Finish "
+               "\"Open\"): the deck, joists, ducts and pipes are exposed over a food preparation area. NYC Health "
+               "Code 81.17(e)(2) requires the walls and ceilings of such rooms to be smooth, non-absorbent, hard, "
+               "impermeable, light colored and easily cleanable, and exposed utility service lines and pipes to be "
+               "installed so they do not obstruct or prevent cleaning of the floors, walls or ceilings.", "102",
+               "NYC Health Code 81.17(e)(2)",
+               "Architect to confirm the ceiling of 102 against 81.17(e)(2): a cleanable ceiling, or the exposed "
+               "structure, ducts and pipes finished and installed to meet it, coordinated with the HVAC and plumbing "
+               "designs. The electrical design does not depend on it: the type D2 luminaires (gasketed, enclosed, on "
+               "aircraft cable) hang from the structure under the ductwork either way (E-102 kitchen note, LTG-01).",
+               "Architect", "Open"))
+assert issues[-1][0] == f"RFI-{len(issues):02d}", f"lighting.KITCHEN_RFI is not the next RFI, RFI-{len(issues):02d}"
+n = len(issues) + 1
 for z in zones:
     if not z["hits"]:
         continue

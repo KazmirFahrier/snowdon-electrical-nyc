@@ -2199,34 +2199,32 @@ if TRK_NOTE:
 
 
 def ceilings_note():
-    """Lighting note: the design ceilings (lighting.json spaces ceiling_z: a lay-in ceiling at the face of the
-    recessed luminaires of a room the architectural model gives no ceiling), and how luminaires and ceiling devices
-    are mounted in the rooms open to the structure (LTG-01 Mounting heights); the dwelling unit pendants of the
-    two-story spaces (lighting.json units 'on')."""
+    """Lighting note: every room the architectural model gives no ceiling is open to the structure, as the model shows
+    it (no ceiling is added for the lighting): how its luminaires and ceiling devices are mounted (LTG-01 Mounting
+    heights); the clearance every luminaire, ceiling device and high box keeps from the linked HVAC and plumbing
+    (overhead.MEP_CLEAR, MEP_HIGH) and how it gets it (lighting.py HANG_DROP, HEADROOM, WALL_LOW, MEP_REACH; the
+    devices move in plan: overhead.on_ceiling, place.py); the dwelling unit pendants of the two-story spaces
+    (lighting.json units 'on')."""
     import lighting as L
-    dc = []
-    for sp in LT["spaces"]:
-        if sp.get("ceiling_z") is None:
-            continue
-        h = sp["ceiling_z"] - L.daylight.room_base(L.ROOMS[sp["number"]], L.LEVEL_Z)
-        what = (", OF SMOOTH, NONABSORBENT, LIGHT-COLORED, WASHABLE TILES, AS THE HEALTH CODE REQUIRES OF A FOOD "
-                "PREPARATION AREA (NYC HEALTH CODE 81.17(e)(2))" if "Kitchen" in sp["name"] else "")
-        # what the plane is under where the MEP over the room sets it (lighting.py mep_cap)
-        under = f", UNDER {sheet_case(sp['ceiling_under'])}" if sp.get("ceiling_under") else ""
-        dc.append(f"{sheet_case(sp['name'] + ' ' + sp['number'])} AT {ft_in(h)} ABOVE THE FLOOR{under}{what}")
+    import overhead as OH
     pend = sorted(u["number"] for u in LT["units"] if any(o.startswith("pendant") for o in u.get("on", [])))
     chain = [t["tag"] for t in LUMS if t["mount"] == "chain-hung"]      # the garage's D and the back-of-house D1
-    # where no room has a design ceiling, the sentence on them is left out (sheetset reads lighting.json as it is)
-    out = "CEILINGS (LTG-01): " + (
-        "WHERE THE ARCHITECTURAL MODEL HAS NO CEILING, THIS DESIGN REQUIRES A LAY-IN CEILING AT THE FACE OF THE "
-        "RECESSED LUMINAIRES IN " + "; ".join(dc) + ". A DESIGN CEILING IS 2 IN OR MORE UNDER THE HVAC OR PLUMBING "
-        "EQUIPMENT HUNG OVER ITS ROOM, AND ITS LAY-IN TILES GIVE ACCESS TO THAT EQUIPMENT. NO LUMINAIRE IS UNDER "
-        "EQUIPMENT THAT ITS BODY WOULD REACH. THE BODIES OF THE LUMINAIRES ARE UNDER THE DUCTS THE MODEL CHECK FOUND "
-        "OVER THEM (COORD-01). EVERY OTHER ROOM WITHOUT A CEILING IN THE MODEL IS OPEN TO THE STRUCTURE: " if dc else
-        "EVERY ROOM WITHOUT A CEILING IN THE MODEL IS OPEN TO THE STRUCTURE: ") + (
-        f"ITS LUMINAIRES ARE PENDANT, CHAIN-HUNG (TYPE{'S' if len(chain) > 1 else ''} {sheet_case(join(chain))}, TO "
-        "THE HEIGHT IN LTG-01), ON TRACK, OR SURFACE-MOUNTED ON THE DECK BETWEEN THE JOISTS, AND ITS OCCUPANCY "
-        "SENSORS, PHOTOSENSORS AND SMOKE AND HEAT DETECTORS ARE ON THE DECK OR SLAB BETWEEN THE BEAMS AND JOISTS.")
+    # the pendant types on aircraft cable of a room of their own (the kitchen's D2, luminaires.json desc)
+    cable = [(t["tag"], sp) for t in LUMS if t["mount"] == "pendant" and "aircraft cable" in t["desc"]
+             for sp in LT["spaces"] if sp["type"] == t["tag"]]
+    out = ("CEILINGS (LTG-01): EVERY ROOM WITHOUT A CEILING IN THE MODEL IS OPEN TO THE STRUCTURE, AS THE "
+           "ARCHITECTURAL MODEL SHOWS IT: ITS LUMINAIRES ARE PENDANT" + "".join(
+               f" (TYPE {t} IN {sheet_case(sp['name'] + ' ' + sp['number'])} ON AIRCRAFT CABLE)" for t, sp in cable) +
+           f", CHAIN-HUNG (TYPE{'S' if len(chain) > 1 else ''} {sheet_case(join(chain))}), ON TRACK, OR "
+           "SURFACE-MOUNTED ON THE DECK BETWEEN THE JOISTS, AT THE HEIGHTS IN LTG-01, AND ITS OCCUPANCY SENSORS, "
+           "PHOTOSENSORS AND SMOKE AND HEAT DETECTORS ARE ON THE DECK OR SLAB BETWEEN THE BEAMS AND JOISTS. EVERY "
+           f"LUMINAIRE AND CEILING DEVICE, AND EVERY BOX OR DEVICE {OH.MEP_HIGH:.0f} FT OR MORE ABOVE ITS FLOOR, "
+           "CLEARS "
+           f"THE DUCTS, PIPES AND EQUIPMENT OF THE LINKED HVAC AND PLUMBING MODELS BY {OH.MEP_CLEAR * 12:.0f} IN: A "
+           f"HUNG OR WALL LUMINAIRE GOES UP TO {L.HANG_DROP * 12:.0f} IN LOWER (A TRACK RUN LOWER ON ITS STEMS), NEVER "
+           f"UNDER {ft_in(L.HEADROOM)} ABOVE THE FLOOR IF HUNG (BC 1003.3.1) OR {ft_in(L.WALL_LOW)} ON A WALL (BC "
+           f"1003.3.3), OR MOVES UP TO {L.MEP_REACH:.0f} FT IN PLAN; A CEILING DEVICE OR BOX MOVES IN PLAN. LTG-01 "
+           "LISTS EACH. SUPPORTS GO TO THE STRUCTURE, NOT TO A DUCT OR PIPE.")
     if pend:
         out += (f" IN THE TWO-STORY SPACES OF UNIT{'S' if len(pend) > 1 else ''} {sheet_case(join(pend))}, TYPE L "
                 f"HANGS AS A PENDANT {ft_in(L.UNIT_MH)} ABOVE THE FLOOR.")
@@ -2234,6 +2232,44 @@ def ceilings_note():
 
 
 NOTES["ltg"] += f"\n{NOTES['ltg'].count(chr(10)) + 1}. " + ceilings_note()
+
+
+def kitchen_ltg_note(n):
+    """Lighting note n of E-102, the lighting plan of cafe kitchen 102 (lighting.py KITCHEN): its luminaires and how
+    they meet NYC Health Code Article 81 zone by zone (lighting.json spaces 'kitchen', LTG-01), the Type I hood over
+    the cook line with its own lights, the lighting power, and the RFI to the architect on the ceiling finish
+    (lighting.KITCHEN_RFI, COORD-01)."""
+    import lighting as L
+    sp = next(s for s in LT["spaces"] if s["number"] == L.KITCHEN)
+    k = sp["kitchen"]
+    prep = [z for z in k["zones"] if z["kind"] == "prep"]
+    rest = [z for z in k["zones"] if z["kind"] == "rest"]
+    assert prep and len(rest) == 1 and all(z["ok"] for z in k["zones"]), "kitchen 102 short of 81.19(a)"
+    assert {z["need"] for z in prep} == {50.0} and rest[0]["need"] == 20.0 and rest[0]["wp"] == 2.5, \
+        "the kitchen note is written for 50 fc at the prep surfaces and 20 fc at 30 in elsewhere (81.19(a))"
+    r = rest[0]
+    # written in capitals as it prints, the paragraphs of the Health Code in its own lower case: 81.19(b)
+    return (
+        f"{n}. CAFE KITCHEN {sp['number']} (NYC HEALTH CODE ARTICLE 81; LTG-01): {sp['count']} TYPE {sp['type']} "
+        "VAPOR-TIGHT LUMINAIRES, GASKETED, SHIELDED AND ENCASED (AN IMPACT-RESISTANT LENS SEALED WITH END CAPS, "
+        "81.19(b)), SMOOTH AND EASILY CLEANABLE (81.17(e)(3)), ON AIRCRAFT CABLE FROM THE STRUCTURE UNDER THE "
+        f"DUCTWORK, {ft_in(sp['mount_ft'])} ABOVE THE FLOOR, IN ROWS OVER THE FRONT EDGES OF THE COUNTERS. EVERY PREP "
+        f"COUNTER AND THE POT SINK GET AT LEAST 50 FC AT {ft_in(prep[0]['wp'])} (81.19(a)(1)): "
+        f"{min(z['min'] for z in prep):.1f} FC MINIMUM, {min(z['avg'] for z in prep):.1f} TO "
+        f"{max(z['avg'] for z in prep):.1f} FC AVERAGE, MAX/MIN {max(z['max_min'] for z in prep):.1f} OR LESS; THE "
+        "WARE AND HAND WASHING, STORAGE AND AISLES AT LEAST 20 FC 30 IN ABOVE THE FLOOR (81.19(a)(2)): "
+        f"{r['min']:.1f} FC MINIMUM, {r['avg']:.1f} FC AVERAGE. THE TYPE I HOOD OVER THE COOK LINE (THE WEST ALCOVE, "
+        "E-202.4) HAS ITS OWN LISTED LIGHTS, WHICH LIGHT EVERYTHING UNDER IT: NO GENERAL LUMINAIRE IS WITHIN "
+        f"{k['hood_clear'] * 12:.0f} IN OF THE HOOD (THE NEAREST {k['hood_gap']:.1f} FT), THE HOOD AREA IS LEFT OUT OF "
+        "THE CALCULATION, AND THE HOOD LIGHTS, INSTALLED BY THE HOOD MANUFACTURER, ARE NOT LIGHTING POWER (NYCECC "
+        f"C405.3.1 ITEM 8). {sp['watts']:.0f} W, {sp['lpd']:.2f} W/FT2 AGAINST {sp['lpd_allow']:.2f} W/FT2 "
+        "(FOOD PREPARATION AREA). THE ROOM IS OPEN TO THE STRUCTURE AS THE ARCHITECT SHOWS IT; ITS CEILING FINISH "
+        f"AGAINST HEALTH CODE 81.17(e)(2) IS {L.KITCHEN_RFI} TO THE ARCHITECT (COORD-01). THE LUMINAIRES HANG UNDER "
+        "THE DUCTWORK EITHER WAY.")
+
+
+# E-102, the street level plans with the kitchen: the lighting notes and the kitchen note
+NOTES["E-102"] = NOTES["ltg"] + "\n" + kitchen_ltg_note(NOTES["ltg"].count(chr(10)) + 1)
 # E-104: the lighting notes and one on the loft story of unit 405 (E-104.3)
 LOFT_LTG = next(u for u in LT["units"] if u["number"] == "405")
 LOFT_MH = {round(m[1] - LOFT_F["off"], 3) for m, st in zip(LOFT_LTG["mount"], LOFT_LTG["story"]) if st == "loft"}
@@ -2440,6 +2476,10 @@ ENTRANCE_WHY = {"office": "THE OFFICE SUITE DOORS OPEN OFF THE FLOOR CORRIDORS, 
                           "CORRIDORS."}
 
 
+# what a sign outlet box or show-window receptacle that is not on its wall or frame is on (devices.py mount: "on")
+ON_WHAT = {"ceiling": "HUNG FROM THE CEILING, ", "structure": "ON THE UNDERSIDE OF THE STRUCTURE, "}
+
+
 def sign_note(sheet, n):
     """Note n of a power plan sheet on the sign outlets it shows and those it stands for (sign_sheet); None where
     there are none."""
@@ -2454,8 +2494,7 @@ def sign_note(sheet, n):
         rooms = {}
         for d in ds:
             rooms.setdefault(d["room"], {}).setdefault(
-                (d.get("entry") == "elevator", ("HUNG FROM THE CEILING, " if d["on"] == "ceiling" else "") +
-                 ft_in(d["aff"])), []).append(d["door"])
+                (d.get("entry") == "elevator", ON_WHAT.get(d["on"], "") + ft_in(d["aff"])), []).append(d["door"])
         return "; ".join(f"{space_name(r)} AT " + " AND AT ".join(
             f"{entrance_list(lift, marks)}, {h}" for (lift, h), marks in by.items()) for r, by in rooms.items()) + \
             (f" (ON {ds[0]['circuit']})" if panel else "")
@@ -2527,7 +2566,7 @@ def show_window_note(sheet, n):
         by = Counter()
         for d in SW_DEV.values():
             if d["circuit"] == t["panel"]:
-                by[("HUNG FROM THE CEILING" if d["on"] == "ceiling" else "ON THE FRAME OR WALL") +
+                by[(ON_WHAT[d["on"]][:-2] if d["on"] in ON_WHAT else "ON THE FRAME OR WALL") +
                    f", {round(abs(d['sw_dz']) * 12)} IN {'ABOVE' if d['sw_dz'] >= 0 else 'BELOW'} THE TOP OF THE "
                    f"GLAZING, {ft_in(d['aff'])}"] += 1
         room = space_name(t["rooms"][0])

@@ -102,9 +102,10 @@ JOIST_CHORD = 5.0       # in: top chord width of the K and LH joists (two angles
 MEMBER_CLEAR = 2.0 / 12  # ft: a device on the deck keeps this clear of a beam flange or a joist top chord (members_at)
 CARRIED = 0.6           # share of a roof's box a structural deck must span to stand for the roof (its openings kept)
 LOW_DECK = 6.0          # ft: the farthest under a member's line a dropped deck of its level may be (low members)
-MEP_CLEAR = 2.0 / 12    # ft: every luminaire, ceiling device and element 6 ft or more above its floor keeps this clear
-#                         of the body of each linked duct, pipe, fitting, terminal and piece of equipment (mep_hits):
-#                         a hanger, a flange or a joint of insulation, and the room to fix the element
+MEP_CLEAR = 2.0 / 12    # ft: every luminaire, ceiling device and element MEP_HIGH or more above its floor keeps this
+#                         clear of the body of each linked duct, pipe, fitting, terminal and piece of equipment
+#                         (mep_hits): a hanger, a flange or a joint of insulation, and the room to fix the element
+MEP_HIGH = 6.0          # ft: an element whose body is this high or more above its floor keeps MEP_CLEAR (place.py)
 MEP_CELL = 10.0         # ft: plan grid of the index of the MEP bodies
 MEP_ROUND = 0.001       # ft: a height set under an MEP body is rounded down to this (mep_free)
 # bodies of the electrical families, ft above their insertion point (revit/py/b2_families.py): SNW Luminaire Depth
