@@ -868,17 +868,22 @@ for x, y, a in perim("101", 12.0, 1.0, avoid=[kp101]):
 #  * nothing stands on the floor in front of the hood controls on the west wall beside the alcove (design.HOOD_CTRL:
 #    the release cabinet, the hood control panel and the appliance contactors, their 3 ft of working space).
 # Every other connection keeps the walk point of its place in the list where that point is fit for it (kx_fit: 2 ft
-# clear of the walls, out of the hood and the controls' space, KX_GAP or more from the kitchen receptacles), else it
-# takes the first fit walk point that no connection has, in walk order (K6, whose point is in front of the controls,
-# goes to the east end of the north counter run). A receptacle point under the hood or in front of the controls moves
-# to a point of the 8 ft walk that no receptacle has, over a counter where there is one, the one farthest from the
-# receptacles already placed (the two under the hood went to the north counter run and the south work table).
+# clear of the walls, out of the hood and the controls' space, KX_GAP or more from the kitchen receptacles that stay),
+# else it takes the first fit walk point that no connection has, in walk order (K6, whose point is in front of the
+# controls, goes to the east end of the north counter run). Then each receptacle point under the hood or in front of
+# the controls moves to a point of a 4 ft walk (1 ft out, as the 8 ft one) that is out of them, KX_GAP or more from
+# every connection, RECEPT_GAP or more from the other receptacles, with no wall nearer than its own (off_corner) and
+# not on a wall the kitchen shares with another room (shared_wall: the cafe's CO detector and strobe are on the far
+# face of the south partition, and a receptacle back to back with them crowds their symbols); over a counter where
+# there is one; the one farthest from the receptacles already placed (the two under the hood went to the north counter
+# run). The receptacles keep their order, so their device numbers stay.
 def in_box(x, y, b):
     return b[0] <= x <= b[2] and b[1] <= y <= b[3]
 
 
 HOOD_BOX = D.HOOD["box"]
 KX_GAP = 1.5           # ft between a kitchen connection box and a kitchen receptacle (the points here, before the snap)
+RECEPT_GAP = 3.0       # ft between two kitchen receptacles, a moved one and the others
 KITCHEN_COUNTERS = D.CASEWORK["102"]
 _kx_walk = []          # 5 ft walk: (x, y) 2 ft clear of the walls, or None where off_walls finds no such point
 for _x, _y, _a in perim("102", 5.0, 2.0, over_casework=True):
@@ -897,16 +902,27 @@ def kitchen_clear(x, y):
     return not in_box(x, y, HOOD_BOX) and not in_box(x, y, D.HOOD_CTRL)
 
 
-kr = _kr_walk[::2]
-_kr_free = [p for p in _kr_walk if p not in kr and kitchen_clear(*p)]
-for _k, _p in enumerate(kr):
-    if kitchen_clear(*_p):
-        continue
-    _placed = [q for q in kr if kitchen_clear(*q)]
-    _pool = [q for q in _kr_free if at_counter(*q)] or _kr_free
-    assert _pool, "no point of the 8 ft walk of kitchen 102 for a receptacle out of the hood and its controls' space"
-    kr[_k] = max(_pool, key=lambda q: min((math.hypot(q[0] - r[0], q[1] - r[1]) for r in _placed), default=0.0))
-    _kr_free.remove(kr[_k])
+def shared_wall(x, y):
+    """True where the kitchen wall behind a receptacle at (x, y) is shared with another room: the floor 1.5 ft past
+    the face of that wall (wall_point) is a room of the level other than 102."""
+    import lighting as L
+    wx, wy = wall_point("102", x, y)
+    d = math.hypot(wx - x, wy - y)
+    if d < 1e-6:
+        return False
+    r = L.room_at(ROOMS["102"]["level"], wx + (wx - x) / d * 1.5, wy + (wy - y) / d * 1.5)
+    return r is not None and r != "102"
+
+
+def off_corner(x, y):
+    """True where a walk point 1 ft out from its wall has no other wall nearer (the point beside the pier at the east
+    end of the north counter run is on the pier's face, where place.py would snap the receptacle round the corner)."""
+    wx, wy = wall_point("102", x, y)
+    return math.hypot(wx - x, wy - y) >= 0.95
+
+
+_kr0 = _kr_walk[::2]
+kr = [p for p in _kr0 if kitchen_clear(*p)]          # the receptacles that stay; the moved ones join after the Ks
 
 
 def kx_fit(i):
@@ -935,6 +951,22 @@ for _t in _tags:                            # else the first fit walk point no c
         kx[_t] = _kx_walk[_i]
 assert all(in_box(*kx[t], HOOD_BOX) == (t in D.HOOD_LINE) for t in _tags), \
     "the cook line, and only the cook line, is under the hood of kitchen 102"
+# the receptacles that move, in their order on the 8 ft walk
+_kr4 = [(_x, _y) for _x, _y, _a in perim("102", 4.0, 1.0, over_casework=True)]
+_kr_out = []
+for _p in _kr0:
+    if kitchen_clear(*_p):
+        _kr_out.append(_p)
+        continue
+    _placed = [q for q in _kr0 if kitchen_clear(*q)] + [q for q in _kr_out if q not in _kr0]
+    _pool = [q for q in _kr4 if kitchen_clear(*q) and not shared_wall(*q) and off_corner(*q)
+             and all(math.hypot(q[0] - k[0], q[1] - k[1]) >= KX_GAP for k in kx.values())
+             and all(math.hypot(q[0] - r[0], q[1] - r[1]) >= RECEPT_GAP for r in _placed)]
+    _pool = [q for q in _pool if at_counter(*q)] or _pool
+    assert _pool, "no point of the 4 ft walk of kitchen 102 for a receptacle out of the hood and its controls' space"
+    _kr_out.append(max(_pool, key=lambda q: min((math.hypot(q[0] - r[0], q[1] - r[1]) for r in _placed),
+                                                 default=0.0)))
+kr = _kr_out
 for tag, desc, va, poles, brk in D.KITCHEN:
     # the cook line under the hood: each on a shunt-trip breaker of KP-101 (panels.py, E-202 note)
     st = ", shunt trip" if tag in D.HOOD_LINE else ""

@@ -2391,7 +2391,8 @@ def hood_note(n):
     fan, mua, dw = k_tag("exhaust fan"), k_tag("Make-up air"), k_tag("Dishwasher")
     assert dw in D.WARE_WASH, "the E-202 hood note puts the dishwasher at the ware-washing counter"
     return (f"{n}. KITCHEN HOOD, CAFE KITCHEN 102 (DASHED ON THE ENLARGED PLAN): A TYPE I HOOD (NYC MC 507.2) OVER THE "
-            "WHOLE WEST ALCOVE, WITH A UL 300 WET CHEMICAL FIRE-EXTINGUISHING SYSTEM (NYC FC 904.3.8.1; BC 904.12). THE "
+            "WHOLE WEST ALCOVE, WITH A WET CHEMICAL FIRE-EXTINGUISHING SYSTEM TO NFPA 17A AS MODIFIED BY FC APPENDIX B, "
+            "TESTED TO UL 300 (NYC FC 904.3.8.1; BC 904.12). THE "
             f"COOK LINE {k1} TO {k4} IS UNDER IT, NO OTHER CONNECTION OR RECEPTACLE. ON THE WALL SOUTH OF THE ALCOVE: RC "
             f"= THE SYSTEM'S RELEASE CABINET; HCP = HOOD CONTROL PANEL, {cp[0]}, ON A CIRCUIT OF ITS OWN THAT IS NOT "
             f"SHUNT-TRIPPED; AC = APPLIANCE CONTACTOR ENCLOSURE, A 3-POLE CONTACTOR WITH A 120 V COIL FOR EACH OF {k1} "
@@ -2424,7 +2425,9 @@ NOTES["E-202"] = NOTES["pwr"] + "\n" + _KITCHEN_NOTE + "\n" + hood_note(_KN + 1)
 # hood control panel is a placed equipment connection, tagged with its circuit and marked HCP (annotate.dev_mark).
 # b5_views.py draws them as it draws the daylight zones; annotate.py keeps the tags, room tags and leaders off them.
 # A label sits clear of the symbols the plan shows, the room tags, the other labels and the wall bands; one that finds
-# no clear spot is put at its first spot with a layout warning.
+# no clear spot is put at its first spot with a layout warning. The hood's own label takes the clear spot nearest the
+# middle of the hood's north edge, not its centre: the middle of the hood is where the circuit tags of the cook line
+# go (at its centre the label pushed the tag of K1 out over the pier at the alcove's north-east corner).
 HOOD_TOL = 0.05        # ft: an outline piece this near the room's outline is on a wall face
 
 
@@ -2561,7 +2564,7 @@ def hood_plans():
                                   leaders=[]))
 
     hb = h["box"]
-    label(["TYPE I HOOD ABOVE", f"SEE NOTE {HOOD_PWR_N}"], (hb[0] + hb[2]) / 2, (hb[1] + hb[3]) / 2, hb, "TYPE I HOOD")
+    label(["TYPE I HOOD ABOVE", f"SEE NOTE {HOOD_PWR_N}"], (hb[0] + hb[2]) / 2, hb[3], hb, "TYPE I HOOD")
     for b, name in zip(boxes, ("RC", "AC")):
         # beside its box on the kitchen floor, within 3 ft of it
         label([name], b[2] + pad + 0.6, (b[1] + b[3]) / 2, (b[2], b[1] - 3.0, b[2] + 3.0, b[3] + 3.0), name)

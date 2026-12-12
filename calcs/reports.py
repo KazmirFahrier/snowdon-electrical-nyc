@@ -55,8 +55,9 @@ def _k_tag(word):
 def hood_text():
     """SPEC-01 4: the interlocks of the kitchen hood of cafe kitchen 102 (the E-202 note states the whole sequence)."""
     line = _hood_line()
-    return (f"The cafe kitchen's cook line ({line[0][0]} to {line[-1][0]}) is under a Type I hood with a UL 300 wet "
-            "chemical fire-extinguishing system (NYC FC 904.3.8.1; BC 904.12). Its breakers in KP-101 are shunt-trip "
+    return (f"The cafe kitchen's cook line ({line[0][0]} to {line[-1][0]}) is under a Type I hood with a wet chemical "
+            "fire-extinguishing system to NFPA 17A as modified by FC Appendix B, tested to UL 300 (NYC FC 904.3.8.1; BC "
+            "904.12). Its breakers in KP-101 are shunt-trip "
             "breakers that the hood control panel trips when the system discharges, reset by hand (FC 904.3.8.3; BC "
             "904.12.2); each appliance is also fed through a contactor that closes only while the hood exhaust fan "
             f"{_k_tag('exhaust fan')} runs (MC 507.1.1, 506.5.6 item 3). The hood control panel ({D.HOOD_CP[0]}) "
@@ -80,10 +81,12 @@ def hood_fa_text():
 def shunt_text():
     """26 24 16 2.2: the shunt-trip breakers of KP-101 for the cook line under the kitchen hood."""
     line = _hood_line()
-    amps = SS.join(sorted({f"{t[4]} A {t[3]}-pole" for t in line}))
-    return (f"KP-101: shunt-trip breakers ({amps}) with 120 V shunt-trip coils for the cook line under the kitchen "
-            f"hood ({SS.join([t[0] for t in line])}), tripped by the hood control panel when the hood's "
-            "fire-extinguishing system discharges, reset by hand (NYC FC 904.3.8.3; E-202 note).")
+    sizes = Counter((t[4], t[3]) for t in line)
+    amps = SS.join([f"{n} x {a} A {p}-pole ({SS.join([t[0] for t in line if (t[4], t[3]) == (a, p)])})"
+                    for (a, p), n in sorted(sizes.items(), reverse=True)])
+    return (f"KP-101: {len(line)} shunt-trip breakers, {amps}, with 120 V shunt-trip coils, for the cook line under "
+            "the kitchen hood, tripped by the hood control panel when the hood's fire-extinguishing system discharges, "
+            "reset by hand (NYC FC 904.3.8.3; E-202 note).")
 
 
 def unit_bus_text():
