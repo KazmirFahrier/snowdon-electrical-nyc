@@ -24,17 +24,26 @@ LT = json.load(open(os.path.join(ROOT, "data", "lighting.json")))
 FA = json.load(open(os.path.join(ROOT, "data", "devices.json")))["fire_alarm"]
 PLACE = json.load(open(os.path.join(ROOT, "data", "place.json")))
 # the further amber CO visual appliances (STA) place.py adds where the ones by the CO detectors do not cover their room
-# (strobes.py; place.json params cover, fa:<n> after the devices of devices.json): counted, noted and checked with them
+# (strobes.py; place.json params cover, fa:<n> after the devices of devices.json): counted, noted and checked with them.
+# encl: the enclosed room off the room the STA is in (a toilet room behind its door, named for the door; toilet=1)
 FA = FA + [dict(kind="STA", level=e["level"], x=e["x"], y=e["y"], note=e["params"]["SNW_DeviceNote"], z=None, wall=1,
-                cl_in=e["params"]["cl_in"], zone=e["params"].get("zone"), room=e["params"]["room"], cover=1)
+                cl_in=e["params"]["cl_in"], zone=e["params"].get("zone"), room=e["params"]["room"], cover=1,
+                encl=e["params"].get("encl"), toilet=e["params"].get("toilet"))
            for e in PLACE["elements"] if e["cat"] == "fa" and e["params"].get("cover")]
-# the rating (cd) of every STA, by room, highest first (place.json params cd: place.py cover_rooms)
-STA_CD = {}
+# the rating (cd) of every STA of the rooms themselves, by room, highest first, and of those of their enclosed rooms, by
+# enclosed room (place.json params cd: place.py cover_rooms)
+STA_CD, STA_ENCL = {}, {}
 for _e in PLACE["elements"]:
     if _e["cat"] == "fa" and _e["type"] == "STA":
-        STA_CD.setdefault(_e["params"].get("room") or FA[int(_e["key"].split(":")[1])].get("room"), []).append(
-            _e["params"].get("cd"))
+        if _e["params"].get("encl"):
+            STA_ENCL.setdefault(_e["params"]["encl"], []).append(_e["params"].get("cd"))
+        else:
+            STA_CD.setdefault(_e["params"].get("room") or FA[int(_e["key"].split(":")[1])].get("room"), []).append(
+                _e["params"].get("cd"))
 STA_CD = {k: sorted(v, reverse=True) for k, v in sorted(STA_CD.items())}
+STA_ENCL = {k: sorted(v, reverse=True) for k, v in sorted(STA_ENCL.items())}
+# the enclosed rooms with an STA are toilet rooms (strobes.TOILET_FIT on their floor): the notes say so
+assert all(f.get("toilet") for f in FA if f.get("encl")), "an enclosed room with an STA is not a toilet room"
 FEED = {f["name"]: f for f in DES["feeders"]}
 PNL = {p["name"]: p for p in PAN["panels"]}
 MBJ_KCMIL = math.ceil(0.125 * DES["service_sets"] * int(DES["service_size"]) / 50.0) * 50   # Table 250.102(C)(1) note 1
@@ -954,7 +963,8 @@ T(fr, 0, (len(ROWS) * h + 0.3) * IN, "ADDRESSABLE SIGNALING LINE CIRCUIT (CLASS 
                                      "THE FACP (907.2.11, 915). CO = CO "
                                      "DETECTOR WITH SOUNDER BASE ON THE FACP IN THE A-2 AND M SPACES OVER THE GARAGE, STA = "
                                      "AMBER CO VISUAL APPLIANCE (STROBE): ONE WITHIN 10 FT OF EACH CO DETECTOR AND MORE "
-                                     "WHERE ITS ROOM NEEDS THEM, THE STAS OF EACH ROOM ON ONE NAC, ALL OF THEM "
+                                     "WHERE ITS ROOM NEEDS THEM" + (", ITS TOILET ROOMS INCLUDED" if STA_ENCL else "")
+                                     + ", THE STAS OF EACH ROOM ON ONE NAC, ALL OF THEM "
                                      "SYNCHRONIZED (BC 915.1.2, 1 RCNY 915-01; NFPA 720 6.5; E-301 NOTE 7).",
   "1/16", width=14 * IN)
 
@@ -1083,9 +1093,10 @@ def sco_note():
 
 
 def sta_text():
-    """The amber CO visual appliances in short, for E-301 note 7 and SPEC-01: (how many more than one by each detector,
-    in which rooms; the ratings by room) from devices.json and place.json (STA_CD)."""
-    more = Counter(f["room"] for f in FA if f["kind"] == "STA" and f.get("cover"))
+    """The amber CO visual appliances in short, for E-301 note 7 and SPEC-01: (how many more than one by each detector
+    the rooms themselves have, in which rooms; the ratings by room and of the toilet rooms; the toilet rooms, each with
+    an STA of its own) from devices.json and place.json (STA_CD, STA_ENCL)."""
+    more = Counter(f["room"] for f in FA if f["kind"] == "STA" and f.get("cover") and not f.get("encl"))
     by_n = {}
     for num, n in sorted(more.items()):
         by_n.setdefault(n, []).append(num)
@@ -1093,13 +1104,20 @@ def sta_text():
     where = "; ".join(f"{words.get(n, str(n))} IN {join(r).upper()}" if len(r) == 1 else
                       f"{words.get(n, str(n))} IN EACH OF {join(r).upper()}" for n, r in sorted(by_n.items(), reverse=True))
     rates = "; ".join(f"{num}: {', '.join(str(c) for c in cds)}" for num, cds in STA_CD.items())
-    return where, rates
+    # one STA in each toilet room (place.py cover_rooms asserts each has one of its own)
+    assert all(len(v) == 1 for v in STA_ENCL.values()), STA_ENCL
+    ecd = sorted({v[0] for v in STA_ENCL.values()})
+    if STA_ENCL:
+        rates += ("; EACH TOILET ROOM: " + str(ecd[0]) if len(ecd) == 1 else
+                  "; TOILET ROOMS: " + "; ".join(f"{k}: {v[0]}" for k, v in STA_ENCL.items()))
+    return where, rates, sorted(STA_ENCL)
 
 
 def co_note():
     """E-301 note 7: CO detection, a detector in every HVAC zone of each room (devices.json zone); the amber visual
-    appliances, one by each detector and the further ones that cover the room, with their ratings (place.json cover,
-    cd; strobes.py); all on a wall at the heights of devices.json (cl_in, E-701.2)."""
+    appliances, one by each detector and the further ones that cover the room and its toilet rooms, with their ratings
+    (place.json cover, encl, cd; strobes.py); the spaces without them (place.json sta_rooms: the closets, the stair),
+    as NFPA 720 6.5.2.1 asks; all on a wall at the heights of devices.json (cl_in, E-701.2)."""
     co = [f for f in FA if f["kind"] == "CO"]
     rooms = sorted({m.group(1) for f in co for m in [re.search(r"room (\d+)", f["note"])] if m})
     zoned = {}
@@ -1116,25 +1134,42 @@ def co_note():
                + ", EACH WITH ITS OWN SUPPLY AND RETURN AIR SYSTEMS IN THE HVAC MODEL), EACH IN THE PART OF THE ROOM "
                "NEARER ITS UNIT, ONE IN EACH OF THE OTHER ROOMS")
     cl = {f["kind"]: f["cl_in"] for f in FA if f.get("cl_in")}
-    where, rates = sta_text()
+    where, rates, toilets = sta_text()
     sheets = join(sorted({FA_SHEET[f["level"]] for f in FA if f["kind"] == "STA" and f["level"] in FA_SHEET}))
+    sr = PLACE.get("sta_rooms", {})
+    closets = sorted(k for r in sr.values() for k in r["closets"])
+    stair = sorted(num for num, r in sr.items() if r["stair"])
+    # the only stair in a room with CO detection is the cafe stair in 101 (design.stair_boxes, lighting.CAFE_STAIR)
+    assert stair in ([], ["101"]), stair
+    further = "; ".join(([where] if where else []) +
+                        ["ONE ON THE WALLS OF EACH TOILET ROOM, WITH ITS DOOR TAKEN AS CLOSED"] * bool(toilets))
     return ("CARBON MONOXIDE DETECTION (BC 915.1.2, 1 RCNY 915-01): THE BUILDING HAS A FIRE ALARM SYSTEM AND A-2, B "
             "AND M OCCUPANCIES, SO CO DETECTORS WITH SOUNDER BASES, MONITORED AT THE FACP, ARE INSTALLED IN THE A-2 "
             f"AND M SPACES ON THE FLOOR ABOVE THE ENCLOSED GARAGE ({', '.join(rooms)}), IN EVERY HVAC ZONE OF EACH "
             f"(NFPA 720 5.8.5.3.1(2) AS 1 RCNY 3616-08 MODIFIES IT; 915-01(e)){two}. EACH DETECTOR HAS AN AMBER CO "
             "VISUAL APPLIANCE (STROBE, STA) MARKED CARBON MONOXIDE WITHIN 10 FT (915-01(g)). THE AMBER CO VISIBLE "
-            "NOTIFICATION COVERS THE WHOLE FLOOR OF EACH OF THESE ROOMS AND IS PROVIDED IN NO OTHER SPACE (1 RCNY "
-            "3616-08 6.4.1.1; NFPA 720 6.5.1.2, 6.5.2.1): EVERY POINT IS IN SIGHT OF AN STA, NO WALL BETWEEN, AND "
-            "WITHIN THE ROOM SIZE OF ITS RATING IN NFPA 720 TABLE 6.5.5.4.1(a), TAKEN AS THE GREATER OF THE POINT'S "
-            "DISTANCE OUT FROM THE STA'S WALL AND TWICE ITS DISTANCE ALONG THAT WALL (6.5.5.4.3 TO 6.5.5.4.5)" +
-            (f"; WHERE THE STAS BY THE DETECTORS DO NOT SEE OR REACH ALL OF IT, FURTHER STAS ARE ADDED: {where}"
-             if where else "") +
-            f". THE RATING OF EACH STA IS IN ITS LABEL ON {sheets} (STA 15cd = 15 CD). RATINGS BY ROOM, CD: "
+            "NOTIFICATION COVERS THE WHOLE FLOOR OF EACH OF THESE ROOMS (1 RCNY 3616-08 6.4.1.1; NFPA 720 6.5.1.2)" +
+            (f". THIS INCLUDES THE SINGLE-USER TOILET ROOMS OFF THEM, BEHIND DOORS {join(toilets).upper()}: THEY ARE "
+             "OCCUPIABLE (NFPA 720 3.3.18)" if toilets else "") +
+            ". EVERY POINT IS IN SIGHT OF AN STA, NO WALL BETWEEN, AND WITHIN THE ROOM SIZE OF ITS RATING IN NFPA 720 "
+            "TABLE 6.5.5.4.1(a), TAKEN AS THE GREATER OF THE POINT'S DISTANCE OUT FROM THE STA'S WALL AND TWICE ITS "
+            "DISTANCE ALONG THAT WALL (6.5.5.4.3 TO 6.5.5.4.5)" +
+            (f". WHERE THE STAS BY THE DETECTORS DO NOT SEE OR REACH ALL OF IT, FURTHER STAS ARE ADDED: {further}"
+             if further else "") + "." +
+            (f" NO STA IS IN CLOSET{'S' * (len(closets) > 1)} {join(closets).upper()}: A CLOSET IS NOT AN OCCUPIABLE "
+             "AREA (NFPA 720 6.5.1.2, A.6.5.1.2)." if closets else "") +
+            (" NONE IS ON THE CAFE STAIR IN 101 OR UNDER ITS FLIGHT: THE STAIR IS A PASSAGE TO MEZZANINE 200, NOT AN "
+             "AREA OCCUPIED ON A REGULAR BASIS (3.3.19), THE SPACE UNDER ITS FLIGHT IS CLOSED, AND THE FLOOR AT ITS FOOT "
+             "IS COVERED." if stair else "") +
+            " NO OTHER SPACE HAS AMBER CO VISIBLE NOTIFICATION (6.5.2.1)."
+            f" THE RATING OF EACH STA IS IN ITS LABEL ON {sheets} (STA 15cd = 15 CD). RATINGS BY ROOM, CD: "
             f"{rates}. EACH IS A WALL SETTING OF A LISTED AMBER STROBE AT ITS RATED OUTPUT THROUGH THE AMBER LENS, ITS "
-            "POLAR DISPERSION THAT OF ANSI/UL 1971 OR EQUIVALENT (6.5.4), NOT OVER 1000 CD (6.5.3.4). THE STAS OF A ROOM "
-            "ARE ON ONE NAC AND FLASH ON AN ALARM OF ANY CO DETECTOR OF THE ROOM (915-01(g)(2)); ALL THE STAS FLASH IN "
-            "SYNCHRONIZATION, ACROSS THEIR NACS (6.5.5.4.2). ALL ARE ON A WALL OF THE ROOM, CLEAR OF DOORS, WINDOWS AND "
-            "STOREFRONTS: THE DETECTOR "
+            "POLAR DISPERSION THAT OF ANSI/UL 1971 OR EQUIVALENT (6.5.4), NOT OVER 1000 CD (6.5.3.4). THE STAS OF A ROOM"
+            + (", ITS TOILET ROOMS INCLUDED," if toilets else "") +
+            " ARE ON ONE NAC AND FLASH ON AN ALARM OF ANY CO DETECTOR OF THE ROOM (915-01(g)(2)); ALL THE STAS FLASH "
+            "IN SYNCHRONIZATION, ACROSS THEIR NACS (6.5.5.4.2). ALL ARE ON A WALL OF THE ROOM, CLEAR OF " +
+            join(["DOORS", "WINDOWS", "STOREFRONTS"] + ["THE STAIR"] * bool(stair) +
+                 ["THE TOILET ROOM MIRRORS"] * bool(toilets)).upper() + ": THE DETECTOR "
             f"{cl['CO']} IN ABOVE THE FLOOR TO ITS CENTER, AS ITS LISTED INSTALLATION INSTRUCTIONS ALLOW ON A WALL (NOT "
             "LOWER THAN A LIGHT SWITCH, NOT WITHIN 6 IN OF THE CEILING); EACH STA WITH ITS WHOLE LENS 80 TO 96 IN "
             f"ABOVE THE FLOOR (NFPA 720 6.5.5.1), {cl['STA']} IN TO ITS CENTER (E-701.2). SEE RISER.")
@@ -1328,10 +1363,12 @@ def fa_sheet_note(sheet):
                      for m in [re.search(r"room (\d+)", f["note"])] if m})
         cl = {f["kind"]: f["cl_in"] for f in FA if f.get("cl_in")}
         more = any(f.get("cover") for f in FA if f["level"] in levels)
+        loo = any(f.get("encl") for f in FA if f["level"] in levels)
         add(f"CO: CARBON MONOXIDE DETECTOR WITH SOUNDER BASE ON THE FACP, IN THE A-2 AND M SPACES OVER THE ENCLOSED "
             f"GARAGE ({join(co).upper()}), ONE IN EACH HVAC ZONE. STA: AMBER CO VISUAL APPLIANCE (STROBE) MARKED "
             "CARBON MONOXIDE, ONE WITHIN 10 FT OF EACH CO DETECTOR" +
             (" AND MORE WHERE THE ROOM NEEDS THEM TO COVER ITS WHOLE FLOOR" if more else "") +
+            (", ITS TOILET ROOMS INCLUDED" if loo else "") +
             "; ITS RATING IS IN ITS LABEL (STA 15cd = 15 CD). ALL ON A WALL: CO "
             f"{cl.get('CO')} IN, STA {cl.get('STA')} IN ABOVE THE FLOOR TO CENTER (E-301 NOTE 7, E-701.2).")
     if kinds & {"WF", "TS"}:
@@ -2065,9 +2102,10 @@ NOTES = {
              "SWITCH AHEAD OF THE SERVICE MAIN (E-501; NYC EC 760.41(A)(1)); SWITCH PAINTED RED, LOCKED ON AND MARKED FIRE "
              "ALARM CIRCUIT (NYC EC 760.41(D)(2), (E)). BATTERIES (FACP AND NAC/AUXILIARY POWER SUPPLIES) SIZED FOR 24 H "
              "SUPERVISORY FOLLOWED BY 15 MIN AT FULL LOAD (NYC EC 760.41(C)(2); 760.121(B)), FULL LOAD INCLUDING THE CO "
-             "SOUNDER BASES, THE AMBER CO VISUAL APPLIANCES AND THE FDC WATERFLOW BELL. FOR THE CO DETECTION THE 15 MIN "
-             "IS MORE THAN THE 5 MIN OF ALARM THAT NFPA 720 4.5.6.2.3 (EXCEPTION) ALLOWS IN PLACE OF 12 H (4.5.6.2.1): "
-             "THE CENTRAL STATION OF NOTE 1 MONITORS IT AND ACTS ON A CO ALARM SIGNAL AS NFPA 720 7.2.2 REQUIRES.",
+             "SOUNDER BASES, THE AMBER CO VISUAL APPLIANCES AND THE FDC WATERFLOW BELL. THE CO DETECTION IS ON THIS "
+             "COMBINATION (FIRE) SYSTEM, SO NFPA 720 4.5.6.2.3 ALSO APPLIES (4.5.6.2.1). THE 15 MIN IS MORE THAN THE "
+             "5 MIN OF ALARM THAT ITS EXCEPTION ALLOWS IN PLACE OF 12 H: THE CENTRAL STATION OF NOTE 1 MONITORS THE "
+             "SYSTEM AND ACTS ON A CO ALARM SIGNAL AS NFPA 720 7.2.2 REQUIRES.",
     "E-401": "ELECTRICAL ROOM NOTES (P05)\n1. WORKING SPACE (110.26(A)): 120/208 V EQUIPMENT IS 0-150 V TO GROUND, SO 3 FT "
              "DEPTH FOR CONDITIONS 1, 2 AND 3; WIDTH THE GREATER OF 30 IN OR THE EQUIPMENT; HEIGHT FROM THE FLOOR TO "
              "6.5 FT OR TO THE TOP OF THE EQUIPMENT ON ITS PAD, WHICHEVER IS GREATER (110.26(A)(3)): "

@@ -407,7 +407,13 @@ def ceiling_devices(placed):
         if e["cat"] not in ("fa", "control") or e["type"] not in kinds and e["type"] not in walls:
             continue
         depth = OH.FA_DEPTH[FA_SHAPE.get(e["type"], "round")] if e["cat"] == "fa" else OH.CONTROL_DEPTH
-        fz, _ = OH.floor_at(e["x"], e["y"], L.floor_ref(e["level"], e["x"], e["y"]))
+        ref = L.floor_ref(e["level"], e["x"], e["y"])
+        if e["type"] in walls and e["params"].get("room") in L.ROOMS:
+            # a further STA of a room (place.py cover_rooms, params room) is measured from the floor of its room, which
+            # the toilet rooms off it share, as place.py co_floor does: the toilet rooms of retail 108 are in no room of
+            # its level, and floor_ref would take the level, 3'-6" over their floor
+            ref = L.daylight.room_base(L.ROOMS[e["params"]["room"]], L.LEVEL_ELEV)
+        fz, _ = OH.floor_at(e["x"], e["y"], ref)
         if e["type"] in walls:
             wall.setdefault(walls[e["type"]], []).append(L.LEVEL_Z[e["level"]] + e["off"] + depth / 2 - fz)
         elif not e["params"].get("wall"):

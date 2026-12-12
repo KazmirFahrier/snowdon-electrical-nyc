@@ -12,33 +12,44 @@ Code basis (read December 2026):
     So visible notification is required in the spaces of 915-01(c), designed by NFPA 720 6.5 (public mode); the 10 ft
     of 915-01(g)(1) is a further rule for where one appliance goes, not the coverage.
   * NFPA 720 (2015) 6.5 (extracted from NFPA 72 18.5; BC Appendix Q Q107.1 adopts NFPA 72 (2016) with chapter 18
-    unchanged): coverage in the occupiable areas (6.5.1.2, 3.3.19); not over 1000 cd (6.5.3.4); polar dispersion of UL
-    1971 or equivalent (6.5.4); the whole lens 80 to 96 in above the floor (6.5.5.1); room spacing by Table
-    6.5.5.4.1(a) (6.5.5.4.1), for an appliance at the halfway distance of its wall (6.5.5.4.3); off center or in a
-    nonsquare room, the room size is the greater of the distance to the farthest wall and twice the distance to the
-    farthest adjacent wall (6.5.5.4.4); a nonsquare room is encompassed by one square or subdivided into squares
-    (6.5.5.4.5); several appliances in a room or in view flash in synchronization (6.5.5.4.2). A.6.5.5.4: irregular
-    areas and areas with dividers or partitions need appliances placed so that light from the appliance is not
-    blocked.
+    unchanged): coverage in the occupiable areas (6.5.1.2, 3.3.19: "occupied by people on a regular basis"; A.6.5.1.2:
+    not in closets); not over 1000 cd (6.5.3.4); polar dispersion of UL 1971 or equivalent (6.5.4); the whole lens 80
+    to 96 in above the floor (6.5.5.1); room spacing by Table 6.5.5.4.1(a) (6.5.5.4.1), for an appliance at the
+    halfway distance of its wall (6.5.5.4.3); off center or in a nonsquare room, the room size is the greater of the
+    distance to the farthest wall and twice the distance to the farthest adjacent wall (6.5.5.4.4); a nonsquare room is
+    encompassed by one square or subdivided into squares (6.5.5.4.5); several appliances in a room or in view flash in
+    synchronization (6.5.5.4.2). A.6.5.5.4: irregular areas and areas with dividers or partitions need appliances
+    placed so that light from the appliance is not blocked.
 
 The rule (placement, the further STAs, the ratings and the check in place.py): an STA covers the square of Table
 6.5.5.4.1(a) for its rating that lies in front of it, centered on it along its wall. A floor point at depth v in front
 of the wall and w along it needs the room size max(v, 2|w|) (6.5.5.4.3, 6.5.5.4.4); the squares of the STAs of a
 space together take in its whole floor (6.5.5.4.5). An STA sees a point unless a wall of the linked model stands
 between them that reaches the bottom of the lens (LENS_LO over the floor) and is BLOCK_MIN or longer: a curtain wall or
-storefront is glass, and a shorter piece is a column wrap or pilaster, not a partition. Every point of the floor of a
-space (the FLOOR_STEP grid in its outline, EDGE or more in from it and out of the walls) must be seen by an STA whose
-rated square reaches it. All the STAs of a space are on one notification circuit and flash on an alarm of any CO
-detector of the space (915-01(g)(2)), so a point may be covered by the STA of another HVAC zone of its space; all the
-STAs flash in synchronization, across their circuits (6.5.5.4.2). The STAs by the detectors come first
-(915-01(g)(1)); where they leave points, further STAs go on the wall spots that cover the most of what is left
-(design). Each rating is a wall setting of a listed amber strobe (SETTINGS): of the sets of settings that leave no
-point uncovered, the one with the least total candela (rate).
+storefront is glass, and a shorter piece is a column wrap or pilaster, not a partition. The floor of a space is the
+FLOOR_STEP grid in its outline, EDGE or more in from it and out of the walls, less a stair in it (design.stair_boxes:
+the flight of the cafe stair 101-ST rises from the cafe floor to the M1 landing, so it is no floor at the room's level,
+where the lens heights and the room sizes are measured from; it is exit access, passed through rather than occupied),
+plus the floor of each enclosed room off it (enclosures): a room behind a door of the space that is no room of the
+linked model (the single-user toilet rooms of the cafe and the stores). Such a room is in the space that 915-01(c)(3)
+names, so visible notification is required in it as well (3616-08 6.4.1.1 item (1)); people use it, so it is an
+occupiable area (3.3.18, 3.3.19), and its full-height walls hide the STAs outside it, so it gets its own. One smaller
+than CLOSET_MAX is a closet, not an occupiable area (A.6.5.1.2), and is documented as such (6.5.2.1). Every point of
+the floor must be seen by an STA whose rated square reaches it. All the STAs of a space, those of its enclosed rooms
+too, are on one notification circuit and flash on an alarm of any CO detector of the space (915-01(g)(2)), so a point
+may be covered by the STA of another HVAC zone of its space; all the STAs flash in synchronization, across their
+circuits (6.5.5.4.2). The STAs by the detectors come first (915-01(g)(1)); where they leave points, further STAs go on
+the wall spots that cover the most of what is left (design). A spot is on a tall solid wall of the space or of one of
+its enclosed rooms, clear of doors, windows, storefronts, the stair (spot_ok) and the fittings of the linked model at
+the device's height (a mirror over a lavatory; a grab bar far below the lens does not count). Each rating is a wall
+setting of a listed amber strobe (SETTINGS): of the sets of settings that leave no point uncovered, the one with the
+least total candela (rate).
 """
 import json
 import math
 import os
 import re
+from collections import deque
 
 import numpy as np
 
@@ -74,6 +85,28 @@ CO_GAP = 1.5
 WALL_UP = 8.0
 RECT = {k: FA_BOX[FA_SHAPE.get(k, "round")] for k in ("CO", "STA")}     # plan symbols (annotate.local_rect)
 _CURTAIN = [(WL._wall_rects(w), w["bbox"]) for w in _GLZ.get("walls", []) if w.get("kind") == "Curtain"]
+# Enclosed rooms (enclosures): behind a door of the space, the floor that can be reached from the door without passing
+# a wall that stands on the floor and reaches CUT_UP over it (the cut of the plans, walls.CUT), curtain walls too; more
+# than ENCL_MAX sq ft, or a reach of ENCL_REACH ft from the door, is no enclosed room (a corridor, the outdoors). One of
+# less than CLOSET_MAX sq ft is a closet.
+CUT_UP = WL.CUT
+ENCL_MAX = 300.0
+ENCL_REACH = 30.0
+CLOSET_MAX = 30.0
+DOOR_OUT = 0.75          # ft past the face of a door's wall where its two sides are looked at
+FRONT = 0.75             # ft in front of a wall face where the floor of an enclosed room is looked for (encl_runs)
+# fittings of the linked model a wall CO device keeps CO_CLEAR from (spot_ok): architectural specialty equipment
+# (mirrors, dispensers), mechanical and plumbing equipment, where the fitting reaches into FIT_BAND over the floor (the
+# wall CO detector's center is 60 in, the STA lens 80 to 96 in: a mirror over a lavatory reaches up to 90 in; a grab
+# bar at 33 to 36 in, a floor marking and a ceiling-hung unit do not)
+FIT_BAND = (3.5, 8.5)
+_FIT = [((bb[0][0], bb[0][1], bb[1][0], bb[1][1]), bb[0][2], bb[1][2], e.get("family") or "")
+        for e in D.ARCH.get("specialty", []) + _HVAC.get("mech_equipment", []) +
+        (json.load(open(os.path.join(ROOT, "data", "export_Plumbing.json"))).get("plumbing_equipment", [])
+         if os.path.exists(os.path.join(ROOT, "data", "export_Plumbing.json")) else [])
+        for bb in [e.get("bbox")] if bb]
+# the fittings that make an enclosed room a toilet room (the sheet notes name it so)
+TOILET_FIT = ("Grab Bar", "ADA Clear Space", "Wheel Chair Circle", "Water Closet", "Toilet", "Lavatory", "Urinal")
 
 
 def rating(size):
@@ -116,18 +149,172 @@ def _seg_dist(X, Y, ax, ay, bx, by):
     return np.hypot(X - ax - t * dx, Y - ay - t * dy)
 
 
+def _floor(num):
+    """Elevation of the floor of room num (its level plus its Base Offset)."""
+    return L.daylight.room_base(ROOMS[num], L.LEVEL_ELEV)
+
+
+def _lattice(v):
+    """Index of the FLOOR_STEP lattice point nearest v (the lattice of room: points at (k + 1/2) FLOOR_STEP)."""
+    return int(round((v - FLOOR_STEP / 2) / FLOOR_STEP))
+
+
+_BAR = {}
+
+
+def _barriers(z):
+    """Lines of the walls that bound a space on the floor at z (enclosures): every wall of the linked model, curtain
+    walls too, that stands on that floor and reaches CUT_UP over it, as rows x0, y0, x1, y1, hw."""
+    k = round(z, 3)
+    if k not in _BAR:
+        out = []
+        for w in _GLZ.get("walls", []):
+            bb, pts = w.get("bbox"), w.get("tess") or w.get("pts")
+            if not bb or not pts or bb[0][2] > z + CUT_UP or bb[1][2] < z + CUT_UP:
+                continue
+            hw = WL.CURTAIN_W / 2 if w.get("kind") == "Curtain" else (w.get("width") or 0.0) / 2
+            out += [(p[0], p[1], q[0], q[1], hw) for p, q in zip(pts[:-1], pts[1:])
+                    if math.hypot(q[0] - p[0], q[1] - p[1]) > 1e-6]
+        _BAR[k] = np.array(out, float).reshape(-1, 5)
+    return _BAR[k]
+
+
+def _room_on(z, x, y):
+    """The room of the linked model whose floor is within CUT_UP of z and whose outline holds (x, y), or None."""
+    for n, r in ROOMS.items():
+        f = _floor(n)
+        if f is not None and abs(f - z) <= CUT_UP and L.inside(np.array([x]), np.array([y]), L.loops_xy(n))[0]:
+            return n
+    return None
+
+
+def _fill(z, sx, sy):
+    """The lattice points (set of (i, j), the lattice of room) of the floor at z that can be reached from the point
+    nearest (sx, sy) without coming within EDGE of a wall that bounds a space (_barriers); None where the reach runs
+    ENCL_REACH ft from the seed, past ENCL_MAX sq ft or into a room of the linked model (no enclosed room)."""
+    S, n = FLOOR_STEP, int(math.ceil(ENCL_REACH / FLOOR_STEP))
+    i0, j0 = _lattice(sx), _lattice(sy)
+    I, J = np.meshgrid(np.arange(i0 - n, i0 + n + 1), np.arange(j0 - n, j0 + n + 1), indexing="ij")
+    X, Y = I * S + S / 2, J * S + S / 2
+    free = np.ones(X.shape, bool)
+    for ax, ay, bx, by, hw in _barriers(z):
+        if max(ax, bx) < X[0, 0] - 2 or min(ax, bx) > X[-1, 0] + 2 or max(ay, by) < Y[0, 0] - 2 or \
+                min(ay, by) > Y[0, -1] + 2:
+            continue
+        free &= _seg_dist(X, Y, ax, ay, bx, by) >= hw + EDGE
+    seeds = sorted((math.hypot(X[a, b] - sx, Y[a, b] - sy), a, b) for a in range(n - 2, n + 3)
+                   for b in range(n - 2, n + 3) if free[a, b])
+    if not seeds or seeds[0][0] > DOOR_OUT:
+        return None
+    seen, todo = {(seeds[0][1], seeds[0][2])}, deque([(seeds[0][1], seeds[0][2])])
+    while todo:
+        a, b = todo.popleft()
+        if a in (0, 2 * n) or b in (0, 2 * n) or len(seen) * S * S > ENCL_MAX:
+            return None
+        for c, d in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):
+            if (c, d) not in seen and free[c, d]:
+                seen.add((c, d))
+                todo.append((c, d))
+    pts = [(int(I[a, b]), int(J[a, b])) for a, b in seen]
+    PX, PY = np.array([p[0] for p in pts]) * S + S / 2, np.array([p[1] for p in pts]) * S + S / 2
+    for nn in ROOMS:
+        f = _floor(nn)
+        if f is not None and abs(f - z) <= CUT_UP and L.inside(PX, PY, L.loops_xy(nn)).any():
+            return None
+    return set(pts)
+
+
+_ENC = {}
+
+
+def enclosures(num):
+    """The enclosed rooms off room num: behind a door whose one side is in the outline of num and whose other side is
+    in no room of the linked model, the floor that side reaches (_fill). A door of an exterior type leads out of the
+    building (the service passage behind kitchen door 102A, the vestibule behind 109D), not to an interior space of
+    915-01(c). [dict(key (its first door mark), doors (marks), cells (lattice points), X, Y (the floor points), box,
+    area (sq ft of the grid), occupiable (CLOSET_MAX or more), toilet (a fitting of TOILET_FIT on its floor))]."""
+    if num in _ENC:
+        return _ENC[num]
+    z, loops = _floor(num), L.loops_xy(num)
+    bars = _barriers(z)
+    out = []
+    for d in D.ARCH.get("doors", []):
+        loc, bb = d.get("loc"), d.get("bbox")
+        if not loc or not loc.get("pt") or not bb or abs(bb[0][2] - z) > CUT_UP or \
+                "exterior" in (d.get("type") or "").lower():
+            continue
+        px, py = loc["pt"][:2]
+        # the wall the door is in: the bounding wall line through the door point
+        host = None
+        for ax, ay, bx, by, hw in bars:
+            ln = math.hypot(bx - ax, by - ay)
+            ux, uy = (bx - ax) / ln, (by - ay) / ln
+            t = (px - ax) * ux + (py - ay) * uy
+            dist = abs((px - ax) * uy - (py - ay) * ux)
+            if -0.1 <= t <= ln + 0.1 and dist <= hw + 0.1 and (host is None or dist < host[0]):
+                host = (dist, ux, uy, hw)
+        if host is None:
+            continue
+        _, ux, uy, hw = host
+        sides = [(px - uy * s * (hw + DOOR_OUT), py + ux * s * (hw + DOOR_OUT)) for s in (1, -1)]
+        ins = [bool(L.inside(np.array([x]), np.array([y]), loops)[0]) for x, y in sides]
+        if ins.count(True) != 1:
+            continue
+        sx, sy = sides[ins.index(False)]
+        if _room_on(z, sx, sy) is not None:
+            continue
+        mark = (d["params"].get("Mark") or [""])[0] or str(d.get("id"))
+        cell = (_lattice(sx), _lattice(sy))
+        known = next((e for e in out if any((cell[0] + a, cell[1] + b) in e["cells"] for a in (-1, 0, 1)
+                                            for b in (-1, 0, 1))), None)
+        if known is not None:
+            known["doors"].append(mark)
+            continue
+        cells = _fill(z, sx, sy)
+        if not cells:
+            continue
+        X = np.array(sorted(cells))[:, 0] * FLOOR_STEP + FLOOR_STEP / 2
+        Y = np.array(sorted(cells))[:, 1] * FLOOR_STEP + FLOOR_STEP / 2
+        box = (X.min() - EDGE, Y.min() - EDGE, X.max() + EDGE, Y.max() + EDGE)
+        area = len(cells) * FLOOR_STEP * FLOOR_STEP
+        toilet = any(any(t in fam for t in TOILET_FIT) and fb[0] < box[2] and box[0] < fb[2] and fb[1] < box[3] and
+                     box[1] < fb[3] and ((X >= fb[0]) & (X <= fb[2]) & (Y >= fb[1]) & (Y <= fb[3])).any()
+                     for fb, fz0, fz1, fam in _FIT if abs(fz0 - z) < CUT_UP)
+        out.append(dict(key=mark, doors=[mark], cells=cells, X=X, Y=Y, box=box, area=area,
+                        occupiable=area >= CLOSET_MAX, toilet=toilet))
+    for e in out:
+        e["doors"] = sorted(e["doors"])
+        e["key"] = e["doors"][0]
+    _ENC[num] = sorted(out, key=lambda e: e["key"])
+    return _ENC[num]
+
+
+def in_encl(E, x, y):
+    """True where (x, y) is on the floor of the enclosed room E (its lattice point nearest is one of its cells)."""
+    return (_lattice(x), _lattice(y)) in E["cells"]
+
+
+def encl_at(num, x, y):
+    """The occupiable enclosed room of room num whose floor holds (x, y), or None."""
+    return next((E for E in enclosures(num) if E["occupiable"] and in_encl(E, x, y)), None)
+
+
 _ROOM = {}
 
 
 def room(num):
     """Geometry of room num, worked out once: z (floor elevation), loops, segs (the wall lines that block the light:
-    x0, y0, x1, y1, each run on hw past both ends), X, Y (the floor points) and zone (their HVAC zones)."""
+    x0, y0, x1, y1, each run on hw past both ends), X, Y (the floor points: in the outline less its stairs, then those of
+    its occupiable enclosed rooms), part (None, or the key of the enclosed room of each point), zone (their HVAC zones)
+    and stair (the points of the outline left out as a stair)."""
     if num in _ROOM:
         return _ROOM[num]
-    z = L.daylight.room_base(ROOMS[num], L.LEVEL_ELEV)
+    z = _floor(num)
     loops = L.loops_xy(num)
     xs, ys = [p[0] for lp in loops for p in lp], [p[1] for lp in loops for p in lp]
-    box = (min(xs) - 2.0, min(ys) - 2.0, max(xs) + 2.0, max(ys) + 2.0)
+    encs = [E for E in enclosures(num) if E["occupiable"]]
+    box = (min([min(xs)] + [E["box"][0] for E in encs]) - 2.0, min([min(ys)] + [E["box"][1] for E in encs]) - 2.0,
+           max([max(xs)] + [E["box"][2] for E in encs]) + 2.0, max([max(ys)] + [E["box"][3] for E in encs]) + 2.0)
     segs, bands = [], []
     for w in _GLZ.get("walls", []):
         pts = w.get("tess") or w.get("pts")
@@ -155,8 +342,18 @@ def room(num):
             m &= _seg_dist(X, Y, a[0], a[1], b[0], b[1]) >= EDGE
     for ax, ay, bx, by, hw in bands:
         m &= _seg_dist(X, Y, ax, ay, bx, by) >= hw
-    X, Y = X[m], Y[m]
-    _ROOM[num] = dict(z=z, loops=loops, segs=np.array(segs).reshape(-1, 4), X=X, Y=Y, zone=zone_at(num, X, Y))
+    # a stair in the room is no floor at its level: the flight of the cafe stair in 101 rises from the cafe floor to
+    # the M1 landing, and the space under it is closed (walls on both sides and at its top end, the treads over it)
+    stair = np.zeros(len(X), dtype=bool)
+    for sx0, sy0, sx1, sy1 in D.stair_boxes(ROOMS[num]["level"]):
+        stair |= m & (X >= sx0) & (X <= sx1) & (Y >= sy0) & (Y <= sy1)
+    X, Y = X[m & ~stair], Y[m & ~stair]
+    part = [None] * len(X)
+    for E in encs:
+        X, Y = np.concatenate([X, E["X"]]), np.concatenate([Y, E["Y"]])
+        part += [E["key"]] * len(E["X"])
+    _ROOM[num] = dict(z=z, loops=loops, segs=np.array(segs).reshape(-1, 4), X=X, Y=Y, part=np.array(part, dtype=object),
+                      zone=zone_at(num, X, Y), stair=int(stair.sum()))
     return _ROOM[num]
 
 
@@ -197,39 +394,63 @@ def need(num, x, y, rot):
     return _NEED[key]
 
 
-RATE_ALL = 6             # up to this many STAs in a room, every set of ratings is tried (7 ** 6 sets)
+RATE_ALL = 6             # up to this many STAs in a group, every set of ratings is tried (7 ** 6 sets)
 
 
 def rate(num, stas):
     """Ratings of the STAs of room num at stas [(x, y, rot)], and the floor points none of them covers at its largest
     setting (a boolean array over room(num) X, Y): the set of settings with the least total candela (then the least
-    highest one) under which every other point is seen and reached by an STA at its rating. Every set is tried, in that
-    order, up to RATE_ALL STAs; past that, from the setting each STA needs for the points nearest it, each rating comes
-    down one setting at a time, highest first, while the points it gives up are covered by the others."""
+    highest one) under which every other point is seen and reached by an STA at its rating. The STAs fall into groups
+    that share no point either can reach (an STA in an enclosed room and those outside it), and each group is rated
+    alone, which gives the same least totals. In a group of up to RATE_ALL STAs every set is tried, in that order; past
+    that, from the setting each STA needs for the points nearest it, each rating comes down one setting at a time,
+    highest first, while the points it gives up are covered by the others."""
     S = np.vstack([need(num, *s) for s in stas]) if stas else np.full((1, len(room(num)["X"])), np.inf)
     lost = S.min(axis=0) > REACH + 1e-6
     if not stas:
         return [], lost
-    cover = [[np.packbits(S[k] <= s + 1e-6) for _, s in SETTINGS] for k in range(len(stas))]
-    want = np.packbits(~lost)
+    near = S <= REACH + 1e-6
+    group = list(range(len(stas)))
+
+    def top(k):
+        while group[k] != k:
+            k = group[k]
+        return k
+    for i in range(len(stas)):
+        for j in range(i + 1, len(stas)):
+            if (near[i] & near[j]).any():
+                group[top(j)] = top(i)
+    out = [None] * len(stas)
+    for g in sorted({top(k) for k in range(len(stas))}):
+        ks = [k for k in range(len(stas)) if top(k) == g]
+        for k, cd in zip(ks, _rate_group(S[ks][:, near[ks].any(axis=0)])):
+            out[k] = cd
+    return out, lost
+
+
+def _rate_group(S):
+    """Ratings (cd) of the STAs of the rows of S (room sizes they give each point of the columns, every point within
+    REACH of one of them): see rate."""
+    cover = [[np.packbits(S[k] <= s + 1e-6) for _, s in SETTINGS] for k in range(len(S))]
+    want = np.packbits(np.ones(S.shape[1], bool))
     n = len(SETTINGS)
-    if len(stas) <= RATE_ALL:
-        sets = sorted(np.ndindex(*([n] * len(stas))),
+    if len(S) <= RATE_ALL:
+        sets = sorted(np.ndindex(*([n] * len(S))),
                       key=lambda c: (sum(SETTINGS[i][0] for i in c), max(SETTINGS[i][0] for i in c), c))
         for c in sets:
             got = np.bitwise_or.reduce([cover[k][i] for k, i in enumerate(c)])
             if not (want & ~got).any():
-                return [SETTINGS[i][0] for i in c], lost
+                return [SETTINGS[i][0] for i in c]
     own = S.argmin(axis=0)
     idx = []
-    for k in range(len(stas)):
-        mine = (own == k) & ~lost
+    for k in range(len(S)):
+        mine = own == k
         top = S[k][mine].max() if mine.any() else 0.0
         idx.append(next(i for i, (_, s) in enumerate(SETTINGS) if s >= top - 1e-6))
     moved = True
     while moved:
         moved = False
-        for k in sorted(range(len(stas)), key=lambda k_: (-idx[k_], k_)):
+        for k in sorted(range(len(S)), key=lambda k_: (-idx[k_], k_)):
             if idx[k] == 0:
                 continue
             trial = idx[:k] + [idx[k] - 1] + idx[k + 1:]
@@ -237,7 +458,7 @@ def rate(num, stas):
             if not (want & ~got).any():
                 idx[k] -= 1
                 moved = True
-    return [SETTINGS[i][0] for i in idx], lost
+    return [SETTINGS[i][0] for i in idx]
 
 
 def uncovered(num, stas, cds):
@@ -312,8 +533,17 @@ def facing(num, x, y):
 
 
 def in_front(num, x, y, rot, d=0.5):
-    """True when the point d ft in front of a wall element (its family +Y) is inside room num."""
-    return bool(L.inside(np.array([x - math.sin(rot) * d]), np.array([y + math.cos(rot) * d]), L.loops_xy(num))[0])
+    """True when the point d ft in front of a wall element (its family +Y) is inside room num or on the floor of one of
+    its occupiable enclosed rooms."""
+    fx, fy = x - math.sin(rot) * d, y + math.cos(rot) * d
+    return bool(L.inside(np.array([fx]), np.array([fy]), L.loops_xy(num))[0]) or encl_at(num, fx, fy) is not None
+
+
+def part_at(num, x, y, rot):
+    """The key of the occupiable enclosed room of room num that a wall element at (x, y) facing rot is in (the floor
+    in front of it), or None (in the room itself)."""
+    E = encl_at(num, x - math.sin(rot) * FRONT, y + math.cos(rot) * FRONT)
+    return E["key"] if E is not None else None
 
 
 def plan_box(x, y, rot, rect, grow=0.0):
@@ -327,9 +557,10 @@ def box_gap(a, b):
 
 
 def spot_ok(lvl, num, z, x, y, rot, rect):
-    """True where a wall device (rect, facing rot) at (x, y) hangs on a wall of room num, out of the wall on the plan,
-    and CO_CLEAR from the doors, windows and curtain walls of its level (place.py wall_spot_ok checks the other symbols
-    as well)."""
+    """True where a wall device (rect, facing rot) at (x, y) hangs on a wall of room num (or of one of its occupiable
+    enclosed rooms), out of the wall on the plan, and CO_CLEAR from the doors, windows and curtain walls of its level,
+    from the stairs on it (design.stair_boxes: not on a stair's walls, not under its flight) and from the fittings of
+    the linked model that reach FIT_BAND over the floor (place.py co_clear checks the other symbols as well)."""
     if WL.in_wall(lvl, x, y, rot, rect) or not WL.backed(lvl, x, y, rot, rect) or not in_front(num, x, y, rot):
         return False
     b = plan_box(x, y, rot, rect)
@@ -342,7 +573,15 @@ def spot_ok(lvl, num, z, x, y, rot, rect):
     for rects, bb in _CURTAIN:
         if bb[0][2] < z + WALL_UP and bb[1][2] > z and any(box_gap(b, rb) < CO_CLEAR for _, rb in rects):
             return False
-    return True
+    if any(box_gap(b, sb) < CO_CLEAR for sb in D.stair_boxes(lvl)):
+        return False
+    # a fitting counts on the device's own side of its wall only (in front of the back of its symbol): a mirror on the
+    # far face of the wall is in the next room
+    nx, ny = -math.sin(rot), math.cos(rot)
+    bx, by = x + nx * rect[1], y + ny * rect[1]
+    return not any(fz1 > z + FIT_BAND[0] and fz0 < z + FIT_BAND[1] and box_gap(b, fb) < CO_CLEAR and
+                   max((px - bx) * nx + (py - by) * ny for px in (fb[0], fb[2]) for py in (fb[1], fb[3])) > 0.0
+                   for fb, fz0, fz1, _ in _FIT)
 
 
 def wall_runs(num):
@@ -384,13 +623,51 @@ def pair_spot(num, lvl, zx, zy, clear=None):
     return best[1:] if best else None
 
 
+def encl_runs(num):
+    """The parts of the tall solid walls of the occupiable enclosed rooms of room num that face their floor (the face
+    of the wall where the floor FRONT ft in front of it is the room's), each (a, (ux, uy), length, rot, (nx, ny)) as
+    wall_runs gives them."""
+    z = room(num)["z"]
+    out = []
+    for E in enclosures(num):
+        if not E["occupiable"]:
+            continue
+        x0, y0, x1, y1 = E["box"]
+        for w in tall_walls(z):
+            bb, pts = w["bbox"], w.get("tess") or w.get("pts")
+            if not pts or bb[1][0] < x0 - 1.0 or bb[0][0] > x1 + 1.0 or bb[1][1] < y0 - 1.0 or bb[0][1] > y1 + 1.0:
+                continue
+            hw = (w.get("width") or 0.0) / 2
+            for p, q in zip(pts[:-1], pts[1:]):
+                ln = math.hypot(q[0] - p[0], q[1] - p[1])
+                if ln < 1e-6:
+                    continue
+                ux, uy = (q[0] - p[0]) / ln, (q[1] - p[1]) / ln
+                ts = np.arange(0.0, ln + 1e-9, 0.25)
+                for sg in (1, -1):
+                    nx, ny = -uy * sg, ux * sg
+                    ok = [in_encl(E, p[0] + ux * t + nx * (hw + FRONT), p[1] + uy * t + ny * (hw + FRONT)) for t in ts]
+                    k = 0
+                    while k < len(ts):
+                        if not ok[k]:
+                            k += 1
+                            continue
+                        j = k
+                        while j + 1 < len(ts) and ok[j + 1]:
+                            j += 1
+                        a = (p[0] + ux * ts[k] + nx * hw, p[1] + uy * ts[k] + ny * hw)
+                        out.append((a, (ux, uy), ts[j] - ts[k], math.atan2(-nx, ny), (nx, ny)))
+                        k = j + 1
+    return out
+
+
 def sta_spots(num, lvl, step=SPOT_STEP):
-    """Spots for an STA along the tall solid walls of room num, step ft apart from CO_END along each part to CO_END
-    short of its end, that are spot_ok: [(x, y, rot)]."""
+    """Spots for an STA along the tall solid walls of room num and of its occupiable enclosed rooms, step ft apart from
+    CO_END along each part to CO_END short of its end, that are spot_ok: [(x, y, rot)]."""
     z = room(num)["z"]
     rs = RECT["STA"]
     out = []
-    for a, (ux, uy), ln, rot, (nx, ny) in wall_runs(num):
+    for a, (ux, uy), ln, rot, (nx, ny) in wall_runs(num) + encl_runs(num):
         n = int(math.floor((ln - 2 * CO_END) / step + 1e-6))
         for k in range(n + 1):
             t = CO_END + k * step

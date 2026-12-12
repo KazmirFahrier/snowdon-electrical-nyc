@@ -300,14 +300,31 @@ def bod():
                   "detector on the hoistway wall above the door (ASME A17.1 2.27.3.2.1; NFPA 72 21.3.9, 17.6.2.1)"
                   if hd_out else "") + ".")
     # the amber CO visual appliances: the coverage of NFPA 720 6.5 and the ratings (sheetset.py from place.json)
-    cds = [c for v in SS.STA_CD.values() for c in v]
+    # (the toilet rooms off these rooms, each with a strobe of its own; the closets and the stair left without: the
+    # spaces NFPA 720 6.5.2.1 asks to document, place.json sta_rooms)
+    cds = [c for v in SS.STA_CD.values() for c in v] + [c for v in SS.STA_ENCL.values() for c in v]
     n_more = sum(1 for f in SS.FA if f["kind"] == "STA" and f.get("cover"))
+    loo = sorted(SS.STA_ENCL)
+    sr = SS.PLACE.get("sta_rooms", {})
+    closets = sorted(k for r in sr.values() for k in r["closets"])
+    stair = any(r["stair"] for r in sr.values())
     sta = (f"The amber CO visible notification covers the whole floor of these rooms by NFPA 720 (2015) 6.5 (1 RCNY "
-           f"3616-08 6.4.1.1): {len(cds)} amber strobes, {n_more} of them past the one by each detector where a room "
-           f"needs them, each at the wall setting ({min(cds)} to {max(cds)} cd) whose room size in NFPA 720 Table "
-           "6.5.5.4.1(a) covers the floor in its sight, its rating in its label on the fire alarm plans; the strobes "
-           "of a room are on one NAC and flash on an alarm of any CO detector of the room (915-01(g)(2)), all of them "
-           "in synchronization (NFPA 720 6.5.5.4.2; E-301 note 7). ") if cds else ""
+           "3616-08 6.4.1.1)" + (f", the single-user toilet rooms off them included (behind doors {SS.join(loo)}), "
+                                 "which are occupiable (NFPA 720 3.3.18)" if loo else "") +
+           f": {len(cds)} amber strobes, {n_more} of them past the one by each detector, " +
+           (f"{n_more - len(loo)} where a room needs them and one in each toilet room, " if loo else
+            "where a room needs them, ") +
+           f"each at the wall setting ({min(cds)} to {max(cds)} cd) whose room size in NFPA 720 Table 6.5.5.4.1(a) "
+           "covers the floor in its sight, its rating in its label on the fire alarm plans; the strobes of a room" +
+           (", its toilet rooms included," if loo else "") +
+           " are on one NAC and flash on an alarm of any CO detector of the room (915-01(g)(2)), all of them in "
+           "synchronization (NFPA 720 6.5.5.4.2). " +
+           (f"Closet{'s' * (len(closets) > 1)} {SS.join(closets)} {'have' if len(closets) > 1 else 'has'} none, as "
+            "a closet is not an occupiable area (NFPA 720 6.5.1.2, A.6.5.1.2). " if closets else "") +
+           ("The cafe stair in 101 has none, on it or under its flight: it is a passage to mezzanine 200, not an area "
+            "occupied on a regular basis (NFPA 720 3.3.19), the space under its flight is closed, and the floor at its "
+            "foot is covered. " if stair else "") +
+           "No other space has amber CO visible notification (NFPA 720 6.5.2.1; E-301 note 7). ") if cds else ""
     ft = SS.SCO_FT
     near = (f" Every alarm on a unit's cooktop story is within 20 ft of the cooktop ({min(ft):.0f} to {max(ft):.0f} "
             "ft), so the UL 217 8th edition listing is required (907.2.11.6)." if SS.SCO_OK else "")
@@ -328,9 +345,10 @@ def bod():
       "(NYC EC 760.41(A)(1)); the switch is painted red, locked on and marked FIRE ALARM CIRCUIT (NYC EC 760.41(D)(2), "
       "(E)). Batteries in the FACP and the NAC and auxiliary power supplies are sized for 24 hours of supervisory load "
       "followed by 15 minutes at full load, full load including the CO sounder bases, the amber CO visual appliances "
-      "and the FDC waterflow bell (NYC EC 760.41(C)(2); 760.121(B)). For the CO detection the 15 minutes is more than "
-      "the 5 minutes of alarm that NFPA 720 4.5.6.2.3 (exception) allows in place of 12 hours (4.5.6.2.1): the central "
-      "station monitors it and acts on a CO alarm signal as NFPA 720 7.2.2 requires.\n")
+      "and the FDC waterflow bell (NYC EC 760.41(C)(2); 760.121(B)). The CO detection is on this combination (fire) "
+      "system, so NFPA 720 4.5.6.2.3 also applies (4.5.6.2.1). The 15 minutes is more than the 5 minutes of alarm that "
+      "its exception allows in place of 12 hours: the central station monitors the system and acts on a CO alarm "
+      "signal as NFPA 720 7.2.2 requires.\n")
     w("## 11. Grounding\n")
     w(f"Grounding electrode system per 250.50: concrete-encased electrode (footing rebar, 250.52(A)(3)) and metal "
       f"underground water pipe within 5 ft of entry (250.52(A)(1)); GEC {S['gec']} Cu to the service neutral bar. "
