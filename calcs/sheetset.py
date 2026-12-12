@@ -560,8 +560,10 @@ def wire(f):
 
 
 def rating(n):
-    """Equipment short-circuit rating and the available fault current at it (CALC-01 fault sheet), for a label."""
-    return f"{PNL[n]['aic_ka']} kA, ISC {FEED[n]['isc_a'] / 1000:.1f} kA"
+    """Equipment short-circuit rating and the available fault current at it (CALC-01 fault sheet), for a label. The
+    elevator disconnects are not panels: their rating is the design.json aic value that CALC-01 prints."""
+    ka = PNL[n]["aic_ka"] if n in PNL else DES["aic"][n] // 1000
+    return f"{ka} kA, ISC {FEED[n]['isc_a'] / 1000:.1f} kA"
 
 
 def panel_box(x, y, name, sub=""):
@@ -668,6 +670,11 @@ ol_t(HX0 + 0.3, 12.85, f"HDP HOUSE DISTRIBUTION SWITCHBOARD (FUSIBLE) {PNL['HDP'
                        f"{FEED['HDP']['ocpd']} A CLASS L FUSED SWITCH IN THE MSB, {PNL['HDP']['aic_ka']} kA, ISC "
                        f"{FEED['HDP']['isc_a'] / 1000:.0f} kA, CT-METERED HOUSE SERVICE", "1/16", width=9.0)
 pv = DES["pv"]
+# PV output circuit (design.py PV_WIRE): where 240.4(D) keeps the size that the 125 % ampacity alone would give off the
+# breaker, the PV note says so, so the conductor on the label can be checked from the sheet
+PV_AMP_ONLY = nec.wire_for_ampacity(1.25 * pv["inverter_a"], "14")
+PV_WHY = (f" #{PV_AMP_ONLY} CU WOULD BE LIMITED TO A {nec.SMALL_OCPD[PV_AMP_ONLY]} A DEVICE (240.4(D))."
+          if PV_AMP_ONLY != pv["wire"] and pv["ocpd"] > nec.SMALL_OCPD.get(PV_AMP_ONLY, pv["ocpd"]) else "")
 for i, n in enumerate(HB):
     x = 22.4 + i * HX
     if n == "PV":
@@ -679,11 +686,13 @@ for i, n in enumerate(HB):
         ol_t(x - 1.15, 11.45, "PV PRODUCTION\nMETER, HOURLY\nDATA TO DAS\n(C405.14.6)", "1/16", width=0.9)
         R(ol, (x - 0.55) * IN, 9.3 * IN, (x + 0.55) * IN, 9.9 * IN, "med")
         ol_t(x, 9.55, "PV INV", "3/32", "C")
-        ol_t(x, 9.0, f"{pv['ocpd']} A, {pv['inverter_kw']:.0f} kW", "1/16", "C", 1.2)
+        ol_t(x, 9.0, f"{pv['ocpd']} A, #{pv['wire']}, {pv['inverter_kw']:.0f} kW", "1/16", "C", 1.2)
         ol_t(28.6, 15.0, f"PV: {pv['ocpd']} A BACKFED BREAKER AT THE END OF THE HDP BUS OPPOSITE THE "
                          f"{FEED['HDP']['ocpd']} A SUPPLY, LOAD SIDE OF THE HOUSE METER (705.12(B)(3)(2): 1.25 x "
                          f"{pv['inverter_a']} A + {pv['panel_main']} A = {1.25 * pv['inverter_a'] + pv['panel_main']:,.0f} A "
-                         f"<= 1.2 x {pv['panel_bus']} A = {1.2 * pv['panel_bus']:,.0f} A). PERMANENT LABEL AT THE BREAKER: "
+                         f"<= 1.2 x {pv['panel_bus']} A = {1.2 * pv['panel_bus']:,.0f} A). OUTPUT CIRCUIT: #{pv['wire']} CU + "
+                         f"#{pv['egc']} G, {nec.AMP75[pv['wire']]} A AMPACITY, AT LEAST 125 % OF THE {pv['inverter_a']} A "
+                         f"INVERTER OUTPUT (705.28(B)).{PV_WHY} PERMANENT LABEL AT THE BREAKER: "
                          "WARNING: POWER SOURCE OUTPUT CONNECTION - DO NOT RELOCATE THIS OVERCURRENT DEVICE "
                          f"(705.12(B)(3)(2), 110.21(B)). {pv['inverter_kw']:.0f} kW 208 V INVERTER, {pv['modules']} x "
                          f"{pv['module_w']} W = {pv['kwdc']} kW DC ON THE UPPER ROOFS, RAPID SHUTDOWN 690.12. VOLUNTARY: "
@@ -704,8 +713,8 @@ for i, n in enumerate(HB):
         ol_t(x + 0.12, 11.38, "CT ON EACH CKT", "1/16")
     if n.startswith("EL-"):
         motor(x, 9.6)
-        ol_t(x, 9.0, f"ELEVATOR {n[-1]} DISC.\n{FEED[n]['ocpd']} A CLASS J, {wire(FEED[n])}\nISC "
-                     f"{FEED[n]['isc_a'] / 1000:.1f} kA", "1/16", "C", 1.5)
+        ol_t(x, 9.0, f"ELEVATOR {n[-1]} DISC.\n{FEED[n]['ocpd']} A CLASS J, {wire(FEED[n])}\n{rating(n)}", "1/16",
+             "C", 1.5)
     elif n == "ELI-1":
         panel_box(x, 9.6, n)
     else:
@@ -718,7 +727,7 @@ x = 22.4 + 6 * HX
 ol_l(x, 9.3, x, 8.2)
 fuse(x, 8.0, 0.2)
 ol_l(x, 7.8, x, 7.2)
-panel_box(x, 6.9, "LP-EM", f"EGRESS LTG + EXIT SIGNS\n{PNL['LP-EM']['aic_ka']} kA")
+panel_box(x, 6.9, "LP-EM", f"EGRESS LTG + EXIT SIGNS\n{rating('LP-EM')}")
 ol_t(x + 0.7, 7.05, "CT ON EACH CIRCUIT", "1/16")
 ol_t(x + 0.3, 8.25, f"{ELI_OUT} A CLASS J OUTPUT FUSE, #{ELI_WIRE};\nLP-EM {EM_BR} A CLASS J BRANCH\nFUSES, 2:1 "
                     "SELECTIVE (700.32)", "1/16", width=1.65)
@@ -825,7 +834,8 @@ LEVELS = ["Parking", "L1 - Block 35", "L1 - Block 37", "L1 - Block 43", "M1", "L
 cnt = {lv: Counter(f["kind"] for f in FA if f["level"] == lv) for lv in LEVELS}
 ROWS = [lv for lv in LEVELS if cnt[lv]]
 h = 1.0
-for i, lv in enumerate(reversed(ROWS)):
+# LEVELS runs from the garage up, and b5_views draws y up, so the lowest level is the bottom row and R2 the top one
+for i, lv in enumerate(ROWS):
     y = i * h
     L(fr, 0, y * IN, 14 * IN, y * IN, "thin")
     T(fr, 0.05 * IN, (y + 0.22) * IN, lv.upper(), "3/32")      # sits on its floor line, baseline about 0.1 in above
@@ -835,9 +845,12 @@ for i, lv in enumerate(reversed(ROWS)):
         if not n:
             continue
         C(fr, x * IN, (y + 0.45) * IN, 0.17 * IN)
-        T(fr, (x + 0.25) * IN, (y + 0.4) * IN, f"{n} {k}", "1/16")
-        L(fr, x * IN, (y + 0.28) * IN, x * IN, (y + 0.12) * IN, "thin")
-        x += 1.05
+        # the unit smoke/CO alarms are on the unit circuits, not on the FACP (riser note): counted, not tied to the SLC
+        dev_lab = f"{n} {k}" + (" (UNIT CIRCUITS, NOT ON FACP)" if k == "SCO" else "")
+        T(fr, (x + 0.25) * IN, (y + 0.4) * IN, dev_lab, "1/16")
+        if k != "SCO":
+            L(fr, x * IN, (y + 0.28) * IN, x * IN, (y + 0.12) * IN, "thin")
+        x += max(1.05, 0.55 + 0.06 * len(dev_lab))    # 1/16 in capitals are under 0.06 in wide: a long label pushes on
     L(fr, 3.0 * IN, (y + 0.12) * IN, 13.5 * IN, (y + 0.12) * IN, "med")
 L(fr, 13.5 * IN, 0.12 * IN, 13.5 * IN, ((len(ROWS) - 1) * h + 0.12) * IN, "thick")
 T(fr, 0, (len(ROWS) * h + 0.3) * IN, "ADDRESSABLE SIGNALING LINE CIRCUIT (CLASS B, 2-HOUR RATED OR SPRINKLERED SHAFT PER "
@@ -984,18 +997,29 @@ EXT_PLACE = {"park": "POCKET PARK 104", "canopy": "COVERED DINING 103", "roof": 
              "band": "BANDSTAND R101", "ent": "ENTRANCES"}
 
 
+def view_levels(v):
+    """Levels whose elements a plan view shows: its own and its 'also' levels, as b5_views.py lvls() (E-102.4)."""
+    return [v["level"]] + list(v.get("also", []))
+
+
+def on_view(e, v):
+    """True where plan view v shows element e: b5_views.py hides the elements of every level but view_levels(v)
+    (the 'not on' filters) and crops the view; annotate.py tags by the same rule."""
+    x0, y0, x1, y1 = v["crop"]
+    return e["level"] in view_levels(v) and x0 <= e["x"] <= x1 and y0 <= e["y"] <= y1
+
+
 def off_plan_luminaires():
-    """Luminaires that no lighting plan shows. b5_views.py shows a plan's own level only (the 'not on' filters) and
-    crops it, so a luminaire is on a plan when a lighting view has its level and its point is inside the crop."""
+    """Luminaires that no lighting plan shows: none of the lighting views shows them (on_view)."""
     views = [v for v in VIEWS if v["kind"] == "ltg"]
     lums = [e for e in PLACE["elements"] if e["cat"] == "luminaire"]
-    off = [e for e in lums if not any(v["level"] == e["level"] and v["crop"][0] <= e["x"] <= v["crop"][2]
-                                      and v["crop"][1] <= e["y"] <= v["crop"][3] for v in views)]
+    off = [e for e in lums if not any(on_view(e, v) for v in views)]
     return views, lums, off
 
 
 def off_plan_text(off, views):
-    """'L2 27 (MEZZANINE DINING 200 H 11, ...); ...': the luminaires no plan shows, by level, room and type."""
+    """'L3: 39 (OFFICE UNIT 301 C 24, ...); ...': the luminaires no plan shows, by level, room and type. A level that a
+    lighting view shows (its own or an 'also' level) is marked OUTSIDE ITS PLAN VIEW."""
     rooms = {s["number"]: s["name"] for s in LT["spaces"]}
     stair_name = {s["number"]: s["name"].split(" to ")[0] for s in LT["stairs"]}      # 'Stair', 'Cafe stair'
     rank = {"ltg": 0, "trk": 1, "unit_ltg": 2, "stair": 3, "exit": 4, "ext": 5}
@@ -1030,7 +1054,7 @@ def off_plan_text(off, views):
             elif sum(cnt.values()) == 1:
                 place = one
             items.append(f"{place} " + ", ".join(f"{t} {n}" for t, n in sorted(cnt.items())))
-        label = lvl + (", OUTSIDE ITS PLAN VIEW" if any(v["level"] == lvl for v in views) else "")
+        label = lvl + (", OUTSIDE ITS PLAN VIEW" if any(lvl in view_levels(v) for v in views) else "")
         out.append(f"{label}: {sum(sum(r[2].values()) for r in lv_of[lvl].values())} ({', '.join(items)})")
     return sheet_case("; ".join(out))
 

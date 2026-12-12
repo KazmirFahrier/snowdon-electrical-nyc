@@ -111,7 +111,8 @@ for name in ("EVP", "LP-H", "MP-H", "RP-H", "ELI-1"):
     ckt("HDP", f"Panel {name}", f["load_va"], 3, f["ocpd"], "feeder", [dict(src="panel", name=name)],
         note=f"{f['size']} Cu")
 ckt("HDP", f"PV inverter INV-1, {D.PV_INV_KW:.0f} kW (source, 705.12(B)(3)(2))", 0, 3, D.PV_OCPD, "pv", [],
-    note="backfed breaker at the far end of the HDP bus, load side of the house meter; 120 % rule")
+    note=f"{D.PV_WIRE} Cu, {D.PV_EGC} EGC, 705.28(B), 240.4(D); backfed breaker at the far end of the HDP bus, load "
+         "side of the house meter; 120 % rule")
 dev = DEV["power"]
 for name, idx_kind in (("EL-1", "P02"), ("EL-2", "P03")):
     f = FEED[name]
