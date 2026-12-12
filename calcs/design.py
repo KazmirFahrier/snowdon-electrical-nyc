@@ -235,6 +235,223 @@ def room_anchor(num, toward):
     return round(best[1], 2), round(best[2], 2)
 
 
+# Tenant panel spots: NEC 110.26 working and dedicated space, 240.24. A tenant panel goes on the outline of the tenant's
+# first room at the point nearest `toward` (room_anchor): the unit feeder riser, or for the restaurant its kitchen (back
+# of house: the staff side of the service counter, out of the dining room and the restroom corridor). panel_spot checks
+# the panel as place.py sets it there (wall_spot: on the nearest side of the outline, which runs on the wall face,
+# centred on that point, its back on the face) and, where it fails, takes the nearest spot along the outline that
+# passes (panel_fails):
+#   110.26(A): the working space in front of the enclosure, 3 ft deep ((A)(1), Condition 1: 120/208 V is 150 V or less
+#     to ground), the width of the panel or 30 in, whichever is greater ((A)(2)), 6.5 ft high ((A)(3)); inside the
+#     room and on the panel's floor, clear of walls, door leaves and swings, stairs, fixed casework (CASEWORK: the
+#     export has none) and the equipment of the linked models ((B));
+#   110.26(E)(1)(a): no equipment of the linked models in the footprint of the panel from the floor to 6 ft above the
+#     panel or to the structural ceiling, whichever is lower, and no structure lower than the top of the panel. Ducts
+#     and pipes are not in the exports: b6_coord.py checks the same space against them in Revit (coord.json zones) and
+#     slides a panel clear (panel_fixes, nudges.py);
+#   a solid wall behind the panel: no storefront or other curtain wall, window or door;
+#   240.24(A): the top of the panel, above its highest breaker handle, no higher than 6 ft 7 in; (E) not in a
+#     bathroom; (F) not over the steps of a stair (no stair under the panel or in its working space).
+PANEL_BODY = {"panelboard": (1.67, 0.5, 1.5), "unit_panel": (1.25, 0.33, 3.0)}   # W, D, bottom ft (b2_families EQUIP)
+PANEL_TOP = 6.5                       # ft over the floor: top of SNW Panelboard 3PH and 1PH (b2_families.py: z0 + H)
+TOP_HANDLE = 6.0 + 7.0 / 12           # 240.24(A)
+WORK_DEPTH, WORK_WIDTH, WORK_HEIGHT = 3.0, 2.5, 6.5   # 110.26(A)(1) Condition 1, (A)(2), (A)(3)
+DEDICATED_OVER = 6.0                  # 110.26(E)(1)(a): over the equipment, or to the structural ceiling if lower
+SPOT_STEP = 0.25                      # ft between the spots panel_spot tries along the outline
+SPOT_PULL = 0.25                      # ft: a spot it finds goes to place.py this far into the room (wall_snap takes it
+                                      # back to the outline)
+NOTCH = 0.6                           # ft: a working space point outside the outline but this close to it is in a jog
+                                      # of the outline (a pilaster or column wrap), which the wall check sees
+CASEWORK_CLEAR = 0.25                 # ft kept between the panel or its working space and casework read off the plans
+assert PANEL_TOP <= TOP_HANDLE, "240.24(A): panel top over 6 ft 7 in"
+# Fixed casework of the linked architectural model, which the export leaves out (read off the plans; x0, y0, x1, y1).
+# 102: the kitchen counters (devices.py: receptacles 44 in up over them). 101: the L-shaped service counter, the
+# pass-through shelf to the kitchen, the display case and the back bar.
+CASEWORK = {"102": [(-99.07, 39.3, -71.0, 41.7), (-90.1, 25.45, -83.0, 28.0), (-82.2, 25.45, -70.52, 28.45)],
+            "101": [(-89.72, 19.87, -85.09, 21.37), (-85.09, 18.39, -83.6, 22.13), (-89.28, 24.8, -84.27, 25.63),
+                    (-80.22, 22.17, -77.23, 24.81), (-76.98, 21.19, -70.99, 24.81)]}
+BATHROOM = ("Toilet", "Bath", "Restroom", "Washroom", "Shower")
+_SPOT = {}
+
+
+def stair_boxes(level):
+    """Plan boxes (x0, y0, x1, y1) of the stairs on `level`: the flight of the cafe stair on the cafe floor and its
+    landing on M1 (lighting.CAFE_STAIR), and the stairs inside the two-story units on the unit's floor
+    (lofts.STAIRS)."""
+    import lighting as L
+    c = L.CAFE_STAIR
+    out = [(c["x"][0], c["y"][0], c["x"][1], c["y"][1])] if c["base"] == level else []
+    if c["top"] == level:
+        (lx0, lx1), (ly0, ly1) = c["landing"]
+        out.append((lx0, ly0, lx1, ly1))
+    return out + [(s["x0"], s["y0"], s["x1"], s["y1"]) for n, s in lofts.STAIRS.items() if ROOMS[n]["level"] == level]
+
+
+def _spot_data(level):
+    """What panel_fails looks at on `level`, read once: wall bands with their kind and height, windows, door boxes,
+    stairs, casework, and the equipment of the linked models with boxes (architectural specialty equipment, mechanical
+    equipment of the HVAC model, plumbing equipment): [(what, (x0, y0, x1, y1), z0, z1)], z absolute."""
+    if level not in _SPOT:
+        import walls as WL
+        eq = [("arch", e) for e in ARCH.get("specialty", [])]
+        for name, key in (("HVAC", "mech_equipment"), ("Plumbing", "plumbing_equipment")):
+            p = os.path.join(ROOT, "data", f"export_{name}.json")
+            eq += [(name.lower(), e) for e in (json.load(open(p)).get(key, []) if os.path.exists(p) else [])]
+        walls = [(w.get("kind") or "Basic", w["bbox"][0][2], w["bbox"][1][2], c, b)
+                 for w in WL._G.get("walls", []) if w.get("bbox") and WL.shown(level, w["bbox"][0][2], w["bbox"][1][2])
+                 for c, b in WL._wall_rects(w)]
+        _SPOT[level] = dict(
+            walls=walls, doors=WL.doors(level), stairs=stair_boxes(level),
+            windows=[((b[0][0], b[0][1], b[1][0], b[1][1]), b[0][2], b[1][2]) for b in
+                     (w.get("bbox") for w in WL._G.get("windows", [])) if b],
+            casework=[c for num, cs in CASEWORK.items() if ROOMS[num]["level"] == level for c in cs],
+            equipment=[(f"{src} {e.get('family')}", (b[0][0], b[0][1], b[1][0], b[1][1]), b[0][2], b[1][2])
+                       for src, e in eq for b in [e.get("bbox")] if b])
+    return _SPOT[level]
+
+
+def wall_spot(num, x, y):
+    """Where place.py sets a wall panel handed (x, y) in room num (place.wall_snap): the nearest point of the room's
+    outline (sides of 0.5 ft or more), the unit vector along that side and the normal into the room."""
+    import numpy as np
+    import lighting as L
+    best = None
+    for loop in L.loops_xy(num):
+        for (x0, y0), (x1, y1) in zip(loop, loop[1:] + loop[:1]):
+            ln = math.hypot(x1 - x0, y1 - y0)
+            if ln < 0.5:
+                continue
+            t = max(0.0, min(1.0, ((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / (ln * ln)))
+            px, py = x0 + t * (x1 - x0), y0 + t * (y1 - y0)
+            if best is None or math.hypot(x - px, y - py) < best[0]:
+                best = (math.hypot(x - px, y - py), px, py, (x1 - x0) / ln, (y1 - y0) / ln)
+    _, px, py, ux, uy = best
+    nx, ny = -uy, ux
+    if not L.inside(np.array([px + nx * 0.5]), np.array([py + ny * 0.5]), L.loops_xy(num))[0]:
+        nx, ny = -nx, -ny
+    return px, py, (ux, uy), (nx, ny)
+
+
+def panel_fails(num, px, py, u, n, kind="panelboard"):
+    """Why a panel of `kind` set at (px, py) on the outline of room num fails 110.26 / 240.24 (see above); [] where it
+    passes. u runs along the outline, n into the room. The working space is the width of the panel or 30 in, whichever
+    is greater, in front of the whole panel: centred on it, or flush with either side of it where that one is clear."""
+    import numpy as np
+    import lighting as L
+    import overhead as OH
+    import walls as WL
+    level = ROOMS[num]["level"]
+    w, dep, z0 = PANEL_BODY[kind]
+    ww = max(WORK_WIDTH, w)
+    S = _spot_data(level)
+    loops = L.loops_xy(num)
+
+    def rect(a0, a1, d0, d1):
+        return [(px + u[0] * a + n[0] * d, py + u[1] * a + n[1] * d) for a, d in ((a0, d0), (a1, d0), (a1, d1),
+                                                                                (a0, d1))]
+
+    def box(c):
+        return min(p[0] for p in c), min(p[1] for p in c), max(p[0] for p in c), max(p[1] for p in c)
+
+    def meets(b, c, tol=0.0):
+        return b[0] < c[2] - tol and c[0] < b[2] - tol and b[1] < c[3] - tol and c[1] < b[3] - tol
+
+    cx, cy = px + n[0] * dep / 2, py + n[1] * dep / 2
+    fz = OH.floor_at(cx, cy, L.floor_ref(level, cx, cy))[0]
+
+    def work_fails(o):
+        work = rect(o - ww / 2, o + ww / 2, dep, dep + WORK_DEPTH)
+        wb = box(work)
+        why = []
+        A, B = np.meshgrid(np.linspace(o - ww / 2, o + ww / 2, 11), np.linspace(dep, dep + WORK_DEPTH, 13))
+        X, Y = px + u[0] * A.ravel() + n[0] * B.ravel(), py + u[1] * A.ravel() + n[1] * B.ravel()
+        out = ~L.inside(X, Y, loops)
+        if out.any() and (L.dist_all(X[out], Y[out], loops) > NOTCH).any():
+            why.append("working space leaves the room")
+        if any(abs(OH.floor_at(x, y, L.floor_ref(level, x, y))[0] - fz) > 0.1 for x, y in zip(X[::13], Y[::13])):
+            why.append("step in the working space")
+        if any(meets(b, wb) and WL.polys_hit(c, work, 0.01) for _, _, _, c, b in S["walls"]):
+            why.append("wall in the working space")
+        if any(meets(d, wb, 0.1) for d in S["doors"]):
+            why.append("door in the working space")
+        if any(meets(s, wb) for s in S["stairs"]):
+            why.append("stair in the working space")
+        if any(meets(c, wb, -CASEWORK_CLEAR) for c in S["casework"]):
+            why.append("casework in the working space")
+        why += [f"{what} in the working space" for what, b, za, zb in S["equipment"]
+                if meets(b, wb) and za < fz + WORK_HEIGHT and zb > fz + 0.05]
+        return why
+
+    why = []
+    for o in (0.0, (w - ww) / 2, (ww - w) / 2) if ww > w else (0.0,):
+        r = work_fails(o)
+        if not r:
+            why = []
+            break
+        why = why or r                      # the centred working space's reasons
+    body, back = rect(-w / 2, w / 2, 0.05, dep), rect(-w / 2, w / 2, -1.0, 0.0)
+    bb, kb = box(body), box(back)
+    if any(k in (ROOMS[num].get("name") or "") for k in BATHROOM):
+        why.append("in a bathroom")
+    if any(meets(b, bb) and WL.polys_hit(c, body, 0.01) for _, _, _, c, b in S["walls"]):
+        why.append("wall in the panel's place")
+    # the wall behind: a wall band 0.15 ft behind the middle and both ends of the back; no glass up to 1 ft behind
+    for a in (-w / 2 + 0.1, 0.0, w / 2 - 0.1):
+        x, y = px + u[0] * a - n[0] * 0.15, py + u[1] * a - n[1] * 0.15
+        if not any(b[0] <= x <= b[2] and b[1] <= y <= b[3] and WL.in_poly(x, y, c) for _, _, _, c, b in S["walls"]):
+            why.append("no wall behind")
+            break
+    if any(k == "Curtain" and meets(b, kb) and WL.polys_hit(c, back, 0.01) and za < fz + PANEL_TOP and
+           zb > fz + z0 for k, za, zb, c, b in S["walls"]) or \
+            any(meets(b, kb) and za < fz + PANEL_TOP and zb > fz + z0 for b, za, zb in S["windows"]):
+        why.append("storefront, curtain wall or window behind")
+    if any(meets(d, bb, 0.1) or meets(d, kb, 0.1) for d in S["doors"]):
+        why.append("door at the panel")
+    if any(meets(s, bb) for s in S["stairs"]):
+        why.append("stair at the panel")
+    if any(meets(c, bb, -CASEWORK_CLEAR) for c in S["casework"]):
+        why.append("casework at the panel")
+    head, what = OH.head_at(cx, cy, fz, pts=body, ceilings=False)
+    if head is not None and head < fz + PANEL_TOP:
+        why.append(f"{what} lower than the top of the panel")
+    top = min(fz + PANEL_TOP + DEDICATED_OVER, head if head is not None else 1e9)
+    why += [f"{what} in the dedicated space" for what, b, za, zb in S["equipment"]
+            if meets(b, bb) and za < top and zb > fz + 0.05]
+    return why
+
+
+def panel_spot(num, toward, kind="panelboard"):
+    """(x, y) for place.py to set a panel of `kind` in room num at: the anchor nearest `toward` (room_anchor) where the
+    panel passes there (panel_fails), else the nearest spot along the outline of the room that passes, SPOT_PULL in."""
+    a = room_anchor(num, toward)
+    if not panel_fails(num, *wall_spot(num, *a), kind):
+        return a
+    import lighting as L
+    w = PANEL_BODY[kind][0]
+    cands = []
+    loop = L.loops_xy(num)[0]
+    for (x0, y0), (x1, y1) in zip(loop, loop[1:] + loop[:1]):
+        ln = math.hypot(x1 - x0, y1 - y0)
+        for k in range(int((ln - w) / SPOT_STEP + 1e-9) + 1 if ln >= w else 0):
+            s = w / 2 + k * SPOT_STEP
+            x, y = x0 + (x1 - x0) * s / ln, y0 + (y1 - y0) * s / ln
+            cands.append((math.hypot(x - toward[0], y - toward[1]), x, y))
+    for _, x, y in sorted(cands):
+        px, py, u, n = wall_spot(num, x, y)
+        if math.hypot(px - x, py - y) > 0.01 or panel_fails(num, px, py, u, n, kind):
+            continue
+        spot = round(px + n[0] * SPOT_PULL, 2), round(py + n[1] * SPOT_PULL, 2)
+        if math.hypot(*(p - q for p, q in zip(wall_spot(num, *spot)[:2], (px, py)))) < 0.02:
+            return spot
+    raise AssertionError(f"no spot on the outline of room {num} passes 110.26 / 240.24 for a {kind}")
+
+
+def tenant_panel_xy(rooms, use):
+    """The spot of a tenant panel (panel_spot): nearest the unit feeder riser, the restaurant's nearest its kitchen
+    (rooms[1]), back of house."""
+    return panel_spot(rooms[0], ROOMS[rooms[1]]["pt"][:2] if use == "restaurant" else RISER_XY)
+
+
 def corridor_centroid(level):
     for n, r in ROOMS.items():
         if r["level"] == level and r["name"] == "Corridor":
@@ -359,7 +576,7 @@ def tenant_record(panel, rooms, use, ft2_ton):
                 kitchen_demand_va=round(kitchen_dem), kitchen_factor=nec.t220_56(len(KITCHEN)) if kitchen else None,
                 other_va=round(other), motor25_va=round(motor25), misc_va=round(misc), demand_va=round(total), amps=round(amps, 1),
                 feeder_ocpd=ocpd, panel_bus=bus, level=ROOMS[rooms[0]]["level"],
-                panel_xy=room_anchor(rooms[0], RISER_XY if use != "restaurant" else (-60.0, 30.0)))
+                panel_xy=tenant_panel_xy(rooms, use))
 
 
 TENANT = [tenant_record(*t) for t in TENANTS]

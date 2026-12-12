@@ -548,7 +548,6 @@ P05_LAYOUT = {"MSB": (51.2, -18.0), "HDP": (51.2, -6.0), "MC-R": (68.6, -16.0), 
               "LP-H": (66.2, -0.8), "MP-H": (66.6, -3.4)}
 PANEL_POS = {}
 PANEL_ROOMS = {}      # the room each panel is kept in (place.json panels 'room'; nudges.py checks against it)
-PANEL_NUDGE = {"RP-108": (0.0, 2.0)}
 for p in P.PANELS.values():
     name = p["name"]
     fam = FAMILY.get(p["family"])
@@ -565,9 +564,13 @@ for p in P.PANELS.values():
     if room is not None:
         x, y, rot, _, _ = wall_snap(room, x, y)
         PANEL_ROOMS[name] = room
-    # COORD-01: RP-108 moved 2 ft along its wall, clear of the W18x55 spandrel beam (bottom 5.9 ft above the floor)
-    dx, dy = PANEL_NUDGE.get(name, (0.0, 0.0))
-    x, y = x + dx, y + dy
+    # a tenant panel's spot is checked in design.py (panel_spot: 110.26 working and dedicated space, a wall behind,
+    # no door, stair or structure in the way, 240.24); it stands on the floor under it, as panel_spot takes it (retail
+    # 108 is 3'-6" below its level: floor_ref, overhead.floor_at), so its top is 6.5 ft above that floor
+    off = 0.0
+    if room is not None:
+        fx, fy = x - math.sin(rot) * 0.25, y + math.cos(rot) * 0.25
+        off = round(OH.floor_at(fx, fy, floor_ref(p["level"], fx, fy))[0] - L.LEVEL_Z[p["level"]], 3)
     n = NUDGE.get(f"panel:{name}")
     if n and abs(n["orig"][0] - x) < 0.3 and abs(n["orig"][1] - y) < 0.3:
         # a stored move must keep the point 0.5 ft in front of the panel in its room; nudges.py refuses the same
@@ -580,7 +583,7 @@ for p in P.PANELS.values():
     assert not name.startswith("U-") or in_front(room, x, y, rot), f"panel {name} is not in unit {room}"
     PANEL_POS[name] = (x, y, rot)
     dist = "120/208 1PH 3W" if p["phases"] == 1 else "120/208 Wye"
-    el(f"panel:{name}", "panel", fam, "Standard", p["level"], x, y, 0.0, rot, panel_name=name, mains=p["bus_a"],
+    el(f"panel:{name}", "panel", fam, "Standard", p["level"], x, y, off, rot, panel_name=name, mains=p["bus_a"],
        mcb=p["mains_a"] if p["mcb"] else 0, aic_ka=p["aic_ka"] or 10, distribution=dist, note=p["note"])
 
 # ------------------------------------------------------------------------------------------------ circuits
