@@ -63,9 +63,14 @@ NOTE_RINGS = (PAD, 3.5, NEAR, 9.0, 13.0)   # text notes have no leader, so they 
 WALL_COST = 25.0      # crossing a wall line, in points of extra distance
 ROOM_COST = 30.0      # leaving the room the element is in
 LEADER_COST = 12.0
+AMBIG_COST = 20.0     # a luminaire block with no leader nearer another luminaire or panel than its own (reads as its)
+AMBIG_MARGIN = 1.0    # points: how much nearer the other symbol must be
+OFF_VIEW = 3.0        # ft in front of a wall device or panel: a point outside the crop means it faces a room off the view
 LEADER_GAP = 0.5      # clear space a leader keeps from text
 ROOM_GAP = 2.5        # room names and numbers keep this much more clear space (4 pt in all), so they stand apart
 LARGE_ROOM = 300.0    # sq ft: a room tag with a leader sits in a room at least this large (a corridor, the garage)
+SPIRAL_R = 3.1        # ft: the spiral stairs of the two-story units (204, 406) are not in the export, only their centre
+                      # pole, a small round hole in the room's boundary; room tags keep this far from such a hole
 
 # Arial and Arial Bold advance widths (1/1000 em), standard AFM metrics
 _W = dict(zip(" !\"&'(),-./:", (278, 278, 355, 667, 191, 333, 333, 278, 333, 278, 278, 278)))
@@ -169,6 +174,11 @@ def overlap(a, b):
 
 def grow(b, d):
     return (b[0] - d, b[1] - d, b[2] + d, b[3] + d)
+
+
+def pt_box(x, y, b):
+    """Distance from a point to a box (0 inside it)."""
+    return math.hypot(max(b[0] - x, 0.0, x - b[2]), max(b[1] - y, 0.0, y - b[3]))
 
 
 def seg_hits_box(p, q, b):
@@ -316,7 +326,7 @@ def circuit_text(place):
 class View:
     """One plan view: obstacles, walls and the placement of its text."""
 
-    def __init__(self, spec, place, rooms, ckt, zones):
+    def __init__(self, spec, place, rooms, ckt, zones, tracks=(), doors=(), grids=()):
         self.spec = spec
         self.kind = spec["kind"]
         self.level = spec["level"]
@@ -337,7 +347,9 @@ class View:
         self.leaders = 0
         self.leader_list = []                   # (owner, segments, own line boxes the leader must not cross)
         self.sym = {}
+        self.ident = {}                         # what each element's tag reads (ambiguity test in place_block)
         self.tagged = []
+        self.off_view = []                      # wall devices and panels left untagged: they face a room off the view
         shown = SHOWN[self.kind]
         for e in place["elements"]:
             if e["level"] not in self.levels or e["cat"] not in shown or \
@@ -347,24 +359,72 @@ class View:
             if not overlap(b, self.crop):
                 continue
             self.sym[e["key"]] = b
+            self.ident[e["key"]] = (e["cat"], e["type"] if e["cat"] in ("luminaire", "fa") else None,
+                                    e["params"].get("panel_name") if e["cat"] == "panel" else None,
+                                    tuple(ckt[e["key"]][:2]) if e["key"] in ckt else None)
             self.idx.add(grow(b, 0.5 * self.s), "sym", e["key"])
             if self.tags(e):
                 self.tagged.append(e)
+            elif self.tags(e, off_view_rule=False):
+                self.off_view.append(e["key"])
         self.rooms = [r for r in rooms if r["level"] in self.levels]
+        self.keep_out = []                      # (x, y, radius): spiral stairs, from their centre poles
         for r in self.rooms:
             for p, q in loop_segs(r["loops"]):
                 self.walls.add(bbox([p, q]), "wall", r["number"], (p, q))
+            for lp in r["loops"]:
+                b = bbox(lp)
+                if len(lp) >= 12 and b[2] - b[0] <= 1.0 and b[3] - b[1] <= 1.0:      # round and under 1 ft
+                    self.keep_out.append(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, SPIRAL_R))
         self.zones = zones if self.kind == "room" else []
         for z in self.zones:
             pts = [tuple(p) for p in z["pts"]]
             for i in range(len(pts)):
                 p, q = pts[i], pts[(i + 1) % len(pts)]
                 self.idx.add(bbox([p, q]), "line", "zone:" + z["name"], (p, q))
+        # retail display track runs (sheetset.py TRACKS), drawn by b5_views.py on the lighting plans of their level:
+        # the current limiter square is a symbol and its rating label ("CL 300 W", a text note hanging from its
+        # point) is text, so no tag, label or leader is placed on them. The run line itself is broken at the tags.
+        x0, y0, x1, y1 = self.crop
+        for tr in (tracks if self.kind == "ltg" else ()):
+            if tr["level"] not in self.levels or not (x0 < tr["run"][0] < x1 and y0 < tr["run"][1] < y1):
+                continue
+            self.idx.add(grow(bbox(tr["box"]), 0.5 * self.s), "sym", "trk:" + tr["room"])
+            lx, ly, lab = tr["label"]
+            hw = (text_w(lab) + 1.0) * self.s / 2
+            self.take((lx - hw, ly - NOTE_H * self.s, lx + hw, ly), "trk:" + tr["room"])
+        # doors of the linked architecture (the box takes in the leaf and its swing): room tags keep off them
+        self.doors = Index(max(2.0, 24.0 * self.s))
+        for dr in doors:
+            bb = dr.get("bbox")
+            if dr.get("level") in self.levels and bb:
+                b = (bb[0][0], bb[0][1], bb[1][0], bb[1][1])
+                if overlap(b, self.crop):
+                    self.doors.add(b, "door", dr.get("id"))
+        # column grid lines shown on the plans (b5_underlay.py keeps 1-9, A-E and B.1): zone labels keep off them
+        self.grids = Index(max(2.0, 24.0 * self.s))
+        for g in grids:
+            p, q = tuple(g["p0"][:2]), tuple(g["p1"][:2])
+            if overlap(grow(bbox([p, q]), 0.1), self.crop):
+                self.grids.add(bbox([p, q]), "grid", g["name"], (p, q))
 
-    # b5_views.py tag rules
-    def tags(self, e):
+    def faces_off_view(self, e):
+        """A wall device or panel whose room side is outside the crop (the office 401 receptacles on the west edge
+        of E-204.1): its tag could only go on the far side of the wall, where it reads as the next room's. It is
+        tagged on the plan of the room it serves (place() checks that) and left untagged here."""
+        f = facing(e)
+        if f is None:
+            return False
+        x0, y0, x1, y1 = self.crop
+        px, py = e["x"] + OFF_VIEW * f[0], e["y"] + OFF_VIEW * f[1]
+        return not (x0 < px < x1 and y0 < py < y1)
+
+    # b5_views.py tag rules (b5_views.py tags only the elements in annot["tags"] and annot["labels"])
+    def tags(self, e, off_view_rule=True):
         x0, y0, x1, y1 = self.crop
         if not (x0 + 1 < e["x"] < x1 - 1 and y0 + 1 < e["y"] < y1 - 1):
+            return None
+        if off_view_rule and self.faces_off_view(e):
             return None
         if e["cat"] == "panel":
             return "pnl"
@@ -461,6 +521,28 @@ class View:
         i = self.inner
         return b[0] >= i[0] and b[1] >= i[1] and b[2] <= i[2] and b[3] <= i[3]
 
+    def nearer_other(self, x, y, sym, own):
+        """True when a luminaire's block centred on (x, y) is nearer another luminaire or a panel than its own
+        symbol (by AMBIG_MARGIN): with no leader its type letter and circuit would read as that one's, as the K tags
+        under the exit signs at the Lobby 106 storefront did. A luminaire whose tag reads the same (same type and
+        circuit) does not count. Device and panel tags are left as they are: their text names the circuit or the
+        panel, and a leader per device would crowd the kitchen and unit plans."""
+        mine = self.ident.get(own)
+        if mine is None or mine[0] != "luminaire":
+            return False
+        m = AMBIG_MARGIN * self.s
+        d_own = pt_box(x, y, grow(sym, 0.5 * self.s))      # the index keeps symbols grown by half a point
+        if d_own <= m:
+            return False
+        for bb, kind, owner, seg in self.idx.hits((x - d_own, y - d_own, x + d_own, y + d_own)):
+            other = self.ident.get(owner)
+            if kind != "sym" or owner == own or other is None or other == mine or \
+                    other[0] not in ("luminaire", "panel"):
+                continue
+            if pt_box(x, y, bb) < d_own - m:
+                return True
+        return False
+
     # -------------------------------------------------------------------------------------------- element blocks
     def candidates(self, sym, hw, hh, normal, rings):
         """Block centres around a symbol box, cheapest first: (cost, gap, cx, cy)."""
@@ -532,6 +614,8 @@ class View:
                     continue
                 order, segs = lay
                 c += self.leader_cost(segs, own)
+            elif own is not None and self.nearer_other(x, y, sym, own):
+                c += AMBIG_COST                        # no leader, and nearer another symbol than its own
             if best is None or c < best[0]:
                 best = (c, x, y, order, segs)
         if best is not None:
@@ -632,7 +716,18 @@ class View:
             for it in self.walls.hits(b):
                 if it[2] == r["number"]:
                     return False
+            if self.door_or_stair(b):
+                return False
         return True
+
+    def door_or_stair(self, b):
+        """True when box b overlaps a door's leaf and swing (the room tag of unit 406 printed across door 406A) or
+        a spiral stair (keep_out). Room tags only: tags and labels mask what is under them."""
+        return any(True for _ in self.doors.hits(b)) or any(pt_box(x, y, b) < rr for x, y, rr in self.keep_out)
+
+    def on_grid(self, b):
+        """True when a column grid line crosses box b."""
+        return any(True for _ in self.grids.hits(b))
 
     def grid_points(self, box, step, cx, cy):
         """Points of a step grid through (cx, cy) inside box, nearest (cx, cy) first."""
@@ -690,7 +785,8 @@ class View:
             pts = [(b[i], b[j]) for b in boxes for i in (0, 2) for j in (1, 3)]
             if not any(all(in_loops(qx, qy, o["loops"]) for qx, qy in pts) for o in large):
                 continue
-            if any(self.blocked(grow(b, ROOM_GAP * s)) or any(True for _ in self.walls.hits(b)) for b in boxes):
+            if any(self.blocked(grow(b, ROOM_GAP * s)) or any(True for _ in self.walls.hits(b)) or
+                   self.door_or_stair(b) for b in boxes):
                 continue
             # leader end: a clear point in the room whose leader crosses no symbol or text, near the room point
             best = None
@@ -723,7 +819,7 @@ class View:
         poly = [tuple(p) for p in z["pts"]]
         cx0 = sum(p[0] for p in poly) / len(poly)
         cy0 = sum(p[1] for p in poly) / len(poly)
-        best = None
+        best = first = None
         for x, y in self.grid_points(bbox(poly), 1.5 * s, cx0, cy0):
             b = (x - hw, y - hh, x + hw, y + hh)
             if not self.in_view(b):
@@ -731,8 +827,13 @@ class View:
             inside = all(in_loops(a, c, [poly]) for a, c in ((b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])))
             if not inside or self.blocked(b):
                 continue
-            best = (x, y)
-            break
+            if not self.on_grid(grow(b, 2 * PAD * s)):  # clear of the column grid lines as well (B.1 through HDP's)
+                best = (x, y)
+                break
+            if first is None:
+                first = (x, y)
+        if best is None:
+            best = first                                # no spot off the grid lines: the nearest clear one
         ok = best is not None
         if not ok:
             best = (cx0, cy0)
@@ -867,17 +968,29 @@ def ev_mark(e):
     return ("EV " if e["type"] == "EVSE" else "EVC ") + (m.group(1) if m else "")
 
 
+GRID_NAME = re.compile(r"^([0-9]+|[A-Z](\.[0-9])?)$")   # the column grids b5_underlay.py leaves on the plans
+
+
 def place(out):
-    """Add "annot" to every plan view of the sheet set (sheetset.py OUT) and label points to its zones."""
+    """Add "annot" to every plan view of the sheet set (sheetset.py OUT) and label points to its zones. The display
+    track runs (out["tracks"]) and the linked doors and column grids are obstacles as View describes."""
     place_ = json.load(open(os.path.join(DATA, "place.json")))
     arch = json.load(open(os.path.join(DATA, "export_Architectural.json")))
     rooms = [r for r in arch["rooms"] if r.get("loops") and r.get("area", 0) > 0]
+    grids = [g for g in arch.get("grids", []) if GRID_NAME.match(g.get("name") or "")]
     ckt = circuit_text(place_)
     summary = []
+    tagged, off_view = set(), []
     for spec in out["views"]:
-        v = View(spec, place_, rooms, ckt, out.get("zones", []))
+        v = View(spec, place_, rooms, ckt, out.get("zones", []), out.get("tracks", []), arch.get("doors", []), grids)
         spec["annot"] = v.run()
+        tagged.update(spec["annot"]["tags"])
+        off_view.extend((spec["name"].split()[0], k) for k in v.off_view)
         summary.append("%s %d tags %d rooms %d leaders %d conflicts" % (
             spec["name"].split()[0], len(spec["annot"]["tags"]) + len(spec["annot"]["labels"]),
             len(spec["annot"]["rooms"]), spec["annot"]["leaders"], spec["annot"]["conflicts"]))
+    # a device or panel left untagged on a view because it faces a room off that view must be tagged on another
+    lost = ["%s %s" % vk for vk in off_view if vk[1] not in tagged]
+    summary.append("%d tags left off views whose room side is off the view; %d of them tagged on no view%s" % (
+        len(off_view), len(lost), (": " + ", ".join(lost)) if lost else ""))
     return summary

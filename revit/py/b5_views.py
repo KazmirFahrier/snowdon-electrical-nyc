@@ -95,6 +95,35 @@ for k, inch in SIZES.items():
     tt.get_Parameter(BuiltInParameter.TEXT_FONT).Set("Arial")
     tt.get_Parameter(BuiltInParameter.TEXT_BACKGROUND).Set(1)
     TT[k] = tt.Id
+
+
+def masked_type(nm, inch):
+    """An opaque copy of the 3/32" type for the text notes on the plans (circuit labels, EV marks, fire alarm labels,
+    track limiter ratings): the halftone walls and grid lines of the linked plan are masked under them, as the tags'
+    own masks do. The border offset, which the mask reaches past the text, is cut to 1/256 in (0.3 pt), less than the
+    1 1/2 pt calcs/annotate.py keeps between text and symbols or other text and the 1/2 pt it keeps between a leader
+    and text, so no mask covers a symbol, a label or a leader. If the offset cannot be cut, the type is not used: a
+    mask with the template's offset (5/64 in) would cover the symbols and tags next to the labels."""
+    tt = existing.get(nm) or base.Duplicate(nm)
+    tt.get_Parameter(BuiltInParameter.TEXT_SIZE).Set(inch / 12.0)
+    tt.get_Parameter(BuiltInParameter.TEXT_FONT).Set("Arial")
+    p = tt.LookupParameter("Leader/Border Offset")
+    if p is None:
+        bip = getattr(BuiltInParameter, "LEADER_OFFSET_SHEET", None)    # the same parameter, by its built-in id
+        p = tt.get_Parameter(bip) if bip is not None else None
+    if p is None or p.IsReadOnly:
+        raise Exception("no Leader/Border Offset to set; labels keep the transparent type")
+    p.Set(1 / 256.0 / 12.0)
+    if p.AsDouble() > 1 / 64.0 / 12.0:
+        raise Exception("Leader/Border Offset kept at %.4f in; labels keep the transparent type" % (p.AsDouble() * 12))
+    tt.get_Parameter(BuiltInParameter.TEXT_BACKGROUND).Set(0)          # 0 opaque, 1 transparent
+    return tt.Id
+
+
+# the plan labels use "3/32m"; if the masked type cannot be made they keep the plain 3/32" type (logged)
+mt_ = attempt("masked text type", masked_type, 'SNW 3/32" Arial Masked', 3 / 32.0)
+TT["3/32m"] = mt_ if mt_ is not None else TT["3/32"]
+RESULT["masked_text_type"] = mt_ is not None
 t.Commit()
 
 # line styles
@@ -136,8 +165,23 @@ def darc(view, x, y, r, a0, a1, w="thin"):
         c.LineStyle = STYLE[w]
 
 
+def head_box(el, bb):
+    """(x0, y0, x1, y1) of the text of tag el with a leader. Its bounding box takes in the leader as well, which made
+    the Retail 108 track runs stop short (set-r3). The tag text is centred on TagHeadPosition, and the leader leaves it
+    on one side only, so the nearer box edge on each axis gives the text's half size. None: use the whole box."""
+    if not isinstance(el, IndependentTag) or not el.HasLeader:
+        return None
+    h = el.TagHeadPosition
+    hw = min(h.X - bb.Min.X, bb.Max.X - h.X)
+    hh = min(h.Y - bb.Min.Y, bb.Max.Y - h.Y)
+    if hw <= 0 or hh <= 0:
+        return None
+    return (h.X - hw, h.Y - hh, h.X + hw, h.Y + hh)
+
+
 def ann_spans_y(view, x, pad=0.15):
-    """y spans (model ft) where a vertical line at x would cross a tag, room tag or text note already in the view."""
+    """y spans (model ft) where a vertical line at x would cross a tag, room tag or text note already in the view.
+    A tag with a leader counts by its text only (head_box): the run crosses leaders but not text."""
     d.Regenerate()
     out = []
     for col in (FilteredElementCollector(d, view.Id).OfClass(IndependentTag),
@@ -146,8 +190,15 @@ def ann_spans_y(view, x, pad=0.15):
                 .WhereElementIsNotElementType()):
         for el in col:
             bb = el.get_BoundingBox(view)
-            if bb is not None and bb.Min.X - pad < x < bb.Max.X + pad:
-                out.append((bb.Min.Y - pad, bb.Max.Y + pad))
+            if bb is None:
+                continue
+            b = (bb.Min.X, bb.Min.Y, bb.Max.X, bb.Max.Y)
+            try:
+                b = head_box(el, bb) or b
+            except Exception:
+                pass                            # the whole box, leader and all
+            if b[0] - pad < x < b[2] + pad:
+                out.append((b[1] - pad, b[3] + pad))
     return out
 
 
@@ -171,7 +222,7 @@ def draw_track(view, tr):
     for p, q in zip(pts[:-1], pts[1:]):
         dline(view, p[0], p[1], q[0], q[1], "med")
     lx, ly, s = tr["label"]
-    text(view, lx, ly, s, "3/32", "C")
+    text(view, lx, ly, s, "3/32m", "C")
     return len(segs)
 
 
@@ -337,6 +388,30 @@ def room_leader(rt, head, end):
     rt.LeaderEnd = XYZ(end[0], end[1], z)
     return True
 
+
+try:
+    from Autodesk.Revit.DB import LeaderEndCondition
+except Exception as ex:
+    LeaderEndCondition = None
+    LOG_ERR.append("LeaderEndCondition: %s; tag leaders keep Revit's default end" % str(ex)[:120])
+
+
+def tag_leader(tg, head):
+    # a tag that calcs/annotate.py gives a leader: IndependentTag.Create with addLeader=True does not put the head at
+    # the point given (set-r3: every leader tag printed off its planned head, five of them at the view origin), so the
+    # tag is made without a leader, at its head, and the leader is added here the way room_leader() does it
+    z = tg.TagHeadPosition.Z
+    tg.HasLeader = True
+    if LeaderEndCondition is not None:
+        try:
+            tg.LeaderEndCondition = LeaderEndCondition.Attached      # the leader ends on the element
+        except Exception as ex:
+            if "tag_leader_end" not in RESULT:                       # logged once
+                RESULT["tag_leader_end"] = str(ex)[:160]
+                LOG_ERR.append("tag leader end: %s" % str(ex)[:120])
+    tg.TagHeadPosition = XYZ(head[0], head[1], z)
+    return True
+
 HIDE = {"ltg": (BuiltInCategory.OST_ElectricalFixtures, BuiltInCategory.OST_FireAlarmDevices),
         "pwr": (BuiltInCategory.OST_LightingFixtures, BuiltInCategory.OST_LightingDevices,
                 BuiltInCategory.OST_FireAlarmDevices),
@@ -429,6 +504,8 @@ for spec in S["views"]:
     ntag = 0
     nlead = 0
     nlab = 0
+    nskip = 0           # elements annotate leaves untagged on this view (tagged on their own room's plan)
+    leads = []          # (key, tag, planned head) of the tags given a leader, checked after the loop
     AN = spec.get("annot") or {}
     A_TAG = AN.get("tags") or {}        # key: [x, y, leader] tag head
     A_LAB = AN.get("labels") or {}      # key: [x, y] fire alarm label (text note, top centre)
@@ -457,22 +534,31 @@ for spec in S["views"]:
         elif e["cat"] == "fa" and spec["kind"] == "fa":
             # the template's fire alarm tag reads a parameter these families do not carry: label with the type
             lab = A_LAB.get(kk) or (e["x"], e["y"] + 1.4 * k)
-            text(v, lab[0], lab[1], e["type"], "3/32", "C")
+            text(v, lab[0], lab[1], e["type"], "3/32m", "C")
             ntag += 1
             continue
         if what is None or TAG[what] is None:
+            continue
+        if AN and kk not in A_TAG:
+            # annotate leaves it off this view: a wall device or panel whose room side is off the view is tagged on
+            # that room's plan only (office 401 receptacles on E-204.1); no fixed-offset tag across the wall here
+            nskip += 1
             continue
         inst = d.GetElement(ElementId(System.Int64(PL[kk])))
         head = A_TAG.get(kk)
         lead = bool(head and len(head) > 2 and head[2])
         pos = XYZ(head[0], head[1], 0) if head else XYZ(e["x"] + off[0], e["y"] + off[1], 0)
+        tg = None
         try:
-            IndependentTag.Create(d, TAG[what], v.Id, Reference(inst), lead, TagOrientation.Horizontal, pos)
+            # always made without a leader: the head then lands on pos; a leader is added after (tag_leader)
+            tg = IndependentTag.Create(d, TAG[what], v.Id, Reference(inst), False, TagOrientation.Horizontal, pos)
             ntag += 1
-            nlead += int(lead)
         except Exception as ex:
             if len(LOG_ERR) < 40:
                 LOG_ERR.append("tag %s %s: %s" % (key, kk, str(ex)[:120]))
+        if tg is not None and lead and attempt("tag leader %s %s" % (key, kk), tag_leader, tg, (pos.X, pos.Y)):
+            nlead += 1
+            leads.append((kk, tg, pos))
         if kk in A_CKT:
             # the label prints the luminaire's circuit in the model, never annotate's text (that is from the last
             # QA read or an estimate); a luminaire with no model circuit gets no label, and is logged
@@ -482,12 +568,43 @@ for spec in S["views"]:
                 RESULT["circuit_label_misses"] += 1
                 if len(LOG_ERR) < 40:
                     LOG_ERR.append("no model circuit for the label of %s %s" % (key, kk))
-            elif attempt("circuit label %s %s" % (key, kk), text, v, c_[0], c_[1], lab, "3/32", "C") is not None:
+            elif attempt("circuit label %s %s" % (key, kk), text, v, c_[0], c_[1], lab, "3/32m", "C") is not None:
                 nlab += 1
         if kk in A_MARK:
             m_ = A_MARK[kk]
-            if attempt("EV mark %s %s" % (key, kk), text, v, m_[0], m_[1], m_[2], "3/32", "C") is not None:
+            if attempt("EV mark %s %s" % (key, kk), text, v, m_[0], m_[1], m_[2], "3/32m", "C") is not None:
                 nlab += 1
+    # each leader tag's head must be where annotate put it: set it once more where it is not, then log what is still
+    # off (more than 0.25 ft; RESULT["annot"][key]["heads_off"]). A head still more than 1 ft off loses its leader and
+    # goes back to its point, as a tag without a leader lands where it is put: no stray leader across the plan.
+    heads_off = []
+    if leads:
+        try:
+            d.Regenerate()
+            for kk, tg, p_ in leads:
+                h_ = tg.TagHeadPosition
+                if math.hypot(h_.X - p_.X, h_.Y - p_.Y) > 0.25:
+                    tg.TagHeadPosition = XYZ(p_.X, p_.Y, h_.Z)
+                    heads_off.append((kk, tg, p_))
+            if heads_off:
+                d.Regenerate()
+                still = []
+                for kk, tg, p_ in heads_off:
+                    h_ = tg.TagHeadPosition
+                    off_ = math.hypot(h_.X - p_.X, h_.Y - p_.Y)
+                    if off_ > 1.0:
+                        tg.HasLeader = False
+                        tg.TagHeadPosition = XYZ(p_.X, p_.Y, h_.Z)
+                        nlead -= 1
+                        still.append("%s (%.1f ft off, leader dropped)" % (kk, off_))
+                    elif off_ > 0.25:
+                        still.append("%s (%.1f ft off)" % (kk, off_))
+                heads_off = still
+                if heads_off:
+                    LOG_ERR.append("tag heads off the annotate point on %s: %s" % (key, ", ".join(heads_off[:12])))
+        except Exception as ex:
+            heads_off = ["check failed"]
+            LOG_ERR.append("tag head check %s: %s" % (key, str(ex)[:120]))
     nroom = 0
     for r in [r_ for nm_ in shown for r_ in ROOMS_BY_LEVEL.get(nm_, [])]:
         pt = r.Location.Point
@@ -508,7 +625,8 @@ for spec in S["views"]:
             if len(LOG_ERR) < 40:
                 LOG_ERR.append("room tag %s: %s" % (key, str(ex)[:120]))
     # what the annotate data gave this view (kept apart from made[key])
-    RESULT.setdefault("annot", {})[key] = dict(placed=bool(AN), leaders=nlead, labels=nlab)
+    RESULT.setdefault("annot", {})[key] = dict(placed=bool(AN), leaders=nlead, labels=nlab, skipped=nskip,
+                                               heads_off=heads_off)
     # working-space zones on the enlarged electrical room; the label fits inside its zone (label_at, label_text)
     if spec["kind"] == "room":
         for z in S["zones"]:
