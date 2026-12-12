@@ -5,7 +5,8 @@ location point, with no check for collisions. Tags printed over symbols, room na
 are now worked out here, where they can be checked without Revit, and b5_views.py reads them:
 
   annot["tags"]   {key: [x, y, leader]}  head of the luminaire, panel and device tags (leader 1 = draw a leader)
-  annot["labels"] {key: [x, y]}          fire alarm type label (text note, top centre)
+  annot["labels"] {key: [x, y(, text)]}  fire alarm type label (text note, top centre); text where it is more than
+                                         the type: an amber CO strobe with its rating, "STA 15cd" (or two lines)
   annot["ckt"]    {key: [x, y, text]}    luminaire PANEL/CIRCUIT label (text note, top centre) under the type tag,
                                          or over it where the tag has a leader down to its luminaire. text is the
                                          circuit in data/qa_panels.json, "" where that file does not have it yet.
@@ -472,6 +473,14 @@ class View:
             elif self.tags(e, off_view_rule=False):
                 self.off_view.append(e["key"])
         self.rooms = [r for r in rooms if r["level"] in self.levels]
+        # an amber CO strobe in a toilet room off its room (place.py: params encl, the toilet room's door; place.json
+        # sta_rooms boxes, the plan box of its floor), which is no room of the export: that toilet room is the room
+        # its label keeps to (place_block), not the room on the far side of the wall
+        boxes = {k: b for r in place.get("sta_rooms", {}).values() for k, b in r.get("boxes", {}).items()}
+        self.encl_of = {e["key"]: dict(number=e["params"]["encl"], level=e["level"],
+                                       loops=[[(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])]])
+                        for e in place["elements"] if e["key"] in self.sym and e["params"].get("encl") in boxes
+                        for b in [boxes[e["params"]["encl"]]]}
         import lofts as LF                      # the straight loft stairs, which the export does not have either
         self.keep_out = []                      # (x, y, radius): spiral stairs, from their centre poles
         self.stair_boxes = []                   # plan boxes of the straight loft stairs in the rooms (lofts.STAIRS)
@@ -822,9 +831,10 @@ class View:
                     not self.same_line([b], own):
                 self.last_cost = 0.0
                 return own_inside[0], own_inside[1], lines, [], True
-        # its room: one of its own level, else one of the view's other levels (E-304.2: the roof deck rooms of Green
-        # Roof Hardscape, 1.08 ft above R2, round the heat detectors at the roof elevator landings)
-        home = self.home(sym, level) or (self.home(sym) if level is not None else None)
+        # its room: the toilet room it is in (encl_of), else one of its own level, else one of the view's other levels
+        # (E-304.2: the roof deck rooms of Green Roof Hardscape, 1.08 ft above R2, round the heat detectors at the roof
+        # elevator landings)
+        home = self.encl_of.get(own) or self.home(sym, level) or (self.home(sym) if level is not None else None)
         ambig = AMBIG_COST if self.ident.get(own, ("",))[0] == "luminaire" else AMBIG_DEV
         power = self.ident.get(own, ("",))[0] in ("panel", "device", "load")
         best = spare = stray = None
@@ -906,10 +916,20 @@ class View:
         self.leader_list.append((owner, segs, list(own_boxes)))
         self.leaders += 1
 
+    def note_cost(self, e, lines, rings=NOTE_RINGS):
+        """What a text note of lines (no leader) for element e costs at its best spot, as tag_block would place it
+        now, nothing taken: (no clear spot, cost)."""
+        s = self.s
+        hw = (max(text_w(t) for t, _ in lines) + 1.0) * s / 2
+        hh = sum(TAG_H if kd == "tag" else NOTE_H for _, kd in lines) * s / 2
+        ok = self.place_block(self.sym[e["key"]], hw, hh, None, rings, None, e["key"], lines, None, e["level"])[4]
+        return not ok, self.last_cost
+
     def tag_block(self, e, lines, normal=None, rings=RINGS, leader=True):
         """Place a block of text lines for element e. lines: [(text, kind)] with kind 'tag' (centred on its head) or
-        'note' (text note hanging from its insertion point), one line of each kind at most. leader False: the block
-        never has a leader (a text note). Returns ({kind: head or insertion point}, leader drawn)."""
+        'note' (text note hanging from its insertion point), one line of each kind at most (a leaderless note may
+        have more lines of other kinds under its 'note' line, as one text note). leader False: the block never has a
+        leader (a text note). Returns ({kind: head or insertion point}, leader drawn)."""
         s = self.s
         w = max(text_w(t) for t, _ in lines) + 1.0
         h = sum(TAG_H if kd == "tag" else NOTE_H for _, kd in lines)
@@ -1230,8 +1250,17 @@ class View:
             if mark:
                 self.out["marks"][e["key"]] = [pts["note"][0], pts["note"][1], mark]
         elif e["cat"] == "fa":
-            pts, _ = self.tag_block(e, [(e["type"], "note")], None, NOTE_RINGS, leader=False)
-            self.out["labels"][e["key"]] = [pts["note"][0], pts["note"][1]]
+            # an amber CO strobe (STA) shows its rating (place.py cover_rooms) with its type: "STA 15cd" on one line,
+            # or "STA" over "15cd" as one text note of two lines where that finds the cheaper spot (a corridor too
+            # narrow for the one line on E-302.2; beside panel RP-108 on E-302.4 the one line reads clear of it)
+            cd = e["params"].get("cd")
+            lines = [(e["type"], "note")]
+            if cd:
+                lines = min(([(f"{e['type']} {cd}cd", "note")], [(e["type"], "note"), (f"{cd}cd", "cd")]),
+                            key=lambda ls: self.note_cost(e, ls))
+            pts, _ = self.tag_block(e, lines, None, NOTE_RINGS, leader=False)
+            self.out["labels"][e["key"]] = [pts["note"][0], pts["note"][1]] + \
+                (["\n".join(t for t, _ in lines)] if cd else [])
         elif e["key"] in labelled:
             _, _, text, exact, size = self.ckt[e["key"]]
             pts, lead = self.tag_block(e, [(e["type"].replace("Type ", ""), "tag"), (size, "note")])

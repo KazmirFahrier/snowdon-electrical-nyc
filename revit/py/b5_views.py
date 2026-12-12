@@ -582,7 +582,7 @@ for spec in S["views"]:
     leads = []          # (key, tag, planned head) of the tags given a leader, checked after the loop
     AN = spec.get("annot") or {}
     A_TAG = AN.get("tags") or {}        # key: [x, y, leader] tag head
-    A_LAB = AN.get("labels") or {}      # key: [x, y] fire alarm label (text note, top centre)
+    A_LAB = AN.get("labels") or {}      # key: [x, y(, text)] fire alarm label (text note, top centre)
     A_CKT = AN.get("ckt") or {}         # key: [x, y, text] luminaire PANEL/CIRCUIT label (text note, top centre)
     A_MARK = AN.get("marks") or {}      # key: [x, y, text] EV or EVC and the parking space under an EV tag
     A_ROOM = AN.get("rooms") or {}      # room number: [x, y] or [x, y, leader end x, leader end y]
@@ -608,7 +608,9 @@ for spec in S["views"]:
         elif e["cat"] == "fa" and spec["kind"] == "fa":
             # the template's fire alarm tag reads a parameter these families do not carry: label with the type
             lab = A_LAB.get(kk) or (e["x"], e["y"] + 1.4 * k)
-            text(v, lab[0], lab[1], e["type"], "3/32m", "C")
+            # the label text annotate.py gives where it is more than the type (an amber CO strobe with its rating,
+            # "STA 15cd"); an older annot file without it keeps the type alone
+            text(v, lab[0], lab[1], lab[2] if len(lab) > 2 and lab[2] else e["type"], "3/32m", "C")
             ntag += 1
             continue
         if what is None or TAG[what] is None:

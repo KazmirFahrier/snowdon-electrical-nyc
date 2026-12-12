@@ -17,7 +17,8 @@ Fire alarm basis (2022 NYC Building Code, read December 2026):
   * 915.1.2 and 1 RCNY 915-01: the building has a fire alarm system and contains A-2, B and M occupancies, so
     CO detectors with sounder bases, monitored at the FACP, go in the A-2 and M spaces over the enclosed garage
     (915-01(c)(3)), one in every HVAC zone of each (NFPA 720 5.8.5.3.1(2) as 1 RCNY 3616-08 modifies it; 915-01(e)),
-    each with an amber visual appliance within 10 ft (915-01(g)).
+    each with an amber visual appliance within 10 ft (915-01(g)); place.py adds the further ones that NFPA 720 6.5
+    coverage of each space calls for (1 RCNY 3616-08 6.4.1.1) and rates them all (strobes.py).
   * Sprinkler waterflow and valve supervisory switches report to the FACP (903.4); one exterior
     waterflow alarm device at the Fire Department connection (903.4.2).
   * Elevator recall (ASME A17.1 2.27.3.2) from the lobby and machine-room detectors; heat detectors in
@@ -179,7 +180,10 @@ fa("DD", "R2", 50.0, 14.0, "duct smoke detector, corridor make-up air unit > 2,0
 # devices, the STA 3 ft along the wall from the detector. The detector is CO_CL_IN above the floor to its center, at
 # least as high as a light switch (46 in, E-701.2) and more than 6 in below the ceiling, as the installation
 # instructions of a typical listed system CO detector allow (System Sensor CO1224T: wall mounting); the STA's whole
-# lens is 80 to 96 in above the floor (NFPA 72 18.5.5.1), STA_CL_IN to its center. E-701.2 shows both heights.
+# lens is 80 to 96 in above the floor (NFPA 720 6.5.5.1), STA_CL_IN to its center. E-701.2 shows both heights.
+# Visible notification itself covers the whole floor of each room (1 RCNY 3616-08 6.4.1.1: NFPA 720 6.5, public
+# mode): place.py adds the further STAs a room needs where the ones by its detectors do not see or reach all of it,
+# at the same height, and gives every STA its rating (strobes.py; place.py writes it into the device note).
 CO_CL_IN, STA_CL_IN = 60, 84
 CO_ROOMS = ("101", "102", "105", "108", "109")
 
@@ -214,8 +218,9 @@ for num in CO_ROOMS:
                 + " (915-01(c)(3), (f))")
         assert len(note) <= 120, note
         fa("CO", lvl, x, y, note, wall=1, cl_in=CO_CL_IN, zone=unit, room=num)
-        fa("STA", lvl, x, y, "amber CO visual appliance, wall, lens 80-96 in AFF, within 10 ft of the CO detector, "
-                             "marked CARBON MONOXIDE (915-01(g))", wall=1, cl_in=STA_CL_IN, zone=unit, room=num)
+        # place.py puts the rating in front of the note ("75 cd amber CO strobe, ..."): 120 characters at most
+        fa("STA", lvl, x, y, "amber CO strobe, wall, lens 80-96 in AFF, within 10 ft of the CO detector, marked CARBON "
+                             "MONOXIDE (915-01(g))", wall=1, cl_in=STA_CL_IN, zone=unit, room=num)
 
 
 # Dwelling unit smoke/CO alarms (alarm_spot): the spot nearest the middle of the story that keeps
