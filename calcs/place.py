@@ -268,8 +268,8 @@ for a in LT["accent"]:
             i += 1
 
 # exit signs (lighting.json, BC 1013.1): over the stair doors on every level, at the exterior exit doors at street
-# level, and a directional sign at the head of the cafe stair on M1; 7.5 ft above the floor at the door, or lower
-# under a lower ceiling (lighting.py exit_signs, "off" above the sign's level)
+# level, and a directional sign at the head of the cafe stair on M1; 7.5 ft above the floor at the door, or 2 in over
+# the head of a taller door's frame, never under that head (lighting.py sign_over_door, "off" above the sign's level)
 EXITS = LT["exit_signs"]
 for k, e in enumerate(EXITS):
     note = dict(SNW_DeviceNote="DIRECTIONAL EXIT SIGN, CHEVRON TOWARD THE CAFE STAIR") \
@@ -309,23 +309,36 @@ for i, s in enumerate(LT["exterior"]["items"][-1]["sconces"]):
 # show-window receptacles clear (mount), co_clear keeps the wall CO devices clear; a junction box or equipment
 # connection HIGH or more up (the HRU, ERV and water heater connections) moves here by up to MEP_SLIDE ft to the
 # nearest spot where it is clear, along its wall where it is on one, else in plan, out of the walls of the plan, in
-# its room and clear of the other elements (mep_slide). The check after the mounting height check stops the build on
-# any that is left; an element under HIGH within MEP_CLEAR of a pipe or duct (a receptacle under a sink's drain, an EV
-# box beside a garage drain) is listed there, not moved, and none may be in one.
+# its room and clear of the other elements (mep_slide). A lower device or box moves the same way only where its body
+# is in an MEP body (an EV box in a garage drain's fitting, a receptacle in a sanitary stack), to where it clears it
+# by MEP_CLEAR. The check after the mounting height check stops the build on any that is left; an element under HIGH
+# within MEP_CLEAR of a pipe or duct (a receptacle beside a sink's drain) is listed there, not moved, and none may be
+# in one. The one exception is a receptacle in a sink base (SINK_BASE: the disposer and dishwasher receptacles of a
+# unit kitchen, 422.16(B)(1) and (2)): it is under the sink among its trap and supplies, inside the body of the
+# plumbing model's sink connection, as designed; it is listed, not moved.
 HIGH = OH.MEP_HIGH      # ft: an element whose body is this high or more above the floor under it keeps MEP_CLEAR
-MEP_SLIDE = 3.0         # ft: the farthest a high device or box moves to come clear of the linked MEP
+MEP_SLIDE = 3.0         # ft: the farthest a device or box moves to come clear of the linked MEP
 MEP_MOVES = []          # (key, dx, dy, what it moved off)
+SINK_BASE = "in the sink base"      # devices.py note of a receptacle in a sink base (see above)
+
+
+def sink_base(note):
+    """A receptacle in a sink base, by its device note (devices.py): inside the sink connection of the plumbing model
+    by design (see above)."""
+    return SINK_BASE in (note or "")
 
 
 def mep_slide(key, level, room, x, y, off, rot, rect, depth, wall):
-    """(x, y) of a device or box of HIGH or more above its floor, moved off the linked MEP it is within MEP_CLEAR of
-    (see above); its own spot where it is clear or lower than HIGH. A wall one slides along its wall (still backed by
-    it, facing its room); another moves in plan. The spot is out of the walls of the plan, in its room where it has
-    one, clear of the linked MEP and of the bodies of the elements placed so far."""
+    """(x, y) of a device or box of HIGH or more above its floor, moved off the linked MEP it is within MEP_CLEAR of,
+    or of a lower one whose body is in an MEP body (see above); its own spot where it is clear, or lower than HIGH and
+    in none. A wall one slides along its wall (still backed by it, facing its room); another moves in plan. The spot is
+    out of the walls of the plan, in its room where it has one, clear of the linked MEP by MEP_CLEAR and of the bodies
+    of the elements placed so far."""
     z = L.LEVEL_Z[level] + off
     fz = OH.floor_at(x, y, floor_ref(level, x, y))[0]
-    hits = OH.mep_hits(OH.foot(x, y, rot, rect, shrink=0.0), z, z + depth)
-    if z - fz < HIGH - HEIGHT_TOL or not hits:
+    pts = OH.foot(x, y, rot, rect, shrink=0.0)
+    hits = OH.mep_hits(pts, z, z + depth, OH.MEP_CLEAR if z - fz >= HIGH - HEIGHT_TOL else 0.0)
+    if not hits:
         return x, y
     loops = L.loops_xy(room) if room in ROOMS and ROOMS[room].get("loops") else None
     ux, uy = math.cos(rot), math.sin(rot)
@@ -341,7 +354,9 @@ def mep_slide(key, level, room, x, y, off, rot, rect, depth, wall):
         c = OH.foot(px, py, rot, rect, shrink=0.0)
         if WL.in_wall(level, px, py, rot, rect) or (wall and not WL.backed(level, px, py, rot, rect)):
             return False
-        if loops is not None and not L.inside(np.array([p[0] for p in c]), np.array([p[1] for p in c]), loops).all():
+        # in its room: the footprint drawn in a hair (foot), as a wall device's back edge is on the room's outline
+        ci = OH.foot(px, py, rot, rect)
+        if loops is not None and not L.inside(np.array([p[0] for p in ci]), np.array([p[1] for p in ci]), loops).all():
             return False
         if OH.mep_hits(c, z, z + depth):
             return False
@@ -412,9 +427,10 @@ for i, d in enumerate(DEV["power"]):
             x, y, _ = off_wall(f"dev:{i}", d["level"], room, x, y, way, rect)
         except Exception as ex:
             print(f"place.py: dev:{i} ({typ}) not moved out of the walls: {ex}")
-    # off the linked MEP where it is HIGH or more up (the sign outlets and show-window receptacles are set clear of it
-    # by devices.py and stay where it puts them: SIGN_CHECKED)
-    if d["kind"] not in ("SIGN", "SWR"):
+    # off the linked MEP where it is HIGH or more up, or out of an MEP body it is in where it is lower (the sign outlets
+    # and show-window receptacles are set clear of it by devices.py and stay where it puts them: SIGN_CHECKED; a
+    # receptacle in a sink base stays among the sink's connections: SINK_BASE)
+    if d["kind"] not in ("SIGN", "SWR") and not sink_base(d["note"]):
         x, y = mep_slide(f"dev:{i}", d["level"], room, x, y, off, rot, rect, OH.CONTROL_DEPTH, wall)
     # wall=1: on a wall, family +Y toward the room it serves (a facing from devices.py, or snapped here); annotate.py
     # puts its tag on that side. b3_place.py does not read it.
@@ -436,6 +452,7 @@ for i, d in enumerate(DEV["power"]):
 # wall over the elevator door with nothing over them (wall=1).
 FA_OFF = {"SD": 9.0, "HD": 9.0, "SCO": 8.5, "DD": 1.0, "WF": 7.0, "TS": 6.5, "FACP": 2.0, "ANN": 5.0, "BELL": 10.0}
 FA_CEILING = ("SD", "HD", "SCO")
+REG_GAPS = []           # (key, plan ft from the nearest supply register of its story): the dwelling unit alarms
 FA_WALL = ("CO", "STA")
 for i, f in enumerate(FA):
     e = dict(cat="fa", family="SNW Fire Alarm Device", type=f["kind"])
@@ -453,6 +470,16 @@ for i, f in enumerate(FA):
         assert all(math.hypot(max(x0 - x, 0.0, x - x1), max(y0 - y, 0.0, y - y1)) >= d - 1e-6
                    for x0, y0, x1, y1, d in (f.get("keep") or {}).get("avoid", [])), \
             f"fa:{i} ({f['note'][:60]}) at ({x}, {y}) is in an area it keeps out of"
+        # and 36 in from every supply register of its story, out of their direct airflow (NFPA 72 29.8.3.4(6), E-301
+        # note 6: the supply grilles and diffusers of the linked HVAC model, devices.py supply_zones, the airflow
+        # among the areas above)
+        regs = (f.get("keep") or {}).get("registers")
+        if regs and regs["boxes"]:
+            gap = min(math.hypot(max(x0 - x, 0.0, x - x1), max(y0 - y, 0.0, y - y1))
+                      for x0, y0, x1, y1 in regs["boxes"])
+            assert gap >= regs["clear"] - 1e-6, f"fa:{i} ({f['note'][:60]}) at ({x}, {y}) is {gap * 12:.0f} in from " \
+                f"a supply register, under the {regs['clear'] * 12:.0f} in of NFPA 72 29.8.3.4(6)"
+            REG_GAPS.append((f"fa:{i}", gap))
     elif f["kind"] in FA_WALL:
         # held here, in device order, and put on its wall by wall_pairs once the panels are placed
         z = OH.floor_at(x, y, floor_ref(lvl, x, y))[0] + f["cl_in"] / 12.0 - depth / 2
@@ -1169,6 +1196,10 @@ for e in ELEMS:
     on = ON_CEILINGS.get(e["key"])
     if on == "ceiling":
         inside = OH.mep_on(pts, z + depth, depth, "ceiling", 0.0)
+    if inside and sink_base(e["params"].get("SNW_DeviceNote")) and z - fz < HIGH - HEIGHT_TOL:
+        MEP_NEAR.append(f"{e['key']} ({e['type']}, {z - fz:.2f} ft above the floor) in a sink base, in "
+                        f"{OH.mep_text(inside, fz)} (SINK_BASE)")
+        continue
     if inside:
         MEP_FAIL.append(f"{tell}: in {OH.mep_text(inside, fz)}")
         continue
@@ -1200,8 +1231,9 @@ OUT = dict(elements=ELEMS, circuits=CIRCUITS,
                                                   round(E["box"][3] + ST.FLOOR_STEP / 2, 3)]
                                        for E in ST.enclosures(num) if E["occupiable"]})
                       for num, r in STA_ROOMS.items()},
-           # the ceiling devices and high boxes moved off the linked MEP (LTG-01 Mounting heights): key, plan move ft,
-           # what it moved off (the ceiling devices moved off a beam or joist only are left out)
+           # the ceiling devices, high boxes and devices in a duct or pipe moved off the linked MEP (LTG-01 Mounting
+           # heights): key, plan move ft, what it moved off (the ceiling devices moved off a beam or joist only are
+           # left out)
            mep_moves=[dict(key=k, dx=dx, dy=dy, what=w) for k, dx, dy, w in CEILING_MOVES + MEP_MOVES if w])
 if __name__ == "__main__":
     json.dump(OUT, open(os.path.join(ROOT, "data", "place.json"), "w"), indent=0)
@@ -1222,10 +1254,16 @@ if __name__ == "__main__":
           "at one height lowered to what is over them" +
           (": " + ", ".join(f"{k} ({dz:+.2f} ft, {w})" for k, dz, w in SETTLED) if SETTLED else ""))
     print(f"linked MEP check: {MEP_CHECKED} luminaires, ceiling devices and elements {HIGH:.0f} ft or more above "
-          f"their floor clear by {OH.MEP_CLEAR * 12:.0f} in, none in a duct or pipe; {len(MEP_MOVES)} high "
-          f"box{'' if len(MEP_MOVES) == 1 else 'es'} moved off them: " +
+          f"their floor clear by {OH.MEP_CLEAR * 12:.0f} in, none in a duct or pipe but in a sink base; "
+          f"{len(MEP_MOVES)} "
+          f"box{'' if len(MEP_MOVES) == 1 else 'es'} and devices moved off them: " +
           ", ".join(f"{k} ({dx:+.2f}, {dy:+.2f}, off {w})" for k, dx, dy, w in MEP_MOVES) +
           f"; {len(MEP_NEAR)} lower elements within {OH.MEP_CLEAR * 12:.0f} in, not moved: " + "; ".join(MEP_NEAR))
+    if REG_GAPS:
+        print(f"dwelling unit smoke/CO alarms: {len(REG_GAPS)} with supply registers on their story, each 36 in or "
+              f"more from every one and out of their direct airflow (NFPA 72 29.8.3.4(6)); nearest "
+              f"{min(g for _, g in REG_GAPS) * 12:.0f} in (" +
+              ", ".join(f"{k} {g * 12:.0f} in" for k, g in REG_GAPS) + ")")
     from collections import Counter as _C
     print("ceiling devices and surface luminaires on:", dict(_C(ON_CEILINGS.values())),
           f"; {len(CO_WALL)} CO detectors and visual appliances on walls")

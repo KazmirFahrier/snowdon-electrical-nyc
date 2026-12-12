@@ -1040,7 +1040,7 @@ _SC = next((i["sconces"] for i in LT["exterior"]["items"] if i.get("sconces")), 
 _CL = {f["kind"]: f["cl_in"] for f in FA if f.get("cl_in")}
 HT = [("RECEPTACLE", 18), ("RECEPTACLE ABOVE COUNTER", 44), ("SWITCH / DIMMER / LV STATION", 46), ("THERMOSTAT (BY HVAC)", 44),
       ("FIRE ALARM ANNUNCIATOR", 60), ("PANELBOARD TOP CB HANDLE <= 6'-7\" (240.24(A))", 79),
-      ("EXIT SIGN (BOTTOM >= 80 IN)", _cl(LT["exit_signs"], "X"))] + \
+      ("EXIT SIGN (BOTTOM >= 84 IN, OVER DOOR FRAME)", _cl(LT["exit_signs"], "X"))] + \
     ([("WALL SCONCE (EXTERIOR)", _cl(_SC, "K"))] if _SC else []) + \
     ([("CO DETECTOR, WALL (1 RCNY 915-01)", _CL["CO"])] if "CO" in _CL else []) + \
     ([("AMBER CO VISUAL APPLIANCE, LENS 80-96 IN", _CL["STA"])] if "STA" in _CL else [])
@@ -1084,8 +1084,11 @@ def sco_note():
     """E-301 note 6: the dwelling unit smoke/CO alarms, where each one is (devices.py alarm_spot, place.py on_ceiling):
     one on each story, on the ceiling over it (a furred ceiling, else the deck or slab between the joists; NFPA 72
     29.8.3.4(11) sends a room with joists or beams to 17.7.3.2.4), the lower story of a two-story unit under its loft,
-    the cooktop, bathroom door and supply register distances (devices.json cook_ft)."""
+    the cooktop, bathroom door and supply register distances (devices.json cook_ft; the registers of the linked HVAC
+    model and the throw taken for them: keep registers, devices.py supply_zones)."""
     need = sorted({f.get("cook_ft") for f in FA if f["kind"] == "SCO" and f.get("cook_ft")})
+    throw = max((f["keep"]["registers"]["throw"] for f in FA if f["kind"] == "SCO" and
+                 (f.get("keep") or {}).get("registers")), default=None)
     cook = ("OUT OF THE 10 FT AREA OF EXCLUSION AROUND THE COOKTOP (NFPA 72 29.8.3.4(4); NOT LESS THAN 6 FT, BC "
             "907.2.11.3 ITEM 3)" if need == [10.0] else
             "OUT OF THE 10 FT AREA OF EXCLUSION AROUND THE COOKTOP (NFPA 72 29.8.3.4(4)) OR, ON A STORY WHERE THAT "
@@ -1099,8 +1102,10 @@ def sco_note():
             f"BETWEEN THE JOISTS (NFPA 72 29.8.3.4(11), 17.7.3.2.4). IN THE TWO-STORY UNITS ({lofts}) THE LOWER "
             "STORY'S ALARM IS UNDER THE LOFT, NOT ON THE DECK OF THE TWO-STORY SPACE, AND THE LOFT STORY'S IS ON THE "
             f"CEILING OR DECK OVER THE LOFT. EACH ALARM IS {cook}, AND 3 FT OR MORE FROM THE BATHROOM DOOR AND EVERY "
-            "OTHER DOOR OR OPENING INSIDE THE UNIT (907.2.11.4; 29.8.3.4(5)). NO SUPPLY REGISTER OF THE UNIT'S AIR "
-            "SYSTEM IS WITHIN 36 IN OF AN ALARM OR DISCHARGES TOWARD ONE (29.8.3.4(6)).")
+            "OTHER DOOR OR OPENING INSIDE THE UNIT (907.2.11.4; 29.8.3.4(5)), AND 36 IN OR MORE FROM EVERY SUPPLY "
+            "REGISTER OF THE UNIT'S AIR SYSTEM AND OUT OF ITS DIRECT AIRFLOW (29.8.3.4(6))" + (
+                f", TAKEN AS {throw:.0f} FT OUT FROM THE FACE OF A SIDEWALL GRILLE OR SLOT DIFFUSER AND ALL ROUND A "
+                "CEILING DIFFUSER. A REGISTER MOVED IN THE HVAC DESIGN KEEPS THESE DISTANCES." if throw else "."))
 
 
 def sta_text():
@@ -2202,7 +2207,7 @@ def ceilings_note():
     """Lighting note: every room the architectural model gives no ceiling is open to the structure, as the model shows
     it (no ceiling is added for the lighting): how its luminaires and ceiling devices are mounted (LTG-01 Mounting
     heights); the clearance every luminaire, ceiling device and high box keeps from the linked HVAC and plumbing
-    (overhead.MEP_CLEAR, MEP_HIGH) and how it gets it (lighting.py HANG_DROP, HEADROOM, WALL_LOW, MEP_REACH; the
+    (overhead.MEP_CLEAR, MEP_HIGH) and how it gets it (lighting.py HANG_DROP, HEADROOM, MEP_REACH, the exit signs; the
     devices move in plan: overhead.on_ceiling, place.py); the dwelling unit pendants of the two-story spaces
     (lighting.json units 'on')."""
     import lighting as L
@@ -2224,9 +2229,10 @@ def ceilings_note():
            f"LUMINAIRE AND CEILING DEVICE, AND EVERY BOX OR DEVICE {OH.MEP_HIGH:.0f} FT OR MORE ABOVE ITS FLOOR, "
            f"CLEARS THE DUCTS, PIPES AND EQUIPMENT OF THE LINKED HVAC AND PLUMBING MODELS BY {OH.MEP_CLEAR * 12:.0f} "
            f"IN: A HUNG OR WALL LUMINAIRE GOES UP TO {L.HANG_DROP * 12:.0f} IN LOWER AND A TRACK RUN LOWER ON ITS "
-           f"STEMS, NEVER UNDER {ft_in(L.HEADROOM)} ABOVE THE FLOOR IF HUNG (BC 1003.3.1) OR {ft_in(L.WALL_LOW)} ON A "
-           f"WALL (BC 1003.3.3), OR MOVES UP TO {L.MEP_REACH:.0f} FT IN PLAN; A CEILING DEVICE OR BOX MOVES IN PLAN. "
-           "LTG-01 LISTS EACH. SUPPORTS GO TO THE STRUCTURE, NOT TO A DUCT OR PIPE.")
+           f"STEMS, NEVER WITH ITS BOTTOM UNDER {ft_in(L.HEADROOM)} ABOVE THE FLOOR (84 IN HEADROOM, BC 1003.3.1), OR "
+           f"MOVES UP TO {L.MEP_REACH:.0f} FT IN PLAN; AN EXIT SIGN STAYS OVER THE HEAD OF ITS DOOR, HIGHER ON THE "
+           "WALL OR HUNG FROM THE STRUCTURE; A CEILING DEVICE OR BOX MOVES IN PLAN. LTG-01 LISTS EACH. SUPPORTS GO TO "
+           "THE STRUCTURE, NOT TO A DUCT OR PIPE.")
     if pend:
         out += (f" IN THE TWO-STORY SPACES OF UNIT{'S' if len(pend) > 1 else ''} {sheet_case(join(pend))}, TYPE L "
                 f"HANGS AS A PENDANT {ft_in(L.UNIT_MH)} ABOVE THE FLOOR.")
@@ -2238,36 +2244,38 @@ NOTES["ltg"] += f"\n{NOTES['ltg'].count(chr(10)) + 1}. " + ceilings_note()
 
 def kitchen_ltg_note(n):
     """Lighting note n of E-102, the lighting plan of cafe kitchen 102 (lighting.py KITCHEN): its luminaires and how
-    they meet NYC Health Code Article 81 zone by zone (lighting.json spaces 'kitchen', LTG-01), the Type I hood over
-    the cook line with its own lights, the lighting power, and the RFI to the architect on the ceiling finish
-    (lighting.KITCHEN_RFI, COORD-01)."""
+    they meet NYC Health Code Article 81 zone by zone (lighting.json spaces 'kitchen', LTG-01), what the hood's own
+    lights must do over the cook line, the lighting power, and the ceiling finish the results take, which the RFI to
+    the architect asks to confirm (lighting.KITCHEN_RFI, TO_DECK; COORD-01)."""
     import lighting as L
     sp = next(s for s in LT["spaces"] if s["number"] == L.KITCHEN)
     k = sp["kitchen"]
     prep = [z for z in k["zones"] if z["kind"] == "prep"]
-    rest = [z for z in k["zones"] if z["kind"] == "rest"]
-    assert prep and len(rest) == 1 and all(z["ok"] for z in k["zones"]), "kitchen 102 short of 81.19(a)"
-    assert {z["need"] for z in prep} == {50.0} and rest[0]["need"] == 20.0 and rest[0]["wp"] == 2.5, \
+    wash = [z for z in k["zones"] if z["kind"] in ("wash", "rest")]
+    assert prep and wash and all(z["ok"] for z in k["zones"]), "kitchen 102 short of 81.19(a)"
+    assert {z["need"] for z in prep} == {50.0} and {(z["need"], z["wp"]) for z in wash} == {(20.0, 2.5)}, \
         "the kitchen note is written for 50 fc at the prep surfaces and 20 fc at 30 in elsewhere (81.19(a))"
-    r = rest[0]
+    deck = sp["to_deck"]
     # written in capitals as it prints, the paragraphs of the Health Code in its own lower case: 81.19(b)
     return (
         f"{n}. CAFE KITCHEN {sp['number']} (NYC HEALTH CODE ARTICLE 81; LTG-01): {sp['count']} TYPE {sp['type']} "
         "VAPOR-TIGHT LUMINAIRES, GASKETED, SHIELDED AND ENCASED (AN IMPACT-RESISTANT LENS SEALED WITH END CAPS, "
         "81.19(b)), SMOOTH AND EASILY CLEANABLE (81.17(e)(3)), ON AIRCRAFT CABLE FROM THE STRUCTURE UNDER THE "
         f"DUCTWORK, {ft_in(sp['mount_ft'])} ABOVE THE FLOOR, IN ROWS OVER THE FRONT EDGES OF THE COUNTERS. EVERY PREP "
-        f"COUNTER AND THE POT SINK GET AT LEAST 50 FC AT {ft_in(prep[0]['wp'])} (81.19(a)(1)): "
+        f"COUNTER GETS AT LEAST 50 FC AT {ft_in(prep[0]['wp'])} (81.19(a)(1)): "
         f"{min(z['min'] for z in prep):.1f} FC MINIMUM, {min(z['avg'] for z in prep):.1f} TO "
         f"{max(z['avg'] for z in prep):.1f} FC AVERAGE, MAX/MIN {max(z['max_min'] for z in prep):.1f} OR LESS; THE "
-        "WARE AND HAND WASHING, STORAGE AND AISLES AT LEAST 20 FC 30 IN ABOVE THE FLOOR (81.19(a)(2)): "
-        f"{r['min']:.1f} FC MINIMUM, {r['avg']:.1f} FC AVERAGE. THE TYPE I HOOD OVER THE COOK LINE (THE WEST ALCOVE, "
-        "E-202.4) HAS ITS OWN LISTED LIGHTS, WHICH LIGHT EVERYTHING UNDER IT: NO GENERAL LUMINAIRE IS WITHIN "
-        f"{k['hood_clear'] * 12:.0f} IN OF THE HOOD (THE NEAREST {k['hood_gap']:.1f} FT), THE HOOD AREA IS LEFT OUT OF "
-        "THE CALCULATION, AND THE HOOD LIGHTS, INSTALLED BY THE HOOD MANUFACTURER, ARE NOT LIGHTING POWER (NYCECC "
-        f"C405.3.1 ITEM 8). {sp['watts']:.0f} W, {sp['lpd']:.2f} W/FT2 AGAINST {sp['lpd_allow']:.2f} W/FT2 "
-        "(FOOD PREPARATION AREA). THE ROOM IS OPEN TO THE STRUCTURE AS THE ARCHITECT SHOWS IT; ITS CEILING FINISH "
-        f"AGAINST HEALTH CODE 81.17(e)(2) IS {L.KITCHEN_RFI} TO THE ARCHITECT (COORD-01). THE LUMINAIRES HANG UNDER "
-        "THE DUCTWORK EITHER WAY.")
+        "POT SINK AND THE OTHER WARE AND HAND WASHING, STORAGE AND AISLES AT LEAST 20 FC 30 IN ABOVE THE FLOOR "
+        f"(81.19(a)(2)): {min(z['min'] for z in wash):.1f} FC MINIMUM. THE TYPE I HOOD OVER THE COOK LINE (THE WEST "
+        "ALCOVE, E-202.4) HAS ITS OWN LIGHTS, BY THE HOOD MANUFACTURER AND LISTED WITH THE HOOD FOR USE IN IT, "
+        "SHIELDED AND ENCASED (81.19(b)). THEY GIVE AT LEAST 50 FC AT THE COOKING SURFACES OF K1 TO K4 (81.19(a)(1)), "
+        "SHOWN BY PHOTOMETRY IN THE HOOD SUBMITTAL, AND ARE NOT LIGHTING POWER (NYCECC C405.3.1 ITEM 8). NO GENERAL "
+        f"LUMINAIRE IS WITHIN {k['hood_clear'] * 12:.0f} IN OF THE HOOD (THE NEAREST {k['hood_gap']:.1f} FT), AND THE "
+        f"HOOD AREA IS LEFT OUT OF THE CALCULATION. {sp['watts']:.0f} W, {sp['lpd']:.2f} W/FT2 AGAINST "
+        f"{sp['lpd_allow']:.2f} W/FT2 (FOOD PREPARATION AREA). THE ROOM IS OPEN TO THE STRUCTURE AS THE ARCHITECT "
+        "SHOWS IT. THE RESULTS TAKE THE EXPOSED DECK, JOISTS, DUCTS AND PIPES FINISHED LIGHT COLORED, "
+        f"LRV {deck['rho'][0] * 100:.0f} OR MORE, AS 81.17(e)(2) REQUIRES; {L.KITCHEN_RFI} ASKS THE ARCHITECT TO "
+        "CONFIRM THAT FINISH (COORD-01). A DARKER FINISH NEEDS THE KITCHEN LIGHTING RECHECKED.")
 
 
 # E-102, the street level plans with the kitchen: the lighting notes and the kitchen note

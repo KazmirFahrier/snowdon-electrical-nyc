@@ -108,6 +108,8 @@ MEP_CLEAR = 2.0 / 12    # ft: every luminaire, ceiling device and element MEP_HI
 MEP_HIGH = 6.0          # ft: an element whose body is this high or more above its floor keeps MEP_CLEAR (place.py)
 MEP_CELL = 10.0         # ft: plan grid of the index of the MEP bodies
 MEP_ROUND = 0.001       # ft: a height set under an MEP body is rounded down to this (mep_free)
+MEP_TOUCH = 1e-4        # ft: the least clearance mep_hits tests a body without a centerline at, so a clearance of 0
+#                         (place.py: no element's body may be in an MEP body) still finds one it overlaps
 # bodies of the electrical families, ft above their insertion point (revit/py/b2_families.py): SNW Luminaire Depth
 # (data/luminaires.json D), SNW Fire Alarm Device by shape (annotate.FA_SHAPE), SNW Lighting Control (4 in)
 FA_DEPTH = {"round": 0.15, "box_s": 0.4, "box_m": 0.8, "box_l": 3.0}
@@ -483,7 +485,8 @@ def mep_hits(pts, z0, z1, clear=MEP_CLEAR):
                         bb[2] < bx[0] - clear or bb[1] > bx[3] + clear or bb[3] < bx[1] - clear:
                     continue
                 if b["line"] is None:
-                    if _poly_gap(pts, [(bb[0], bb[1]), (bb[2], bb[1]), (bb[2], bb[3]), (bb[0], bb[3])]) < clear - 1e-6:
+                    if _poly_gap(pts, [(bb[0], bb[1]), (bb[2], bb[1]), (bb[2], bb[3]), (bb[0], bb[3])]) < \
+                            max(clear, MEP_TOUCH) - 1e-6:
                         out.append((b, b["z0"], b["z1"]))
                     continue
                 hit = _run_hit(b, pts, bx, z0, z1, clear)

@@ -566,7 +566,10 @@ def sections():
                      "gasketed and enclosed, listed for wet locations, the LEDs behind an impact-resistant lens closed "
                      "by end caps, so that nothing can break and fall onto food or food-contact surfaces (81.19(b)); a "
                      "smooth, easily cleanable housing (81.17(e)(3)), listed to NSF/ANSI 2; hung on stainless-steel "
-                     "aircraft cable, not chain, which holds grease in its links."
+                     "aircraft cable, not chain, which holds grease in its links. The lights of the Type I hood over "
+                     "the cook line (E-202.4) are furnished by the hood manufacturer, listed with the hood for use in "
+                     "it, shielded and encased (81.19(b)), and give at least 50 fc at the cooking surfaces "
+                     "(81.19(a)(1)); the hood submittal includes their photometry."
                      for k, rooms in kit.items() if rooms),
            "3.2 Aim and lock retail accent heads after the merchandise is in place.",
            "3.3 Functional testing per C408.3.1 using the LTG-01 checklist; report to the owner within 90 days of "

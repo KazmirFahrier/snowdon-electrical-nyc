@@ -217,13 +217,32 @@ issues.append((LG.KITCHEN_RFI, "Cafe kitchen 102 is open to the structure in the
                "Code 81.17(e)(2) requires the walls and ceilings of such rooms to be smooth, non-absorbent, hard, "
                "impermeable, light colored and easily cleanable, and exposed utility service lines and pipes to be "
                "installed so they do not obstruct or prevent cleaning of the floors, walls or ceilings.", "102",
-               "NYC Health Code 81.17(e)(2)",
-               "Architect to confirm the ceiling of 102 against 81.17(e)(2): a cleanable ceiling, or the exposed "
-               "structure, ducts and pipes finished and installed to meet it, coordinated with the HVAC and plumbing "
-               "designs. The electrical design does not depend on it: the type D2 luminaires (gasketed, enclosed, on "
-               "aircraft cable) hang from the structure under the ductwork either way (E-102 kitchen note, LTG-01).",
-               "Architect", "Open"))
+               "NYC Health Code 81.17(e)(2), 81.19(a)",
+               "Architect to confirm the ceiling of 102 against 81.17(e)(2): the exposed deck, joists, ducts and pipes "
+               f"finished light colored, LRV {LG.TO_DECK[LG.KITCHEN][0] * 100:.0f} or more, and installed so they do "
+               "not obstruct cleaning, coordinated with the HVAC and plumbing designs, or a cleanable ceiling at least "
+               "as reflective. The kitchen lighting depends on it: the 81.19(a) results of the type D2 luminaires "
+               "(E-102 kitchen note, LTG-01) take that finish over the whole height to the deck, and a darker one "
+               "needs the kitchen lighting rechecked.", "Architect", "Open"))
 assert issues[-1][0] == f"RFI-{len(issues):02d}", f"lighting.KITCHEN_RFI is not the next RFI, RFI-{len(issues):02d}"
+# found while setting the exit signs over the heads of their doors (LTG-01, lighting.py door_mep): linked ducts and
+# pipes that hang in front of an exit door below the head of its frame, within 1 ft of the opening
+for _s in json.load(open(os.path.join(ROOT, "data", "lighting.json")))["exit_signs"]:
+    if not _s.get("door_mep"):
+        continue
+    _tr = sorted({"Plumbing" if ("pipe" in m["what"] or "plumbing" in m["what"]) else "HVAC" for m in _s["door_mep"]})
+    _low = min(m["bottom"] for m in _s["door_mep"])
+    issues.append((f"RFI-{len(issues) + 1:02d}", f"At exit door {_s['mark']} the linked {' and '.join(_tr)} model runs "
+                   f"in front of the door, within 1 ft of the opening, below the head of the door's frame "
+                   f"({_s['door_head']:.2f} ft above the floor): " + "; ".join(
+                       f"{m['what']}, {m['bottom']:.2f} to {m['top']:.2f} ft above the floor"
+                       for m in _s["door_mep"]) + ".", f"door {_s['mark']}", "Coordination (BC 1003.3.1, 1013.1)",
+                   f"{' / '.join(_tr)} to raise or reroute it over the head of the door frame, clear of the door and "
+                   f"its hardware. It leaves {_low * 12:.0f} in of headroom, over the 84 in of BC 1003.3.1, but it "
+                   "hangs in front of the door below its head, where the exit sign over the door belongs. The exit "
+                   f"sign is over the head of the frame, its bottom {_s['h']:.2f} ft above the floor, "
+                   f"{LG.OH.MEP_CLEAR * 12:.0f} in or more clear of them (LTG-01).",
+                   " / ".join(_tr), "Open"))
 n = len(issues) + 1
 for z in zones:
     if not z["hits"]:
