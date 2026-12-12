@@ -1,4 +1,8 @@
-# Build step 4b: Type Mark and Description on the SNW family types in the project (tags and schedules read them).
+# Build step 4b: Type Mark and Description on the SNW family types in the project (tags and schedules read them), and
+# the mounting of each luminaire type (SNW_Mounting, the MOUNTING column of the E-601 fixture schedule) from
+# luminaires.json: a type's mounting can change after b2_families built the family (type D chain-hung, type L
+# surface/pendant). That part fails soft: a type without the parameter, or one that refuses the value, is listed in
+# RESULT["mounting_errors"] and the step goes on.
 import clr
 clr.AddReference("RevitAPI")
 import os
@@ -22,7 +26,9 @@ def swallower():
         o = sys.snw_tm_fpre = SNWTypeMarkWarnings()
     return o
 d = [x for x in app.Documents if x.Title.startswith("SNW-E")][0]
-LUM = {"Type %s" % l["tag"]: (l["tag"], l["desc"]) for l in json.load(open(r"C:\Users\Public\RVT\data\luminaires.json"))}
+_LUMS = json.load(open(r"C:\Users\Public\RVT\data\luminaires.json"))
+LUM = {"Type %s" % l["tag"]: (l["tag"], l["desc"]) for l in _LUMS}
+MOUNT = {"Type %s" % l["tag"]: l.get("mount") for l in _LUMS}
 FA = {"SD": "Smoke detector, photoelectric, addressable",
       "HD": "Heat detector, fixed temperature, addressable: 135 F in machine rooms, 194 F weatherproof at open landings",
       "DD": "Duct smoke detector with remote test station", "WF": "Sprinkler waterflow switch (monitor module)",
@@ -54,9 +60,24 @@ fho.SetFailuresPreprocessor(swallower())
 t.SetFailureHandlingOptions(fho)
 t.Start()
 n = 0
+mounted, mount_same, mount_err = [], [], []
 for s in FilteredElementCollector(d).OfClass(FamilySymbol):
     fam = s.Family.Name
     val = None
+    # SNW_Mounting of an SNW Luminaire type from luminaires.json, inline and never raising (logged in mount_err)
+    if fam == "SNW Luminaire" and MOUNT.get(s.Name):
+        try:
+            pm = s.LookupParameter("SNW_Mounting")
+            if pm is None or pm.IsReadOnly:
+                mount_err.append("%s: no writable SNW_Mounting" % s.Name)
+            elif pm.AsString() == MOUNT[s.Name]:
+                mount_same.append(s.Name)
+            elif pm.Set(MOUNT[s.Name]):
+                mounted.append("%s: %s" % (s.Name, MOUNT[s.Name]))
+            else:
+                mount_err.append("%s: SNW_Mounting refused %s" % (s.Name, MOUNT[s.Name]))
+        except Exception as ex:
+            mount_err.append("%s: %s" % (s.Name, ex))
     if fam == "SNW Luminaire" and s.Name in LUM:
         val = LUM[s.Name]
     elif fam == "SNW Fire Alarm Device" and s.Name in FA:
@@ -77,3 +98,8 @@ for s in FilteredElementCollector(d).OfClass(FamilySymbol):
 t.Commit()
 d.Save()
 RESULT["types"] = n
+# the mountings as read from the luminaires.json on the VM (a stale copy shows here; rebuild.sh pushes it)
+RESULT["mounting_read"] = ", ".join("%s %s" % (l["tag"], l.get("mount")) for l in _LUMS)
+RESULT["mounting_set"] = mounted
+RESULT["mounting_unchanged"] = len(mount_same)
+RESULT["mounting_errors"] = mount_err

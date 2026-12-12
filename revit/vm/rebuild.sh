@@ -7,7 +7,8 @@
 cd "${0:A:h}/../.."
 OUT=${OUT:-build/tmp}
 mkdir -p $OUT
-for f in place sheetset design; do revit/vm/rvt.sh push data/$f.json "C:\\Users\\Public\\RVT\\data\\$f.json" >/dev/null || echo "push $f failed"; done
+# luminaires.json too: b4_typemarks.py reads each luminaire type's description and mounting (SNW_Mounting) from it
+for f in place sheetset design luminaires; do revit/vm/rvt.sh push data/$f.json "C:\\Users\\Public\\RVT\\data\\$f.json" >/dev/null || echo "push $f failed"; done
 summ() { python3 - "$1" <<'PY'
 import json, sys
 j = json.load(open("revit/logs/%s.json" % sys.argv[1]))

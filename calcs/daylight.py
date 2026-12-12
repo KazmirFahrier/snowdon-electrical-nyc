@@ -39,8 +39,9 @@ reading). Channels (C405.2.4.1): primary separate from secondary (item 2) and ea
 ceiling photosensor per channel, in the zone it serves, clear of the luminaires, the occupancy sensors and the
 walls, nearest the middle of the channel's luminaires, mounted as the occupancy sensors are, on the ceiling of its
 space (ps_mount, overhead.on_ceiling): a ceiling of the model over it (the north part of lobby 106 is under the
-ceiling below the L2 corridor); else the ceiling the space's luminaires need; else, in a space open to the structure,
-the underside of the deck or slab over it, between the beams and joists.
+ceiling below the L2 corridor); else the design ceiling of a space whose luminaires are recessed (lighting.py
+ceiling_plane); else, in a space open to the structure, the underside of the deck or slab over it, between the beams
+and joists.
 """
 import json
 import math
@@ -586,11 +587,11 @@ def room_base(r, level_elev):
 
 def ps_mount(num, room, rooms, level_elev, x, y, plane, ok=None):
     """Mounting of a ceiling photosensor at x, y on the ceiling of its space, as the occupancy sensors and the ceiling
-    fire alarm devices are (overhead.on_ceiling): on a ceiling of the model over it; else on the ceiling its space's
-    luminaires need, `plane` (lighting.py ceiling_plane: the face of the recessed ones, the top of the surface ones);
-    else, where the space is open to the structure (pendant luminaires), on the underside of the deck or slab over it,
-    moved clear of the beams and joists (to a spot where ok(x, y) holds: in its daylight zone). Returns (offset above
-    its space's level ft, what over it sets the height or None, x, y)."""
+    fire alarm devices are (overhead.on_ceiling): on a ceiling of the model over it; else on its space's design
+    ceiling, `plane` (lighting.py ceiling_plane: the lay-in ceiling at the face of its recessed luminaires where the
+    model has no ceiling); else, where the space is open to the structure, on the underside of the deck or slab over
+    it, moved clear of the beams and joists (to a spot where ok(x, y) holds: in its daylight zone). Returns (offset
+    above its space's level ft, what over it sets the height or None, x, y)."""
     import overhead
     from annotate import CONTROL           # plan body of the photosensor, as b2_families.py draws it
     m = overhead.on_ceiling(x, y, CONTROL["Photosensor"], room_base(room, level_elev), overhead.CONTROL_DEPTH,
