@@ -27,17 +27,22 @@ loft floor over the unit) sizes the heat pump and the unit's branch-circuit allo
 
 The other areas whose loads come from their floor area are measured by the same rule (space_area): each tenant space
 (the Table 220.12 general lighting load and the 220.14(K) 1 VA/ft2 office receptacle load) and the garage (its Table
-220.12 minimum, against the ELI-1 allowance). Each floor of the area is the union of the outer loops of its rooms on
-that floor (FLOOR_JOIN; the cafe mezzanine 200 is a floor of its own), so a wall between two rooms of one tenant
-(cafe 101 and kitchen 102) counts once, out to the outside faces of the walls that enclose it: exterior walls, and the
-demising walls between tenants, and between a tenant and the house spaces, to their far face. That is the party-wall
-rule of the dwelling units: 220.11 measures "the area involved" from its outside dimensions, and the feeder of each
-tenant carries the whole of its space, so a demising wall counts with both spaces it separates (a few square feet of
-lighting load counted twice at the service, on the safe side). A storefront is a curtain wall with no thickness in the
-model, which the walls here leave out: the floor ends at the room outline drawn along the glass (along the 105
-storefront the model also has a chase wall on the glass line, which counts to its outside face, 3/4 in past the glass;
-the recessed 105 entry, outside the glass, does not). The room areas inside the walls stay the basis of the tenant
-heat pumps and receptacle allowances (design.py) and of the lighting power allowances (lighting.py, NYCECC C405.3).
+220.12 minimum, against the ELI-1 allowance). Each floor of the area is the union of its rooms on that floor (the outer
+loop of each room, taken one room at a time; FLOOR_JOIN; the cafe mezzanine 200 is a floor of its own), with the rooms
+of the area that have no room element in the model (pockets): an enclosed space behind a door of the area whose doors
+all open into the area, as the toilet rooms of the stores, the cafe and the offices, the cafe closet 101A, the room
+behind kitchen door 102A and the booster pump room behind garage door P01. A space with a room element of its own (a
+stair, a corridor), or with a door or opening to anywhere else (the entry alcove of 109, open to the street through
+109OPN), is not the area's. So a wall between two rooms of one tenant (cafe 101 and kitchen 102, a store and its toilet
+room) counts once, out to the outside faces of the walls that enclose it: exterior walls, and the demising walls between
+tenants, and between a tenant and the house spaces, to their far face. That is the party-wall rule of the dwelling
+units: 220.11 measures "the area involved" from its outside dimensions, and the feeder of each tenant carries the whole
+of its space, so a demising wall counts with both spaces it separates (a few square feet of lighting load counted twice
+at the service, on the safe side). A storefront is a curtain wall with no thickness in the model, which the walls here
+leave out: the floor ends at the room outline drawn along the glass (along the 105 storefront the model also has a chase
+wall on the glass line, which counts to its outside face, 3/4 in past the glass; the recessed entries, outside the
+glass, do not). The room areas inside the walls stay the basis of the tenant heat pumps and receptacle allowances
+(design.py) and of the lighting power allowances (lighting.py, NYCECC C405.3).
 
 The loft of unit 405 is drawn (E-104.3, E-204.3): its stair, landing and floor line (below) are read off the plans
 and the wall data, for the luminaires (lighting.py unit section), the receptacles (devices.py) and the controls
@@ -157,10 +162,10 @@ def _walls(z, box=None):
     return out
 
 
-def outside_area(num, floor=None, clip=True):
+def outside_area(num, floor=None, clip=True, added=None):
     """Floor area of the loft of unit num (or of the floor given) from the outside dimensions (module docstring):
     ft2."""
-    return float(outside_region(num, floor, clip)[2].sum()) * CELL * CELL
+    return float(outside_region(num, floor, clip, added)[2].sum()) * CELL * CELL
 
 
 def _pip_grid(gx, gy, loops):
@@ -182,20 +187,172 @@ def _pip_grid(gx, gy, loops):
     return m
 
 
-def outside_region(num, floor=None, clip=True):
+def _label(m):
+    """Connected parts (cells side by side) of the True cells of the boolean raster m, joined run by run along its
+    rows: (labels, 0 off m and k = 1, 2, ... on part k; edge, edge[k] True where part k reaches the border of m)."""
+    h, w = m.shape
+    pad = np.zeros((h, w + 2), dtype=np.int8)
+    pad[:, 1:-1] = m
+    d = np.diff(pad, axis=1)
+    r0, c0 = np.nonzero(d == 1)          # runs: first cell (row by row, left to right) ...
+    c1 = np.nonzero(d == -1)[1]          # ... and one past the last, in the same order
+    r0, c0, c1 = r0.tolist(), c0.tolist(), c1.tolist()
+    first = np.searchsorted(np.array(r0, dtype=int), np.arange(h + 2)).tolist()
+    parent = list(range(len(r0)))
+
+    def root(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    for r in range(h - 1):
+        i, i1, j, j1 = first[r], first[r + 1], first[r + 1], first[r + 2]
+        while i < i1 and j < j1:
+            if c0[i] < c1[j] and c0[j] < c1[i]:
+                a, b = root(i), root(j)
+                if a != b:
+                    parent[b] = a
+            if c1[i] < c1[j]:
+                i += 1
+            else:
+                j += 1
+    ids = {}
+    part = [ids.setdefault(root(k), len(ids) + 1) for k in range(len(r0))]
+    lab = np.zeros((h, w), dtype=np.int32)
+    edge = np.zeros(len(ids) + 1, dtype=bool)
+    for k, p in enumerate(part):
+        lab[r0[k], c0[k]:c1[k]] = p
+        if r0[k] in (0, h - 1) or c0[k] == 0 or c1[k] == w:
+            edge[p] = True
+    return lab, edge
+
+
+FLOOR_JOIN = 1.0        # ft: rooms of one area whose floors are this close are one floor of it
+DOOR_PROBE = 2.5        # ft each way from a door's location point, across its wall, within which its sides are found
+DOOR_REACH = 0.5        # ft past the face of the door's wall within which the area's floor makes that side the floor
+ROOM_IN = 1.0           # ft2: an enclosed space that takes in more than this of a room element is that room
+
+
+def _doors():
+    """The doors and openings of the architectural model that have a location point (curtain-wall doors, the
+    storefronts, have none: they open to the street): mark, plan point, elevation and the unit vector across the wall
+    (a door's rotation in the model is the direction of its host wall)."""
+    out = []
+    for d in _A.get("doors", []):
+        loc = d.get("loc") or {}
+        if not loc.get("pt"):
+            continue
+        r = loc.get("rot") or 0.0
+        out.append(dict(mark=(d["params"].get("Mark") or [""])[0] or "", x=loc["pt"][0], y=loc["pt"][1],
+                        z=loc["pt"][2], n=(-math.sin(r), math.cos(r))))
+    return out
+
+
+DOORS = _doors()
+
+
+def _standing(z):
+    """Rooms of the model standing on a floor at elevation z: their floor within FLOOR_JOIN of it, or rising through it
+    (the stairs and elevator shafts, the two-story rooms)."""
+    return [n for n, r in ROOMS.items() if room_floor(n) - FLOOR_JOIN <= z < room_floor(n) + r["height"]]
+
+
+def pockets(f, gx, gy, base, any_wall):
+    """The rooms of the area on floor f (space_floors) that have no room element in the model (module docstring), on
+    the raster: (cells, [(marks of the doors into it, ft2)]). A part of the raster that is neither the area's floor nor
+    a wall is one of them when a door of the floor leads into it from the area's floor (or from another of them) and
+    every door into it opens to the area: it does not reach the border of the raster, takes in no room element of the
+    model, and has no door or opening to anything else. A door's two sides are what lies past its wall across it (the
+    area's floor within DOOR_REACH of the wall face, else the part of the raster there)."""
+    lab, edge = _label(~base & ~any_wall)
+    h, w = base.shape
+
+    def cell(x, y):
+        i, j = int(round((y - gy[0]) / CELL)), int(round((x - gx[0]) / CELL))
+        return (i, j) if 0 <= i < h and 0 <= j < w else None
+
+    def side(d, ux, uy):
+        """What lies past the door's wall on the side (ux, uy): "floor", the part k of the raster, or None (the
+        border of the raster, or a wall all the way)."""
+        n = int(round(DOOR_PROBE / CELL))
+        for k in range(n + 1):
+            c = cell(d["x"] + ux * k * CELL, d["y"] + uy * k * CELL)
+            if c is None:
+                return None
+            if any_wall[c]:
+                continue
+            for kk in range(k, min(n, k + int(round(DOOR_REACH / CELL))) + 1):
+                cc = cell(d["x"] + ux * kk * CELL, d["y"] + uy * kk * CELL)
+                if cc is None or any_wall[cc]:
+                    break
+                if base[cc]:
+                    return "floor"
+            return int(lab[c]) or None
+        return None
+
+    links, marks = {}, {}
+    for d in DOORS:
+        if abs(d["z"] - f["z"]) > FLOOR_JOIN or cell(d["x"], d["y"]) is None:
+            continue
+        a, b = side(d, *d["n"]), side(d, -d["n"][0], -d["n"][1])
+        for p, q in ((a, b), (b, a)):
+            if isinstance(p, int) and p != q:
+                links.setdefault(p, set()).add(q)
+                marks.setdefault(p, []).append(d["mark"])
+    if not links:
+        return np.zeros_like(base), []
+    bad = {k for k, q in links.items() if edge[k] or None in q}
+    other = np.zeros_like(base)
+    for n in _standing(f["z"]):
+        lps = _loops(ROOMS[n]["loops"])
+        if n in f["rooms"] or not lps:
+            continue
+        xs, ys = [p[0] for lp in lps for p in lp], [p[1] for lp in lps for p in lp]
+        if max(xs) < gx[0] or min(xs) > gx[-1] or max(ys) < gy[0] or min(ys) > gy[-1]:
+            continue
+        other |= _pip_grid(gx, gy, lps)
+    bad |= {k for k in links if np.count_nonzero(other[lab == k]) * CELL * CELL > ROOM_IN}
+    while True:            # a space that opens into one that is not the area's is not the area's either
+        more = {k for k, q in links.items() if k not in bad and any(p in bad for p in q if isinstance(p, int))}
+        if not more:
+            break
+        bad |= more
+    good = set()
+    while True:            # reached from the area's floor, through its doors
+        more = {k for k, q in links.items() if k not in bad and k not in good and
+                ("floor" in q or any(p in good for p in q if isinstance(p, int)))}
+        if not more:
+            break
+        good |= more
+    if not good:
+        return np.zeros_like(base), []
+    return np.isin(lab, sorted(good)), [(sorted(set(marks[k])), round(np.count_nonzero(lab == k) * CELL * CELL, 1))
+                                        for k in sorted(good)]
+
+
+def outside_region(num, floor=None, clip=True, added=None):
     """(x cells, y cells, region, floor inside the walls) of the loft of unit num (or of the floor given: loops,
     elevation z) on the CELL raster: the region the outside dimensions take in (module docstring). clip: only the part
-    of the floor inside the unit's room outline (a loft floor); else the floor's loops alone (the unit's own story, or
-    an area of rooms: space_area). Each wall is worked over a window of the raster round it that holds every cell it
-    can take (its band, run on JOIN and the width of the widest wall past its ends for a corner), so the cells are those
-    of the whole raster in less time."""
+    of the floor inside the unit's room outline (a loft floor); else the floor's loops alone (the unit's own story), or
+    for the floor of an area of rooms (space_floors: rooms, groups) the union of its rooms with the rooms of the area
+    that have no room element (pockets; added, a list, gets each of them). Each wall is worked over a window of the
+    raster round it that holds every cell it can take (its band, run on JOIN and the width of the widest wall past its
+    ends for a corner), so the cells are those of the whole raster in less time."""
     f = floor or loft_floor(num)
     lps = f["loops"]
     xs, ys = [p[0] for lp in lps for p in lp], [p[1] for lp in lps for p in lp]
     gx = np.arange(min(xs) - 2.0 + CELL / 2, max(xs) + 2.0, CELL)
     gy = np.arange(min(ys) - 2.0 + CELL / 2, max(ys) + 2.0, CELL)
     shape = (len(gy), len(gx))
-    base = _pip_grid(gx, gy, lps)
+    if f.get("groups"):
+        # each room on its own, then together: even-odd over all the loops at once would leave out a room drawn
+        # inside another (a stockroom in a sales floor) where both belong to the area
+        base = np.zeros(shape, dtype=bool)
+        for g in f["groups"]:
+            base |= _pip_grid(gx, gy, g)
+    else:
+        base = _pip_grid(gx, gy, lps)
     if clip:
         base &= _pip_grid(gx, gy, _loops(ROOMS[num]["loops"]))
 
@@ -231,6 +388,11 @@ def outside_region(num, floor=None, clip=True):
     any_wall = np.zeros(shape, dtype=bool)
     for win, _, _, b in bands:
         any_wall[win] |= b
+    if f.get("groups"):
+        cells, found = pockets(f, gx, gy, base, any_wall)
+        base |= cells
+        if added is not None:
+            added += [dict(z=f["z"], doors=m, ft2=a) for m, a in found]
     region = base.copy()
     enclosing = []
     steps = int(round(PROBE / CELL))
@@ -309,31 +471,84 @@ def unit_area(num):
     return round(outside_area(num, unit_floor(num), clip=False), 1)
 
 
-FLOOR_JOIN = 1.0        # ft: rooms of one area whose floors are this close are one floor of it
-
-
 def space_floors(nums):
-    """The floors of the area made of rooms nums: [dict(rooms, loops, z)], one for each floor level of its rooms (the
-    rooms whose floors are within FLOOR_JOIN of each other share one), with the outer loop of each room's outline."""
+    """The floors of the area made of rooms nums: [dict(rooms, loops, groups, z)], one for each floor level of its rooms
+    (the rooms whose floors are within FLOOR_JOIN of each other share one), with the outer loop of each room's outline
+    (groups: the loops of each room on its own, for the union)."""
     out = []
     for n in nums:
         z = room_floor(n)
         f = next((f for f in out if abs(f["z"] - z) <= FLOOR_JOIN), None)
         if f is None:
-            f = dict(rooms=[], loops=[], z=z)
+            f = dict(rooms=[], loops=[], groups=[], z=z)
             out.append(f)
         f["rooms"].append(n)
         f["loops"] += unit_floor(n)["loops"]
+        f["groups"].append(unit_floor(n)["loops"])
     return out
 
 
-def space_area(nums):
+def space_area(nums, added=None):
     """Floor area of the area made of rooms nums (a tenant space, the garage) from its outside dimensions, the way the
     dwelling units are measured (module docstring), ft2: each floor of it on its own (space_floors), its rooms on that
-    floor taken together, so a wall between two of them counts once (cafe 101 and kitchen 102), out to the outside
+    floor taken together (their union) with its rooms that have no room element (pockets; added, a list, gets each of
+    them: z, doors, ft2), so a wall between two of them counts once (cafe 101 and kitchen 102), out to the outside
     faces of the walls that enclose it, and a demising wall to its far face, as a party wall; along an open side (the
     guard of mezzanine 200) the floor ends at its edge."""
-    return round(sum(outside_area(None, f, clip=False) for f in space_floors(nums)), 1)
+    return round(sum(outside_area(None, f, clip=False, added=added) for f in space_floors(nums)), 1)
+
+
+SHOW_TOL = 1.0          # ft: a curtain wall with both ends this close to a room outline is on the edge of that room
+
+
+def _to_loop(x, y, lp):
+    """Distance from (x, y) to the outline lp, ft."""
+    d = math.inf
+    for i in range(len(lp)):
+        (ax, ay), (bx, by) = lp[i], lp[(i + 1) % len(lp)]
+        dx, dy = bx - ax, by - ay
+        ll = dx * dx + dy * dy
+        t = 0.0 if ll == 0 else max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / ll))
+        d = min(d, math.hypot(x - ax - t * dx, y - ay - t * dy))
+    return d
+
+
+def show_windows(nums):
+    """The storefront glazing of the area made of rooms nums (NEC 220.43(A), 210.62): each straight curtain wall of
+    export_glazing.json with glazed panels that stands in the story over a floor of the area (STAND of its STORY) with
+    both ends within SHOW_TOL of the outline of one of its rooms (the storefronts, and the sides and back of a recessed
+    entry). Its length along the base is the wall's length less the spans of its door, threshold and empty panels
+    (the doors and the open bay of a recessed entry). [dict(id, length, base)], ft."""
+    out = []
+    for cw in _G.get("curtain_walls", []):
+        bb, pts = cw.get("bbox"), cw.get("pts")
+        if not bb or not pts or cw.get("curve") != "Line":
+            continue
+        (ax, ay), (bx, by) = pts[0][:2], pts[-1][:2]
+        ln = math.hypot(bx - ax, by - ay)
+        if ln < 0.1 or not any(p["type"] == "Glazed" and p.get("bbox") for p in cw["panels"]):
+            continue
+        on = [n for n in nums if min(bb[1][2], room_floor(n) + STORY) - max(bb[0][2], room_floor(n)) >= STAND
+              and max(_to_loop(ax, ay, unit_floor(n)["loops"][0]), _to_loop(bx, by, unit_floor(n)["loops"][0]))
+              <= SHOW_TOL]
+        if not on:
+            continue
+        ux, uy = (bx - ax) / ln, (by - ay) / ln
+        spans = []
+        for p in cw["panels"]:
+            if not p.get("bbox") or not (p["category"] == "Doors" or p["type"] in ("Threshold", "Empty")):
+                continue
+            (x0, y0, _), (x1, y1, _) = p["bbox"]
+            ss = [(x - ax) * ux + (y - ay) * uy for x in (x0, x1) for y in (y0, y1)]
+            spans.append((max(0.0, min(ss)), min(ln, max(ss))))
+        shut, end = 0.0, 0.0
+        for s0, s1 in sorted(spans):             # the union of the open spans
+            s0 = max(s0, end)
+            if s1 > s0:
+                shut += s1 - s0
+                end = s1
+        out.append(dict(id=cw["id"], length=round(ln, 2), base=round(ln - shut, 2)))
+    return out
 
 
 FLOORS = {n: loft_floor(n) for n in two_story_units()}

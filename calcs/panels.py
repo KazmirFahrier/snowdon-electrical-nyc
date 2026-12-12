@@ -464,17 +464,24 @@ for u in D.UNITS:
         assert all(d["ckt"] in names for d in dev if d["circuit"] == p and d.get("ckt")), f"{p}: device on no circuit"
 
 # ------------------------------------------------------------------------------------------------
-# Tenant panels: HVAC, sign, controls, and receptacles of the tenants drawn by reference
+# Tenant panels: HVAC, sign, controls, show windows, and receptacles of the tenants drawn by reference
 # ------------------------------------------------------------------------------------------------
+def joined(panel, desc):
+    """The modeled devices that name this circuit of the panel (devices.json ckt)."""
+    return [dict(src="dev", i=i) for i, d in enumerate(dev) if d["circuit"] == panel and d.get("ckt") == desc]
+
+
 for t in D.TENANT:
     p = t["panel"]
     va = t["hvac_va"]
     fla = va / (208 * math.sqrt(3))
     mocp = nec.std_ocpd_at_least(fla * 1.25 * 1.4)
     ckt(p, f"VRF heat pump {t['tons']:.1f} ton (roof)", va, 3, mocp, "hvac", note=f"MCA {fla * 1.25:.1f} A (assumed)")
-    if t["use"] in ("retail", "restaurant"):
-        ckt(p, "Sign outlet (600.5(A))", 1200, 1, 20, "other")
-    ckt(p, "Lighting controls, EMS, fire/smoke dampers", 300, 1, 20, "other")
+    # every tenant space, the offices too (design.py SIGN_VA): the outlets at its entrances on a 20 A circuit that
+    # supplies no other load (600.5(A))
+    ckt(p, "Sign outlet (600.5(A))", D.SIGN_VA, 1, 20, "other", joined(p, "Sign outlet (600.5(A))"),
+        note="outlet at each entrance; continuous (600.5(C))")
+    ckt(p, "Lighting controls, EMS, fire/smoke dampers", D.CONTROLS_VA, 1, 20, "other")
     have = sum(1 for c in PANELS[p]["circuits"] if c["kind"] == "rec")
     if have == 0:
         # receptacles of the floors drawn by reference (offices 301 and 501 are laid out as office 401, E-203).
@@ -492,6 +499,12 @@ for t in D.TENANT:
         assert 2 * sum(min(MAX_REC, n - k * MAX_REC) for k in range(nc)) >= n or t["use"] != "office", p
         if t["use"] == "office":
             ckt(p, "Copier / break room appliances", 1500, 1, 20, "rec")
+    if t["show_window_outlets"]:
+        # 210.62: the show-window receptacle outlets of a store (design.py), at 180 VA each on this circuit
+        # (220.14(G)(1)); the feeder takes the show window at 200 VA per foot (220.43(A))
+        n, desc = t["show_window_outlets"], "Show-window receptacles (210.62)"
+        ckt(p, desc, 180 * n, 1, 20, "rec", joined(p, desc),
+            note=f"{n} within 18 in of the top of the show window ({t['show_window_ft']:.2f} ft of storefront)")
 
 # ------------------------------------------------------------------------------------------------
 # House panels: remaining house loads

@@ -90,6 +90,10 @@ for pn in sorted(set(data) | set(model)):
             continue
         if d["va"]:
             worst = max(worst, abs(m["va"] - d["va"]) / d["va"])
+        # each branch circuit on its own, as the panel total below: a load left off one circuit (a schedule load that
+        # Revit would not join to its luminaires, b4_circuits.py) is a difference even where the panel total hides it
+        if abs(m["va"] - d["va"]) > max(1.0, 0.005 * d["va"]):
+            problems[pn].append(f"{k}: {m['va']:,.0f} VA in the model, {d['va']:,.0f} VA in CALC-01")
     if missing or extra:
         problems[pn].append(f"missing in model {missing[:3]}; only in model {extra[:3]}")
     if abs(branch_m - branch_d) > max(1.0, 0.005 * branch_d):
@@ -190,13 +194,13 @@ bad = sorted(problems)
 L = ["# QA-01 panel check: Revit model against CALC-01", "",
      "Portfolio study - not for construction.", "",
      "Each circuit in the Revit model (`revit/py/b6_qa.py`) is matched by panel and circuit name to the circuit list "
-     "behind CALC-01 (`data/place.json`). Branch-circuit loads must agree within 0.5 %; feeder circuits are compared "
-     "by name only, because Revit carries the downstream connected load on a feeder and CALC-01 carries the demand "
-     "load. Spares are matched by panel, poles and rating. Each schedule total must be the plain sum of its circuit "
-     "loads, and E-601 note 1 must name every panel whose total is above its main rating. Each schedule view must show "
-     "every slot of its circuits and spares, Supply From, no MCB rating on a panel without a main breaker, and the "
-     "CALC-01 demand on a panel whose total is above its main. Where the model export carries the overcurrent device "
-     "rating, it must "
+     "behind CALC-01 (`data/place.json`). Branch-circuit loads must agree within 0.5 % (1 VA at least), each circuit "
+     "and each panel's branch total; feeder circuits are compared by name only, because Revit carries the downstream "
+     "connected load on a feeder and CALC-01 carries the demand load. Spares are matched by panel, poles and rating. "
+     "Each schedule total must be the plain sum of its circuit loads, and E-601 note 1 must name every panel whose "
+     "total is above its main rating. Each schedule view must show every slot of its circuits and spares, Supply "
+     "From, no MCB rating on a panel without a main breaker, and the CALC-01 demand on a panel whose total is above "
+     "its main. Where the model export carries the overcurrent device rating, it must "
      f"equal the CALC-01 rating, and no LP-EM branch circuit may be above {LPEM_MAX_A} A. The phase of each pole is "
      "read from the circuit number (slots 1-2 on A, 3-4 on B, 5-6 on C); the EVP two-pole circuits must sit on "
      "A-B, B-C and C-A as in CALC-01, and its heaviest line current must not exceed the CALC-01 value. A phase or "
