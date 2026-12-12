@@ -336,11 +336,15 @@ for e in HVAC["mech_equipment"]:
 #  - combination washer/dryer (24 in) in the north-west corner of the bathroom, against the west core wall (face
 #    x -13.906), y -2.57 to -4.57;
 #  - water heater of the plumbing model (mark 17) on the south wall (face y -4.26) of the closet off the entry,
-#    x -5.13 to -3.63, 3.9 to 6.5 ft above the floor; its connection box is on that wall above it, at +84 in, in the
-#    middle of the closet (x -5.68 to -2.48), where its tag fits inside the closet;
+#    x -5.13 to -3.63, 3.9 to 6.5 ft above the floor; its connection box is on that wall above it, facing into the
+#    closet, at +84 in, in the middle of the closet (x -5.68 to -2.48), where its tag fits inside the closet. The
+#    plumbing model's heater there is a 0.6 gal tankless family; the circuit is the design basis, a 50 gal heat-pump
+#    water heater with a 4.5 kW element (design.py DU_APPL), and E-204 note 8 says so;
 #  - not in the HVAC model: the heat-pump air handler, placed in the closet south of the shower (x -5.68 to -2.68,
-#    y -10.85 to -9.27, open to the south), and the ERV, placed above the bathroom ceiling where HRU403 and HRU407
-#    are in units 403 and 407 (same core).
+#    y -10.85 to -9.27, open to the south), its connection in the south half so that its tag fits in the closet below
+#    the shower partition (y -9.27 to -8.67); and the ERV, placed above the bathroom ceiling where HRU403 and HRU407
+#    are in units 403 and 407 (same core: x -12.75 to -9.37, y -8.09 to -3.40 here), its junction box far enough
+#    south that its tag clears the end of the washer-alcove partition (y -5.24 to -4.84).
 # Countertop (210.52(C)): the counter behind the sink and the cooktop is not wall space, both standing within 12 in of
 # the wall (210.52(C)(1) exception), nor is the 5 in between them (under 12 in). The one wall space, the 29 in from
 # the refrigerator to the sink, above the dishwasher, gets a GFCI receptacle on each small-appliance circuit
@@ -349,13 +353,14 @@ for e in HVAC["mech_equipment"]:
 # adjacent to the dishwasher's), with the disposer's; the cooktop is hardwired from a junction box in its base
 # cabinet. The refrigerator, dishwasher, disposer and microwave receptacles are within 6 ft of the sink but not
 # readily accessible, so their GFCI protection is at the panel (210.8(A)(7), 210.8(D); design.py
-# unit_branch_circuits). The wall outlets are spaced so that each tag of E-204.2 sits beside its own symbol; the
-# cooktop box, between the disposer and microwave receptacles, is on the wall in their row, turned to face the kitchen
-# as they do, so its tag goes on the kitchen side too (annotate.py facing).
+# unit_branch_circuits). The wall outlets are spaced so that each tag of E-204.2 sits beside its own symbol. A device
+# given a facing is on a wall (place.py marks it, annotate.py facing): the cooktop box, between the disposer and
+# microwave receptacles, is on the wall in their row, turned to face the kitchen as they do, and the water heater box
+# faces into its closet, so their tags go on the room side.
 K_WALL, L_WALL, FACE_E = -2.073, -13.906, -math.pi / 2
 UNIT_APPL = {"405": [
-    # kind, x, y, facing (rotation; None: a free-standing box, rotation 0), inches above the floor, scheduled circuit,
-    # note
+    # kind, x, y, facing (rotation, on a wall; None: a free-standing box, rotation 0), inches above the floor,
+    # scheduled circuit, note (place.py keeps 120 characters)
     ("DUP", K_WALL, -4.20, FACE_E, 44, "Refrigerator", "refrigerator receptacle behind the refrigerator, +44 in; "
                                                        "GFCI at the panel (210.8(A)(7))"),
     ("GFCI", K_WALL, -5.40, FACE_E, 44, "Kitchen countertop SA 1", "GFCI receptacle, TR, countertop, +44 in "
@@ -370,16 +375,17 @@ UNIT_APPL = {"405": [
                                                                           "above, +72 in (422.16(B)(4)); GFCI at the "
                                                                           "panel"),
     ("EQ", K_WALL + 0.27, -9.75, FACE_E, 18, "Electric range (induction)", "induction cooktop 9.6 kW 208 V, hardwired, "
-                                                                         "junction box in the base cabinet, +18 in"),
+                                                                         "junction box in the base cabinet, +18 in; "
+                                                                         "breaker lock-off (422.31(B))"),
     ("GFCI", L_WALL, -3.00, FACE_E, 44, "Laundry (washer)", "washer receptacle behind the washer/dryer, +44 in "
                                                             "(210.8(A)(10), 210.52(F))"),
-    ("SP", L_WALL, -4.05, FACE_E, 44, "Clothes dryer", "dryer receptacle 30 A 2-pole 4-wire, NEMA 14-30R, +44 in; "
-                                                       "2-pole GFCI breaker (210.8(A)(10))"),
-    ("EQ", -4.00, -3.99, None, 84, "Heat-pump water heater", "water heater connection, 4.5 kW element, junction box "
-                                                             "above the water heater of the plumbing model, +84 in"),
-    ("EQ", -4.18, -10.06, None, 60, "Heat pump air handler", "heat-pump air handler in the closet (not in the HVAC "
+    ("SP", L_WALL, -4.05, FACE_E, 44, "Clothes dryer", "dryer receptacle 30 A 125/250 V 3-pole 4-wire grounding, "
+                                                       "NEMA 14-30R, +44 in; 2-pole GFCI breaker (210.8(A)(10))"),
+    ("EQ", -4.00, -3.99, 0.0, 84, "Heat-pump water heater", "water heater connection, design basis 50 gal heat pump, "
+                                                            "4.5 kW element, +84 in; breaker lock-off (422.31)"),
+    ("EQ", -4.18, -10.55, None, 60, "Heat pump air handler", "heat-pump air handler in the closet (not in the HVAC "
                                                              "model), disconnect switch at the unit"),
-    ("JBOX", -10.50, -5.75, None, 108, "Smoke/CO alarms, ERV", "ERV junction box above the bathroom ceiling (ERV not "
+    ("JBOX", -10.50, -6.40, None, 108, "Smoke/CO alarms, ERV", "ERV junction box above the bathroom ceiling (ERV not "
                                                                "in the HVAC model)"),
 ]}
 # the appliances each outlet or connection serves, as the architectural model places them in the unit (a changed
@@ -406,10 +412,103 @@ for num, rows in UNIT_APPL.items():
         assert hit == want, f"unit {num}: ({x}, {y}) is no longer {'at' if want else 'beside'} the {fam} of the " \
                             f"architectural model"
     for kind, x, y, rot, h, ckt, note in rows:
+        assert len(note) <= 120, f"unit {num} {ckt}: note over the 120 characters place.py keeps"
         kw = dict(off=round(h / 12.0, 3), ckt=ckt)
         if rot is not None:
             kw["rot"] = round(rot, 5)
         pw(kind, lvl, x, y, u["panel"], note, num, **kw)
+
+# Sinks (210.8(A)(7)): a receptacle installed within 6 ft of the top inside edge of a sink bowl is GFCI protected, the
+# distance measured along the shortest path an appliance cord would follow without piercing a wall (210.8). The unit
+# sink is part of the "Kitchenette - Medium" family: SINK_BOWL is its bowl's top inside edge in the family's own
+# coordinates (E-204.2, unit 405: x -1.57 to -0.40, y -9.02 to -7.69). The cord path is taken as the straight line from
+# the receptacle to the nearest point of that edge on the counter (36 in) where no wall stands between them (wall
+# faces of export_glazing.json); behind a wall the cord path is longer. In a unit drawn with its appliances
+# (UNIT_APPL), a general receptacle in that zone is a kitchen wall receptacle: it joins the small-appliance circuit
+# with fewer outlets (210.52(B)(1)), whose breaker is GFCI (design.py). The check after it covers every unit.
+GLZ = json.load(open(os.path.join(ROOT, "data", "export_glazing.json")))
+LEVEL_FT = {lv["name"]: lv["elevation"] for lv in GLZ["levels"]}
+SINK_BOWL = (0.48, -1.67, 1.81, -0.50)
+COUNTER_FT = 3.0
+RECEPTACLES = ("DUP", "GFCI", "CDUP", "SP")
+SINK_NOTE = ("duplex receptacle, TR, small-appliance circuit (210.52(B)(1)); GFCI at the panel, sink within 6 ft "
+             "(210.8(A)(7))")
+assert len(SINK_NOTE) <= 120, "SINK_NOTE over the 120 characters place.py keeps"
+
+
+def wall_faces(level, z=COUNTER_FT):
+    """Both faces of every wall standing at z ft above the level, as segments (export_glazing.json)."""
+    out = []
+    for w in GLZ["walls"]:
+        zb = LEVEL_FT.get(w["level"], 0.0) + (w.get("base_offset") or 0.0)
+        if not zb <= LEVEL_FT[level] + z <= zb + (w.get("height") or 0.0):
+            continue
+        (xa, ya, _), (xb, yb, _) = w["pts"][0], w["pts"][-1]
+        ln = math.hypot(xb - xa, yb - ya)
+        if ln < 1e-6:
+            continue
+        nx, ny, h = -(yb - ya) / ln, (xb - xa) / ln, w["width"] / 2
+        out += [((xa + nx * h, ya + ny * h), (xb + nx * h, yb + ny * h)),
+                ((xa - nx * h, ya - ny * h), (xb - nx * h, yb - ny * h))]
+    return out
+
+
+def crosses(p, q, a, b):
+    def side(o, u, v):
+        return (u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0])
+    return (side(a, b, p) > 0) != (side(a, b, q) > 0) and (side(p, q, a) > 0) != (side(p, q, b) > 0)
+
+
+def sink_bowls(num, level):
+    """Top inside edges of the kitchenette sink bowls in unit num: [(x0, y0, x1, y1)]."""
+    loops = L.loops_xy(num)
+    out = []
+    for s in ARCH["specialty"]:
+        px, py = s["loc"]["pt"][0], s["loc"]["pt"][1]
+        if s["family"] != "Kitchenette - Medium" or s["level"] != level or \
+                not L.inside(np.array([px]), np.array([py]), loops)[0]:
+            continue
+        c, n = math.cos(s["loc"].get("rot", 0.0)), math.sin(s["loc"].get("rot", 0.0))
+        pts = [(px + c * x - n * y, py + n * x + c * y) for x in SINK_BOWL[0::2] for y in SINK_BOWL[1::2]]
+        out.append((min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)))
+    return out
+
+
+def near_sink(d, bowls, faces):
+    """True where receptacle d (devices.json; a perimeter receptacle goes on the wall at its nearest boundary point,
+    as place.py snaps it) is within 6 ft of a sink bowl by the cord path above."""
+    x, y = (d["x"], d["y"]) if "rot" in d else wall_point(d["room"], d["x"], d["y"])
+    for x0, y0, x1, y1 in bowls:
+        qx, qy = min(max(x, x0), x1), min(max(y, y0), y1)
+        ln = math.hypot(qx - x, qy - y)
+        if math.hypot(ln, COUNTER_FT - d.get("off", 1.5)) >= 6.0:
+            continue
+        # the receptacle is on a wall face: the path starts just off it and ends just short of the bowl edge
+        ux, uy = ((qx - x) / ln, (qy - y) / ln) if ln > 1e-6 else (0.0, 0.0)
+        p, q = (x + ux * 0.05, y + uy * 0.05), (qx - ux * 0.05, qy - uy * 0.05)
+        if not any(crosses(p, q, a, b) for a, b in faces):
+            return True
+    return False
+
+
+for u in D.UNITS:
+    num, p = u["number"], u["panel"]
+    bowls = sink_bowls(num, u["level"])
+    mine = [d for d in POWER if d["circuit"] == p and d["kind"] in RECEPTACLES and d["room"] == num]
+    if not bowls or not mine:
+        continue
+    faces = wall_faces(u["level"])
+    ckts = {c["desc"]: c for c in D.unit_branch_circuits(u)}
+    sa = sorted(c for c in ckts if c.startswith("Kitchen countertop SA"))
+    for d in mine:
+        if num in UNIT_APPL and d["kind"] == "DUP" and not d.get("ckt") and near_sink(d, bowls, faces):
+            n_on = {c: sum(1 for e in POWER if e["circuit"] == p and e.get("ckt") == c) for c in sa}
+            d["ckt"] = min(reversed(sa), key=n_on.get)
+            d["note"] = SINK_NOTE
+    bare = [d for d in mine if near_sink(d, bowls, faces) and d["kind"] != "GFCI" and
+            "GFCI" not in ckts.get(d.get("ckt"), {}).get("prot", "")]
+    assert not bare, f"unit {num}: receptacles within 6 ft of the sink without GFCI protection (210.8(A)(7)): " + \
+        ", ".join(f"({d['x']}, {d['y']})" for d in bare)
 
 OUT = dict(fire_alarm=FA, power=POWER, ev_spaces=EV)
 if __name__ == "__main__":

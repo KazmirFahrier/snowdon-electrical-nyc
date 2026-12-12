@@ -169,16 +169,21 @@ for i, d in enumerate(DEV["power"]):
     room = d.get("room")
     # a device that comes with its facing (unit bathroom GFCI, devices.py BATH_REC) is on an inner wall of its room:
     # snapping it to the room boundary would move it to the outside wall
+    wall = "rot" in d
     if "rot" not in d and room in ROOMS and d["kind"] in ("DUP", "GFCI", "CDUP", "EVSE", "EVCAP", "DISC", "SP"):
         try:
             x, y, rot, (nx, ny), _ = wall_snap(room, d["x"], d["y"])
+            wall = True
             if fam == "SNW Load Connection" and typ not in WALL_RCPT:
                 # surface-mounted boxes: the family body is centered on its origin, so pull it off the wall or
                 # column face by half its depth (COORD-01: EVSE were half inside the garage columns)
                 x, y = x + nx * 0.27, y + ny * 0.27
         except Exception:
             rot = 0.0
-    el(f"dev:{i}", "device", fam, typ, d["level"], x, y, off, rot, SNW_DeviceNote=d["note"][:120])
+    # wall=1: on a wall, family +Y toward the room it serves (a facing from devices.py, or snapped here); annotate.py
+    # puts its tag on that side. b3_place.py does not read it.
+    el(f"dev:{i}", "device", fam, typ, d["level"], x, y, off, rot, SNW_DeviceNote=d["note"][:120],
+       **({"wall": 1} if wall else {}))
 
 # ------------------------------------------------------------------------------------------------ fire alarm
 FA_OFF = {"SD": 9.0, "HD": 9.0, "SCO": 8.5, "DD": 1.0, "WF": 7.0, "TS": 6.5, "FACP": 2.0, "ANN": 5.0, "BELL": 10.0,

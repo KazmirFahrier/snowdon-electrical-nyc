@@ -66,9 +66,14 @@ DU_NUMBERS.sort(key=lambda n: (int("".join(c for c in n if c.isdigit()))))
 # appliance nameplates (208 V unless noted), assumed: see equipment schedule
 DU_APPL = [
     # key, description, VA, volts, poles, breaker A, note
-    ("RANGE", "Electric range (induction), 9.6 kW at 208 V", 9600, 208, 2, 50, ""),
+    # the hardwired cooktop and water heater are disconnected at the unit panel: a breaker with a lock-off that stays
+    # in place without the lock (422.31(B), and (C) for the water heater's compressor motor; 110.25), as the panel is
+    # not in sight of them in every unit (E-204)
+    ("RANGE", "Electric range (induction), 9.6 kW at 208 V", 9600, 208, 2, 50,
+     "disconnect: breaker lock-off, 422.31(B), 110.25"),
     ("DRYER", "Clothes dryer, 5.0 kW at 208 V", 5000, 208, 2, 30, "220.54: not less than 5,000 VA"),
-    ("WH", "Heat-pump water heater, 50 gal, 4.5 kW backup element", 4500, 208, 2, 30, "422.13: 125 %"),
+    ("WH", "Heat-pump water heater, 50 gal, 4.5 kW backup element", 4500, 208, 2, 30,
+     "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"),
     ("DW", "Dishwasher", 1200, 120, 1, 20, "GFCI 210.8(D)"),
     ("DISP", "Food waste disposer, 1/2 hp", 1176, 120, 1, 20, "Table 430.248: 9.8 A"),
     ("MW", "Microwave and hood combination", 1500, 120, 1, 20, ""),
@@ -160,11 +165,16 @@ def unit_branch_circuits(u):
     while nec.vdrop_pct(hp_amps, run, wire, V, False) > BRANCH_VD:
         wire = nec.next_size(wire)
     vd = nec.vdrop_pct(hp_amps, run, wire, V, False)
+    # 210.8(F): an outdoor outlet of a dwelling on a single-phase circuit of 150 V or less to ground and 50 A or less is
+    # GFCI protected. The NYC amendments leave 210.8 as it is, and the exception for listed HVAC equipment (TIA 20-19)
+    # expired on September 1, 2026, so the roof heat-pump circuits of 50 A or less get a 2-pole GFCI breaker.
+    gfci = mocp <= 50
     ckts.append(dict(desc=f"Heat pump outdoor unit, {u['tons']:.1f} ton (roof)", va=round(u["tons"] * HP_KVA_PER_TON * 1000),
-                     poles=2, a=mocp, wire=wire, prot="", run_ft=round(run), vd_pct=round(vd, 2),
+                     poles=2, a=mocp, wire=wire, prot="GFCI" if gfci else "", run_ft=round(run), vd_pct=round(vd, 2),
                      note=f"440.33: MCA {mca:.1f} A, MOCP {mocp} A (assumed nameplate); {round(run)} ft, VD {vd:.1f} %"
                           + ("; upsized for voltage drop, EGC increased (250.122(B))"
-                             if wire != nec.wire_for_ampacity(mca, "12") else "")))
+                             if wire != nec.wire_for_ampacity(mca, "12") else "")
+                          + ("; 2-pole GFCI breaker, 210.8(F)" if gfci else "")))
     ckts.append(dict(desc="Heat pump air handler", va=AHU_VA, poles=2, a=15, wire="14", prot=""))
     ckts.append(dict(desc="Smoke/CO alarms, ERV", va=300, poles=1, a=15, wire="14", prot="AFCI",
                      note="on a lighting circuit's area, not a GFCI circuit"))

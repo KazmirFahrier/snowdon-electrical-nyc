@@ -166,10 +166,10 @@ FACING = ("Duplex", "GFCI", "Controlled", "EVSE", "EV-capable box", "Disconnect"
 
 def facing(e):
     """Unit normal into the room for panels and the devices place.py snaps to a wall face, else None (the
-    equipment connections, junction boxes and motor connections keep rotation 0). A box that devices.py mounts on a
-    wall turned to face the room (the unit 405 cooktop junction box, in the kitchenette wall's row of receptacles)
-    faces it too, so its tag sits on the room side like theirs."""
-    if e["cat"] == "panel" or (e["cat"] == "device" and (e["type"] in FACING or abs(e["rot"]) > 1e-6)):
+    equipment connections, junction boxes and motor connections stand free). A device that place.py marks as on a
+    wall (params wall: devices.py gave it a facing, as the unit 405 cooktop and water heater boxes) faces its room
+    too, whatever its rotation, so its tag sits on the room side."""
+    if e["cat"] == "panel" or (e["cat"] == "device" and (e["type"] in FACING or e["params"].get("wall"))):
         return (-math.sin(e["rot"]), math.cos(e["rot"]))
     return None
 

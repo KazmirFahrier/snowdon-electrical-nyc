@@ -425,7 +425,8 @@ LC_TYPES = [("Junction box", "J"), ("Equipment connection", "EQ"), ("Motor conne
             ("EV-capable box", "EVC"), ("Disconnect", "DS"), ("Floor box", "FB"), ("Allowance", "AL"),
             ("Special purpose receptacle", "SP")]
 # the types drawn as a receptacle symbol from the wall face (family +Y faces the room, as the wiring devices) instead
-# of the box: the 30 A 2-pole dwelling dryer receptacle, which needs this family's voltage and poles
+# of the box: the 30 A NEMA 14-30R dwelling dryer receptacle on a 2-pole circuit, which needs this family's voltage
+# and poles
 LC_RCPT = ("Special purpose receptacle",)
 if want("SNW Load Connection"):
     fd = app.NewFamilyDocument(os.path.join(TPL, "Electrical Fixture.rft"))
@@ -456,12 +457,15 @@ if want("SNW Load Connection"):
     fd.Regenerate()
     add_connector(fd, ext, 1, 120, load_param=pLoad, volt_param=pVolt, poles_param=pPol, lc_param=pLC)
     # special-purpose receptacle symbol (E-001 legend): a circle on a stem from the wall face, a triangle in it; shown
-    # by type, with the box hidden (the connector stays on the hidden box, as on the round luminaires). If any part
+    # by type, with the box hidden (the connector stays on the hidden box, as on the round luminaires). Its 3D body is
+    # a small block on the wall face, as on the SNW Wiring Device types, shown by the same parameter and hidden in plan
+    # views, so 3D views, the exports and the COORD-01 clash check (b6_coord.py) still see the receptacle. If any part
     # fails, the family keeps its box on every type.
     pBox = pRcp = None
     rcpt_ok = False
-    rcpt_lines = []
+    rcpt_els = []
     try:
+        from Autodesk.Revit.DB import FamilyElementVisibility, FamilyElementVisibilityType
         pRcp = fm.AddParameter("Show Receptacle", GroupTypeId.Visibility, SpecTypeId.Boolean.YesNo, False)
         sk = SketchPlane.Create(fd, Plane.CreateByNormalAndOrigin(XYZ.BasisZ, XYZ.Zero))
         c0 = XYZ(0, 0.6, 0)
@@ -472,17 +476,24 @@ if want("SNW Load Connection"):
                   Line.CreateBound(XYZ(0.3, 0.42, 0), XYZ(0, 0.92, 0)),
                   Line.CreateBound(XYZ(0, 0.92, 0), XYZ(-0.3, 0.42, 0))]:
             sc = fd.FamilyCreate.NewSymbolicCurve(c, sk)
-            rcpt_lines.append(sc)
+            rcpt_els.append(sc)
             fm.AssociateElementParameterToFamilyParameter(sc.get_Parameter(BuiltInParameter.IS_VISIBLE_PARAM), pRcp)
+        rb = extrude(fd, rect_loop(-0.15, 0.0, 0.15, 0.1, 0.0), 0.0, 0.33)
+        rcpt_els.append(rb)
+        fd.Regenerate()
+        rv = FamilyElementVisibility(FamilyElementVisibilityType.Model)
+        rv.IsShownInTopBottom = False
+        rb.SetVisibility(rv)
+        fm.AssociateElementParameterToFamilyParameter(rb.get_Parameter(BuiltInParameter.IS_VISIBLE_PARAM), pRcp)
         pBox = fm.AddParameter("Show Box", GroupTypeId.Visibility, SpecTypeId.Boolean.YesNo, False)
         fm.AssociateElementParameterToFamilyParameter(ext.get_Parameter(BuiltInParameter.IS_VISIBLE_PARAM), pBox)
         rcpt_ok = True
     except Exception as e:
         LOG("special-purpose receptacle symbol not made, every type shows the box:", e)
         RESULT["lc_receptacle_error"] = str(e)[:200]
-        for sc in rcpt_lines:
+        for el_ in rcpt_els:
             try:
-                fd.Delete(sc.Id)
+                fd.Delete(el_.Id)
             except Exception:
                 pass
     t.Commit()
