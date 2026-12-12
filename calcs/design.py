@@ -174,7 +174,8 @@ EM_ROOM = "107"                       # L1 utility room: central lighting invert
 # ELI-1 and LP-EM on the east wall of utility 107 (the north wall carries the domestic water piping and ducts,
 # COORD-01). panels.py places them here; the LP-EM feeder below is routed between them.
 ELI_XY, LPEM_XY = (8.0, 32.0), (8.0, 26.8)
-RISER_XY = (53.0, 4.0)                # electrical riser closet stacked at the east end of the corridors
+RISER_XY = (53.0, 4.0)                # unit feeder riser at the east end of the corridors: sets the feeder lengths; no
+                                      # electrical room is drawn there (SPEC-01)
 MSB_XY = (60.0, -26.5)                # main switchboard along the south wall of P05
 CEIL_DROP = 15.0                      # ft added for drops and terminations
 GARAGE_Z = LEVEL_ELEV["Parking"]

@@ -407,11 +407,25 @@ def egress(num, every=1):
 # Dwelling units on the typical floor (L4) and the enlarged loft unit 405
 # --------------------------------------------------------------------------------------------
 TYPICAL_UNITS = ["403", "404", "405", "406", "407", "408", "409", "410"]
+# Unit luminaires that the 10 ft grid puts on a partition (E-104). The export has whole units and no partitions, so
+# the new points are read off the plan: 405/4 over the bathroom's laundry niche, 405/5 over the kitchen counter under
+# the loft floor, 409/3 in the hall below the wall stub. (unit, grid point i): (grid point, new point). These are
+# layout moves, not clash-check moves, so they are kept here and not in data/nudges.json (LTG-01 and COORD-01 count
+# that file as the moves found by the clash check).
+UNIT_MOVES = {("405", 4): ((-14.05, -3.06), (-12.60, -3.60)), ("405", 5): ((-2.62, -3.06), (-1.00, -6.00)),
+              ("409", 3): ((56.16, -3.03), (56.16, -4.10))}
 
 
 def unit_layout(num):
     loops = loops_xy(num)
-    pts = nudged(f"unit_ltg:{num}", layout(loops, "L", 10.0, 10.0, 3.0))
+    pts = layout(loops, "L", 10.0, 10.0, 3.0)
+    for (n, i), ((x0, y0), (x1, y1)) in UNIT_MOVES.items():
+        if n == num:
+            # the grid point must still be the one the move was read for, and the new point inside the unit
+            assert abs(pts[i][0] - x0) < 0.3 and abs(pts[i][1] - y0) < 0.3, f"unit {num} grid point {i} has moved"
+            assert inside(np.array([x1]), np.array([y1]), loops)[0], f"unit {num} luminaire {i} moved out of the unit"
+            pts[i] = (x1, y1)
+    pts = nudged(f"unit_ltg:{num}", pts)
     return dict(number=num, type="L", count=len(pts), watts=len(pts) * TYPES["L"]["w"],
                 efficacy=round(TYPES["L"]["lm"] / TYPES["L"]["w"], 1), points=[[float(x), float(y)] for x, y in pts])
 
@@ -691,8 +705,12 @@ def _seg_dist(px, py, segs):
 
 # Exterior doors whose own wall has no room for a sconce beside the door (the export has no walls, so the spot is
 # read off the architectural plan): 109D opens east onto a recessed porch no wider than the door, so its sconce goes
-# on the porch's south wall (face y 36.64), east of the open leaf, facing north. Body centre x, y and its normal.
-SCONCE_SPOT = {"109D": (59.4, 36.887, 0.0, 1.0)}
+# on the porch's south wall (face y 36.64), east of the open leaf, facing north. At 106D the storefront ends west of
+# the door at a pier (x -19.74 to -19.24) and the facade west of it steps back to face y -28.175 (x -23.24 to
+# -19.75); east of the door there is no spot 1 ft clear of the 106C sconce. Its sconce goes on that stepped-back face,
+# west of the pier and clear of the storefront frame at x -19.85 and grid line x -20.24, facing south. Body centre
+# x, y and its normal.
+SCONCE_SPOT = {"109D": (59.4, 36.887, 0.0, 1.0), "106D": (-20.9, -28.425, 0.0, -1.0)}
 STOREFRONT_DEPTH = 0.35      # ft, frame and mullions of the curtain-wall store doors, outside the room boundary
 
 
