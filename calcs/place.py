@@ -571,7 +571,7 @@ for p in P.PANELS.values():
         PANEL_ROOMS[name] = room
     # a tenant panel's spot is checked in design.py (panel_spot: 110.26 working and dedicated space, a wall behind,
     # no door, stair or structure in the way, 240.24); it stands on the floor under it, as panel_spot takes it (retail
-    # 108 is 3'-6" below its level: floor_ref, overhead.floor_at), so its top is 6.5 ft above that floor
+    # 108 is 3.458 ft below its level: floor_ref, overhead.floor_at), so its top is 6.5 ft above that floor
     off = 0.0
     if room is not None:
         fx, fy = x - math.sin(rot) * 0.25, y + math.cos(rot) * 0.25
