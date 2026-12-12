@@ -106,6 +106,7 @@ MEP_CLEAR = 2.0 / 12    # ft: every luminaire, ceiling device and element 6 ft o
 #                         of the body of each linked duct, pipe, fitting, terminal and piece of equipment (mep_hits):
 #                         a hanger, a flange or a joint of insulation, and the room to fix the element
 MEP_CELL = 10.0         # ft: plan grid of the index of the MEP bodies
+MEP_ROUND = 0.001       # ft: a height set under an MEP body is rounded down to this (mep_free)
 # bodies of the electrical families, ft above their insertion point (revit/py/b2_families.py): SNW Luminaire Depth
 # (data/luminaires.json D), SNW Fire Alarm Device by shape (annotate.FA_SHAPE), SNW Lighting Control (4 in)
 FA_DEPTH = {"round": 0.15, "box_s": 0.4, "box_m": 0.8, "box_l": 3.0}
@@ -377,8 +378,8 @@ MEP_WHAT = {"duct": "duct", "duct_fitting": "duct fitting", "flex_duct": "flex d
 def _mep_label(e):
     """'return air duct (Round Duct Tees)': the system, what it is, its family and type."""
     system = (e.get("system") or "").split(",")[0].strip().lower()
-    return " ".join(w for w in (system, MEP_WHAT.get(e["kind"], e["kind"].replace("_", " ")),
-                                f"({e.get('family') or ''} {e.get('type') or ''})".replace("( ", "(").replace(" )", ")"))
+    name = f"({e.get('family') or ''} {e.get('type') or ''})".replace("( ", "(").replace(" )", ")")
+    return " ".join(w for w in (system, MEP_WHAT.get(e["kind"], e["kind"].replace("_", " ")), name)
                     if w and w != "()")
 
 
@@ -489,12 +490,13 @@ def mep_hits(pts, z0, z1, clear=MEP_CLEAR):
 
 def mep_free(pts, z, depth, lo, clear=MEP_CLEAR):
     """The highest insertion at or under z, and not under lo, where a body `depth` ft deep over the footprint pts
-    clears every linked MEP body by `clear` (each time under the lowest body it meets); None where there is none."""
+    clears every linked MEP body by `clear` (each time under the lowest body it meets, rounded down to MEP_ROUND, so
+    the 3-decimal offset of place.json keeps the clearance); None where there is none."""
     while z >= lo - 1e-9:
         hits = mep_hits(pts, z, z + depth, clear)
         if not hits:
             return z
-        z = min(h[1] for h in hits) - clear - depth
+        z = math.floor((min(h[1] for h in hits) - clear - depth) / MEP_ROUND) * MEP_ROUND - MEP_ROUND
     return None
 
 
@@ -707,10 +709,10 @@ def ceiling_at(x, y, fz, pts=None, outdoor=False):
 def mep_on(pts, top, depth, kind, clear=MEP_CLEAR):
     """mep_hits() of a body on a ceiling or the structure, its top at `top` and `depth` deep, over the footprint pts.
     On a ceiling of the model (kind "ceiling") what is above the ceiling is behind it: only what hangs below the
-    ceiling counts."""
+    ceiling or is in it (its bottom within FLUSH of the ceiling: a diffuser or grille hosted in it) counts."""
     hits = mep_hits(pts, top - depth, top, clear)
     if kind == "ceiling":
-        hits = [h for h in hits if h[1] < top - 1e-3]
+        hits = [h for h in hits if h[1] < top + FLUSH]
     return hits
 
 
@@ -726,7 +728,8 @@ def on_ceiling(x, y, rect, z_ref, depth, ok=None, outdoor=False, h=9.0):
     under the joist (kind "joist"), at the edge of the ceiling (kind "edge") or by the MEP it meets ("mep": what that
     is, empty where nothing); place.py's check refuses the joist, the edge and the MEP. Where nothing is over it (kind
     None), it is h ft above the floor, in the air, which place.py's check refuses too.
-    Returns dict(x, y, floor, z insertion, h above the floor, head, what is overhead, kind, moved, mep)."""
+    Returns dict(x, y, floor, z insertion, h above the floor, head, what is overhead, kind, moved, mep, off: the MEP
+    it moved off, empty where it did not or moved off a beam or joist only)."""
     def at(px, py):
         pts = foot(px, py, 0.0, rect)
         fz, _ = floor_at(px, py, z_ref)
@@ -736,7 +739,7 @@ def on_ceiling(x, y, rect, z_ref, depth, ok=None, outdoor=False, h=9.0):
         return mep_on(foot(px, py, 0.0, rect, shrink=0.0), top, depth, kind)
     pts, fz = at(x, y)
     top, what, kind = ceiling_at(x, y, fz, pts, outdoor)
-    out = dict(x=x, y=y, floor=fz, moved=False, kind=kind, mep="")
+    out = dict(x=x, y=y, floor=fz, moved=False, kind=kind, mep="", off="")
     if kind is None:
         return dict(out, z=fz + h, h=h, head=None, what="")
     hits = mep_at(x, y, top, kind)
@@ -752,7 +755,7 @@ def on_ceiling(x, y, rect, z_ref, depth, ok=None, outdoor=False, h=9.0):
             ptop, pwhat, pkind = ceiling_at(px, py, pfz, ppts, outdoor)
             if pkind in ("ceiling", "deck") and not mep_at(px, py, ptop, pkind):
                 return dict(x=px, y=py, floor=pfz, moved=True, kind=pkind, z=ptop - depth, h=ptop - depth - pfz,
-                            head=ptop, what=pwhat, mep="")
+                            head=ptop, what=pwhat, mep="", off=mep_text(hits, fz))
     return dict(out, z=top - depth, h=top - depth - fz, head=top, what=what, mep=mep_text(hits, fz))
 
 

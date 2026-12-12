@@ -173,9 +173,8 @@ fa("DD", "R2", 50.0, 14.0, "duct smoke detector, corridor make-up air unit > 2,0
 # installed per NFPA 720 (2015) as 1 RCNY 3616-08 modifies it (915-01(e)), which puts a detector "in every HVAC zone
 # of the space requiring detection" (5.8.5.3.1(2)): one CO detector with a sounder base, monitored at the FACP
 # (915-01(f)), in each HVAC zone of the room (CO_ZONES, hvac_zones), each with an amber visual appliance marked CARBON
-# MONOXIDE within 10 ft of it (915-01(g)). Both are on a wall of the room: three of the rooms are open to the
-# structure, 9 to 24 ft over their floors (101, 108, 109), and the other two have the lay-in design ceiling of their
-# recessed luminaires (102, 105; LTG-01), and one rule serves all five. place.py puts the pair on a solid wall of the
+# MONOXIDE within 10 ft of it (915-01(g)). Both are on a wall of the room: the five rooms are open to the structure,
+# 9 to 24 ft over their floors (LTG-01), and one rule serves them all. place.py puts the pair on a solid wall of the
 # room as near the middle of its zone (x, y here) as it finds a spot clear of the doors, the glazing and the other
 # devices, the STA 3 ft along the wall from the detector. The detector is CO_CL_IN above the floor to its center, at
 # least as high as a light switch (46 in, E-701.2) and more than 6 in below the ceiling, as the installation
@@ -1181,15 +1180,17 @@ for num in LF.DRAWN:
 # the wall over the door, clear of the wall band of the linked plan (walls.clear_of_walls, as place.py off_wall), at the
 # height mount() finds: on what is solid behind it (backing: a wall of the linked model, or a curtain wall less its
 # glazed, empty and door panels, that is its frames and solid panels), its bottom SIGN_ABOVE over the door head or as
-# near that as the backing lets it be, never below the door head; else hung from the ceiling over it, its top at that
-# ceiling (a ceiling of the model or the room's design ceiling). It stays under what is over it (lid_over) and its
-# bottom EXIT_CLEAR over the top of the door's exit sign where that is under it in plan (lighting.json exit_signs,
-# EXIT_GAP around the box); where no height does all that, it moves along the wall in SLIDE_STEP steps, still over the
-# door. The walls over the office and cafe doors take it SIGN_ABOVE over the door head. The storefront doors are set
-# back in their entry recesses, in a curtain wall whose frame tops out a few inches over them, under the recess roof:
-# the box is on that head frame over the door, its bottom at the door head (108C, 108D, 109A), or, where the frame is
-# too short for it, hung from the lay-in ceiling of the store beside the exit sign over the door (105D). An accessible
-# location at the entrance, where a sign over it is fed. At an elevator landing the box is over the hoistway entrance
+# near that as the backing lets it be, never below the door head; else hung from what is over it, its top at the
+# ceiling of the model there ("ceiling") or at the underside of the deck or beam of a room open to the structure
+# ("structure"). It stays under what is over it (lid_over), its body clear of the linked ducts and pipes by
+# overhead.MEP_CLEAR (mount), and its bottom EXIT_CLEAR over the top of the door's exit sign where that is under it in
+# plan (lighting.json exit_signs, EXIT_GAP around the box); where no height does all that, it moves along the wall in
+# SLIDE_STEP steps, still over the door. The walls over the office and cafe doors take it SIGN_ABOVE over the door head.
+# The storefront doors are set back in their entry recesses, in a curtain wall whose frame tops out a few inches over
+# them, under the recess roof: the box is on that head frame over the door, its bottom at the door head (108C, 108D,
+# 109A), or, where the frame is too short for it, hung from the structure of the store over the door beside its exit
+# sign (105D: the store is open to the structure, LTG-01). An accessible location at the entrance, where a sign over it
+# is fed. At an elevator landing the box is over the hoistway entrance
 # (its frame is the door) on the landing face of the hoistway wall, surface-mounted, its raceway on the landing side:
 # only wiring used directly in connection with the elevator may be inside the hoistway (620.37(A); the NYC EC amends
 # 620.13, 620.21, 620.24, 620.42 and 620.62, not 620.37).
@@ -1206,9 +1207,10 @@ for num in LF.DRAWN:
 # point AVOID_GAP from those of the other devices of the room (two symbols at one spot print on top of each other) and
 # clear of the wall band as place.py off_wall would move it. Its height (mount): on the storefront over the glazing
 # (backing: the solid band of the curtain wall over the glazing and its frames), its bottom SW_ABOVE over the top of
-# the glazing or as near that as the backing lets it be (108, 109); else hung from the ceiling over it (105: the
-# lay-in ceiling, 8'-6" above the floor, is under the head of the storefront transoms). Either way its centre is
-# within SW_REACH of the top of the glazing. devices.json gives each sign outlet and show-window receptacle its centre
+# the glazing or as near that as the backing lets it be (108, 109); else hung from what is over it (105, open to the
+# structure: the bottom of the steel beam along the storefront is under the head of its transoms, and the box hangs
+# from it). Either way its centre is within SW_REACH of the top of the glazing, and its body clears the linked ducts
+# and pipes by overhead.MEP_CLEAR. devices.json gives each sign outlet and show-window receptacle its centre
 # above the floor under it (aff) and each receptacle its centre over the top of the glazing (sw_dz, below it where
 # negative), as the E-202 and E-203 notes state them (sheetset.py sign_note, show_window_note).
 # The top of the show window is the head of the street-level storefront glazing. Stores 108 and 109 are two stories
@@ -1238,11 +1240,11 @@ BACK_REACH = 0.3        # ft behind the back of a wall body that what it hangs o
                         # the face of a low wall under the storefront, in front of the curtain wall
 SOLID_PANELS = ("Solid", "Wall")        # curtain wall panels a box can hang on (not glazed, empty, door or other)
 TOL = 0.005             # ft
+MEP_STEP = 0.05         # ft: steps of the height of a box over its backing to clear the linked MEP (mep_free_z)
 BODY_H = OH.CONTROL_DEPTH       # ft: height of a wiring device or load connection body (b2_families.py, place.body)
 BOX = dict(cat="device", family="SNW Load Connection", type="Junction box")
 REC = dict(cat="device", family="SNW Wiring Device", type="Duplex")
 _LTJ = json.load(open(os.path.join(ROOT, "data", "lighting.json")))
-DESIGN_CEILING = {s["number"]: s["ceiling_z"] for s in _LTJ["spaces"] if s.get("ceiling_z") is not None}
 HOISTWAY = re.compile(r"\bElevator\b")      # the hoistway rooms of the model (E1, E2), by name
 FLOOR_TOL = 1.0         # ft: a room whose floor is this close to a landing is on the landing's floor
 CLERESTORY_BAND = 1.0   # ft: glazing of a store this far or more above the top of its show window is an upper tier
@@ -1395,10 +1397,9 @@ def lid_over(num, x, y, rot, rect, fz):
     floor at fz: the structure (overhead.head_at without ceilings: floors, roofs, beams, joists), a ceiling of the model
     over it of its own story that is the ceiling of whole rooms or a soffit whose box has its middle in room num (the
     export gives a soffit as its box only: the box of the skewed soffit over the 109 entry recess reaches past the
-    storefront into the store), and the room's design ceiling (lighting.json ceiling_z, the lay-in ceiling of 105);
-    what is "structure", "ceiling" or "design ceiling"; (None, None) where nothing is over it."""
+    storefront into the store); what is "structure" or "ceiling"; (None, None) where nothing is over it."""
     pts = OH.foot(x, y, rot, rect)
-    zs = [(OH.head_at(x, y, fz, pts, ceilings=False)[0], "structure"), (DESIGN_CEILING.get(num), "design ceiling")]
+    zs = [(OH.head_at(x, y, fz, pts, ceilings=False)[0], "structure")]
     loops = L.loops_xy(num)
     for c in OH.CEILINGS:
         if c["level_z"] is None or c["bottom"] <= fz + OH.MIN_GAP or abs(c["level_z"] - fz) > OH.STORY:
@@ -1490,17 +1491,32 @@ def backing(x, y, rot, rect):
     return out
 
 
+def mep_free_z(pts, z0, z1, want):
+    """The bottom from z0 to z1, nearest want, at which a BODY_H body over the plan footprint pts clears every linked
+    duct, pipe, fitting, terminal and piece of equipment by overhead.MEP_CLEAR (OH.mep_hits); None where none does."""
+    zs = sorted({round(z, 4) for z in list(np.arange(z0, z1 + TOL, MEP_STEP)) + [z1, min(max(want, z0), z1)]
+                 if z0 - TOL <= z <= z1 + TOL}, key=lambda z: (abs(z - want), z))
+    return next((z for z in zs if not OH.mep_hits(pts, z, z + BODY_H)), None)
+
+
 def mount(x, y, rot, rect, num, fz, lo, want, hi=math.inf):
     """(bottom z, lid z, on) of a wall box or receptacle body at (x, y, rot) (plan rect) in room num, on the floor at
-    fz: its bottom from lo to hi and as near want as it can be, on the backing behind it (on "wall"), or hung from the
-    ceiling over it, its top at that ceiling (on "ceiling"), under what is over it (lid_over); None where neither
-    fits."""
+    fz: its bottom from lo to hi and as near want as it can be, on the backing behind it (on "wall"), or hung from what
+    is over it, its top at a ceiling of the model (on "ceiling") or at the underside of the structure (on "structure":
+    the deck or beam of a room open to it), under what is over it (lid_over); its body clear of the linked MEP by
+    overhead.MEP_CLEAR (mep_free_z); None where nothing fits."""
     lid, what = lid_over(num, x, y, rot, rect, fz)
     hi = min(hi, lid - BODY_H) if lid is not None else hi
-    cands = [(min(max(want, max(lo, z0)), min(hi, z1 - BODY_H)), "wall") for z0, z1 in backing(x, y, rot, rect)
-             if max(lo, z0) <= min(hi, z1 - BODY_H) + TOL]
-    if what in ("ceiling", "design ceiling") and lo - TOL <= lid - BODY_H <= hi + TOL:
-        cands.append((lid - BODY_H, "ceiling"))
+    pts = OH.foot(x, y, rot, rect, shrink=0.0)
+    cands = []
+    for z0, z1 in backing(x, y, rot, rect):
+        if max(lo, z0) <= min(hi, z1 - BODY_H) + TOL:
+            z = mep_free_z(pts, max(lo, z0), min(hi, z1 - BODY_H), want)
+            if z is not None:
+                cands.append((z, "wall"))
+    if what in ("ceiling", "structure") and lo - TOL <= lid - BODY_H <= hi + TOL and \
+            not OH.mep_hits(pts, lid - BODY_H, lid):
+        cands.append((lid - BODY_H, what))
     if not cands:
         return None
     z, on = min(cands, key=lambda c: (abs(c[0] - want), c[1] != "wall"))
@@ -1650,7 +1666,8 @@ def upper_glazing(t):
 
 def sw_spots(t):
     """The show-window receptacles of store t (module comment): [(room, x, y, rot, bottom z, top of the glazing, lid z,
-    on)], on "wall" or "ceiling", each from its target along the glazed length of the show window."""
+    on)], on "wall", "ceiling" or "structure" (mount), each from its target along the glazed length of the show
+    window."""
     nums, n = t["rooms"], t["show_window_outlets"]
     runs = glazed_runs(nums)
     starts, total = [], 0.0

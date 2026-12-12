@@ -258,7 +258,8 @@ def mode(tag):
 
 WALL_REACH = 2.0                    # ft: the farthest a linear luminaire moves to come clear of a wall (design_space)
 MEP_REACH = 4.0                     # ft: the farthest a luminaire of a space moves to come clear of the MEP (off_mep)
-HANG_DROP = 1.0         # ft: the most a hung or wall luminaire goes under its height to clear the linked MEP
+HANG_DROP = 1.25        # ft: the most a hung or wall luminaire goes under its height to clear the linked MEP (15 in
+#                         on a longer cable, chain or stem keeps it on its layout; a deeper one moves in plan instead)
 HEADROOM = 7.0          # ft: no hung luminaire's bottom under this over its floor (NYC BC 1003.3.1: 84 in headroom
 #                         under protruding objects over any walking surface)
 WALL_LOW = 80.0 / 12    # ft: no wall luminaire's bottom under this (NYC BC 1003.3.3: below 80 in an object on a wall
@@ -546,8 +547,9 @@ def mep_rows(prefix, pts, mt, moved, level):
         dz = round(m.get("z0", m["z"]) - m["z"], 2)
         if k in mv or dz > 1e-3:
             frm, what = mv.get(k, ((x, y), ""))
-            out.append(dict(key=f"{prefix}:{k}", frm=[round(frm[0], 2), round(frm[1], 2)], to=[round(x, 2), round(y, 2)],
-                            dz=dz, what=what if k in mv else m["what"], h=round(m["h"], 2)))
+            out.append(dict(key=f"{prefix}:{k}", frm=[round(frm[0], 2), round(frm[1], 2)],
+                            to=[round(x, 2), round(y, 2)], dz=dz, what=what if k in mv else m["what"],
+                            h=round(m["h"], 2)))
     return out
 
 
