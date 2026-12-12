@@ -717,6 +717,13 @@ FEEDERS.append(feeder("FACP", 1200 * 1.25, FA_DISC_A, 160, three_phase=False, i_
 # PV interconnection: backfed breaker at the far end of the HDP bus, on the load side of the house CT meter, so the
 # output nets against the owner's account (Con Edison distributed generation); 705.12(B)(3)(2) on the HDP bus
 PV_OCPD = nec.std_ocpd_at_least(PV_INV_A * 1.25)
+# PV output circuit, HDP breaker to INV-1: the smallest copper conductor the breaker protects (240.4; 240.4(D) limits
+# #10 Cu to 30 A, so a 35 A breaker needs #8), with an ampacity of at least 125 % of the inverter output current
+# (705.28(B)). EGC from Table 250.122 on the breaker rating. E-501 and CALC-01 (EV_PV) show both.
+PV_WIRE = nec.wire_for_ocpd(PV_OCPD, "14")
+while nec.AMP75[PV_WIRE] < 1.25 * PV_INV_A - 1e-6:
+    PV_WIRE = nec.next_size(PV_WIRE)
+PV_EGC = nec.egc_for(PV_OCPD)
 HDP_OCPD = FEEDER_BY_NAME_HDP = next(f for f in FEEDERS if f["name"] == "HDP")["ocpd"]
 HDP_BUS = next(b for b in (400, 600, 800, 1000, 1200, 1600, 2000) if b >= HDP_OCPD and b > HDP_OCPD)
 
@@ -773,8 +780,8 @@ def summary():
                 exception_2=PV_EXC2, module_ft2=PV_MODULE_FT2, yield_kwh_per_kw=PV_YIELD, ire_on_kwh=round(IRE_ON),
                 tre_off_kwh=round(TRE_OFF),
                 conditioned=CONDITIONED_FLOORS, modules=PV_MODULES, module_w=PV_MODULE_W, kwdc=PV_KWDC,
-                inverter_kw=PV_INV_KW, inverter_a=round(PV_INV_A, 1), ocpd=PV_OCPD, rule_120=PV_120,
-                panel="HDP", panel_bus=HDP_BUS, panel_main=HDP_OCPD),
+                inverter_kw=PV_INV_KW, inverter_a=round(PV_INV_A, 1), ocpd=PV_OCPD, wire=PV_WIRE, egc=PV_EGC,
+                rule_120=PV_120, panel="HDP", panel_bus=HDP_BUS, panel_main=HDP_OCPD),
         hdp_bus=HDP_BUS, elev_fuse=ELEV_FUSE,
         evp=dict(pairs=EV_PAIRS, line_a=round(EVP_LINE_A, 1), load_a=round(EVP_LOAD_A, 1)),
         ev=dict(evse=N_EVSE, capable=N_EV_CAPABLE, va_each=EVSE_VA),
@@ -807,7 +814,7 @@ if __name__ == "__main__":
           f"{SVC_CAP['fa_kva']:.2f} + sources {sum(s['kva'] for s in SVC_CAP['sources']):.1f}), margin "
           f"{SVC_CAP['margin_kva']:.1f} kVA, plan review {SVC_CAP['plan_review']}; HDP load {hdp_load / 1000:.1f} kVA")
     print(f"PV required {PV_REQ_KW:.1f} kW DC -> {PV_MODULES} x {PV_MODULE_W} W = {PV_KWDC:.2f} kW; inverter "
-          f"{PV_INV_A:.1f} A, breaker {PV_OCPD} A, 120 % rule {PV_120}")
+          f"{PV_INV_A:.1f} A, breaker {PV_OCPD} A, #{PV_WIRE} Cu + #{PV_EGC} EGC, 120 % rule {PV_120}")
     for f in FEEDERS:
         if not f["name"].startswith("U-"):
             print(f"  FDR {f['name']:6} {f['amps']:7.1f} A {f['ocpd']:5} A {f['sets']}x{f['size']:>4} EGC {f['egc']:>3} "

@@ -94,7 +94,8 @@ lines = [
     ("Feeders: conductor, EGC, conduit, voltage drop (C405.11: 5 % combined)", None),
     ("Branch VD: roof heat-pump and LP-EM branch circuits, service + feeder + branch voltage drop (C405.11)", None),
     ("Fault: available fault current at each panel (point to point) and equipment ratings", None),
-    ("EV_PV: LL55/2024 charging count, NYCECC C405.15.1 PV size and the 705.12 120 % rule", None),
+    ("EV_PV: LL55/2024 charging count, NYCECC C405.15.1 PV size, the 705.12 120 % rule and the PV output conductors",
+     None),
     ("Coordination: main and feeder overcurrent devices checked (selectivity ratio and time-current overlay)", None),
     ("Lighting: space-by-space interior lighting power (C405.3.2), retail accent track (Eq 4-9, C405.3.2.2.1) "
      "and exterior allowance (C405.5)", None),
@@ -433,6 +434,10 @@ ft.cell(row=r + 2, column=1, value=("Ratings: MSB 200 kA; every other bus fully 
 ep = sheet("EV_PV", "EV charging (BC 406.4.10, LL55/2024) and on-site PV (NYCECC C405.15.1)",
            ["Item", "Value", "Basis"], [60, 16, 70])
 pv = D.summary()["pv"]
+# the size that 125 % of the inverter current alone would give, where 240.4(D) keeps it off the PV breaker
+_amp_only = nec.wire_for_ampacity(1.25 * D.PV_INV_A, "14")
+PV_WHY = (f"(D) limits #{_amp_only} Cu to {nec.SMALL_OCPD[_amp_only]} A, so #{D.PV_WIRE} on the {D.PV_OCPD} A breaker"
+          if _amp_only != D.PV_WIRE and D.PV_OCPD > nec.SMALL_OCPD.get(_amp_only, D.PV_OCPD) else "")
 rows = [
     ("Garage parking spaces", len(D.ARCH["parking"]), "architectural model"),                                   # 5
     ("Level 2 stations required (>= 20 %)", "=ROUNDUP(B5*0.2,0)", "BC 406.4.10 (LL55/2024)"),                     # 6
@@ -477,6 +482,11 @@ rows = [
     ("HDP supply OCPD A (Class L fuses in the MSB)", D.HDP_OCPD, ""),                                              # 37
     ("120 % rule: 125 % of inverter current + supply OCPD <= 1.2 x bus", '=IF(1.25*B34+B37<=1.2*B36,"OK","CHECK")',
      "705.12(B)(3)(2)"),                                                                                          # 38
+    # PV output circuit, breaker to inverter (design.py PV_WIRE, PV_EGC; E-501)
+    ("PV output circuit conductors", f"#{D.PV_WIRE} Cu + #{D.PV_EGC} EGC", "EGC: Table 250.122 on the breaker"),  # 39
+    ("PV output conductor ampacity A", f'=VLOOKUP("{D.PV_WIRE}",{TRNG},2,FALSE)', "Table 310.16, 75 C"),           # 40
+    ("Check ampacity >= 125 % of inverter output A and >= breaker A", '=IF(AND(B40>=1.25*B34,B40>=B35),"OK","CHECK")',
+     "705.28(B); 240.4" + PV_WHY),                                                                                # 41
 ]
 for i, (a, b, c) in enumerate(rows):
     put(ep, 5 + i, [a, b, c], inputs=(2,) if b != "" and not str(b).startswith("=") else ())
