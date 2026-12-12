@@ -499,7 +499,8 @@ def sections():
            + (f"; type {SS.join(pend_alt)} where it hangs as a pendant, in the two-story spaces of units "
               f"{SS.join(pend_units)}" if pend_alt and pend_units else "")
            + ") on aircraft cable from the structure."
-           + (f" Chain-hung luminaires (type {SS.join(chain)}) on chain from the structure (the deck or the joists, "
+           + (f" Chain-hung luminaires (type{'s' if len(chain) > 1 else ''} {SS.join(chain)}) on chain from the "
+              "structure (the deck or the joists, "
               "not from ducts or pipes), the body at the LTG-01 height." if chain else ""),
            "3.2 Aim and lock retail accent heads after the merchandise is in place.",
            "3.3 Functional testing per C408.3.1 using the LTG-01 checklist; report to the owner within 90 days of "

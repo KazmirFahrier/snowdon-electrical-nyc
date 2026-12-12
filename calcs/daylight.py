@@ -72,7 +72,7 @@ OCCUPANCY = {"101": "A-2", "102": "A-2", "200": "A-2", "105": "M", "108": "M", "
              "501": "B", "106": "R-2"}
 EXEMPT_GROUPS = ("A-2", "M")
 ROUND = {"B": 0.33, "E": 0.17, "H": 0.75, "J": 0.3, "L": 0.58}   # b2_families.py ROUND: round bodies, radius
-LINEAR = ("A", "C", "D", "G")                                    # place.py LINEAR: turned along the long side
+from photometry import LINEAR  # noqa: E402  linear bodies, turned along the long side (as place.py places them)
 FACADE = {"N": "north", "E": "east", "S": "south", "W": "west"}
 LINE_TOL = 0.3              # ft: zone lines simplified to this (Douglas-Peucker)
 WALL_GAP = 0.35             # ft: zone edges this close to a wall are the wall itself and are not drawn

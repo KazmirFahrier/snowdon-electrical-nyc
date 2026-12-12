@@ -383,21 +383,35 @@ if want("SNW Luminaire"):
         lf.SetLightShapeStyle(LightShapeStyle.Point)
         lf.SetLightDistributionStyle(LightDistributionStyle.PhotometricWeb)
         bytag = {"Type %s" % L["tag"]: L for L in LUM}
-        done = []
+        tags = {L["tag"]: L for L in LUM}
+        done, light_err = [], []
         for i in range(lf.GetNumberOfLightTypes()):
             nm = lf.GetLightTypeName(i)
             L = bytag.get(nm)
             if L is None:
                 continue
-            lt = lf.GetLightType(i)
-            ies = os.path.join(IES, L["ies"] or "SNW-L.ies")
-            lt.SetLightDistribution(PhotometricWebLightDistribution(ies, 0.0))
-            lt.SetInitialIntensity(InitialFluxIntensity(float(L["lm"] or 1.0)))
-            lt.SetLossFactor(BasicLossFactor(0.85))
-            if L["cct"]:
-                lt.SetInitialColor(CustomInitialColor(float(L["cct"])))
-            done.append(nm)
+            # each type's own LM-63 file (lighting/ies, pushed to the VM's ies folder); a type made from a base type
+            # (luminaires.json "base": D1 from D, the same photometry) whose file is not there yet takes its base
+            # type's file. Fails soft: a light type that refuses its values is logged and the family is still built.
+            try:
+                lt = lf.GetLightType(i)
+                ies = os.path.join(IES, L["ies"] or "SNW-L.ies")
+                base = tags.get(L.get("base") or "")
+                if not os.path.exists(ies) and base is not None and base.get("ies"):
+                    light_err.append("%s: no %s, light source from %s" % (nm, ies, base["ies"]))
+                    ies = os.path.join(IES, base["ies"])
+                lt.SetLightDistribution(PhotometricWebLightDistribution(ies, 0.0))
+                lt.SetInitialIntensity(InitialFluxIntensity(float(L["lm"] or 1.0)))
+                lt.SetLossFactor(BasicLossFactor(0.85))
+                if L["cct"]:
+                    lt.SetInitialColor(CustomInitialColor(float(L["cct"])))
+                done.append(nm)
+            except Exception as ex:
+                light_err.append("%s: %s" % (nm, ex))
         RESULT["light_types"] = done
+        RESULT["light_type_errors"] = light_err
+        if light_err:
+            LOG("light sources:", light_err)
     t.Commit()
     finish(fd, "SNW Luminaire")
 

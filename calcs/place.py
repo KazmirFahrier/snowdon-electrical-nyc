@@ -28,7 +28,7 @@ LT, DEV = P.LT, P.DEV
 FA = DEV["fire_alarm"]
 ELEMS = []
 KEYS = set()
-LINEAR = ("A", "C", "D", "G")
+LINEAR = L.LINEAR      # photometry.LINEAR: linear bodies, turned along the room's longer side
 
 
 _NP = os.path.join(ROOT, "data", "nudges.json")

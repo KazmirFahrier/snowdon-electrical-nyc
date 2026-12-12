@@ -24,7 +24,7 @@ import nycecc  # noqa: E402
 import overhead as OH  # noqa: E402  the floor under a point and the lowest thing over it (mounting heights)
 import walls as WL  # noqa: E402  wall bands and door swings of the linked plans
 from annotate import local_rect  # noqa: E402  plan bodies of the families (b2_families.py)
-from photometry import TYPES, ies_path  # noqa: E402
+from photometry import LINEAR, TYPES, ies_path  # noqa: E402  LINEAR: linear bodies run along the room's longer side
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARCH = json.load(open(os.path.join(ROOT, "data", "export_Architectural.json")))
@@ -37,19 +37,20 @@ LLF = 0.85          # LLD 0.90 (L80 at 60,000 h, 50,000 h service) x LDD 0.95 (c
 MR_CONTROLS = "vacancy sensor: manual on, off within 15 min (C405.2.1.1); switch at the point of entry (NEC 620.23(B))"
 # The back-of-house rooms P02 to P05 and 107 are open to the structure (the architect's Ceiling Finish "Open"), the
 # deck or slab 10 to 16 ft over their floors, where a lay-in ceiling would close off what is over the equipment (P05:
-# the dedicated electrical space up to the structural ceiling, NEC 110.26(E)): they have the garage's vapor-tight
-# type D, chain-hung at the design height (LTG-01 Mounting heights), without the garage's integral sensor (their
-# controls below).
+# the dedicated electrical space up to the structural ceiling, NEC 110.26(E)): they have type D1, the garage's
+# vapor-tight type D without its integral sensor, chain-hung at the design height (LTG-01 Mounting heights). Their
+# lighting is switched by their own controls below (P04's occupancy sensor is a ceiling sensor of its own,
+# sensor_points); only the garage's type D switches itself (the check after SPACES).
 SPACES = {
     "P01": ("Parking area, interior", "D", 9.0, 0.0, 5.0, 1.0, "LP-H",
             "integral occupancy sensors reduce >= 30 % in zones <= 3,600 ft2 (C405.2.9); time switch", "garage"),
-    "P05": ("Electrical/mechanical room", "D", 9.0, 2.5, 30.0, 0, "LP-H",
+    "P05": ("Electrical/mechanical room", "D1", 9.0, 2.5, 30.0, 0, "LP-H",
             "manual switch (C405.2 exception 1: automatic shutoff could endanger safety)", ""),
-    "P02": ("Electrical/mechanical room", "D", 9.0, 2.5, 30.0, 0, "LP-H", MR_CONTROLS, ""),
-    "P03": ("Electrical/mechanical room", "D", 9.0, 2.5, 30.0, 0, "LP-H", MR_CONTROLS, ""),
-    "P04": ("Storage room", "D", 9.0, 2.5, 15.0, 0, "LP-H", "occupancy sensor", ""),
+    "P02": ("Electrical/mechanical room", "D1", 9.0, 2.5, 30.0, 0, "LP-H", MR_CONTROLS, ""),
+    "P03": ("Electrical/mechanical room", "D1", 9.0, 2.5, 30.0, 0, "LP-H", MR_CONTROLS, ""),
+    "P04": ("Storage room", "D1", 9.0, 2.5, 15.0, 0, "LP-H", "occupancy sensor", ""),
     # with a C405.2.1.1 sensor the room needs no time switch (C405.2.2) and no dimming (C405.2.3 item 11)
-    "107": ("Electrical/mechanical room", "D", 8.5, 2.5, 30.0, 0, "LP-H",
+    "107": ("Electrical/mechanical room", "D1", 8.5, 2.5, 30.0, 0, "LP-H",
             "occupancy sensor: manual on, off within 15 min (C405.2.1.1)", "street"),
     "106": ("Lobby", "H", 14.0, 0.0, 10.0, 0, "LP-H", "time switch, dimming (C405.2.2, C405.2.3)", "street"),
     "105": ("Sales area", "A", 9.5, 2.5, 30.0, 0, "RP-105", "occupancy sensor + time switch, accent on own control",
@@ -72,6 +73,12 @@ SPACES = {
     "401": ("Office, open plan", "C", 9.0, 2.5, 35.0, 0, "OP-401", "occupancy zones <= 600 ft2, dimming", "office"),
     "501": ("Office, open plan", "C", 9.0, 2.5, 35.0, 0, "OP-501", "occupancy zones <= 600 ft2, dimming", ""),
 }
+# a type with an integral occupancy sensor (photometry TYPES integral_sensor) switches itself: it is not used where the
+# lighting is switched by hand or comes on by hand (a manual switch, a manual-on or vacancy sensor: C405.2.1.1 item 2;
+# the working spaces of P05 are not controlled by automatic means only, NEC 110.26(D))
+for _n, _s in SPACES.items():
+    assert not (TYPES[_s[1]].get("integral_sensor") and re.search(r"manual|vacancy", _s[7])), \
+        f"{_n}: type {_s[1]} has an integral sensor, but the space's lighting is controlled by hand ({_s[7]})"
 # daylight-responsive control (C405.2.4) is not part of the strings above: daylight.py works out the sidelit zones
 # of every space next to fenestration from the model glazing, and the main block adds what it found to the space's
 # controls (required and shown on the plans, exempt, under the thresholds, or no zone)
@@ -115,10 +122,10 @@ ROUND_E = 0.17      # ft: radius of the type E head body (b2_families.py ROUND),
 PF_LED = 0.9
 LIMITER_STEP = 50
 # fixed layouts: P05 luminaires in two rows over the working spaces and the aisle between them, clear of the
-# switchboards and meter centers (110.26(D)), each a chain-hung type D running north-south, its body 0.5 to 1 ft east
+# switchboards and meter centers (110.26(D)), each a chain-hung type D1 running north-south, its body 0.5 to 1 ft east
 # of its point (local_rect): the west row over the 6 ft working space of the MSB (two) and, by the HDP, just east of
 # its 3 ft working space (one); the east row in the aisle at the west edge of the working spaces in front of the meter
-# centers and panelboards (MC-R; MC-C, MP-H and LP-H), clear of their plan labels. Five type D (5,200 lm each) give the
+# centers and panelboards (MC-R; MC-C, MP-H and LP-H), clear of their plan labels. Five type D1 (5,200 lm each) give the
 # room more lumens than the seven 2x2 troffers of the earlier layout did, at 190 W (LTG-01: average and minimum).
 FIXED = {"P05": [(57.2, -21.0), (57.2, -13.0), (62.0, -16.0), (57.2, -4.0), (62.0, -4.0)]}
 # coordination moves found in the Revit model check (calcs/nudges.py -> data/nudges.json)
@@ -162,11 +169,11 @@ def loops_xy(num):
 # rooms and heights: kitchen 102, washable as NYC Health Code 81.17(e)(2) asks of food preparation rooms, and retail
 # 105). The plane also stays under the MEP over the room (mep_cap: the heat recovery unit HRU102 hung in kitchen 102,
 # the duct tees over the south row of 105), and no recessed luminaire is under hung equipment (design_space off_mep).
-# The back-of-house rooms open to the structure (P02 to P05, 107) and the garage have the chain-hung type D at its
-# design height, and pendants (C, H, on aircraft cable) and track (E) hang at theirs, capped under what is over them.
+# The back-of-house rooms open to the structure (P02 to P05, 107: type D1) and the garage (type D) have their chain-hung
+# type at its design height, and pendants (C, H, on aircraft cable) and track (E) hang at theirs, capped under what is
+# over them.
 # The stair and wall luminaires keep their design heights on their walls. The photometry takes each luminaire at its
 # own height and each grid point at the floor under it.
-LINEAR = ("A", "C", "D", "G")      # linear bodies run along the room's longer side (place.py)
 ON_CEILING = ("surface", "recessed")  # mountings on or in a ceiling (mode): at the model's ceiling where it has one
 
 
@@ -1022,6 +1029,17 @@ EXTERIOR_ROOMS = {"103", "104"}      # covered dining and the pocket park: rooms
 OUTDOOR_NAME = re.compile(r"\b(Green Roof|Patio|Park|Outdoor|Bandstand|Terrace|Balcony)\b", re.I)
 DAYLIGHT_OUTDOOR = EXTERIOR_ROOMS | {n for n, r in ROOMS.items() if OUTDOOR_NAME.search(r.get("name") or "")}
 LUM = {t["tag"]: t for t in json.load(open(os.path.join(ROOT, "data", "luminaires.json")))}
+# luminaires.json (annotate, sheetset and the Revit scripts read it) is photometry TYPES with the body sizes: the same
+# types, descriptions, lumens, watts, CCT, mounting, base type and LM-63 file (SNW-<type>.ies for each type with a
+# distribution); a type made from a base type has the base type's body
+assert list(LUM) == list(TYPES), f"luminaires.json types {list(LUM)} are not photometry TYPES {list(TYPES)}"
+for _k, _l in LUM.items():
+    _t = TYPES[_k]
+    for _f in ("desc", "lm", "w", "cct", "mount", "base"):
+        assert (_l.get(_f) or None) == (_t.get(_f) or None), f"luminaires.json type {_k}: {_f} is not photometry's"
+    assert (_l.get("ies") or None) == (f"SNW-{_k}.ies" if _t["dist"] else None), f"luminaires.json type {_k}: ies"
+    if _t.get("base"):
+        assert all(_l[f] == LUM[_t["base"]][f] for f in ("L", "W", "D")), f"type {_k}: body of base {_t['base']}"
 LEVEL_ELEV = {lv["name"]: lv["elev"] for lv in ARCH["levels"]}
 
 

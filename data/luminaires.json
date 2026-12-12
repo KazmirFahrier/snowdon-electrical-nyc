@@ -37,7 +37,7 @@
  },
  {
   "tag": "D",
-  "desc": "LED vapor-tight linear 4 ft; integral bi-level occupancy sensor in the garage",
+  "desc": "LED vapor-tight linear 4 ft, garage, integral occupancy sensor (bi-level)",
   "lm": 5200,
   "w": 38,
   "cct": 4000,
@@ -46,6 +46,19 @@
   "W": 0.5,
   "D": 0.33,
   "ies": "SNW-D.ies"
+ },
+ {
+  "tag": "D1",
+  "desc": "LED vapor-tight linear 4 ft, back-of-house rooms, no integral sensor",
+  "lm": 5200,
+  "w": 38,
+  "cct": 4000,
+  "mount": "chain-hung",
+  "L": 4.0,
+  "W": 0.5,
+  "D": 0.33,
+  "ies": "SNW-D1.ies",
+  "base": "D"
  },
  {
   "tag": "E",

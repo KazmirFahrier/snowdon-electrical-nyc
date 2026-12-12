@@ -329,6 +329,11 @@ def _span(vals):
     return f"{lo:.2f}" if hi - lo < 0.005 else f"{lo:.2f} to {hi:.2f}"
 
 
+def _and(xs):
+    """'a', 'a and b' or 'a, b and c'."""
+    return " and ".join([", ".join(xs[:-1]), xs[-1]] if len(xs) > 1 else xs)
+
+
 def _set_by(how, mts):
     """What sets the height of the luminaires of a row that are not at their design height, and how they meet it."""
     lim = Counter(m["lim"] for m in mts if m["lim"])
@@ -457,6 +462,13 @@ def mounting_section(w):
     placed = _placed()
     w("\n## Mounting heights\n")
     dc = design_ceilings()
+    # the chain-hung types and the spaces that have them (lighting.py SPACES), the rooms in level order
+    chain = {}
+    for num, sp in L.SPACES.items():
+        if TYPES[sp[1]]["mount"] == "chain-hung":
+            chain.setdefault(sp[1], []).append(num)
+    chain = "; ".join(f"type {t}: " + _and(sorted(ns, key=lambda n: (L.LEVEL_ELEV[L.ROOMS[n]["level"]], n)))
+                      for t, ns in sorted(chain.items()))
     w("Each luminaire is mounted as its type's mounting says (E-601), at its design height above the floor under it "
       "where the space is tall enough, and otherwise at what is over it, and none is in the air. The floor under a "
       "luminaire is its room's floor (the level plus the room's Base "
@@ -486,8 +498,8 @@ def mounting_section(w):
           " (stated in the lighting notes of E-101 to E-104 too): " + "; ".join(dc) + ". Every other room the model "
           "gives no ceiling is open to the structure" if dc else
           ". Every room the model gives no ceiling is open to the structure") +
-      ": the back-of-house rooms there (P02 to P05, 107) and the garage have type "
-      "D chain-hung from the structure to its design height (E-601: chain-hung), the pendants (C, H) hang on "
+      f": the garage and the back-of-house rooms there have their chain-hung type ({chain}), on chain from the "
+      "structure to its design height (E-601: chain-hung), the pendants (C, H) hang on "
       "aircraft cable at theirs and the track (E) at its height, each with its top no higher than what is over it, "
       "a pendant's cable shortened until the top of the body is at the underside. A track run is one height: it is "
       "split where what is "
