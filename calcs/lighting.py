@@ -148,7 +148,8 @@ CAFE_STAIR = dict(number="101-ST", name="Cafe stair to mezzanine 200", base="L1 
                   x=(-54.2, -50.6), y=(20.6, 35.7), landing=((-57.67, -50.6), (35.7, 41.7)))
 # retail display track (C405.3.1 TRK, C405.3.2.2.1): runs along each store at these x, midway between the columns of
 # general luminaires, 3 ft clear of the walls (the longest clear piece of each line); heads evenly spaced on the runs
-# (the west run in 105 sits 6 in east of that line, clear of the 16K6 joist above it: COORD-01)
+# (the west run in 105 sits 6 in east of that line, clear of the 16K6 joist above it: COORD-01). A line the general
+# layout puts a column on moves to the middle of a gap next to it (track_lines, TRACK_CLEAR).
 TRACK_X = {"105": [-39.1, -30.2], "108": [18.6, 33.4], "109": [56.2]}
 TRACK_INSET = 3.0
 # a track line is split into runs where what is over it steps by more than TRACK_STEP ft (a floor edge, not a beam
@@ -1088,6 +1089,8 @@ def track_pieces(x, a, b, base):
 TRACK_W = 1.5 / 12      # ft: width and depth of the track itself, along the tops of its heads (TRACK_D)
 TRACK_D = 1.5 / 12
 TRACK_SHIFT = 2.0       # ft: the farthest a track run moves across its line to keep its height clear of the MEP
+TRACK_CLEAR = 2.0       # ft: the least plan distance from a track line to the body of a general luminaire of its store
+                        # (track_lines): the heads aim clear of the pendants, and the run reads apart from a column
 
 
 def track_line_ok(loops, x, a, b):
@@ -1095,6 +1098,52 @@ def track_line_ok(loops, x, a, b):
     ys = np.arange(a, b + 1e-9, 0.25)
     xs = np.full_like(ys, x)
     return bool((inside(xs, ys, loops) & (dist_all(xs, ys, loops) >= TRACK_INSET)).all())
+
+
+def column_bands(num):
+    """The x bands the bodies of a store's general luminaires take in plan (their footprints, as placed and turned),
+    overlapping bands merged: the columns of its layout, sorted west to east."""
+    d = DESIGN[num]
+    rect = lum_rect(d["type"])
+    spans = []
+    for (x, y), m in zip(d["points"], d["mounts"]):
+        fp = OH.foot(x, y, m.get("rot", d["rot"]), rect, shrink=0.0)
+        spans.append((min(p[0] for p in fp), max(p[0] for p in fp)))
+    bands = []
+    for a, b in sorted(spans):
+        if bands and a <= bands[-1][1] + 1e-6:
+            bands[-1][1] = max(bands[-1][1], b)
+        else:
+            bands.append([a, b])
+    return [tuple(b) for b in bands]
+
+
+def band_gap(bands, x):
+    """Plan distance from the line at x to the nearest band (0 inside one)."""
+    return min(max(a - x, 0.0, x - b) for a, b in bands)
+
+
+def track_lines(num):
+    """The display track lines of a store: each TRACK_X line, kept midway between two columns of the store's general
+    luminaires (column_bands). The general layout is a grid laid over the room's extents (layout), so the count it
+    ends with sets where its columns fall: a line within TRACK_CLEAR of a luminaire body moves to the middle of a gap
+    next to that column, the one whose line holds the longer clear run (track_run), and the gap must leave
+    TRACK_CLEAR on both sides. (Computed to the deck, retail 109 takes 16 luminaires in columns 5.77 ft apart, one of
+    them on its TRACK_X line at x 56.2, the middle of the store.) Returns [(x, how far it moved)]."""
+    bands, loops = column_bands(num), loops_xy(num)
+    out = []
+    for x in TRACK_X[num]:
+        if band_gap(bands, x) >= TRACK_CLEAR:
+            out.append((x, 0.0))
+            continue
+        i = min(range(len(bands)), key=lambda k: (band_gap([bands[k]], x), k))
+        mids = [round((bands[k][1] + bands[k + 1][0]) / 2, 2) for k in (i - 1, i) if 0 <= k < len(bands) - 1]
+        mids = [m for m in mids if band_gap(bands, m) >= TRACK_CLEAR]
+        assert mids, f"display track of {num} at x {x}: within {TRACK_CLEAR} ft of a column of its general " \
+            f"luminaires, and no gap next to that column leaves {TRACK_CLEAR} ft on both sides"
+        best = max(mids, key=lambda m: (round(-np.subtract(*track_run(loops, m)), 2), -abs(m - x)))
+        out.append((best, round(best - x, 2)))
+    return out
 
 
 def mep_under(pts, z, depth, z_floor):
@@ -1113,13 +1162,16 @@ def accent(num):
     would still be in one, the whole run hangs lower on its stems, never with the heads' bottoms under HEADROOM (the
     heads are aimed, so where the run hangs does not set where their light lands). Before a run hangs lower, it moves
     across its line, 0.25 ft at a time up to TRACK_SHIFT, to the nearest line that keeps its height, still TRACK_INSET
-    clear of the walls and under no step of what is over it (a pipe stack or fitting near the run line: retail 108).
-    mep: what moved, for LTG-01 (off: the MEP it moved off; under: the MEP that sets a lower height)."""
+    clear of the walls and under no step of what is over it (a pipe stack or fitting near the run line: retail 108),
+    and TRACK_CLEAR clear of the general luminaires (track_lines sets the lines; clear_ft, and moved where a line left
+    its TRACK_X line). mep: what moved, for LTG-01 (off: the MEP it moved off; under: the MEP that sets a lower
+    height)."""
     r = ROOMS[num]
     d = DESIGN[num]
     loops = loops_xy(num)
     n = math.ceil(r["area"] / 60.0)           # one track head per ~60 ft2 of sales floor
-    runs = [(x, y0, y1, smp) for x in TRACK_X[num]
+    lines, bands = track_lines(num), column_bands(num)
+    runs = [(x, y0, y1, smp) for x, _ in lines
             for y0, y1, smp in track_pieces(x, *track_run(loops, x), d["floor_ft"])]
     total = sum(b - a for _, a, b, _ in runs)
     share = [n * (b - a) / total for _, a, b, _ in runs]       # heads shared by run length, largest remainder
@@ -1196,7 +1248,7 @@ def accent(num):
             k = int(round(TRACK_SHIFT / 0.25))
             for dx in sorted((i * 0.25 for i in range(-k, k + 1) if i), key=lambda v: (abs(v), v)):
                 x2 = round(x + dx, 2)
-                if not track_line_ok(loops, x2, a, b):
+                if not track_line_ok(loops, x2, a, b) or band_gap(bands, x2) < TRACK_CLEAR:
                     continue
                 pcs = track_pieces(x2, a, b, d["floor_ft"])
                 if len(pcs) != 1 or abs(pcs[0][0] - a) > 0.01 or abs(pcs[0][1] - b) > 0.01:
@@ -1223,9 +1275,13 @@ def accent(num):
                                 off="; ".join(o for k_, o in enumerate(offs) if o and o not in offs[:k_]),
                                 under=what if z0 - z > 1e-3 else ""))
         off = round(z - LEVEL_Z[r["level"]], 3)
+        assert band_gap(bands, x) >= TRACK_CLEAR - 1e-6, f"display track of {num} at x {x}: within {TRACK_CLEAR} ft " \
+            "of a column of its general luminaires"
+        mv = next(m_ for x_, m_ in lines if abs(x_ - (x - s_["dx"])) < 1e-6)
         out.append(dict(x0=x, y0=round(a, 2), x1=x, y1=round(b, 2), length_ft=round(b - a, 1), heads=h,
-                        limiter_w=lim, off=off, lim=what, dz=round(z0 - z, 2),
-                        **({"shift": s_["dx"]} if s_["dx"] else {})))
+                        limiter_w=lim, off=off, lim=what, dz=round(z0 - z, 2), clear_ft=round(band_gap(bands, x), 2),
+                        **({"shift": s_["dx"]} if s_["dx"] else {}),
+                        **({"moved": dict(frm=round(x - s_["dx"] - mv, 2), to=round(x - s_["dx"], 2))} if mv else {})))
         pts += hp
         mts += [dict(floor=round(f, 3), h=round(z - f, 2), off=off, lim=what,
                      **({"mep_dz": round(z0 - z, 2)} if z0 - z > 1e-3 else {})) for f in floors]

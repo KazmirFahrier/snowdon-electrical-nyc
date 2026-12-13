@@ -911,6 +911,9 @@ def main():
                      for a in LT["accent"])
     item1 = sum(max(a["watts"], nycecc.TRK_MIN_W_PER_FT * a["track_ft"]) for a in LT["accent"])
     sales = sum(SP[n]["area"] for n in ("105", "108", "109"))
+    moved = [(a["number"], r_["moved"]) for a in LT["accent"] for r_ in a["runs"] if r_.get("moved")]
+    clr = min(r_["clear_ft"] for a in LT["accent"] for r_ in a["runs"])
+    assert clr >= L.TRACK_CLEAR - 1e-6
     w(f"Retail display track (type E heads, {TYPES['E']['w']} W, on their own control per C405.2.5): {runs}. Each run "
       "has a permanent current limiter rated at its heads' load at 0.9 power factor, rounded up to 50 W, so TRK is "
       f"the limiters' {LT['trk_w']:,} W (Equation 4-9, TRK item 2). Item 1, the heads' {LT['accent_w']} W but not less "
@@ -919,7 +922,12 @@ def main():
       f"{nycecc.RETAIL_EXTRA_W_FT2[1]:.2f} W/ft2 x {sales:,.0f} ft2 of sales floor, all as Retail Area 1, = "
       f"{LT['retail_extra_allowance']:,.0f} W): {LT['retail_extra_used_w']:,.0f} W (C405.3.2.2.1 item 1). It covers "
       "only the track. In the feeder calculation the track counts at the limiter ratings, not at 150 VA per 2 ft "
-      "(NEC 220.43(B) exception).\n")
+      f"(NEC 220.43(B) exception). Each run lies between two columns of its store's general luminaires, at least "
+      f"{L.TRACK_CLEAR:.0f} ft from their bodies in plan ({clr:.2f} ft at the closest), so the heads aim clear of the "
+      "pendants"
+      + ("; " + "; ".join(f"the {n} run is at x {m['to']}, the middle of the gap between two pendant columns, "
+                          f"not on its first line at x {m['frm']}, where the layout computed to the deck puts a column"
+                          for n, m in moved) if moved else "") + ".\n")
     w("## Illuminance results (IES recommended targets)\n")
     pas = SP.get("102A")
     w("Targets: open office 30-40 fc at 2.5 ft (IES RP-1), retail sales 30 fc ambient plus accent (RP-2), parking "
@@ -1010,7 +1018,7 @@ def main():
       "sensor or by 0-10 V from a room controller, is a directly controlled luminaire: the luminaire and its bypass "
       "control are each listed for emergency use (UL 924), and the bypass brings it to full output (NEC 700.24; "
       "26 51 00 2.5).\n")
-    w(f"Open item, RFI to the architect: the cafe's design occupant load of {o101 + o200} needs two exits (Table "
+    w(f"RFI to the architect: the cafe's design occupant load of {o101 + o200} needs two exits (Table "
       "1006.2.1), but the model shows one, door 101D. The kitchen door 102A cannot be the second (egress does not "
       "pass through kitchens, BC 1016.2 item 5), and the storefront to the covered dining 103 has no door. The "
       "emergency path and the exit signs will follow the second exit the architect provides.\n")
