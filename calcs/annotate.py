@@ -31,23 +31,35 @@ text where it reads:
     and widths (BAND_COST), over a door leaf and its swing (DOOR_COST), or across a column grid line (GRID_COST);
   - a block with no leader nearer another symbol than its own (AMBIG_COST for a luminaire's type letter, tested
     against the other luminaires and panels; AMBIG_DEV for a device, panel or fire alarm block, against every other
-    symbol, box to box). A symbol whose tag reads the same does not count. A device block that another symbol is as
-    near to (within AMBIG_MARGIN) reads as the one nearer its middle (the K1 and K2 circuits on E-202.4), and one
-    that sits between its own symbol and another must be BETWEEN_MARGIN nearer its own (the K4 and K10 circuits on
-    E-202.4). A fire alarm label never has a leader, so it must be FA_MARGIN nearer its own device than any other
-    symbol (the WF label between the flow and tamper switches on E-301).
+    symbol, box to box). A symbol whose tag reads the same does not count, unless a luminaire's type letter is
+    nearer it than its own body (the kitchen D2 of ltg:102:4 under ltg:102:3 on E-102.1). A device block that
+    another symbol is as near to (within AMBIG_MARGIN) reads as the one nearer its middle (the K1 and K2 circuits on
+    E-202.4), and one that sits between its own symbol and another must be BETWEEN_MARGIN nearer its own (the K4 and
+    K10 circuits on E-202.4). A fire alarm label never has a leader, so it must be FA_MARGIN nearer its own device
+    than any other symbol (the WF label between the flow and tamper switches on E-301), and an amber CO strobe label
+    STA_MARGIN nearer its own strobe than one of another rating (fa:86 by toilet room 108A on E-302.4);
+  - a luminaire block with a leader whose text sits by a luminaire of its type on another circuit or shading as a
+    tag with no leader sits by its own (AMBIG_COST: the cafe 101 H / KP-101/1 label over the shaded LP-EM pendant
+    on E-102.1);
+  - a leader that lands on a side of its element's box at less than FLAT_LEADER degrees to it (LEADER_FLAT: K2's
+    leader along the east edge of its box on E-202.4), where that side is FLAT_SIDE or longer on the sheet.
 A spot where a line of text would sit on one text line with another text (SAME_GAP), or straight above or below
 another text, closer than COL_GAP and sharing COL_SHARE of the narrower width, is not used: the two would read as
 one string or one block (the exit labels beside the track wattages in Retail 108 and 109, the Utility 107 exit label
 in line with a troffer tag, the exit:31 label stacked on the ext:ent:13 tag on E-102). Room tags and zone labels are
 only kept off the text lines of the others. What is still left over a wall, a door swing or ambiguous is listed in
 annot["on_walls"], annot["on_doors"] and annot["ambiguous"]; a device, load or panel block outside its element's room,
-or whose leader runs across a wall of the linked plan, in annot["astray"] (View.astray: the cafe receptacle tags of
-E-202.1 sat beyond the storefront and across the restroom corridor walls; when this was written only dev:231 on
-E-204.2 was left, the heat pump air handler in a loft closet too small for its tag).
+or whose leader runs across a wall of the linked plan, and a fire alarm label outside the room its device is in or
+mounted on, or across a wall from its device, in annot["astray"] (View.astray: the cafe receptacle tags of E-202.1 sat
+beyond the storefront and across the restroom corridor walls, the tamper switch labels of stair S3 across its walls,
+the kitchen 102 CO and STA labels across the island partition from their devices on E-302.2; when this was written
+only dev:231 on E-204.2 was left, the heat pump air handler in a loft closet too small for its tag). A block is placed
+astray only where its room has no clear spot.
 
 A leader is modelled as Revit draws a straight attached leader: from the end of the tag line nearest the element,
-at the tag head, to the element (its insertion point or its symbol centre; both are tested). A spot whose leader
+at the tag head, to the element (its insertion point or its symbol centre; both are tested). Revit ends it at the
+middle of the side of the element's box nearest the tag head (View.leader_end), and the angle at which it lands there
+is tested (flat_leader). A spot whose leader
 would cross text is not used. A leader through another symbol or across another leader costs extra; one through
 another luminaire is used only when the block is LUM_CLEAR or more from that luminaire (else the block sits on it
 and reads as its label) and costs LEADER_LUM. Where the element is below a two-line block, the note line can go on
@@ -63,12 +75,14 @@ block still astray may have lost its spots to the tag of its own room, placed fi
 that room tag kept 1 ft farther from the element than the best run put it, then 2 ft, up to ROOM_AWAY ft, until a run
 is clean (the cafe 101 tag beside the sign outlet of door 101D on E-202.1, whose tag went out to pocket park 104). The
 best run is kept (View.score: what is left over first, a block astray at ASTRAY_COST, then crossing leaders, leaders
-through symbols, the leaders' count and length, and the cost of the blocks).
+through symbols, flat leaders, the leaders' count and length, and the cost of the blocks).
 
 Luminaire circuits (lighting plans): one PANEL/CIRCUIT label serves all luminaires of the same type and shading
 in a room. Where they are on more than one circuit, and outside rooms, every luminaire carries its own label
-(lighting note 4 in sheetset.py says the same). Device tags and circuit labels are sized for two-digit circuit
-numbers, so they still fit when a rebuilt model numbers its circuits differently from data/qa_panels.json.
+(lighting note 4 in sheetset.py says the same). The label goes with the luminaire nearest the group's middle whose
+block, when its turn comes, sits next to it with no leader and nothing left over (View.carrier). Device tags and
+circuit labels are sized for two-digit circuit numbers, so they still fit when a rebuilt model numbers its circuits
+differently from data/qa_panels.json.
 Run from sheetset.py (python3 calcs/sheetset.py).
 """
 import json
@@ -116,6 +130,19 @@ BETWEEN_MARGIN = 2.5  # points: a device block that sits between its own symbol 
 #                       sides of its middle) is this much nearer its own, or it reads as either's (K4, K10 on E-202.4)
 FA_MARGIN = 6.0       # points: a fire alarm label (it never has a leader) is this much nearer its own device than any
 #                       other symbol, so a WF label between the flow and tamper switches is not read as the TS's
+STA_MARGIN = 9.0      # points: an amber CO strobe label is this much nearer its own strobe than a strobe of another
+#                       rating ('STA 95cd' of fa:86 level with the 15 cd strobe of toilet room 108A on E-302.4)
+FLAT_LEADER = 10.0    # degrees: a leader that lands on a face of its element's box closer than this to parallel with it
+LEADER_FLAT = 45.0    # costs this much: leader and face read as one line (K2's leader on E-202.4, 1.5 degrees off the
+#                       east edge of the box). Revit ends an attached leader at the middle of the side of the element's
+#                       box nearest the tag head (leader_end; every leader of the trial-5 set lands so)
+FLAT_SIDE = 3.0       # points: a side shorter than this on the sheet cannot read as one line with a leader (the end of
+#                       an exit sign at 1/8 in scale, 1.5 pt: exit:1's leader comes in at 11 degrees to it on E-102.1)
+PEN_BELOW = 3.0       # PEN_SIDE for a luminaire block below its symbol with no leader: square under it before the
+#                       corners (the two-line block of ltg:102:4 on E-102.1 took the corner under ltg:102:3, cheaper
+#                       than the spot under its own body); not where the block's middle half spans the symbol's centre
+#                       line (it reads as under it). Device tags and fire alarm labels keep PEN_SIDE: square under its
+#                       box, K3's 70-point circuit on E-202.4 slid west onto the plumbing fixture at the wall
 GRID_COST = 8.0       # a line of text across a column grid line (the X of exit:5 on E-101)
 BAND_COST = 150.0     # a line of text over a wall of the linked plan (calcs/walls.py: the wall's band, not only the
 DOOR_COST = 150.0     # room boundary) or over a door leaf and its swing, which its mask would blank or the wall cross:
@@ -350,6 +377,16 @@ def leader_segs(tag_box, ends):
     return segs
 
 
+def tag_line(boxes, order):
+    """The box of the tag line of a block (boxes of its lines in order, top first), else of its first line."""
+    kinds = [kd for _, kd in order]
+    return boxes[kinds.index("tag")] if "tag" in kinds else boxes[0]
+
+
+def centre(b):
+    return (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+
+
 def in_loops(x, y, loops):
     """Even-odd test over all loops, so holes count."""
     ins = False
@@ -464,10 +501,15 @@ class View:
         self.last_cost = self.cost = 0.0        # cost of the last block placed, and of all of them (score)
         self.leaders = 0
         self.leader_list = []                   # (owner, segments, own line boxes the leader must not cross)
+        self.flat = []                          # the blocks whose leader lands along a side of their element (score)
         self.sym = {}
         self.room_away = {}                     # room number: (x, y, d), its tag point d or more from (x, y) (place())
         self.fine = set()                       # elements whose blocks get the finer search (run; place(): refine)
         self.ident = {}                         # what each element's tag reads (ambiguity test in place_block)
+        self.shade = {}                         # luminaires: 1 shaded (emergency), 0 not (nearer_other, leadered)
+        self.lum_box = set()                    # luminaire symbol boxes: PEN_BELOW at a corner below one (candidates)
+        self.front = {}                         # wall-mounted fire alarm devices: a point 0.5 ft in front (astray)
+        self.groups = {}                        # circuit label carrier: the members of its group in order (carrier)
         self.tagged = []
         self.off_view = []                      # wall devices and panels left untagged: they face a room off the view
         shown = SHOWN[self.kind]
@@ -479,9 +521,16 @@ class View:
             if not overlap(b, self.crop):
                 continue
             self.sym[e["key"]] = b
+            # an amber CO strobe reads with its rating ("STA 15cd"): strobes of different ratings do not read the same
             self.ident[e["key"]] = (e["cat"], e["type"] if e["cat"] in ("luminaire", "fa") else None,
                                     e["params"].get("panel_name") if e["cat"] == "panel" else None,
-                                    tuple(ckt[e["key"]][:2]) if e["key"] in ckt else None)
+                                    tuple(ckt[e["key"]][:2]) if e["key"] in ckt else None,
+                                    e["params"].get("cd") if e["cat"] == "fa" else None)
+            if e["cat"] == "luminaire":
+                self.shade[e["key"]] = int(e["params"].get("SNW_Emergency", 0) or 0)
+                self.lum_box.add(b)
+            if e["cat"] == "fa" and e["params"].get("wall"):
+                self.front[e["key"]] = (e["x"] - 0.5 * math.sin(e["rot"]), e["y"] + 0.5 * math.cos(e["rot"]))
             self.idx.add(grow(b, 0.5 * self.s), "sym", e["key"])
             if self.tags(e):
                 self.tagged.append(e)
@@ -777,26 +826,35 @@ class View:
         i = self.inner
         return b[0] >= i[0] and b[1] >= i[1] and b[2] <= i[2] and b[3] <= i[3]
 
-    def nearer_other(self, x, y, sym, own, box=None):
-        """True when an element's block centred on (x, y) is nearer another symbol than its own (by AMBIG_MARGIN):
-        with no leader its text would read as that one's, as the K tags under the exit signs at the Lobby 106
-        storefront did (luminaires), the K11 circuit 'KP-101/32,34,36' beside duplex KP-101/6 in Cafe Kitchen 102
-        (F1) and the WF label level with the tamper switch on E-301 (F3). A symbol whose tag reads the same (same
-        category, type and circuit) does not count. A luminaire's block is tested against the other luminaires and the
-        panels only: the plans tag no other symbol with a type letter. Distances run from the centre of a luminaire's
-        block (a type letter); from the box of any other block (box: a circuit like 'KP-101/25,27,29' is 70 points
-        long, and it reads as the symbol it ends nearest, not the one nearest its middle). A device's block that another
-        symbol is as near to, within AMBIG_MARGIN, reads as the one nearer its middle: on E-202.4 (1/4 in) the K1
-        circuit slid along under the K2 connection beside it, level with both, and read as K2's. A device's block that
-        sits between its own symbol and another one (the two centres on opposite sides of its middle) must be
+    def nearer_other(self, x, y, sym, own, box=None, tag=None, leader=False):
+        """True when an element's block centred on (x, y) is nearer another symbol than its own (by AMBIG_MARGIN): with
+        no leader its text would read as that one's, as the K tags under the exit signs at the Lobby 106 storefront did
+        (luminaires), the K11 circuit 'KP-101/32,34,36' beside duplex KP-101/6 in Cafe Kitchen 102 (F1) and the WF label
+        level with the tamper switch on E-301 (F3). A symbol whose tag reads the same (same category, type and circuit;
+        an amber CO strobe's rating as well) does not count, but a luminaire whose type letter (tag: the middle of the
+        tag line) is nearer another luminaire whose tag reads the same than its own body looks untagged, and the other
+        one tagged twice (the D2 and KP-101/2 of ltg:102:4 under ltg:102:3 on E-102.1). A luminaire's block is tested
+        against the other luminaires and the panels only: the plans tag no other symbol with a type letter. leader: the
+        block has a leader to its luminaire, and its text must still not sit nearer a luminaire of its type on another
+        circuit or shading than its own and as near to it as a tag with no leader sits to its own (NEAR, box to box),
+        where it reads as that one's label: the KP-101/1 label of ltg:101:3 in cafe 101 on E-102.1, out on a leader, 5
+        points over the shaded LP-EM pendant ltg:101:4, all of them type H. A luminaire of another type does not count
+        here: the block's type letter, with the leader, says it is not that one's. Distances run from the centre of a
+        luminaire's block with no leader; from the box of any other block (box: a circuit like 'KP-101/25,27,29' is 70
+        points long, and it reads as the symbol it ends nearest, not the one nearest its middle). A device's block that
+        another symbol is as near to, within AMBIG_MARGIN, reads as the one nearer its middle: on E-202.4 (1/4 in) the
+        K1 circuit slid along under the K2 connection beside it, level with both, and read as K2's. A device's block
+        that sits between its own symbol and another one (the two centres on opposite sides of its middle) must be
         BETWEEN_MARGIN nearer its own: the K4 griddle circuit, 3 points from K4 and 4.7 from the K5 dishwasher beside
-        it, spanned the gap between the two and read as either's (E-202.4, and K10 beside K9). A fire alarm label has
-        no leader, so it must be FA_MARGIN nearer its own device than any other symbol: at 1 point a WF label between
-        the flow and tamper switches of a stair read as either one's."""
+        it, spanned the gap between the two and read as either's (E-202.4, and K10 beside K9). A fire alarm label has no
+        leader, so it must be FA_MARGIN nearer its own device than any other symbol: at 1 point a WF label between the
+        flow and tamper switches of a stair read as either one's; an amber CO strobe label STA_MARGIN nearer its own
+        strobe than a strobe of another rating."""
         mine = self.ident.get(own)
-        if mine is None:
+        if mine is None or (leader and (mine[0] != "luminaire" or box is None)):
             return False
-        if mine[0] == "luminaire" or box is None:
+        centred = (mine[0] == "luminaire" and not leader) or box is None
+        if centred:
             def dist(b):
                 return pt_box(x, y, b)
         else:
@@ -804,19 +862,23 @@ class View:
                 return math.hypot(max(b[0] - box[2], box[0] - b[2], 0.0), max(b[1] - box[3], box[1] - b[3], 0.0))
         own_b = grow(sym, 0.5 * self.s)            # the index keeps symbols grown by half a point
         d_own = dist(own_b)
-        tie = between = None
+        tie = between = sta = None
+        m = AMBIG_MARGIN * self.s
         if mine[0] == "fa" and box is not None:
             lim = d_own + FA_MARGIN * self.s       # flagged when another symbol is nearer than this
+            if mine[1] == "STA":
+                sta = d_own + STA_MARGIN * self.s  # the same for a strobe of another rating
         else:
-            m = AMBIG_MARGIN * self.s
             if d_own <= m:
                 return False
             lim = d_own - m
+            if leader:                             # its text as near the other luminaire as a tag with no leader
+                lim = min(lim, NEAR * self.s)      # sits to its own: it reads as that one's (box to box)
             if mine[0] == "device" and box is not None:
                 tie = d_own + m                    # as near as its own symbol: the block's middle decides
                 between = d_own + BETWEEN_MARGIN * self.s   # on the far side of the block from its own symbol
-        far = max(lim, tie or 0.0, between or 0.0)
-        reach = (x - far, y - far, x + far, y + far) if mine[0] == "luminaire" or box is None else grow(box, far)
+        far = max(lim, tie or 0.0, between or 0.0, sta or 0.0)
+        reach = (x - far, y - far, x + far, y + far) if centred else grow(box, far)
         ox, oy = (own_b[0] + own_b[2]) / 2 - x, (own_b[1] + own_b[3]) / 2 - y
         for bb, kind, owner, seg in self.idx.hits(reach):
             other = self.ident.get(owner)
@@ -824,12 +886,48 @@ class View:
                 continue
             if mine[0] == "luminaire" and other[0] not in ("luminaire", "panel"):
                 continue
+            if leader and (other[:2] != mine[:2] or (other[3] == mine[3] and
+                                                     self.shade.get(owner) == self.shade.get(own))):
+                continue                           # with a leader: a luminaire of its type, another circuit or shading
             d = dist(bb)
-            if d < lim or (tie is not None and d < tie and pt_box(x, y, bb) < pt_box(x, y, own_b)):
+            if d < (sta if sta is not None and other[1] == "STA" else lim) or \
+                    (tie is not None and d < tie and pt_box(x, y, bb) < pt_box(x, y, own_b)):
                 return True
             # the block between its own symbol and this one (their centres on opposite sides of its middle)
             if between is not None and d < between and \
                     ox * ((bb[0] + bb[2]) / 2 - x) + oy * ((bb[1] + bb[3]) / 2 - y) < 0.0:
+                return True
+        if mine[0] == "luminaire" and not leader:  # its type letter by a luminaire whose tag reads the same
+            tx, ty = tag or (x, y)
+            dt = pt_box(tx, ty, own_b) - m
+            if dt > 0:
+                for bb, kind, owner, seg in self.idx.hits((tx - dt, ty - dt, tx + dt, ty + dt)):
+                    if kind == "sym" and owner != own and self.ident.get(owner) == mine and pt_box(tx, ty, bb) < dt:
+                        return True
+        return False
+
+    def leader_end(self, sym, head):
+        """(point, direction of the side) where Revit ends an attached tag leader on an element whose symbol box is
+        sym: the middle of the side of the box nearest the tag head. Every leader of the trial-5 set lands so (K2
+        and K11 on E-202.4 on the east and west sides, the cafe pendant ltg:101:3 on E-102.1 on its east side, the
+        exit signs, sconces, panels and receptacles of E-101, E-102, E-202 and E-204)."""
+        x0, y0, x1, y1 = sym
+        sides = (((x0, (y0 + y1) / 2), (0.0, 1.0)), ((x1, (y0 + y1) / 2), (0.0, 1.0)),
+                 (((x0 + x1) / 2, y0), (1.0, 0.0)), (((x0 + x1) / 2, y1), (1.0, 0.0)))
+        return min(sides, key=lambda sd: math.hypot(sd[0][0] - head[0], sd[0][1] - head[1]))
+
+    def flat_leader(self, tag_box, sym):
+        """True when the leader from the tag line (tag_box) lands on the side of the element's box (leader_end) at
+        less than FLAT_LEADER degrees to it, so that leader and side read as one line: K2's leader on E-202.4 came up
+        1.5 degrees off the east edge of the box, its arrowhead halfway along that edge, and the box read as '[ |'."""
+        q, (dx, dy) = self.leader_end(sym, ((tag_box[0] + tag_box[2]) / 2, (tag_box[1] + tag_box[3]) / 2))
+        if (sym[2] - sym[0] if dx else sym[3] - sym[1]) < FLAT_SIDE * self.s:
+            return False                               # a side too short to read as a line (FLAT_SIDE)
+        lim = math.sin(math.radians(FLAT_LEADER))
+        for p, _ in leader_segs(tag_box, [q]):
+            vx, vy = q[0] - p[0], q[1] - p[1]
+            ln = math.hypot(vx, vy)
+            if ln > 1e-9 and abs(vx * dy - vy * dx) / ln < lim:
                 return True
         return False
 
@@ -863,8 +961,11 @@ class View:
                 if normal is not None:
                     cosang = ux * normal[0] + uy * normal[1]
                     pen = (1.0 - cosang) * 6.0 + (20.0 if cosang < -0.3 else 0.0)
-                else:
-                    pen = (1.0 - uy) * 3.0 + abs(ux) * PEN_SIDE  # above first, as the old tags were; square on first
+                else:                                   # above first, as the old tags were; square on first
+                    # a luminaire's block (lum_box) at a corner below it pays PEN_BELOW, where it has no leader (a
+                    # spot farther than NEAR gets one in place_block, and the leader says whose block it is)
+                    corner = uy < 0.0 and g <= NEAR and abs(x - cx0) > hw / 2 and sym in self.lum_box
+                    pen = (1.0 - uy) * 3.0 + abs(ux) * (PEN_BELOW if corner else PEN_SIDE)
                 cost = g + pen + (LEADER_COST if g > NEAR else 0.0)
                 out.append((cost, g, x, y))
         out.sort()
@@ -896,7 +997,8 @@ class View:
         # elevator landings)
         home = self.encl_of.get(own) or self.home(sym, level) or (self.home(sym) if level is not None else None)
         ambig = AMBIG_COST if self.ident.get(own, ("",))[0] == "luminaire" else AMBIG_DEV
-        power = self.ident.get(own, ("",))[0] in ("panel", "device", "load")
+        # a power or fire alarm block stays in its element's room where a spot there is clear (astray)
+        power = self.ident.get(own, ("",))[0] in ("panel", "device", "load", "fa")
         best = spare = stray = None
         cands = self.candidates(sym, hw, hh, normal, tuple(g for g in FINE_RINGS if g <= rings[-1]), FINE_STEP) \
             if fine else self.candidates(sym, hw, hh, normal, rings)
@@ -916,8 +1018,10 @@ class View:
             boxes = self.line_boxes(x, y, hh, order) if order else [b]
             if self.same_line(boxes, own):             # it would read as one string with another text (F4, F5)
                 continue
+            tb = tag_line(boxes, order)                # the tag line: the type letter, the leader's start
             tc = self.text_cost(boxes)                 # over a wall or a door swing (N10)
             c += tc
+            amb = False
             if segs:
                 c += self.leader_cost(segs, own, FINE_CROSS if fine else LEADER_CROSS)
                 lums = self.leader_luminaires(segs, own)
@@ -926,10 +1030,17 @@ class View:
                         spare = (c, x, y, order, segs)     # spot is clear
                     continue
                 c += LEADER_LUM * len(lums)
-            elif own is not None and self.nearer_other(x, y, sym, own, b):
+                if self.flat_leader(tb, sym):          # the leader lands along a side of its element's box
+                    c += LEADER_FLAT
+                if own is not None and self.nearer_other(x, y, sym, own, b, leader=True):
+                    c += ambig                         # its text nearer a luminaire of another circuit or shading
+            elif own is not None and self.nearer_other(x, y, sym, own, b, centre(tb)):
                 c += ambig                             # no leader, and nearer another symbol than its own
-            hard = power and bool(tc) and (self.on_wall(boxes) or self.on_door(boxes))   # left over there
-            if power and not hard and self.astray(sym, level, x, y, segs):
+                amb = True
+            # left over there: over a wall or a door swing, or ambiguous where it can have no leader (a fire alarm
+            # label: the TS of a stair S3 landing, in the door swing 2 ft from the WF, has no clear spot in the stair)
+            hard = power and (bool(tc) and (self.on_wall(boxes) or self.on_door(boxes)) or amb and ends is None)
+            if power and not hard and self.astray(sym, level, x, y, segs, own):
                 if stray is None or c < stray[0]:      # outside its room or its leader across a wall: kept only for
                     stray = (c, x, y, order, segs)     # when no spot in the room is clear of walls and doors
                 continue
@@ -979,12 +1090,21 @@ class View:
 
     def note_cost(self, e, lines, rings=NOTE_RINGS):
         """What a text note of lines (no leader) for element e costs at its best spot, as tag_block would place it
-        now, nothing taken: (no clear spot, cost)."""
+        now, nothing taken, in the order score() ranks a run: (no clear spot, left over a wall, a door swing or
+        ambiguous, astray, cost). By the cost alone, a spot of one form outside the label's room (place_block keeps
+        a fire alarm label there only where no spot in the room is clear) would win over a clear spot of the other
+        form in the room."""
         s = self.s
         hw = (max(text_w(t) for t, _ in lines) + 1.0) * s / 2
         hh = sum(TAG_H if kd == "tag" else NOTE_H for _, kd in lines) * s / 2
-        ok = self.place_block(self.sym[e["key"]], hw, hh, None, rings, None, e["key"], lines, None, e["level"])[4]
-        return not ok, self.last_cost
+        sb = self.sym[e["key"]]
+        cx, cy, order, segs, ok = self.place_block(sb, hw, hh, None, rings, None, e["key"], lines, None, e["level"])
+        boxes = self.line_boxes(cx, cy, hh, order)
+        tb = tag_line(boxes, order)
+        left = self.on_wall(boxes) or self.on_door(boxes) or \
+            self.nearer_other(cx, cy, sb, e["key"], (cx - hw, cy - hh, cx + hw, cy + hh), centre(tb))
+        stray = e["cat"] in ("panel", "device", "load", "fa") and self.astray(sb, e["level"], cx, cy, segs, e["key"])
+        return not ok, left, stray, self.last_cost
 
     def tag_block(self, e, lines, normal=None, rings=RINGS, leader=True):
         """Place a block of text lines for element e. lines: [(text, kind)] with kind 'tag' (centred on its head) or
@@ -1012,9 +1132,12 @@ class View:
             self.left["on_walls"].append(e["key"])
         if self.on_door(boxes):
             self.left["on_doors"].append(e["key"])
-        if not segs and self.nearer_other(cx, cy, sb, e["key"], (cx - hw, cy - hh, cx + hw, cy + hh)):
+        tb = tag_line(boxes, order)
+        if self.nearer_other(cx, cy, sb, e["key"], (cx - hw, cy - hh, cx + hw, cy + hh), centre(tb), bool(segs)):
             self.left["ambiguous"].append(e["key"])
-        if e["cat"] in ("panel", "device", "load") and self.astray(sb, e["level"], cx, cy, segs):
+        if segs and self.flat_leader(tb, sb):
+            self.flat.append(e["key"])
+        if e["cat"] in ("panel", "device", "load", "fa") and self.astray(sb, e["level"], cx, cy, segs, e["key"]):
             self.left["astray"].append(e["key"])
         self.take((cx - hw, cy - hh, cx + hw, cy + hh), e["key"], boxes)
         if not ok:
@@ -1026,13 +1149,16 @@ class View:
             pts[kd] = (round(cx, 3), round((b[1] + b[3]) / 2 if kd == "tag" else b[3], 3))
         return pts, bool(segs)
 
-    def astray(self, sym, level, cx, cy, segs):
+    def astray(self, sym, level, cx, cy, segs, own=None):
         """True when a block centred on (cx, cy) is outside the room of its symbol (home, as place_block takes it),
         or a leader segment of it, short of its last ASTRAY_END ft at the element, runs over a wall band for half a
         point or more. Door openings count as walls here: a dwelling unit is one room with its bathroom and closets,
         and a leader through the bathroom door put the tag of an entry hall receptacle in the bathroom (dev:162 on
         E-204.1). What has no other spot stays astray: the heat pump air handler dev:231 in the loft closet of
-        E-204.2, too small for its tag, has its leader in through the closet door."""
+        E-204.2, too small for its tag, has its leader in through the closet door. A fire alarm label (own) goes by
+        fa_astray."""
+        if self.ident.get(own, ("",))[0] == "fa":
+            return self.fa_astray(own, sym, level, cx, cy)
         home = self.home(sym, level) or (self.home(sym) if level is not None else None)
         if home is not None and not in_loops(cx, cy, home["loops"]):
             return True
@@ -1045,6 +1171,51 @@ class View:
                 part = clip_seg(p, q, self.band_poly[i])
                 if part is not None and (part[1] - part[0]) * (ln - ASTRAY_END) >= 0.5 * self.s:
                     return True
+        return False
+
+    def fa_astray(self, own, sym, level, cx, cy):
+        """True when the point (cx, cy) of the label of fire alarm device own is across a wall from the device
+        (across_wall, from the point in front of a wall-mounted device, else from its symbol centre), or in no room
+        the device is in or mounted on: the toilet room of an amber CO strobe there (encl_of), the room of its
+        symbol, the room a wall-mounted device faces (front). A device in no room of the export (stair S3 but on L2)
+        keeps its label out of the rooms of its level as well: the tamper switch labels of the S3 landings sat across
+        the stair's north wall, in the corridors of L2 to L5 and in the garage (E-301.1, E-302.1, E-303, E-304). The
+        rooms alone miss two cases the wall test catches: on L1 the S3 tamper switch label sat across the stair's
+        south wall, and neither the stair nor the vestibule beyond is a room of the export (fa:25 on E-302.4); in
+        kitchen 102 the CO and STA labels of the two devices on the south face of the island partition, which is a
+        hole in the room, sat in the north aisle (fa:38 and fa:39 on E-302.2). A front point in a wall band gives way
+        to the symbol centre: the outdoor heat detectors of the roof landings keep rot 0 (place.py), which points into
+        the hoistway wall they hang on (E-304.2)."""
+        p = self.front.get(own)
+        if p is None or any(WL.in_poly(p[0], p[1], self.band_poly[i])
+                            for bb, kind, i, seg in self.bands.hits((p[0], p[1], p[0], p[1]))):
+            p = centre(sym)
+        if self.across_wall(p, (cx, cy)):
+            return True
+        enc = self.encl_of.get(own)
+        if enc is not None:
+            return not in_loops(cx, cy, enc["loops"])
+        rooms = [self.home(sym, level) or (self.home(sym) if level is not None else None)]
+        f = self.front.get(own)
+        if f is not None:
+            fb = (f[0], f[1], f[0], f[1])
+            rooms.append(self.home(fb, level) or (self.home(fb) if level is not None else None))
+        rooms = [r for r in rooms if r is not None]
+        if rooms:
+            return not any(in_loops(cx, cy, r["loops"]) for r in rooms)
+        return self.room_of(cx, cy, level) is not None
+
+    def across_wall(self, p, q):
+        """True when the segment pq runs through a wall band of the plan, in at one side and out at the other, for
+        half a point or more, as a leader is tested in astray(). Door openings count as walls. A band the segment
+        starts or ends in does not count: the device is in that wall, or the label is over it, which on_wall lists."""
+        ln = math.hypot(q[0] - p[0], q[1] - p[1])
+        if ln < 1e-9:
+            return False
+        for bb, kind, i, seg in self.bands.hits(bbox([p, q])):
+            part = clip_seg(p, q, self.band_poly[i])
+            if part is not None and part[0] > 0.0 and part[1] < 1.0 and (part[1] - part[0]) * ln >= 0.5 * self.s:
+                return True
         return False
 
     def inside_own(self, e, hw, hh):
@@ -1286,7 +1457,9 @@ class View:
         if labelled is None:
             labelled = self.circuit_labels(lums) if self.kind == "ltg" else set()
         rest = [e for e in lums if e["key"] not in self.first]
-        for e in [e for e in rest if e["key"] in labelled] + [e for e in rest if e["key"] not in labelled]:
+        for e in [e for e in rest if e["key"] in labelled]:
+            self.place_element(self.carrier(e, labelled), labelled)
+        for e in [e for e in rest if e["key"] not in labelled]:     # after carrier() has settled labelled
             self.place_element(e, labelled)
         # every leader once more, against all the text placed before and after it
         for owner, segs, own_boxes in self.leader_list:
@@ -1360,18 +1533,19 @@ class View:
 
     def score(self):
         """How well a run came out, lower is better: what was left over a wall, a door swing or ambiguous, or in a
-        conflict, before anything else; then blocks astray; then leaders that cross other leaders or run through other
-        symbols; then the leaders' count and length, and the cost of all the blocks (how far they sit from their
-        elements, outside their rooms, and so on)."""
+        conflict, before anything else; then blocks astray; then leaders that cross other leaders, run through other
+        symbols or land along a side of their element (flat); then the leaders' count and length, and the cost of all
+        the blocks (how far they sit from their elements, outside their rooms, and so on)."""
         length = sum(math.hypot(q[0] - p[0], q[1] - p[1]) for _, ss, _ in self.leader_list for p, q in ss) / self.s
         return 1000.0 * (len(self.left_over(astray=False)) + len(self.conflicts)) + \
             ASTRAY_COST * len(self.left["astray"]) + \
-            30.0 * len(self.crossings()) + 20.0 * len(self.leaders_through()) + 2.0 * len(self.leader_list) + \
-            0.05 * length + 0.1 * self.cost
+            30.0 * len(self.crossings()) + 20.0 * (len(self.leaders_through()) + len(self.flat)) + \
+            2.0 * len(self.leader_list) + 0.05 * length + 0.1 * self.cost
 
     def clean(self):
-        """True when the run left nothing over and no leader crosses another leader or runs through a symbol."""
-        return not (self.left_over() or self.conflicts or self.leaders_through() or self.crossings())
+        """True when the run left nothing over and no leader crosses another leader, runs through a symbol or lands
+        along a side of its element."""
+        return not (self.left_over() or self.conflicts or self.leaders_through() or self.crossings() or self.flat)
 
     def room_of(self, x, y, level=None):
         for r in self.rooms:
@@ -1410,7 +1584,44 @@ class View:
                     pick = e
                     break
             out.add(pick["key"])
+            self.groups[pick["key"]] = order[:12]      # carrier(): the others it may hand the label to
         return out
+
+    def label_spot(self, e):
+        """True when the block of luminaire e with the group's circuit label (place_element) would sit next to it
+        with no leader and nothing left over (a wall band, a door swing, ambiguous), placed now."""
+        _, _, _, _, size = self.ckt[e["key"]]
+        lines = [(e["type"].replace("Type ", ""), "tag"), (size, "note")]
+        s = self.s
+        hw = (max(text_w(t) for t, _ in lines) + 1.0) * s / 2
+        hh = (TAG_H + NOTE_H) * s / 2
+        sb = self.sym[e["key"]]
+        ends = [(e["x"], e["y"]), centre(sb)]
+        cx, cy, order, segs, ok = self.place_block(sb, hw, hh, None, RINGS, None, e["key"], lines, ends, e["level"])
+        if not ok or segs:
+            return False
+        boxes = self.line_boxes(cx, cy, hh, order)
+        return not (self.on_wall(boxes) or self.on_door(boxes) or
+                    self.nearer_other(cx, cy, sb, e["key"], (cx - hw, cy - hh, cx + hw, cy + hh),
+                                      centre(tag_line(boxes, order))))
+
+    def carrier(self, e, labelled):
+        """The luminaire that carries the circuit label of e's group (circuit_labels picked e, before any labelled
+        block was placed): e where its block still sits next to it with no leader (label_spot), else the first
+        luminaire of the group, in circuit_labels' order, not placed yet, whose block does. The KP-101/1 label of the
+        cafe 101 pendants on E-102.1 went 4 ft out from ltg:101:3 on a leader, over the shaded LP-EM pendant ltg:101:4,
+        once the H / LP-EM/18 block of ltg:101:2 had taken the space beside ltg:101:3. labelled is updated; e, if it
+        hands the label on, gets its type tag later with the others."""
+        group = self.groups.get(e["key"], ())
+        if len(group) < 2 or self.label_spot(e):
+            return e
+        for m in group:
+            if m["key"] != e["key"] and m["key"] not in self.first and m["key"] not in self.out["tags"] and \
+                    self.label_spot(m):
+                labelled.discard(e["key"])
+                labelled.add(m["key"])
+                return m
+        return e
 
 
 # devices whose tag gets a second line, by the start of their note (devices.py), as the E-001 legend marks them
@@ -1555,12 +1766,13 @@ def place(out):
         if trouble(best[i]):
             best[i] = refine(i, best[i])
     summary = []
-    tagged, off_view = set(), []
+    tagged, off_view, flat = set(), [], []
     for v in best:
         spec = v.spec
         spec["annot"] = v.out
         tagged.update(spec["annot"]["tags"])
         off_view.extend((spec["name"].split()[0], k) for k in v.off_view)
+        flat.extend("%s %s" % (spec["name"].split()[0], k) for k in v.flat)
         a = spec["annot"]
         summary.append("%s %d tags %d rooms %d leaders %d conflicts; left on walls %d, on door swings %d, "
                        "ambiguous %d%s; astray %d%s" % (
@@ -1569,6 +1781,8 @@ def place(out):
                            (" (" + ", ".join(a["on_walls"] + a["on_doors"] + a["ambiguous"]) + ")")
                            if a["on_walls"] or a["on_doors"] or a["ambiguous"] else "", len(a["astray"]),
                            (" (" + ", ".join(a["astray"]) + ")") if a["astray"] else ""))
+    summary.append("%d tag leaders land within %.0f degrees of a side of their element's box %.0f pt or longer%s" % (
+        len(flat), FLAT_LEADER, FLAT_SIDE, (": " + ", ".join(flat)) if flat else ""))
     # a device or panel left untagged on a view because it faces a room off that view must be tagged on another
     lost = ["%s %s" % vk for vk in off_view if vk[1] not in tagged]
     summary.append("%d tags left off views whose room side is off the view; %d of them tagged on no view%s" % (
