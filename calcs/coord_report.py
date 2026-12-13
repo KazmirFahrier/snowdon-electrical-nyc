@@ -608,6 +608,73 @@ for _p in passage_rfis():
     issues.append((f"RFI-{n:02d}",) + _p)
     n += 1
 
+
+def heater_rfi():
+    """The electric water heaters of the linked plumbing model at street level (Water Heater - Tankless, with a power
+    connector) against the design's water heating (LL154: heat-pump water heaters). Each dwelling unit's heater has its
+    circuit on the unit panel (design.py DU_APPL WH, placed as the unit's equipment connection), and the cafe kitchen
+    has its commercial heat-pump water heater (K7) on KP-101 where the kitchen layout puts it, in place of the model's
+    kitchen heater. The model's heaters in the other street-level spaces (the retail tenants, the cafe's closet 101A,
+    utility 107) have no circuit: plumbing is asked for their hot-water source. Rooms from the room outlines of the
+    street-level blocks, the rooms with no room element first (lighting.pockets: closet 101A)."""
+    import numpy as np
+    des = json.load(open(os.path.join(ROOT, "data", "design.json")))
+    kit = des.get("kitchen", {})
+    whk = next((k for k in kit.get("appliances", []) + kit.get("other", []) if "water heater" in k[1].lower()), None)
+    mep = json.load(open(os.path.join(ROOT, "data", "export_mep.json")))["links"].get("Plumbing", [])
+    top = min(z for lv, z in LG.LEVEL_Z.items() if lv.startswith(("L2", "M1")))
+    heaters = [e for e in mep if "water heater" in str(e.get("family")).lower() and
+               "power" in str(e.get("system")).lower() and e["bbox"][0][2] < top]
+
+    def room_of(x, y):
+        for num, pk in LG.pockets().items():
+            if LG.inside(np.array([x]), np.array([y]), LG.loops_xy(num))[0]:
+                return num, (pk.get("name") or "room").lower(), pk["of"]
+        for num, r in LG.ROOMS.items():
+            if r["level"].startswith("L1") and num not in LG.EXTERIOR_ROOMS and \
+                    LG.inside(np.array([x]), np.array([y]), LG.loops_xy(num))[0]:
+                return num, (r.get("name") or "room").lower(), num
+        return None, None, None
+    tenant = {num: t["panel"] for t in des["tenants"] for num in t["rooms"]}
+    kitchen = kit.get("hood", {}).get("room")
+    served, none = [], []
+    for e in heaters:
+        (x0, y0, _), (x1, y1, _) = e["bbox"]
+        num, name, of = room_of((x0 + x1) / 2, (y0 + y1) / 2)
+        if num is None:
+            continue
+        name = name.replace("commercial/retail", "retail").replace("café", "cafe")
+        rec = (f"{name} {num}", tenant.get(of, "LP-H"), num)
+        (served if whk and num == kitchen else none).append(rec)
+    if not none:
+        return None
+    served.sort(key=lambda r: r[2])
+    none.sort(key=lambda r: r[2])
+
+    def listed(rs):
+        ws = [r[0] for r in rs]
+        return ws[0] if len(ws) == 1 else ", ".join(ws[:-1]) + " and " + ws[-1]
+    many = len(none) > 1
+    issue = ("The linked plumbing model shows electric tankless water heaters (Water Heater - Tankless, 0.6 gal; "
+             "domestic cold and hot water, exhaust air and power connectors) at street level in "
+             + listed(served + none) + ". The design heats water with heat-pump water heaters "
+             "(LL154, SPEC-01): each dwelling unit's heater has its circuit on the unit panel (E-204 note 8)"
+             + (f", and the cafe kitchen has {whk[0]} ({whk[1][0].lower() + whk[1][1:]}) on KP-101 (E-202) in place "
+                "of the model's kitchen heater" if served else "")
+             + ". The heater" + ("s" if many else "") + " in " + listed(none)
+             + (" have" if many else " has") + " no circuit in the design.")
+    act = ("Plumbing to confirm the hot-water source of those fixtures. If the heaters stay as electric point-of-use "
+           "heaters, each takes a circuit and a disconnect from its space's panel ("
+           + ", ".join(sorted({r[1] for r in none})) + "), added to the panel schedules and CALC-01; if a heat-pump "
+           "water heater serves them, plumbing to show it.")
+    return issue, "street level", "NEC 422.10, 422.31; LL154", act, "Plumbing", "Open"
+
+
+_wh = heater_rfi()
+if _wh:
+    issues.append((f"RFI-{n:02d}",) + _wh)
+    n += 1
+
 w("## Issue log")
 w("")
 w("| No. | Issue | Location | Reference | Action | By | Status |")
