@@ -417,8 +417,10 @@ if want("SNW Luminaire"):
 
 # ------------------------------------------------------------------------------------------------ SNW Fire Alarm Device
 FA_TYPES = [("SD", "Smoke detector, photoelectric, addressable", "round"),
-            ("HD", "Heat detector, fixed temperature, addressable, weatherproof, 194 F, at the landings open to the "
-                   "outdoors", "round"),
+            # the recall heat detectors: at the landings open to the outdoors and in the hoistway pits, at the pit
+            # sprinkler (calcs/devices.py PIT_HD)
+            ("HD", "Heat detector, fixed temperature, addressable, weatherproof: 194 F at the landings open to the "
+                   "outdoors, 135 F in the hoistway pits", "round"),
             ("DD", "Duct smoke detector with remote test station", "box_s"),
             ("WF", "Sprinkler waterflow switch (monitor module)", "box_s"),
             ("TS", "Sprinkler valve tamper switch (monitor module)", "box_s"),

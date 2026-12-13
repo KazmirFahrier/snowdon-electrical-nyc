@@ -499,7 +499,7 @@ def erv_rfi():
     if any(e.get("kind") == "mech_equipment" and any(w in f"{e.get('family')} {e.get('type')}".lower() for w in words)
            for e in hvac):
         return None
-    dd = [f for f in fa if f["kind"] == "DD"]
+    dd = [f for f in fa if f["kind"] == "DD" and "ERV" in f["note"]]     # the ERV's own (devices.py)
     pan = json.load(open(os.path.join(ROOT, "data", "panels.json")))["panels"]
     name, c = next((pd["name"], c) for pd in pan for c in pd["circuits"] if c["desc"] == u["load"])
     _q = os.path.join(ROOT, "data", "qa_panels.json")
@@ -515,7 +515,11 @@ def erv_rfi():
             "NYC MC 606.2.1, 606.2.4, 606.3, 606.4",
             "HVAC to add the ERV with its return and supply ducts to the model, and confirm the locations of the "
             "unit, its duct smoke detectors and their remote test stations, so the fire alarm plan and the unit's "
-            "power connection follow.", "HVAC", "Open")
+            "power connection follow. Outdoors, the set takes each detector in a listed watertight (NEMA 4) duct "
+            "detector housing rated for the outdoor temperatures and the relay inside the ERV's control enclosure, "
+            "else in a listed weatherproof enclosure that keeps it within its listed temperature range: HVAC to "
+            "confirm the ERV's control enclosure has room for the relay and the housings fit the ducts.", "HVAC",
+            "Open")
 
 
 _erv = erv_rfi()

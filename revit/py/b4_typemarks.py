@@ -51,7 +51,8 @@ def set_text(s, name, value, done, same, err):
 
 
 FA = {"SD": "Smoke detector, photoelectric, addressable",
-      "HD": "Heat detector, fixed temperature, addressable, weatherproof, 194 F, at the landings open to the outdoors",
+      "HD": "Heat detector, fixed temperature, addressable, weatherproof: 194 F at the landings open to the outdoors, "
+            "135 F in the hoistway pits",
       "DD": "Duct smoke detector with remote test station", "WF": "Sprinkler waterflow switch (monitor module)",
       "TS": "Sprinkler valve tamper switch (monitor module)",
       "FACP": "Fire alarm control panel, addressable, 4 NACs, dual-path central-station communicator",

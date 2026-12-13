@@ -23,17 +23,26 @@ Fire alarm basis (2022 NYC Building Code, read December 2026):
     waterflow alarm device at the Fire Department connection (903.4.2).
   * 904.3.5 and 907.4.4: the fire-extinguishing system of the cafe kitchen hood is monitored by the fire alarm system
     (NYC FC 904.3.5 too): a monitor module on its release switch, a discharge an alarm signal (907.5 item 4).
-  * Elevator recall (ASME A17.1 2.27.3.2 as BC Appendix K modifies it) from the elevator lobby detectors and the
-    smoke detector of each hydraulic elevator machine room, P02 and P03 (2.27.3.2.1 (a), (b)), and from the sprinkler
-    waterflow (2.27.3.2.2), through addressable relays within 3 ft of each controller (2.27.3.2.7; NFPA 72 21.2.4;
-    NFPA 72 21.3.13 as BC Appendix Q modifies it): primary recall, alternate recall and the machine-room visual
-    signal (RM). The machine rooms are not sprinklered (BC 3005.5: sprinklers are not permitted there), so no heat
-    detector and no shunt trip. A landing open to the outdoors (the roof landings on the green roof) gets a
-    weatherproof heat detector instead of a lobby smoke detector (A17.1 2.27.3.2.1 as modified by BC Appendix K;
+  * Elevator recall (ASME A17.1 2.27.3.2 as BC Appendix K modifies it) from the elevator lobby detectors, the
+    smoke detector of each hydraulic elevator machine room, P02 and P03, and a heat detector in each hoistway pit
+    (2.27.3.2.1 (a), (b), (c)), and from the sprinkler waterflow (2.27.3.2.2), through addressable relays within 3 ft of
+    each controller (2.27.3.2.7; NFPA 72 21.2.4; NFPA 72 21.3.13 as BC Appendix Q modifies it): primary recall,
+    alternate recall and the machine room/hoistway visual signal (RM). The machine rooms are not sprinklered (BC
+    3005.5: sprinklers are not permitted there), so no heat detector there. Each hoistway holds the combustible fluid
+    of a hydraulic elevator, so it has a sidewall sprinkler in its pit, not more than 2 ft above the pit floor (NFPA 13
+    2016 8.15.5.1 and 8.15.5.2, which BC Appendix Q leaves as written), hence its pit recall detector (PIT_HD below).
+    No shunt trip: BC 3005.5 calls for one "where required", and ASME A17.1 2.8.3.3.2 as Appendix K modifies it
+    requires it only where water from the sprinklers could cause unsafe elevator operation; with the pit sprinkler not
+    more than 24 in above the pit floor, the elevator equipment and wiring less than 48 in above the pit floor are
+    weatherproof and rated for wet locations (2.8.3.3.4), and the top of the hoistway has no sprinkler (NFPA 13 omits it
+    for a passenger elevator in a noncombustible hoistway, the concrete cores here, whose car enclosure meets ASME
+    A17.1; the sprinkler design confirms it). A landing open to the outdoors (the roof landings on the green roof) gets
+    a weatherproof heat detector instead of a lobby smoke detector (A17.1 2.27.3.2.1 as modified by BC Appendix K;
     NFPA 72 21.3.9).
   * The FACP, its NAC power supply (NPS) and the annunciator (ANN) on the east wall of residential lobby 106, the main
     building entrance: the annunciator by the entrance for responding Fire Department personnel (BC 907.6.3.1), a
-    smoke detector at the FACP and NPS, the lobby not being continuously occupied (BC 907.4.1).
+    smoke detector on the wall above the FACP and NPS, the lobby not being continuously occupied (BC 907.4.1). The
+    FACP is semi-flush, so it projects less than 4 in into the lobby (BC 1003.3.3).
 Run: python3 calcs/devices.py -> data/devices.json
 """
 import json
@@ -66,7 +75,11 @@ def fa(kind, level, x, y, note, z=None, **kw):
     a wall device that place.py puts on a wall of its room (the CO detectors and their visual appliances: the middle
     of an HVAC zone, x, y, may fall outside a notched zone's room); keep (dict within, avoid) for a
     dwelling unit alarm, the outline it stays inside and the areas it keeps out of when place.py moves it off a joist
-    line (alarm_spot)."""
+    line (alarm_spot); rot for a device on a wall, its front toward (-sin rot, cos rot) (a ceiling kind with a rot goes
+    on the wall: place.py); recess (ft) for a semi-flush device, the depth of its body in the wall (the FACP); floor
+    and off (ft) for a device whose floor is not the level's (the hoistway pits): that floor's elevation and its height
+    over it; elev (1 or 2) for an elevator recall device or relay, designated=1 for the lobby detector at its elevator's
+    designated level, pit (E1 or E2) for a hoistway pit detector (sheetset.py writes the E-304 matrix from them)."""
     FA.append(dict(kind=kind, level=level, x=round(x, 2), y=round(y, 2), note=note, z=z, **kw))
 
 
@@ -98,32 +111,57 @@ def on_wall(level, x, y, rot, kind, reach=8.0, step=0.005):
 # to -x). The lobby is the main building entrance: the annunciator, the zoning indicator panel, is the nearest of them
 # to its entrance doors (106B, 106C) for responding Fire Department personnel (BC 907.6.3.1), its centerline 60 in above
 # the floor (place.py FA_OFF, E-701.2); the FACP and the NPS north of it. The lobby is not continuously occupied, so a
-# smoke detector on the ceiling in front of the FACP and the NPS (BC 907.4.1: at each fire alarm control unit,
-# notification appliance circuit power extender and supervising station transmitting equipment, the FACP's
-# communicator). The NPS carries NACs 5 and 6 (sheetset.py nac_table: the FACP has four NACs).
+# smoke detector at the FACP and the NPS (BC 907.4.1: at each fire alarm control unit, notification appliance circuit
+# power extender and supervising station transmitting equipment, the FACP's communicator). The lobby is an atrium, its
+# ceiling far more than 15 ft over its floor (the detector put on the ceiling went to the L4 deck, about 35 ft up), so
+# the detector hangs on the wall above the FACP and the NPS, between them along the wall, in the middle of the gap
+# between their bodies (3.6 ft; the detector 0.5 ft across, room for its plan label to read as its own, not as
+# theirs: annotate.py FA_MARGIN), FA_OFF["SD"] (9 ft) above
+# the floor to its bottom (place.py), within 60 in of their tops (5 ft): where the ceiling is over 15 ft, the NFPA 72
+# annex puts it on the wall above the unit, within 6 ft of its top (A.10.15 of the 2010 edition; 60 in in the 2025
+# edition), close to what it protects. The NPS carries NACs 5 and 6 (sheetset.py nac_table: the FACP has four NACs).
+# The FACP (a typical listed panel: Fire-Lite ES-200X, DF-60957:D, backbox 5.25 in deep, door 0.72 in) on the wall
+# would stand 6 in out from it, into the walking surface of the lobby along the wall between 27 and 80 in above the floor,
+# where nothing may project more than 4 in (NYC BC 1003.3.3). It is semi-flush in its trim ring (TR-CE), its backbox
+# FACP_RECESS into the wall, a 2-hr party wall: its body stands less than 4 in out from the wall face, as place.py
+# checks (FA_PROJ_IN), and the recess in the rated wall is protected as E-001 code note 3 has it for the recessed unit panels
+# (listed putty pads or other listed materials and methods, NYC BC 714.3.2 exception 6). The model FACP is moved into
+# the wall by the recess ("recess", ft; b3_place.py places it where place.json has it).
 LOBBY, LOBBY_LVL, PANEL_ROT = "106", "L1 - Block 37", math.pi / 2
+FACP_RECESS = 2.5 / 12.0
 lx, ly = centroid(LOBBY)
-for _k, _y, _note in (("FACP", -19.0, "fire alarm control panel, dual-path communicator to the central station "
+for _k, _y, _note in (("FACP", -19.85, "fire alarm control panel, dual-path communicator to the central station "
                                       "(907.2.9, 907.6.5), lobby 106 east wall"),
-                      ("ANN", -24.0, "annunciator (zoning indicator panel) at the main building entrance, lobby 106 "
+                      ("ANN", -24.6, "annunciator (zoning indicator panel) at the main building entrance, lobby 106 "
                                      "east wall (907.6.3.1)"),
-                      ("NPS", -15.5, "NAC power supply of NACs 5 and 6 (retail 108, 109), lobby 106 east wall beside "
+                      ("NPS", -14.4, "NAC power supply of NACs 5 and 6 (retail 108, 109), lobby 106 east wall beside "
                                      "the FACP")):
-    fa(_k, LOBBY_LVL, *on_wall(LOBBY_LVL, lx, _y, PANEL_ROT, _k, reach=15.0), _note, rot=PANEL_ROT, room=LOBBY)
+    _x, _y2 = on_wall(LOBBY_LVL, lx, _y, PANEL_ROT, _k, reach=15.0)
+    _r = FACP_RECESS if _k == "FACP" else 0.0
+    # into the wall, against its facing (-sin rot, cos rot), by the recess
+    fa(_k, LOBBY_LVL, _x + _r * math.sin(PANEL_ROT), _y2 - _r * math.cos(PANEL_ROT), _note, rot=PANEL_ROT, room=LOBBY,
+       **({"recess": round(_r, 4)} if _r else {}))
 _fp = {f["kind"]: f for f in FA if f.get("room") == LOBBY}
-fa("SD", LOBBY_LVL, _fp["FACP"]["x"] - 3.8, (_fp["FACP"]["y"] + _fp["NPS"]["y"]) / 2,
-   "smoke detector at the FACP and NPS, lobby 106 not continuously occupied (907.4.1)")
+# the middle of the gap between the FACP's and the NPS's bodies along the wall (their half lengths, annotate.FA_BOX)
+_lo, _hi = sorted((_fp[k]["y"], FA_BOX[FA_SHAPE[k]][2]) for k in ("FACP", "NPS"))
+assert _hi[0] - _hi[1] - (_lo[0] + _lo[1]) >= 3.5, "no room for the 907.4.1 detector between the FACP and the NPS"
+fa("SD", LOBBY_LVL, *on_wall(LOBBY_LVL, lx, (_lo[0] + _lo[1] + _hi[0] - _hi[1]) / 2, PANEL_ROT, "SD", reach=15.0),
+   "smoke detector, wall above the FACP and NPS, lobby 106 not continuously occupied (907.4.1)", rot=PANEL_ROT,
+   room=LOBBY)
 # smoke detectors: equipment rooms, machine rooms, elevator lobbies. The two hydraulic elevator machine rooms P02 and
 # P03 are not sprinklered (BC 3005.5: sprinklers are not permitted in elevator machine rooms), so no heat detector there
-# and no shunt trip of the elevator power; the smoke detector of each is its machine-room recall detector (ASME A17.1
-# 2.27.3.2.1(b) as BC Appendix K modifies it). The recall relays at each controller (RM) are with the disconnects below.
+# and no shunt trip of the elevator power (the module docstring); the smoke detector of each is its machine-room recall
+# detector (ASME A17.1 2.27.3.2.1(b) as BC Appendix K modifies it), which records its elevator ("elev"). The recall
+# relays at each controller (RM) are with the disconnects below.
+MACHINE_ROOM = {"P02": 1, "P03": 2}
 for num, note in (("P05", "electrical/meter room"), ("P02", "elevator 1 machine room"), ("P03", "elevator 2 machine room"),
                   ("107", "L1 utility room: central inverter"), ("P04", "storage")):
     x, y = centroid(num)
     if num == "P04":
         continue
     fa("SD", ROOMS[num]["level"] if num != "107" else "L1 - Block 37", x, y, f"smoke detector, {note} (907.2.9 item 1/3)"
-       + (", its recall detector (ASME A17.1 2.27.3.2.1(b))" if num in ("P02", "P03") else ""))
+       + (", its recall detector (ASME A17.1 2.27.3.2.1(b))" if num in MACHINE_ROOM else ""),
+       **({"elev": MACHINE_ROOM[num]} if num in MACHINE_ROOM else {}))
 # wall lines and widths of the linked architectural model: the hoistway wall at a landing (door_face)
 GLAZ = json.load(open(os.path.join(ROOT, "data", "export_glazing.json")))
 
@@ -180,26 +218,41 @@ def door_face(s, dx, dy):
 # it), and rated 194 F: sun heats the housing well above the outdoor air, and the rating must be at least 20 F above
 # the highest expected ambient (NFPA 72 17.6.2.1). The device records its outdoor room ("outdoors"); sheetset.py writes
 # the notes from it.
+# The designated level of each elevator (ASME A17.1 1.3: the main floor or other floor that best serves the needs of
+# emergency personnel for firefighting or rescue, as the authority having jurisdiction approves) is taken as its
+# street-level landing, a level of exit discharge: L1 - Block 35 for elevator 1, L1 - Block 37 (lobby 106, the main
+# entrance) for elevator 2. The lobby detector of that landing recalls its elevator to the alternate level (2.27.3.2.4);
+# every other landing's to the designated level (2.27.3.2.3(a)). Each landing detector records its elevator ("elev")
+# and, at the designated level, "designated"; sheetset.py writes the sequence of operation matrix (E-304) from them.
+DESIGNATED = {"E1": "L1 - Block 35", "E2": "L1 - Block 37"}
 for s in ARCH["specialty"]:
     if s["family"].startswith("Elevator Door"):
         x, y, z = s["loc"]["pt"]
         rot = s["loc"].get("rot", 0.0)
         dx, dy = -math.sin(rot), math.cos(rot)
         # landing side: the side away from the hoistway (rooms E1/E2), not into the car
-        hx, hy = min((ROOMS[e]["pt"] for e in ("E1", "E2")), key=lambda p: math.hypot(p[0] - x, p[1] - y))[:2]
+        hw = min(("E1", "E2"), key=lambda e: math.hypot(ROOMS[e]["pt"][0] - x, ROOMS[e]["pt"][1] - y))
+        hx, hy = ROOMS[hw]["pt"][:2]
         if (hx - x) * dx + (hy - y) * dy > 0:
             dx, dy = -dx, -dy
         room = landing_room(x + 5 * dx, y + 5 * dy, z)
+        des = DESIGNATED[hw] == s["level"]
         if outdoors(room):
+            assert not des, "the designated level opens to the outdoors"
             off = door_face(s, dx, dy) + 0.3
             fa("HD", s["level"], x + off * dx, y + off * dy,
                # within the 120 characters of SNW_DeviceNote (place.py), the code first and the room last
                f"heat detector, weatherproof, 194 F, over the door: recall (ASME A17.1 2.27.3.2.1) at the landing open "
-               f"to {ROOMS[room]['name'].lower()} {room}", z=z, rot=math.atan2(-dx, dy))
+               f"to {ROOMS[room]['name'].lower()} {room}", z=z, rot=math.atan2(-dx, dy), elev=int(hw[1]))
             FA[-1]["outdoors"] = room
+        elif des:
+            fa("SD", s["level"], x + 5 * dx, y + 5 * dy,
+               "smoke detector, elevator lobby at the designated level: alternate-level recall (907.2.9 item 3; ASME "
+               "A17.1 2.27.3.2.4)", z=z, elev=int(hw[1]), designated=1)
         else:
             fa("SD", s["level"], x + 5 * dx, y + 5 * dy,
-               "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)", z=z)
+               "smoke detector, elevator lobby, recall (907.2.9 item 3; ASME A17.1 2.27.3.2)", z=z, elev=int(hw[1]))
+assert sorted(f["elev"] for f in FA if f.get("designated")) == [1, 2], "a designated level without its lobby detector"
 # sprinkler floor control valves in stair S3, one on the floor landing of each level: waterflow + tamper. The floor
 # landing is the end of the stair at that level's S3 door, as lighting.py stair_points() finds it: the north end on
 # every level but the street level, where the S3 doors (S31A, S31B) are at the south end and on L1 - Block 43
@@ -238,10 +291,16 @@ fa("BELL", "L1 - Block 43", 66.0, -30.0, "exterior waterflow alarm at the FDC (9
 # MP-H, the "(roof)" in its name) there (place.py load_spot). Either detector shuts the unit down through the control
 # relay (RM) at the unit's control panel (606.4) and is a visible and audible alarm signal at the FACP, sent on to the
 # central station, the constantly attended location (606.4.1; BC 907.3.1); the fan restarts by hand only (606.4.3).
+# They are outdoors on the roof: each detector is in a watertight NEMA 4 duct housing (a typical listed one with its
+# detector, Fire-Lite DNRW with SD365R: -4 to 158 F, DF-61010:B), and the relay is in the ERV's own control enclosure,
+# or in a listed weatherproof enclosure, kept within its listed operating temperature range, as the ERV's controls
+# are; HVAC confirms both (the COORD-01 ERV RFI).
 ERV_AT = dict(load="Corridor make-up air ERV (roof)", level="R2", x=54.0, y=15.0, cfm=2400)
-fa("DD", "R2", 50.0, 14.0, "duct smoke detector, corridor make-up air ERV return air > 2,000 cfm (MC 606.2.1)")
-fa("DD", "R2", 50.0, 16.0, "duct smoke detector, corridor make-up air ERV supply air > 2,000 cfm (MC 606.2.4)")
-fa("RM", "R2", 52.5, 15.0, "control relay at the ERV control panel, fan shutdown on its duct detectors (MC 606.4)",
+fa("DD", "R2", 50.0, 14.0, "duct smoke detector, NEMA 4 housing, corridor make-up air ERV return air > 2,000 cfm (MC "
+                           "606.2.1)")
+fa("DD", "R2", 50.0, 16.0, "duct smoke detector, NEMA 4 housing, corridor make-up air ERV supply air > 2,000 cfm (MC "
+                           "606.2.4)")
+fa("RM", "R2", 52.5, 15.0, "control relay in the ERV control enclosure, fan shutdown on its duct detectors (MC 606.4)",
    unit=ERV_AT)
 # CO detection (BC 915.1.2; 1 RCNY 915-01(c)(3)): in the A-2 and M spaces on the floor above the enclosed garage P01,
 # installed per NFPA 720 (2015) as 1 RCNY 3616-08 modifies it (915-01(e)), which puts a detector "in every HVAC zone
@@ -1004,8 +1063,9 @@ pw("DISC", "Parking", -1.0, 31.5, "HDP", "elevator 2 fused disconnect", "P03")
 # Elevator recall relays (RM): the fire alarm interface of each hydraulic elevator is three addressable control relays
 # on the SLC, one for each separate output to the elevator controller (NFPA 72 21.3.13 as BC Appendix Q modifies it;
 # ASME A17.1 2.27.3.2.7 as Appendix K modifies it): primary recall to the designated level, alternate-level recall
-# (the recall level set by the first initiating device to operate, 2.27.3.2.5) and the machine-room visual signal (the
-# visual signal in the car, 2.27.3.1.6(h)), each within 3 ft of the controller (NFPA 72 21.2.4). The controller
+# (the recall level set by the first initiating device to operate, 2.27.3.2.5) and the machine room/hoistway visual
+# signal (the visual signal in the car, 2.27.3.1.6(h), from the machine-room detector or the pit detector, PIT_HD
+# below), each within 3 ft of the controller (NFPA 72 21.2.4). The controller
 # stands on the north wall beside the elevator's fused disconnect (DISC, above), on the side of it away from the door
 # (RECALL_WALL: the side wall with no door; the door of P02 is in its east wall, that of P03 in its west wall), in the
 # 2.7 ft of wall between two relays: one 0.6 ft from the disconnect and one 3.2 ft past it. The third relay is on that
@@ -1022,8 +1082,9 @@ pw("DISC", "Parking", -1.0, 31.5, "HDP", "elevator 2 fused disconnect", "P03")
 # onto the door swing of P03 and out of P02; in a column on the side wall the end relays were over 3 ft from any
 # controller beside the column, and two labels in P03 were pushed out into P01. The machine rooms need Group 2
 # security only (Appendix K 2.7.3.4.2), so the relays may be there (2.27.3.2.7(c)). No shunt-trip relay: the machine
-# rooms are not sprinklered (BC 3005.5). Waterflow also initiates recall (2.27.3.2.2), programmed at the FACP.
-RECALL = ("primary recall (designated level)", "alternate level recall", "machine-room visual signal (fire hat)")
+# rooms are not sprinklered (BC 3005.5), and the pit sprinklers need none (the module docstring: A17.1 2.8.3.3.2,
+# 2.8.3.3.4). Waterflow also initiates recall (2.27.3.2.2), programmed at the FACP.
+RECALL = ("primary recall (designated level)", "alternate level recall", "machine room/hoistway visual signal")
 RECALL_WALL = {"P02": "west", "P03": "east"}
 for _num, _n in (("P02", 1), ("P03", 2)):
     _lp = L.loops_xy(_num)[0]
@@ -1036,7 +1097,60 @@ for _num, _n in (("P02", 1), ("P03", 2)):
     for (_x, _y, _rot), _what in zip(_at, RECALL):
         fa("RM", "Parking", *on_wall("Parking", _x, _y, _rot, "RM"),
            f"control relay, elevator {_n} {_what}, within 3 ft of its controller (NFPA 72 21.2.4, 21.3.13)",
-           rot=_rot, room=_num)
+           rot=_rot, room=_num, elev=_n)
+        assert len(FA[-1]["note"]) <= 120, FA[-1]["note"]
+
+# The hoistway pits (ASME A17.1 2.27.3.2.1(c) as Appendix K modifies it: a recall detector in a hoistway that has
+# sprinklers). Each hoistway of a hydraulic elevator holds combustible hydraulic fluid, so it has a sidewall sprinkler
+# not more than 2 ft above its pit floor (NFPA 13 8.15.5.1, 8.15.5.2; the module docstring). Its recall detector is a
+# heat detector in the pit: other automatic fire detection where smoke detection does not suit (NFPA 72 21.3.9), the
+# pit being dusty and damp, by the oil of the jack, and open to the garage air through the hoistway doors. Weatherproof,
+# being under the sprinkler's spray less than 48 in over the pit floor (as A17.1 2.8.3.3.4 has the elevator equipment
+# there); fixed temperature 135 F, at least 20 F over the 100 F the pit may reach (NFPA 72 17.6.2.1: the ordinary
+# class). It hangs on the east side wall of the pit (PIT_WALL), facing into it, PIT_HD_FT above the pit floor, at the
+# sprinkler's height, 1.5 ft from the back wall (north), clear of the pit ladder by the door (the south wall), with
+# room in the hoistway on the Parking plan for its label beside the hoistway's room tag. It is below the
+# designated landing, so it recalls its elevator to the alternate level (2.27.3.2.3(c) as Appendix K modifies it) and
+# lights the visual signal in the car (2.27.3.1.6(h)) through the relays above (sheetset.py writes the E-304 sequence
+# of operation matrix from them). The pit floor is the bottom of the hoistway walls of the linked model (no pit slab
+# is modeled; 6 ft below Parking): the device records it ("floor", ft) and its height over it ("off", ft), from which
+# place.py mounts it and checks it, and the Parking fire alarm plan (E-302) looks down to it (sheetset.py: the view
+# "bottom"). Added after the others, so their place.json keys (fa:<n>) stay; the amber strobes place.py adds after
+# them move up by two (no key of theirs is fixed anywhere).
+PIT_HD_FT = 2.0
+PIT_WALL = {"E1": "east", "E2": "east"}
+
+
+def pit_floor(num):
+    """The pit floor of hoistway num: the lowest bottom of the walls of the linked model along its outline (their boxes
+    within 1 ft of it), 3 ft or more below its lowest landing."""
+    lp = L.loops_xy(num)[0]
+    x0, x1 = min(p[0] for p in lp), max(p[0] for p in lp)
+    y0, y1 = min(p[1] for p in lp), max(p[1] for p in lp)
+    zs = [w["bbox"][0][2] for w in GLAZ["walls"]
+          if w["bbox"][1][0] > x0 - 1.0 and w["bbox"][0][0] < x1 + 1.0 and w["bbox"][1][1] > y0 - 1.0 and
+          w["bbox"][0][1] < y1 + 1.0]
+    low = min(D.LEVEL_ELEV[s["level"]] for s in ARCH["specialty"] if s["family"].startswith("Elevator Door") and
+              min(("E1", "E2"), key=lambda e: math.hypot(ROOMS[e]["pt"][0] - s["loc"]["pt"][0],
+                                                         ROOMS[e]["pt"][1] - s["loc"]["pt"][1])) == num)
+    assert zs and min(zs) < low - 3.0, f"hoistway {num}: no pit below its lowest landing"
+    return round(min(zs), 4), low
+
+
+for _num in ("E1", "E2"):
+    _lp = L.loops_xy(_num)[0]
+    _pf, _low = pit_floor(_num)
+    # on the plan of the lowest landing's level (Parking), whose walls are the pit's
+    _lvl = next(lv for lv, z in D.LEVEL_ELEV.items() if abs(z - _low) < 1e-3)
+    _s = 1.0 if PIT_WALL[_num] == "east" else -1.0
+    _xw = max(p[0] for p in _lp) if _s > 0 else min(p[0] for p in _lp)
+    _yb = max(p[1] for p in _lp)                    # the back wall: the hoistway doors are in its south wall
+    _rot = _s * math.pi / 2                         # its front away from the side wall, into the pit
+    fa("HD", _lvl, *on_wall(_lvl, _xw - 1.0 * _s, _yb - 1.5, _rot, "HD"),
+       f"heat detector, weatherproof, 135 F, elevator {_num[1]} hoistway pit, {PIT_HD_FT * 12:.0f} in above its floor: "
+       "recall (ASME A17.1 2.27.3.2.1(c))", rot=_rot, elev=int(_num[1]), pit=_num, floor=_pf, off=PIT_HD_FT)
+    assert len(FA[-1]["note"]) <= 120, FA[-1]["note"]
+PIT_HD = [f for f in FA if f.get("pit")]
 
 # street level: retail perimeter receptacles every 15 ft, kept 2 ft along the wall from the store's panel (one was
 # drawn on top of RP-109); cafe and kitchen
