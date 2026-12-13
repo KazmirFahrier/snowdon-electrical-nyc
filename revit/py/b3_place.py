@@ -201,6 +201,30 @@ PANEL_CKTS = {}
 for c in P["circuits"]:
     PANEL_CKTS.setdefault(c["panel"], []).append(c)
 DEMAND_NOTED = []
+# Breaker types (calcs/design.py BKR, design.json breaker_types): the code printed in brackets after a circuit's load
+# name where its breaker gives the protection (place.json bkr; the name b4_circuits.py sets), and the legend of the
+# codes on the panel in its header notes
+BKR_TEXT = DES.get("breaker_types", {})
+PANEL_BKR = {}
+for c in P["circuits"]:
+    if c.get("bkr"):
+        PANEL_BKR.setdefault(c["panel"], [])
+        if c["bkr"] not in PANEL_BKR[c["panel"]]:
+            PANEL_BKR[c["panel"]].append(c["bkr"])
+HEADER_CUT = []
+
+
+def bkr_note(name):
+    """' BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI.' for the codes on the panel: the legend of the codes
+    printed in brackets after the load names. Revit prints the header notes on one line across the schedule, so the
+    whole header must fit its width (calcs/sheetset.py checks it, building the header as this file does)."""
+    codes = PANEL_BKR.get(name, [])
+    if not codes:
+        return ""
+    missing = [k for k in codes if k not in BKR_TEXT]
+    if missing:
+        LOG("breaker types without a legend text (design.json breaker_types)", name, missing)
+    return " BREAKER TYPES: %s." % "; ".join("[%s] %s" % (k, BKR_TEXT.get(k, k).upper()) for k in codes)
 
 
 def connected_va(name, seen=()):
@@ -304,10 +328,11 @@ for e in P["elements"]:
                     sc.Set(conv(pr["aic_ka"] * 1000.0, UnitTypeId.Amperes))
             # panel schedule header: main device, mounting, enclosure and notes (the template reads these)
             fam_name = e["family"]
-            # main device: the switchboards have fused mains; the inverter takes its 30 A Class J feeder fuse at HDP
-            # through a non-automatic input switch; a panel with no main device is MLO (fusible branch devices are
-            # not a main fused switch)
-            if fam_name in ("SNW Switchboard MSB", "SNW Distribution Switchboard HDP"):
+            # main device: the service switchboard MSB has a fused main switch; the inverter takes its 30 A Class J
+            # feeder fuse at HDP through a non-automatic input switch; a panel or switchboard with no main device is
+            # MLO: HDP has main lugs, fed by the Class L fused switch in the MSB (its fusible branch devices are not a
+            # main fused switch)
+            if fam_name == "SNW Switchboard MSB":
                 mtype = "FUSED SWITCH"
             elif fam_name == "SNW Central Lighting Inverter":
                 mtype = "INPUT SWITCH, NON-AUTOMATIC"
@@ -336,13 +361,16 @@ for e in P["elements"]:
                 mounting = "FLUSH"
             else:
                 mounting = "SURFACE"
+            hdr = "%s. MAIN: %s%s.%s%s" % ((pr.get("note") or pr["panel_name"]).upper(), mtype,
+                                            (" %d A" % pr["mcb"]) if pr["mcb"] and mtype not in
+                                            ("MLO", "INPUT SWITCH, NON-AUTOMATIC") else "",
+                                            demand_note(pr["panel_name"]), bkr_note(pr["panel_name"]))
+            if len(hdr) > 250:
+                HEADER_CUT.append(pr["panel_name"])
+                LOG("header notes over 250 characters, cut", pr["panel_name"], len(hdr))
             for bip, val in ((BuiltInParameter.RBS_ELEC_MOUNTING, mounting),
                              (BuiltInParameter.RBS_ELEC_ENCLOSURE, "NEMA 3R" if pr["panel_name"] == "RP-H" else "NEMA 1"),
-                             (BuiltInParameter.RBS_ELEC_PANEL_SCHEDULE_HEADER_NOTES_PARAM,
-                              ("%s. MAIN: %s%s.%s" % ((pr.get("note") or pr["panel_name"]).upper(), mtype,
-                                                     (" %d A" % pr["mcb"]) if pr["mcb"] and mtype not in
-                                                     ("MLO", "INPUT SWITCH, NON-AUTOMATIC") else "",
-                                                     demand_note(pr["panel_name"])))[:250])):
+                             (BuiltInParameter.RBS_ELEC_PANEL_SCHEDULE_HEADER_NOTES_PARAM, hdr[:250])):
                 q = inst.get_Parameter(bip)
                 if q is not None and not q.IsReadOnly:
                     q.Set(val)
@@ -356,6 +384,7 @@ if ONLY_KEYS and os.path.exists(PLACED):
     placed = _all
 json.dump(placed, open(PLACED, "w"))
 RESULT["placed"] = len(placed)  # all keys on record
+RESULT["header_notes_cut"] = HEADER_CUT
 RESULT["missing_symbols"] = missing_sym
 RESULT["errors"] = errors[:30]
 RESULT["n_errors"] = len(errors)

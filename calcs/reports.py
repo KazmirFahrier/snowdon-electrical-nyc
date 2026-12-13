@@ -110,6 +110,21 @@ def gfci_422_text():
             "installed in the equipment (422.5(B)(2), (5)).")
 
 
+def breaker_type_text():
+    """26 24 16 2.7: the breaker types the panel schedules print after a load name (design.py BKR, panels.py bkr), the
+    codes in use, in the order of design.BKR."""
+    used = {c.get("bkr") for p in PAN.values() for c in p["circuits"] if c.get("bkr")}
+    codes = [k for k in S["breaker_types"] if k in used]
+    # the last sentence holds while every GFCI circuit without a breaker code is a receptacle circuit
+    rec = [c["desc"] for p in PAN.values() for c in p["circuits"] if c.get("prot") == "GFCI" and not c.get("bkr")
+           and "receptacle" not in (c["desc"] + " " + (c.get("note") or "")).lower()]
+    assert not rec, f"GFCI circuits without a breaker code that are not receptacle circuits: {rec[:5]}"
+    return ("2.7 Breaker types: the panel schedules (E-601 to E-610) print the breaker type in brackets after the load "
+            "name where the breaker gives the protection: " + "; ".join(f"[{k}] {S['breaker_types'][k]}" for k in codes)
+            + ". A breaker without a code is a standard thermal-magnetic breaker; on a circuit without a code whose "
+            "loads need GFCI protection, GFCI receptacles give it.\n")
+
+
 def unit_bus_text():
     """Section 26 24 16 2.1: the usual unit-panel bus and the panels scheduled with another rating."""
     bus = Counter(PAN[u["panel"]]["bus_a"] for u in S["units"])
@@ -555,8 +570,10 @@ def sections():
         "## Part 2 Products\n",
         f"2.1 Dwelling-unit panels (U-xxx): 120/208 V single-phase 3-wire, {unit_bus_text()}, main breaker "
         f"{min(f['ocpd'] for f in UF)}-{max(f['ocpd'] for f in UF)} A "
-        "as scheduled, 30 circuits minimum, plug-on combination AFCI and dual-function breakers, 2-pole 30 A GFCI "
-        f"breaker for the dryer (210.8(A)(10)){hp_gfci_text()}, short-circuit rating 10 kA minimum (fault current at "
+        "as scheduled, 30 circuits minimum, plug-on combination AFCI breakers (210.12(A)) and GFCI breakers for the "
+        "kitchenette receptacle circuits (210.8(A)(6), (A)(7), (D)), not AFCI (NYC EC 210.12(A) Exception No. 2), "
+        f"2-pole 30 A GFCI breaker for the dryer (210.8(A)(10)){hp_gfci_text()}, short-circuit rating 10 kA minimum "
+        "(fault current at "
         "the unit panels "
         f"{min(f['isc_a'] for f in UF) / 1000:.1f} to {max(f['isc_a'] for f in UF) / 1000:.1f} kA, CALC-01). Unit feeder "
         f"breakers in MC-R are fully rated {PAN['MC-R']['aic_ka']} kA as part of the meter-center assembly.",
@@ -566,7 +583,8 @@ def sections():
         f"2.3 EV panel EVP: {PAN['EVP']['bus_a']} A bus, {F['EVP']['ocpd']} A main, {PAN['EVP']['aic_ka']} kA rating "
         f"(fault {F['EVP']['isc_a'] / 1000:.1f} kA), 40 A 2-pole breakers for {S['ev']['evse'] + S['ev']['capable']} "
         f"spaces, split {'/'.join(map(str, S['evp']['pairs']))} over A-B, B-C and C-A.",
-        f"2.4 House distribution switchboard HDP: fusible, Class J and L fuses, {PAN['HDP']['aic_ka']} kA, "
+        f"2.4 House distribution switchboard HDP: fusible, Class J fuses, main lugs (no main: fed by the "
+        f"{F['HDP']['ocpd']} A Class L fused switch in the MSB), {PAN['HDP']['aic_ka']} kA, "
         f"{PAN['HDP']['bus_a']} A bus; {S['elev_fuse']} A Class J time-delay fuses for the elevator feeders (620.62); "
         f"PV backfed breaker at the far end of the bus (705.12(B)(3)(2)).",
         f"2.4.1 Emergency panel LP-EM: fusible, {SS.EM_BR} A Class J branch fuses, fed through the {SS.ELI_OUT} A Class J "
@@ -581,7 +599,8 @@ def sections():
         f"(240.67(A)) and performance tested at installation (240.67(C)); main bonding jumper {MBJ:.0f} kcmil Cu.",
         "2.5 Enclosures: NEMA 1 indoors; NEMA 3R in the garage where exposed to washdown.",
         "2.6 Directory: typed, identifying each circuit's load and location; source and available fault current "
-        "labelled (110.24, 408.4).\n",
+        "labelled (110.24, 408.4).",
+        breaker_type_text(),
         "## Part 3 Execution\n",
         "3.1 Install with working space per 110.26 (36 in. at 208 V, condition 1; width 30 in. or the equipment "
         "width; height 6.5 ft or the equipment height, whichever is greater (110.26(A)(3))) and dedicated equipment "
@@ -721,7 +740,7 @@ def qa():
         ("2.1 short-circuit rating 10 kA minimum", "22 kA fully rated",
          f"Accept (fault at the unit panels {min(f['isc_a'] for f in UF) / 1000:.1f}-"
          f"{max(f['isc_a'] for f in UF) / 1000:.1f} kA)"),
-        ("2.1 combination AFCI and dual-function breakers", "plug-on CAFCI and DF breakers available", "Accept"),
+        ("2.1 combination AFCI and GFCI breakers", "plug-on CAFCI and GFCI breakers available", "Accept"),
         ("2.6 directory and 110.24 fault label", "directory card; label by installer", "Note: installer to field-mark "
          "the available fault current and date"),
     ]

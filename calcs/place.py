@@ -1101,8 +1101,9 @@ for p in P.PANELS.values():
         if c["desc"].startswith("Exterior:") and not keys:
             keys = next(v for lab, v in EXT_KEYS.items() if lab in c["desc"])
         if c["kind"] == "spare":
-            CIRCUITS.append(dict(panel=p["name"], n=ci, desc=c["desc"], va=0, poles=c["poles"], a=c["a"],
-                                 volts=c["volts"], kind="spare", prot=c["prot"], note=c["note"], keys=[]))
+            CIRCUITS.append(dict(panel=p["name"], n=ci, desc=c["desc"], name=c.get("name", c["desc"]),
+                                 bkr=c.get("bkr", ""), va=0, poles=c["poles"], a=c["a"], volts=c["volts"],
+                                 kind="spare", prot=c["prot"], note=c["note"], keys=[]))
             continue
         if not keys:
             lvl, x, y, off = load_spot(p["name"], nload, c)
@@ -1118,8 +1119,10 @@ for p in P.PANELS.values():
             if e["family"] == "SNW Load Connection":
                 e["params"].update(load_va=round(c["va"] / len(keys), 1), volts=c["volts"], poles=c["poles"],
                                    load_class=CLASS[c["kind"]])
-        CIRCUITS.append(dict(panel=p["name"], n=ci, desc=c["desc"], va=c["va"], poles=c["poles"], a=c["a"],
-                             volts=c["volts"], kind=c["kind"], prot=c["prot"], note=c["note"], keys=keys))
+        # name: the load name the panel schedule prints (panels.py: the description and the breaker type, bkr)
+        CIRCUITS.append(dict(panel=p["name"], n=ci, desc=c["desc"], name=c.get("name", c["desc"]),
+                             bkr=c.get("bkr", ""), va=c["va"], poles=c["poles"], a=c["a"], volts=c["volts"],
+                             kind=c["kind"], prot=c["prot"], note=c["note"], keys=keys))
 # A circuit of luminaires carried above their load: the display track at the ratings of its current limiters (panels.py,
 # NEC 220.43(B) exception). Revit adds up the connector loads of a circuit's elements, and a luminaire's is its type's
 # input watts / 0.9 (b2_families.py), so a schedule load connection holds the rest and the model circuit carries its

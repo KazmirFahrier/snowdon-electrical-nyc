@@ -468,16 +468,90 @@ def hood_rfi():
                     f"unit ({mua})")
         act.append(f"HVAC to add the hood, its grease duct, {fan} and {mua}, controlled as the E-202 kitchen hood note "
                    "describes.")
+    # the kitchen equipment on the roof over the kitchen and the walk-in cooler (design.py KITCHEN_ROOF, the E-202
+    # kitchen roof equipment note): the set puts the fan on the green roof east of the hood alcove, the make-up air unit
+    # and the walk-in condensing unit by the alcove, their circuits in a chase of their own and their service receptacle
+    # beside them, and the walk-in evaporator's box on a kitchen wall; the linked models have neither the chase, the
+    # grease duct nor the walk-in. Why the fan is not over the alcove: the walls standing on the roof round the pocket
+    # there, higher than the fan's discharge (walls.py, named by the elevator or stair shaft each closes), and the
+    # operable windows under the strip east of it (NYC MC 506.3.13.3); the clearances of its outlet where the set puts
+    # it (design.py kitchen_fan_clearances). The make-up air unit's airflow decides its duct smoke detector (MC 606.2.4)
+    roof = {c["tag"]: c for c in kit.get("roof", [])}
+    if roof:
+        cu, evap = tag("condensing unit"), tag("evaporator")
+        devs = json.load(open(os.path.join(ROOT, "data", "devices.json")))
+        k9 = next(d for d in devs["power"] if d.get("room") == hood["room"] and d["note"].startswith(evap + " "))
+        side = {0.0: "south", round(math.pi, 5): "north", round(-math.pi / 2, 5): "west",
+                round(math.pi / 2, 5): "east"}[round(float(k9["rot"]), 5)]
+        dd = any(f["kind"] == "DD" and f"make-up air unit {mua} " in f["note"] for f in devs["fire_alarm"])
+        fan_d, cl = kit["fan"], {k: v[0] for k, v in kit["fan"]["clear"].items()}
+        z_roof = WL.LEVEL_Z[kit["roof_level"]]
+        near = (bx[0] - 2.0, bx[1] - 2.0, bx[2] + 2.0, bx[3] + 2.0)
+        tall = [(b, w["bbox"][1][2] - z_roof) for w in WL._G.get("walls", []) if w.get("bbox")
+                and w["bbox"][1][2] > z_roof + fan_d["top"] for c, b in WL._wall_rects(w)
+                if b[0] <= near[2] and b[2] >= near[0] and b[1] <= near[3] and b[3] >= near[1]]
+        shafts = {}
+        for r in arch["rooms"]:
+            if r.get("loops") and r["number"][:1] in ("E", "S") and r["number"][1:].isdigit():
+                xs = [p[0] for lp in r["loops"] for p in lp]
+                ys = [p[1] for lp in r["loops"] for p in lp]
+                if min(xs) <= near[2] and max(xs) >= near[0] and min(ys) <= near[3] and max(ys) >= near[1]:
+                    shafts[r["number"]] = (f"elevator {r['number'][1:]}" if r["number"][0] == "E"
+                                           else f"stair {r['number']}")
+        assert tall and shafts, "the hood RFI names the walls standing on the roof round the hood alcove"
+        bulk = and_join(shafts[k] for k in sorted(shafts)) + (" bulkheads" if len(shafts) > 1 else " bulkhead")
+        bulk_h = max(h for _, h in tall)
+        east = roof[fan]["xy"][0] - bx[2]
+        said.append(f"the set puts the hood exhaust fan {fan} on the green roof ({kit['roof_level']}) {east:.0f} ft "
+                    f"east of the hood alcove, not over it: over the alcove the roof is a pocket between the {bulk}, "
+                    f"{bulk_h:.0f} ft over the roof, and the parapet, and the strip of roof east of it runs above "
+                    "operable windows in the north wall below, so an outlet in either would be less than 5 ft, the "
+                    "least the exception of MC 506.3.13.3 allows, from the bulkhead walls or from those windows; "
+                    f"where the set puts it the outlet is {cl['tall']:.1f} ft from the nearest wall standing on the "
+                    f"roof higher than its discharge, {cl['low']:.1f} ft from the nearest lower one, "
+                    f"{cl['window']:.1f} ft from the nearest operable window and {cl['intake']:.1f} ft from the "
+                    f"make-up air unit {mua}; {mua} and the "
+                    f"walk-in condensing unit {cu} stand by the alcove; each has a disconnect, a service receptacle "
+                    "stands within 25 ft of them and their circuits rise from the kitchen ceiling in a chase of their "
+                    "own (E-202 kitchen roof equipment note)"
+                    + (f"; the set shows a duct smoke detector in the supply of {mua}, taking it as over 2,000 cfm "
+                       "(E-202 hood note)" if dd else "")
+                    + "; the linked models have no such chase, no grease duct and no walk-in cooler, for which the "
+                    f"set assumes the evaporator {evap} junction box on the {side} wall of the kitchen at "
+                    f"+{kit['k9_off'] * 12:.0f} in")
+        act.append("Architect and kitchen consultant to show the walk-in cooler (size, location, door) and confirm or "
+                   f"move the {evap} box; architect to provide a chase from the kitchen to the roof for the circuits "
+                   "and the walk-in refrigerant piping, apart from the grease duct enclosure (the enclosure may "
+                   f"contain no other ducts, piping or wiring; MC 506.3.11), and a fenced service area for {fan} on "
+                   f"the green roof. HVAC to confirm {fan} there and carry the grease duct to it from the hood's "
+                   "enclosure, sloped back to the hood (MC 506.3.7) with cleanouts (506.3.9), the exterior duct "
+                   "vertical wherever possible and insulated or shielded where it is within 24 in of a door or window "
+                   "or readily accessible to the public (506.6); the outlet to discharge up, 40 in or more above the "
+                   "roof surface (506.3.13.1), not less than 10 ft horizontally from parts of the same building (the "
+                   f"{bulk}, {bulk_h:.0f} ft tall, and every other wall standing on the roof), adjacent buildings and "
+                   "adjacent property lines, and not less than 10 ft horizontally from and not less than 3 ft above "
+                   f"air intake openings into any building, the operable windows and {mua}'s intake among them (MC "
+                   "506.3.13.3), and 2 ft or more from the parapet and the planter walls, lower than its discharge "
+                   f"(506.5.5). HVAC to place {mua}'s intake 10 ft or more from lot lines (MC 401.4 item 1) and 10 ft "
+                   "or more horizontally from the sanitary vent in the pocket and from the fan's outlet, or 3 ft or "
+                   "more below them (401.4 items 3 and 4), and to give the supply airflow of "
+                   f"{mua}: over 2,000 cfm it takes the duct smoke detector the set shows (MC 606.2.4), at 2,000 cfm "
+                   "or less the detector is dropped. Where the equipment cannot stand where the set puts it, HVAC and "
+                   "the architect to choose the spots, and the disconnects, circuits, receptacle and detector follow.")
+        by += ["Architect", "Kitchen consultant", "HVAC"]
     said.append(f"the ventless dishwasher {dw} at the ware-washing counter has no Type II hood, on the E-202 kitchen "
                 "hood note's condition that its heat and moisture gain to the room is in the kitchen HVAC design")
     act.append(f"HVAC to include the heat and moisture gain of {dw} to the room in the kitchen HVAC design and "
                "confirm it, from the approved unit's data (a typical 208 V ventless door-type machine with booster "
                "gives about 3,500 Btu/h sensible and 4,300 Btu/h latent; MC 507.3).")
     by.append("HVAC")
-    order = ("Architect", "Plumbing", "HVAC")
+    order = ("Architect", "Kitchen consultant", "Plumbing", "HVAC")
     return (f"Type I hood over the west alcove of cafe kitchen {hood['room']} (E-202 kitchen hood note: the cook line "
             f"{line[0]} to {line[-1]} under it, no other connection or receptacle): " + "; ".join(said) + ".",
-            hood["room"], "NYC MC 506.5.6, 507.2, 507.3" + (", 507.4.1" if risers else "") + ", 508.1", " ".join(act),
+            hood["room"], "NYC MC " + ", ".join(
+                (["401.4", "506.3.7", "506.3.9", "506.3.11", "506.3.13", "506.5.5"] if roof else []) + ["506.5.6"]
+                + (["506.6"] if roof else []) + ["507.2", "507.3"] + (["507.4.1"] if risers else []) + ["508.1"]
+                + (["606.2.4"] if roof else [])), " ".join(act),
             " / ".join(sorted(set(by), key=lambda b: (order.index(b) if b in order else len(order), b))), "Open")
 
 

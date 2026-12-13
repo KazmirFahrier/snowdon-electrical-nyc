@@ -79,6 +79,15 @@ ORDER = {"feeder": 0}
 FUSED = ("MSB", "HDP")
 FUSE_SW = (30, 60, 100, 200, 400, 600, 800, 1200, 1600, 2000, 2500, 3000, 4000)
 BKR_FRAME = (100, 225, 400, 600, 800, 1200, 1600, 2000, 2500, 3000, 4000)
+
+
+def frames(c):
+    """Frame sizes of a circuit's device: fusible switches in the fusible switchboards (MSB, HDP), breaker frames
+    elsewhere and for the PV backfed breaker in HDP (kind 'pv': a breaker, 705.12(B)(3)(2))."""
+    return FUSE_SW if c["panel"] in FUSED and c.get("kind") != "pv" else BKR_FRAME
+
+
+NO_NAME = []            # circuits of a place.json without the printed load name (an older calcs run): desc used
 circuits = sorted([c for c in P["circuits"] if c["kind"] != "spare"], key=lambda c: ORDER.get(c["kind"], 1))
 fails = []
 made = 0
@@ -110,12 +119,17 @@ for b in range(0, 0 if PAIRS_ONLY else len(circuits), BATCH):
             sysm.SelectPanel(PANEL[c["panel"]])
             pn = sysm.get_Parameter(BuiltInParameter.RBS_ELEC_CIRCUIT_NAME)
             if pn is not None and not pn.IsReadOnly:
-                pn.Set(c["desc"][:120])
+                # the load name as the schedule prints it: the description and, in brackets after it, the breaker
+                # type where the breaker gives the protection (place.json name, from calcs/panels.py; legend in the
+                # schedule's header notes, b3_place.py)
+                if not c.get("name"):
+                    NO_NAME.append(c["desc"][:40])
+                pn.Set((c.get("name") or c["desc"])[:120])
             pr = sysm.get_Parameter(BuiltInParameter.RBS_ELEC_CIRCUIT_RATING_PARAM)
             if pr is not None and not pr.IsReadOnly:
                 pr.Set(UnitUtils.ConvertToInternalUnits(float(c["a"]), UnitTypeId.Amperes))
-            # frame: fusible switch size in the fusible switchboards, breaker frame elsewhere
-            sizes = FUSE_SW if c["panel"] in FUSED else BKR_FRAME
+            # frame: fusible switch size in the fusible switchboards, breaker frame elsewhere (frames)
+            sizes = frames(c)
             pf = sysm.get_Parameter(BuiltInParameter.RBS_ELEC_CIRCUIT_FRAME_PARAM)
             if pf is not None and not pf.IsReadOnly:
                 pf.Set(UnitUtils.ConvertToInternalUnits(float(next(f for f in sizes if f >= float(c["a"]))),
@@ -128,6 +142,8 @@ for b in range(0, 0 if PAIRS_ONLY else len(circuits), BATCH):
             fails.append((c["panel"], c["desc"][:60], str(ex)[:200]))
     t.Commit()
 LOG("circuits made", made, "failed", len(fails))
+if NO_NAME:
+    LOG("circuits named by their description (no printed load name in place.json)", len(NO_NAME), NO_NAME[:5])
 
 # panel schedules
 sched = []
@@ -145,7 +161,8 @@ t.Commit()
 
 # Panel schedule templates (E-601 to E-610): copies of the Revit default templates, named SNW ..., applied to the views.
 #  - SNW Switchboard: a row for every circuit of the largest switchboard (MC-R has 21 feeders; the default shows 20),
-#    and the main device row labelled "Main OCPD:" (the MSB and HDP mains are fused switches, not breakers);
+#    and the main device row labelled "Main OCPD:" (the MSB main is a fused switch, not a breaker); "- No Main" on a
+#    switchboard without a main (HDP: main lugs, fed by the Class L fused switch in the MSB) has no MCB rating row;
 #    "- Service": Supply From reads CON EDISON on the switchboard the utility feeds (MSB).
 #  - SNW Branch Panel: descriptions 3.5 in and phase loads 0.625 in, 13.75 in in all (12 in by default), so the
 #    descriptions and loads print in full; "- No Main": no MCB rating row on the panels without a main breaker
@@ -567,7 +584,7 @@ def add_spare(v, cell, used, c):
     sp.get_Parameter(BuiltInParameter.RBS_ELEC_CIRCUIT_RATING_PARAM).Set(
         UnitUtils.ConvertToInternalUnits(float(c["a"]), UnitTypeId.Amperes))
     try:
-        sizes = FUSE_SW if c["panel"] in FUSED else BKR_FRAME
+        sizes = frames(c)
         sp.get_Parameter(BuiltInParameter.RBS_ELEC_CIRCUIT_FRAME_PARAM).Set(
             UnitUtils.ConvertToInternalUnits(float(next(f for f in sizes if f >= float(c["a"]))), UnitTypeId.Amperes))
     except Exception:
@@ -617,4 +634,5 @@ d.Save()
 RESULT["circuits"] = made
 RESULT["failed"] = len(fails)
 RESULT["fails"] = fails[:60]
+RESULT["circuits_named_by_desc"] = len(NO_NAME)
 RESULT["schedules"] = len(sched)

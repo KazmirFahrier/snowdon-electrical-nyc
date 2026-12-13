@@ -129,8 +129,8 @@ RESULT["fixture_text_fields"] = sorted(LFIELD.values())
 hdr = {"Type Mark": "TYPE", "Description": "DESCRIPTION", "SNW_Lumens": "LUMENS", "SNW_InputWatts": "WATTS",
        "SNW_Efficacy": "LM/W", "SNW_CCT": "CCT (K)", "SNW_Mounting": "MOUNTING", "SNW_PhotometricFile": "IES FILE",
        "Count": "QTY"}
-LW = {"Type Mark": 0.6, "Description": 3.9, "SNW_Lumens": 0.85, "SNW_InputWatts": 0.75, "SNW_Efficacy": 0.6,
-      "SNW_CCT": 0.65, "SNW_Mounting": 1.3, "SNW_PhotometricFile": 1.1, "Count": 0.45}
+LW = {"Type Mark": 0.6, "Description": 3.75, "SNW_Lumens": 0.85, "SNW_InputWatts": 0.75, "SNW_Efficacy": 0.6,
+      "SNW_CCT": 0.65, "SNW_Mounting": 1.45, "SNW_PhotometricFile": 1.1, "Count": 0.45}
 for n, f in lf.items():
     if f is not None:
         f.ColumnHeading = hdr[n]
