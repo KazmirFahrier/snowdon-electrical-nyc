@@ -3210,9 +3210,10 @@ LAYOUT = {
     "E-103.1": (11.12, 16.5), "E-203.1": (11.12, 16.5),
     "E-104.1": (10.67, 19.5), "E-104.2": (26.0, 19.5), "E-204.1": (10.67, 19.5), "E-204.2": (26.0, 19.5),
     "E-104.3": (26.0, 7.6), "E-204.3": (26.0, 7.6),
-    # the fire alarm riser E-301.2: its content, 17.2 x 10.2 in, centred here by Viewport.Create, from x 1.8 to 19.0
-    # (inside the border with room for its title bubble, 0.5 in short of the E-301 notes at 19.5) and y 3.8 to 14.0
-    "E-301.1": (14.38, 21.5), "E-301.2": (10.4, 8.9),
+    # the fire alarm riser E-301.2: its content, 17.2 x 10.2 in, centred here by Viewport.Create, from x 1.9 to 19.1
+    # and y 3.8 to 14.0: its title bubble, about 0.33 in left of it, in line with that of the plan above (1.57 in),
+    # and the content 0.4 in short of the E-301 notes at 19.5
+    "E-301.1": (14.38, 21.5), "E-301.2": (10.5, 8.9),
     "E-302.1": (22.69, 8.6), "E-302.2": (7.05, 22.65), "E-302.3": (18.12, 22.76), "E-302.4": (29.51, 22.57),
     "E-303.1": (14.38, 22.95), "E-303.2": (14.38, 9.7), "E-303.3": (31.6, 25.9),
     "E-304.1": (14.38, 22.95), "E-304.2": (14.38, 9.78),
