@@ -54,7 +54,8 @@ the equipment connection schedule possible: plain family parameters cannot be sc
   plans in `data/sheetset.json` are added to that list). A plan whose level has none falls back to the sample's
   own floor plan, and `b5_views.py` logs an error for it. Each is cut 4 ft above its level and stops at the level,
   or lower where a plan of that level reaches lower (`"bottom"` in `data/sheetset.json`: the loft story of unit
-  405, E-104.3 and E-204.3, 3 ft below L5 because the loft floor is 2'-4" below the level).
+  405, E-104.3 and E-204.3, 3 ft below L5 because the loft floor is 2'-4" below the level; the Parking fire alarm
+  plan E-302.1, 4.5 ft below Parking, for the heat detectors in the elevator hoistway pits, 4 ft below the level).
 
 ## Template
 
@@ -85,7 +86,8 @@ through `b5_sheets.py` and the PDF export in one go (about 10 minutes); steps 1,
 (step 2 again when a family changes). Step 5a runs again, before 5b, when a plan view is added on a new level, as
 M1 was for E-102.4 and L2, L3, L5 and R2 were for the fire alarm plans on E-303 and E-304:
 `revit/vm/rvt.sh run b5_underlay.py`, then `revit/vm/rebuild.sh`. It runs again too when a plan reaches below its
-level, as the L5 loft plans E-104.3 and E-204.3 do. It reads the depth from `data/sheetset.json` in the VM, which
+level, as the L5 loft plans E-104.3 and E-204.3 and the Parking fire alarm plan E-302.1 (`"levels": ["Parking"]`)
+do. It reads the depth from `data/sheetset.json` in the VM, which
 `rebuild.sh` pushes only later, so push that file first:
 `revit/vm/rvt.sh push data/sheetset.json 'C:\Users\Public\RVT\data\sheetset.json'`, then
 `revit/vm/rvt.sh run b5_underlay.py '{"levels": ["L5"]}'`, then `revit/vm/rebuild.sh`.
