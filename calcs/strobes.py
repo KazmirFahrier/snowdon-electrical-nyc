@@ -32,18 +32,23 @@ the flight of the cafe stair 101-ST rises from the cafe floor to the M1 landing,
 where the lens heights and the room sizes are measured from; it is exit access, passed through rather than occupied),
 plus the floor of each enclosed room off it (enclosures): a room behind a door of the space that is no room of the
 linked model (the single-user toilet rooms of the cafe and the stores). Such a room is in the space that 915-01(c)(3)
-names, so visible notification is required in it as well (3616-08 6.4.1.1 item (1)); people use it, so it is an
-occupiable area (3.3.18, 3.3.19), and its full-height walls hide the STAs outside it, so it gets its own. One smaller
-than CLOSET_MAX is a closet, not an occupiable area (A.6.5.1.2), and is documented as such (6.5.2.1). Every point of
-the floor must be seen by an STA whose rated square reaches it. All the STAs of a space, those of its enclosed rooms
-too, are on one notification circuit and flash on an alarm of any CO detector of the space (915-01(g)(2)), so a point
-may be covered by the STA of another HVAC zone of its space; all the STAs flash in synchronization, across their
-circuits (6.5.5.4.2). The STAs by the detectors come first (915-01(g)(1)); where they leave points, further STAs go on
-the wall spots that cover the most of what is left (design). A spot is on a tall solid wall of the space or of one of
-its enclosed rooms, clear of doors, windows, storefronts, the stair, the kitchen hood (spot_ok) and the fittings of the
-linked model at the device's height (a mirror over a lavatory; a grab bar far below the lens does not count). Each
-rating is a wall setting of a listed amber strobe (SETTINGS): of the sets of settings that leave no point uncovered,
-the one with the least total candela (rate).
+names, so visible notification is required in it as well (3616-08 6.4.1.1 item (1)); it is occupied on a regular
+basis, so it is an occupiable area (6.5.1.2, 3.3.19), and its full-height walls hide the STAs outside it, so it gets
+its own. One smaller than CLOSET_MAX is a closet, not an occupiable area (A.6.5.1.2), and is documented as such
+(6.5.2.1). A door of an exterior type is a way out of the building, not a door into a room of the space: behind 105C
+and 108E is the outdoors, behind 109D a vestibule open to the street through the opening 109OPN. Kitchen door 102A is
+of an exterior type too, but the model encloses the room behind it, with no other door or opening (passages): the set
+takes it as a service passage on the kitchen's way out, and it is left out as a service passage or storage room, not
+an area occupied on a regular basis (6.5.1.2, 3.3.19), as the cafe stair is, and documented as such (6.5.2.1; COORD-01
+asks the architect what the room is). Every point of the floor must be seen by an STA whose rated square reaches it.
+All the STAs of a space, those of its enclosed rooms too, are on one notification circuit and flash on an alarm of any
+CO detector of the space (915-01(g)(2)), so a point may be covered by the STA of another HVAC zone of its space; all the
+STAs flash in synchronization, across their circuits (6.5.5.4.2). The STAs by the detectors come first (915-01(g)(1));
+where they leave points, further STAs go on the wall spots that cover the most of what is left (design). A spot is on a
+tall solid wall of the space or of one of its enclosed rooms, clear of doors, windows, storefronts, the stair, the
+kitchen hood (spot_ok) and the fittings of the linked model at the device's height (a mirror over a lavatory; a grab bar
+far below the lens does not count). Each rating is a wall setting of a listed amber strobe (SETTINGS): of the sets of
+settings that leave no point uncovered, the one with the least total candela (rate).
 """
 import json
 import math
@@ -227,21 +232,27 @@ def _fill(z, sx, sy):
 _ENC = {}
 
 
-def enclosures(num):
+def enclosures(num, exterior=False):
     """The enclosed rooms off room num: behind a door whose one side is in the outline of num and whose other side is
-    in no room of the linked model, the floor that side reaches (_fill). A door of an exterior type leads out of the
-    building (the service passage behind kitchen door 102A, the vestibule behind 109D), not to an interior space of
-    915-01(c). [dict(key (its first door mark), doors (marks), cells (lattice points), X, Y (the floor points), box,
-    area (sq ft of the grid), occupiable (CLOSET_MAX or more), toilet (a fitting of TOILET_FIT on its floor))]."""
-    if num in _ENC:
-        return _ENC[num]
+    in no room of the linked model, the floor that side reaches (_fill). A door of an exterior type is passed over: it
+    is a way out of the building, not a door into a room of the space of 915-01(c) (module docstring: the outdoors
+    behind 105C and 108E, the vestibule behind 109D open to the street through 109OPN; the room the model encloses
+    behind kitchen door 102A is left out as a service passage or storage room, passages). exterior: the floor behind
+    the doors of an exterior type instead (passages). [dict(key (its first door mark), doors (marks), cells (lattice
+    points), X, Y (the floor points), box, area (sq ft of the grid), occupiable (CLOSET_MAX or more), toilet (a
+    fitting of TOILET_FIT on its floor))]."""
+    if (num, exterior) in _ENC:
+        return _ENC[(num, exterior)]
     z, loops = _floor(num), L.loops_xy(num)
     bars = _barriers(z)
     out = []
     for d in D.ARCH.get("doors", []):
         loc, bb = d.get("loc"), d.get("bbox")
+        # a door of an exterior type leads out of the building (109D: a vestibule open to the street through 109OPN),
+        # not into a room of the space; the one the model shows leading into an enclosed room, kitchen door 102A, is
+        # taken as the way out through a service passage, and the room is left out on the 3.3.19 basis (passages)
         if not loc or not loc.get("pt") or not bb or abs(bb[0][2] - z) > CUT_UP or \
-                "exterior" in (d.get("type") or "").lower():
+                ("exterior" in (d.get("type") or "").lower()) != exterior:
             continue
         px, py = loc["pt"][:2]
         # the wall the door is in: the bounding wall line through the door point
@@ -285,8 +296,25 @@ def enclosures(num):
     for e in out:
         e["doors"] = sorted(e["doors"])
         e["key"] = e["doors"][0]
-    _ENC[num] = sorted(out, key=lambda e: e["key"])
-    return _ENC[num]
+    _ENC[(num, exterior)] = sorted(out, key=lambda e: e["key"])
+    return _ENC[(num, exterior)]
+
+
+def passages(num):
+    """The rooms the STA design leaves out as service passages or storage rooms, not areas occupied on a regular basis
+    (NFPA 720 6.5.1.2, 3.3.19): the enclosed rooms behind the doors of room num of an exterior type that are rooms of
+    its own tenant space with no room element (design.TENANT pockets, lofts.py: every door into one opens to the space,
+    and no other door or opening leads out of it), the room behind kitchen door 102A. A vestibule open to the street
+    (109D, 109OPN) is no pocket. E-301 note 7 and SPEC-01 document them (6.5.2.1), COORD-01 asks the architect what
+    each is. enclosures(num, exterior=True) records, each with its tenant's panel and its ft2 inside the walls
+    (lofts.py) as panel and ft2."""
+    pockets = [(t["panel"], p) for t in D.TENANT if num in t["rooms"] for p in t["pockets"]]
+    out = []
+    for E in enclosures(num, exterior=True):
+        hit = next(((panel, p) for panel, p in pockets if set(p["doors"]) & set(E["doors"])), None)
+        if hit is not None:
+            out.append(dict(E, panel=hit[0], ft2=hit[1]["ft2"]))
+    return out
 
 
 def in_encl(E, x, y):

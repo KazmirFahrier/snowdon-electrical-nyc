@@ -80,17 +80,17 @@ def put(ws, r, values, inputs=()):
 # width is the digit width of 11 pt Calibri (507/1000 em). At 100 % within 1 % of the widths in CALC-01.pdf; on a page
 # fitted to its width the font size is rounded and the text prints up to 2 % wider against its columns (ROOM).
 # ------------------------------------------------------------------------------------------------
-ADV = {False: [int(v) for v in """226 326 401 498 507 715 682 221 303 303 498 498 250 306 252 386 507 507 507 507 507 507
-507 507 507 507 268 268 498 498 498 463 894 579 544 533 615 488 459 631 623 252 319 520 420 855 646 662 517 673 543 459
-487 642 567 890 519 487 468 307 386 307 498 498 291 479 525 423 525 498 305 471 525 230 239 455 230 799 525 527 525 525
-349 391 335 525 452 715 433 453 395 314 460 314 498""".split()],
+ADV = {False: [int(v) for v in """226 326 401 498 507 715 682 221 303 303 498 498 250 306 252 386 507 507 507 507 507
+507 507 507 507 507 268 268 498 498 498 463 894 579 544 533 615 488 459 631 623 252 319 520 420 855 646 662 517 673 543
+459 487 642 567 890 519 487 468 307 386 307 498 498 291 479 525 423 525 498 305 471 525 230 239 455 230 799 525 527 525
+525 349 391 335 525 452 715 433 453 395 314 460 314 498""".split()],
        True: [int(v) for v in """220 335 422 618 543 976 740 251 408 408 453 592 232 337 232 505 592 592 592 592 592 592
 592 592 592 592 280 280 592 592 592 452 921 652 651 573 705 578 551 646 722 350 341 682 551 846 679 695 614 695 662 513
 639 676 634 961 619 604 566 368 505 368 592 371 285 535 591 469 597 531 326 520 597 314 302 592 308 890 604 569 597 591
 461 459 365 597 531 798 525 531 479 393 320 393 592""".split()]}
 PAD = 0.4               # the cell's margins, 1 pt each side, units of column width (5.6 pt)
 ROOM = 1.025            # text against its columns on a page fitted to its width
-HEADS = []              # header rows (sheet, row, lowest height pt): wrapped and sized by head() once the sheets are built
+HEADS = []              # header rows (sheet, row, lowest height pt), wrapped and sized by head() at the end
 
 
 def text_w(s, bold=False, size=11):
@@ -525,9 +525,9 @@ for i, (a, b, c) in enumerate(rows):
 # ------------------------------------------------------------------------------------------------
 fd = sheet("Feeders", "Feeders: conductors, EGC, conduit, voltage drop (Chapter 9 Table 9, pf 0.9)",
            ["Feeder", "From", "Phases", "Load VA", "Amps", "OCPD A", "Sets", "Phase cond.", "EGC", "Conduit (EMT)",
-            "Length ft", "R ohm/kft", "X ohm/kft", "Ze = R pf + X sin", "VD %", "Upstream VD %", "Service + feeder VD %",
-            "Branch budget %", "Total VD %", "Check <= 5 %", "Ampacity A", "Check ampacity (215.2(A)(1), 240.4(B))",
-            "Load A for ampacity", "Note"],
+            "Length ft", "R ohm/kft", "X ohm/kft", "Ze = R pf + X sin", "VD %", "Upstream VD %",
+            "Service + feeder VD %", "Branch budget %", "Total VD %", "Check <= 5 %", "Ampacity A",
+            "Check ampacity (215.2(A)(1), 240.4(B))", "Load A for ampacity", "Note"],
            [9, 9, 6, 10, 8, 7, 5, 8, 6, 8, 8, 8, 8, 9, 7, 8, 9, 8, 8, 8, 9, 12, 10, 60])
 r = 5
 fidx = {}
