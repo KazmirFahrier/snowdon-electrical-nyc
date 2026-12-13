@@ -345,7 +345,10 @@ VIEWS.append(dict(name="E-202.4 POWER - ENLARGED CAFE KITCHEN 102", title="POWER
 # small M1 view shows it apart from the Block 35 plan. The full floors (levels 2 to 5 and the roof) share the E-301.1
 # crop in x, so their grids line up from sheet to sheet; the roof crop runs 1 ft past the north walls of R2 (y 44.0).
 # The garage crop is 1 ft narrower each side than E-101's: on E-302 the plan sits right of the stamp (LAYOUT).
-# The views keep the default view range (b5_views.py: cut 29 ft above the level), which takes in every device.
+# The views keep the default view range (b5_views.py: cut 29 ft above the level), which takes in every device, but
+# for the bottom of a plan whose level has a device below it: the heat detectors of the hoistway pits (devices.py
+# PIT_HD), 4 ft below Parking, so the Parking plan looks down to 0.5 ft or more under the lowest device's bottom
+# (b5_views.py "bottom", as E-104.3 has it; the FA view check below).
 FA_FLOOR = crop(-110.4, -29.6, 70.6, 41.7, 2)
 FA_PLANS = [("E-301", "L4", FA_FLOOR, "LEVEL 4"),
             ("E-302", "Parking", [-111.5, -32.5, 71.8, 43.8], "PARKING GARAGE")] + \
@@ -362,8 +365,10 @@ for _i, (_sh, _lvl, _cr, _title) in enumerate(FA_PLANS):
     _n = sum(1 for p in FA_PLANS[:_i + 1] if p[0] == _sh)
     _also = [lv for lv, el in D.LEVEL_ELEV.items()
              if 0.0 < el - D.LEVEL_ELEV[_lvl] <= 1.5 and lv not in _plan_levels]
+    _low = min([e["off"] for e in PLACE["elements"] if e["cat"] == "fa" and e["level"] == _lvl] + [0.0])
     VIEWS.append(dict(name=f"{_sh}.{_n} FIRE ALARM - {_title}", title=f"FIRE ALARM PLAN - {_title}", level=_lvl,
-                      crop=list(_cr), scale=96, kind="fa", sheet=_sh, **({"also": _also} if _also else {})))
+                      crop=list(_cr), scale=96, kind="fa", sheet=_sh, **({"also": _also} if _also else {}),
+                      **({"bottom": math.floor((_low - 0.5) * 2) / 2} if _low < 0 else {})))
 # the sheet of each level's fire alarm plan (riser rows, FA notes)
 FA_SHEET = {}
 for _v in VIEWS:
@@ -618,9 +623,13 @@ EQ = [("box", 1.67, 0.5, "PANELBOARD, SURFACE OR FLUSH, NAME PER TAG"),
       # the STA rating (cd) on a second line of the same row, so the legend keeps its rows and its width
       # MM: the monitor module of the kitchen hood's fire-extinguishing system (devices.py; E-301 note HOOD_FA_N)
       ("sq", 0.5, 0.3, "FIRE ALARM: DUCT DETECTOR (DD); MONITOR MODULES: WATERFLOW (WF), TAMPER (TS), KITCHEN HOOD SYSTEM "
-                       "(MM)\nAMBER CO STROBE (STA), ITS RATING IN ITS LABEL ON THE PLANS: STA 15cd = 15 CANDELA (E-301 "
+                       "(MM);\nAMBER CO STROBE (STA), ITS RATING IN ITS LABEL ON THE PLANS: STA 15cd = 15 CANDELA (E-301 "
                        "NOTE 7)"),
-      ("box", 2.5, 0.5, "FIRE ALARM CONTROL PANEL (FACP) / ANNUNCIATOR (ANN)")]
+      # RM: the control relays of the elevator recall and of the ERV fan shutdown (devices.py; E-302 and E-304 notes)
+      ("sq", 0.5, 0.3, "FIRE ALARM: CONTROL RELAY MODULE (RM): ELEVATOR RECALL, ERV FAN SHUTDOWN (E-301 RISER)"),
+      ("box", 2.5, 0.5, "FIRE ALARM CONTROL PANEL (FACP) / ANNUNCIATOR (ANN)"),
+      # NPS: the NAC power supply of NACs 5 and 6 beside the FACP (devices.py; E-301 note 8)
+      ("box", 1.2, 0.3, "FIRE ALARM NAC POWER SUPPLY (NPS) (E-301 NOTE 8)")]
 for kind, w, h, txt in EQ:
     y = -1.8 * (r2 + 1)
     if kind == "round":
@@ -964,24 +973,176 @@ for i, s in enumerate([
         "CUM VD AND ISC CARRY ON FROM THE ELI-1 INPUT FEEDER, AS WITH THE INVERTER IN BYPASS (THE WORST CASE)."]):
     T(fs, 0, (top - rh * (len(rows) + 1) - 0.3 - 0.25 * i) * IN, s, "3/32")
 
-# ---- fire alarm riser: a schematic, labeled NOT TO SCALE (view scale 1, coordinates in sheet inches / 12)
+# ---- notification appliance circuits (NACs): the amber CO strobes (STA) of each room, its toilet rooms with it, on
+# one NAC of their own that any CO detector of the room turns on (E-301 note 7; 1 RCNY 915-01(g)(2)), and the FDC
+# waterflow bell on one (903.4.2): NACs 1 to 4 on the FACP, which has four, and the rest on the NAC power supply (NPS)
+# beside it in lobby 106 (devices.py), every NAC Class B. Each NAC's alarm current is the sum of its appliances' listed
+# maximum currents: a listed amber wall strobe at its candela setting, the UL maximum RMS current at 16 to 33 V on
+# full-wave rectified input, the greater of DC and FWR (System Sensor L-Series wall strobes, AVDS871-03), and the
+# 24 VDC bell at its FWR current (System Sensor SSM24-10). Checked against the ratings of a typical listed panel and
+# power supply: FACP 2.5 A on any NAC and 2.7 A shared by its NACs and its annunciator bus (Fire-Lite ES-200X,
+# DF-60957:D); NPS 3.0 A on any NAC and 4.0 A in all, its continuous rating (Fire-Lite FCPS-24FS6, DF-52301: 6.0 A
+# short-term as a NAC expander). Voltage drop: the circuit length to its farthest appliance, NAC_ROUTE times the plan
+# run |dx| + |dy| (a rectangular run, with room for its bends) plus the rise or fall plus NAC_DROPS (the drops at both
+# ends), all of the NAC's current taken at that farthest appliance, #14 copper at nec.R_PVC (NEC chapter 9 table 9),
+# from NAC_V0 at the source (24 V batteries at the end of their discharge, 85 % of 24 V): the far appliance keeps at
+# least its lowest operating voltage (strobes 17 V, the bell 16 V).
+# The CO sounder bases (SB): the addressable sounder base of each CO detector takes its 24 VDC from the NAC of the
+# detector's room, which any CO alarm of the room turns on (E-301 note 7), as its listed installation instructions
+# allow (NAC or constant 24 V power; System Sensor B200S-LF, I56-4151). The NAC supervises that power in standby, when
+# the base draws nothing from it. Not the NPS's 500 mA auxiliary output (Fire-Lite FCPS-24FS6, DF-52301: "specific
+# application power"): the eight bases at high volume, the setting for public mode, take 90 mA each at 24 V, 720 mA;
+# and every FACP output circuit is a NAC. Each base adds its listed maximum alarm current at high volume over its
+# operating range, BASE_MA (at 16 V; 90 mA at 24 V), to the NAC's current, and its distance counts for the NAC's
+# farthest appliance. Its CO detector, on the SLC, gives each its room (devices.json room).
+STROBE_MA = {15: 60, 30: 86, 75: 142, 95: 164, 110: 179, 135: 209, 185: 257}
+BELL_MA = 53.5
+BASE_MA, BASE_MA_24 = 140.0, 90.0
+NAC_V0, NAC_VMIN = 20.4, {"STA": 17.0, "BELL": 16.0}
+NAC_AWG, NAC_ROUTE, NAC_DROPS = "14", 1.2, 20.0
+FACP_NAC_N, FACP_NAC_A, FACP_NAC_TOTAL = 4, 2.5, 2.7
+FACP_WALL_HR = 2                    # the rating of the party wall the FACP is semi-flush in (checked after wall_behind)
+NPS_NAC_N, NPS_NAC_A, NPS_NAC_TOTAL = 4, 3.0, 4.0
+_PL_FA = [e for e in PLACE["elements"] if e["cat"] == "fa"]
+_SRC = {k: next(e for e in _PL_FA if e["type"] == k) for k in ("FACP", "NPS")}
+
+
+def _z(e):
+    return D.LEVEL_ELEV[e["level"]] + e["off"]
+
+
+def nac_table():
+    """The NACs: [dict(n, source, kind, room, rooms, level, n_dev, n_base, ma, run_ft, vd, v_far, v_min)] in NAC
+    order: the STA groups by room (place.json params room, the toilet rooms by their door marks, params encl), each with
+    the CO sounder bases of its room (n_base), then the bell; the FACP's NACs first (its last one the bell's), the
+    NPS's after."""
+    groups, bases = {}, {}
+    for e in _PL_FA:
+        if e["type"] == "STA":
+            room = e["params"].get("room") or FA[int(e["key"].split(":")[1])].get("room")
+            groups.setdefault(room, []).append(e)
+        elif e["type"] == "CO":
+            bases.setdefault(FA[int(e["key"].split(":")[1])].get("room"), []).append(e)
+    bell = [e for e in _PL_FA if e["type"] == "BELL"]
+    order = [("STA", r, groups[r]) for r in sorted(groups)]
+    n_facp = FACP_NAC_N - (1 if bell else 0)
+    spec = [(k, r, es, "FACP") for k, r, es in order[:n_facp]] + ([("BELL", "FDC", bell, "FACP")] if bell else []) + \
+        [(k, r, es, "NPS") for k, r, es in order[n_facp:]]
+    out = []
+    for i, (kind, room, es, src) in enumerate(spec):
+        sx = _SRC[src]
+        sb = bases.get(room, []) if kind == "STA" else []
+        ma = (sum(STROBE_MA[e["params"]["cd"]] for e in es) + BASE_MA * len(sb) if kind == "STA" else
+              BELL_MA * len(es))
+        run = max(NAC_ROUTE * (abs(e["x"] - sx["x"]) + abs(e["y"] - sx["y"])) + abs(_z(e) - _z(sx)) + NAC_DROPS
+                  for e in es + sb)
+        vd = 2 * run * nec.R_PVC[NAC_AWG] / 1000.0 * ma / 1000.0
+        encl = sorted({e["params"]["encl"] for e in es if e["params"].get("encl")})
+        assert len({e["level"] for e in es}) == 1, f"NAC {i + 1}: its appliances are on more than one level"
+        out.append(dict(n=i + 1, source=src, kind=kind, room=room, rooms=([room] if kind == "STA" else []) + encl,
+                        level=es[0]["level"], n_dev=len(es), n_base=len(sb), ma=round(ma, 1), run_ft=round(run),
+                        vd=round(vd, 2), v_far=round(NAC_V0 - vd, 2), v_min=NAC_VMIN[kind]))
+    assert sum(len(v) for v in bases.values()) == sum(c["n_base"] for c in out), \
+        "a CO sounder base whose room has no NAC: " + ", ".join(sorted(str(r) for r in bases if r not in groups))
+    return out
+
+
+NACS = nac_table()
+for _src, _n, _a, _tot in (("FACP", FACP_NAC_N, FACP_NAC_A, FACP_NAC_TOTAL), ("NPS", NPS_NAC_N, NPS_NAC_A, NPS_NAC_TOTAL)):
+    _mine = [c for c in NACS if c["source"] == _src]
+    assert len(_mine) <= _n, f"{_src}: {len(_mine)} NACs, over its {_n}"
+    assert all(c["ma"] / 1000.0 <= _a for c in _mine), f"{_src}: a NAC over its {_a} A"
+    assert sum(c["ma"] for c in _mine) / 1000.0 <= _tot, f"{_src}: its NACs over its {_tot} A"
+assert all(c["v_far"] >= c["v_min"] for c in NACS), "a NAC's farthest appliance under its lowest operating voltage"
+assert sum(c["n_dev"] for c in NACS) == sum(1 for f in FA if f["kind"] in ("STA", "BELL")), \
+    "the NACs do not carry every STA and the bell"
+NAC_LOAD = {src: round(sum(c["ma"] for c in NACS if c["source"] == src) / 1000.0, 2) for src in ("FACP", "NPS")}
+N_BASE = sum(c["n_base"] for c in NACS)
+
+
+# Synchronization (NFPA 720 6.5.5.4.2: visible appliances in the same room or adjacent space within the field of view
+# flash in synchronization): the FACP synchronizes the strobes across its NACs, and the NPS, the sync generator of its
+# own NACs (FCPS-24FS6, DF-52301), across its own; the two are not synchronized with each other. That holds only while
+# no door joins a room of an NPS NAC with a room of an FACP NAC (E-301 note 8 says so): every door of the linked model
+# on the levels of the NACs, with the rooms SIDE_FT either side of it (lighting.door_frame), is checked.
+SIDE_FT = 2.5
+
+
+def nac_door_joins():
+    """[(door mark, level, rooms)] of the doors with a room of an FACP NAC on one side and a room of an NPS NAC on the
+    other (NACS)."""
+    import lighting as LG
+    src = {c["room"]: c["source"] for c in NACS if c["kind"] == "STA"}
+    on = {c["level"] for c in NACS if c["kind"] == "STA"}
+    out = []
+    for d in LG.ARCH["doors"]:
+        if not d.get("bbox") or d.get("level") not in LG.LEVEL_ELEV or LG.door_xy(d) is None or \
+                not any(d["level"] == lv or (d["level"].startswith("L1") and lv.startswith("L1")) for lv in on):
+            continue
+        f = LG.door_frame(d)
+        (wx, wy), (nx, ny) = f["W"], f["n"]
+        nums = [n for n in LG.rooms_at(d["level"]) if n in src]
+        sides = [{n for n in nums if LG.in_rooms(wx + g * SIDE_FT * nx, wy + g * SIDE_FT * ny, [n])} for g in (1, -1)]
+        if len({src[n] for side in sides for n in side}) > 1 and sides[0] != sides[1]:
+            out.append((LG.door_mark(d), d["level"], sorted(sides[0] | sides[1])))
+    return out
+
+
+NAC_DOOR_JOINS = nac_door_joins()
+assert not NAC_DOOR_JOINS, f"doors join rooms of FACP and NPS NACs (E-301 note 8 says none do): {NAC_DOOR_JOINS}"
+
+
+def nac_rooms(c):
+    return "FDC BELL" if c["kind"] == "BELL" else join(c["rooms"]).upper()
+
+
+# ---- fire alarm riser: a schematic, labeled NOT TO SCALE (view scale 1, coordinates in sheet inches / 12). One row
+# for each level with devices, the lowest at the bottom. On the left of each row, the devices on the addressable
+# signaling line circuit (SLC), each kind a bubble stemmed to the row's SLC line, which runs to the SLC riser (thick).
+# The head end on the row of its level (lobby 106): the FACP box on the SLC riser, with its dual-path communicator to
+# the central station above it, and the NPS box, on the SLC as well (the control modules that turn on its NACs). The
+# NACs are dashed, each from its source box to its appliances' bubble at the right of their level's row, marked with
+# its class, rooms and alarm current (NACS, E-301 note 8). The smoke/CO alarms of the dwelling units (SCO) are counted
+# on their rows, not tied to the SLC: they are on the unit circuits.
 fr = dv("E-301.2 FIRE ALARM RISER", 1, "FIRE ALARM RISER DIAGRAM", scale_name=NTS)
 LEVELS = ["Parking", "L1 - Block 35", "L1 - Block 37", "L1 - Block 43", "M1", "L2", "L3", "L4", "L5", "R2",
           "Green Roof Hardscape"]
 cnt = {lv: Counter(f["kind"] for f in FA if f["level"] == lv) for lv in LEVELS}
 ROWS = [lv for lv in LEVELS if cnt[lv]]
-RISER_KINDS = ("SD", "HD", "CO", "STA", "DD", "WF", "TS", "MM", "SCO", "BELL", "ANN", "FACP")
+SLC_KINDS = ("SD", "HD", "CO", "DD", "WF", "TS", "MM", "RM", "ANN", "SCO")
+HEAD_KINDS = ("FACP", "NPS")
+NAC_KINDS = ("STA", "BELL")
+RISER_KINDS = SLC_KINDS + HEAD_KINDS + NAC_KINDS
 assert sum(cnt[lv][k] for lv in LEVELS for k in RISER_KINDS) == len(FA), \
     "the riser counts every fire alarm device on its level: a kind or level is missing from RISER_KINDS or LEVELS"
-h = 1.0
-# LEVELS runs from the garage up, and b5_views draws y up, so the lowest level is the bottom row and R2 the top one
-for i, lv in enumerate(ROWS):
-    y = i * h
-    L(fr, 0, y * IN, 14 * IN, y * IN, "thin")
+HEAD_LVL = _SRC["FACP"]["level"]
+# the head end is one FACP and one NPS, both on the row of their level (lobby 106), drawn as its boxes
+assert _SRC["NPS"]["level"] == HEAD_LVL and HEAD_LVL in ROWS and \
+    [cnt[lv][k] for lv in LEVELS for k in HEAD_KINDS if cnt[lv][k]] == [1, 1] == [cnt[HEAD_LVL][k] for k in HEAD_KINDS]
+NAC_ROWS = {lv: [c for c in NACS if c["level"] == lv] for lv in ROWS}
+# every STA and bell of a level is on a NAC bubble of its row (the per-level count, NAC devices included)
+assert all(sum(c["n_dev"] for c in NAC_ROWS[lv]) == cnt[lv]["STA"] + cnt[lv]["BELL"] for lv in ROWS), \
+    "the NAC bubbles of a row do not count the STAs and the bell of its level"
+ROW_H = {lv: 1.3 if NAC_ROWS[lv] or lv == HEAD_LVL else 0.85 for lv in ROWS}
+Y0, _y = {}, 0.0
+for lv in ROWS:
+    Y0[lv], _y = _y, _y + ROW_H[lv]
+R_TOP = _y
+X_SLC = 8.1                         # the SLC riser
+X_END = 17.2                        # the right end of the floor lines
+X_NAC = 13.8                        # the NAC bubbles
+NAC_DY = 0.4                        # the NAC bubbles of a row apart, 0.06 in between (0.34 in across)
+FACP_BOX = (8.5, 10.9)
+NPS_BOX = (11.6, 13.2)
+yh = Y0[HEAD_LVL]
+BOX_Y = (yh + 0.55, yh + 1.1)
+for lv in ROWS:
+    y = Y0[lv]
+    L(fr, 0, y * IN, X_END * IN, y * IN, "thin")
     # the level and the sheet of its fire alarm plan; sits on its floor line, baseline about 0.1 in above
     T(fr, 0.05 * IN, (y + 0.22) * IN, lv.upper() + (f" ({FA_SHEET[lv]})" if lv in FA_SHEET else ""), "3/32")
-    x = 3.2
-    for k in RISER_KINDS:
+    x = 2.4
+    for k in SLC_KINDS:
         n = cnt[lv].get(k, 0)
         if not n:
             continue
@@ -991,21 +1152,246 @@ for i, lv in enumerate(ROWS):
         T(fr, (x + 0.25) * IN, (y + 0.4) * IN, dev_lab, "1/16")
         if k != "SCO":
             L(fr, x * IN, (y + 0.28) * IN, x * IN, (y + 0.12) * IN, "thin")
-        x += max(1.05, 0.55 + 0.06 * len(dev_lab))    # 1/16 in capitals are under 0.06 in wide: a long label pushes on
-    L(fr, 3.0 * IN, (y + 0.12) * IN, 13.5 * IN, (y + 0.12) * IN, "med")
-L(fr, 13.5 * IN, 0.12 * IN, 13.5 * IN, ((len(ROWS) - 1) * h + 0.12) * IN, "thick")
-T(fr, 0, (len(ROWS) * h + 0.3) * IN, "ADDRESSABLE SIGNALING LINE CIRCUIT (CLASS B, 2-HOUR RATED OR SPRINKLERED SHAFT PER "
-                                     "NFPA 72 12.4) FROM FACP IN RESIDENTIAL LOBBY 106. SCO = 120 V PHOTOELECTRIC "
-                                     "COMBINATION SMOKE/CO ALARMS LISTED TO UL 217 (8TH EDITION OR LATER) AND UL 2034 "
-                                     "(BC 907.2.11.6, 915.5.3) ON UNIT CIRCUITS, INTERCONNECTED WITHIN EACH UNIT, NOT ON "
-                                     "THE FACP (907.2.11, 915). CO = CO "
-                                     "DETECTOR WITH SOUNDER BASE ON THE FACP IN THE A-2 AND M SPACES OVER THE GARAGE, STA = "
-                                     "AMBER CO VISUAL APPLIANCE (STROBE): ONE WITHIN 10 FT OF EACH CO DETECTOR AND MORE "
-                                     "WHERE ITS ROOM NEEDS THEM" + (", ITS TOILET ROOMS INCLUDED" if STA_ENCL else "")
-                                     + ", THE STAS OF EACH ROOM ON ONE NAC, ALL OF THEM "
-                                     "SYNCHRONIZED (BC 915.1.2, 1 RCNY 915-01; NFPA 720 6.5; E-301 NOTE 7).",
-  "1/16", width=14 * IN)
+        # 1/16 in capitals are under 0.06 in wide: a long label pushes on; all stay left of the SLC riser
+        assert x + 0.25 + 0.06 * len(dev_lab) < X_SLC - 0.1, f"riser row {lv}: its SLC devices reach the SLC riser"
+        x += max(1.05, 0.55 + 0.06 * len(dev_lab))
+    L(fr, 2.2 * IN, (y + 0.12) * IN, X_SLC * IN, (y + 0.12) * IN, "med")
+# the SLC riser past the FACP box, the FACP and NPS boxes and the SLC to each
+L(fr, X_SLC * IN, (Y0[ROWS[0]] + 0.12) * IN, X_SLC * IN, (Y0[ROWS[-1]] + 0.12) * IN, "thick")
+L(fr, X_SLC * IN, (BOX_Y[0] + 0.3) * IN, FACP_BOX[0] * IN, (BOX_Y[0] + 0.3) * IN, "med")
+R(fr, FACP_BOX[0] * IN, BOX_Y[0] * IN, FACP_BOX[1] * IN, BOX_Y[1] * IN, "med")
+T(fr, (FACP_BOX[0] + 0.1) * IN, (BOX_Y[1] - 0.08) * IN, "FACP, LOBBY 106", "3/32")
+T(fr, (FACP_BOX[0] + 0.1) * IN, (BOX_Y[1] - 0.3) * IN, f"{FACP_NAC_N} NACS, CLASS B", "1/16")
+R(fr, NPS_BOX[0] * IN, BOX_Y[0] * IN, NPS_BOX[1] * IN, BOX_Y[1] * IN, "med")
+T(fr, (NPS_BOX[0] + 0.1) * IN, (BOX_Y[1] - 0.08) * IN, "NPS, LOBBY 106", "3/32")
+T(fr, (NPS_BOX[0] + 0.1) * IN, (BOX_Y[1] - 0.3) * IN, "NAC POWER SUPPLY", "1/16")
+L(fr, FACP_BOX[1] * IN, (BOX_Y[0] + 0.3) * IN, NPS_BOX[0] * IN, (BOX_Y[0] + 0.3) * IN, "med")
+T(fr, (FACP_BOX[1] + 0.06) * IN, (BOX_Y[0] + 0.45) * IN, "SLC", "1/16")
+# the dual-path communicator to the central station: up from the FACP box, past the rows of NACs, then right
+_up = next(lv for lv in ROWS[ROWS.index(HEAD_LVL) + 1:] if not NAC_ROWS[lv])
+_cy = Y0[_up] + ROW_H[_up] / 2
+_cx = FACP_BOX[0] + 0.4
+L(fr, _cx * IN, BOX_Y[1] * IN, _cx * IN, _cy * IN, "thin")
+L(fr, _cx * IN, _cy * IN, (_cx + 0.4) * IN, _cy * IN, "thin")
+T(fr, (_cx + 0.5) * IN, (_cy + 0.08) * IN, "DUAL-PATH COMMUNICATOR (IP AND CELLULAR) TO THE CENTRAL SUPERVISING STATION "
+  "(BC 907.6.5; NFPA 72 26.6.3.3, 26.6.4.1.4 AS BC APPENDIX Q MODIFIES THEM)", "1/16", width=(X_END - _cx - 0.6) * IN)
+# the NACs: each leaves its source box (down from its bottom to a lower row, up from its top to a higher one) at its own
+# x, turns at its own height in the row of its appliances and runs right to their bubble, so no two cross
+_trunk = {}
+for src, box in (("FACP", FACP_BOX), ("NPS", NPS_BOX)):
+    mine = [c for c in NACS if c["source"] == src]
+    xs = iter([box[0] + 0.5 + 0.4 * i for i in range(len(mine))])
+    for grp in ([c for c in mine if Y0[c["level"]] < yh], [c for c in mine if c["level"] == HEAD_LVL],
+                [c for c in mine if Y0[c["level"]] > yh]):
+        for c in grp:
+            _trunk[c["n"]] = next(xs)
+    assert max([_trunk[c["n"]] for c in mine] or [box[0]]) <= box[1] - 0.2, f"riser: the NACs of {src} leave past its box"
+for lv in ROWS:
+    mine = NAC_ROWS[lv]
+    if not mine:
+        continue
+    y = Y0[lv]
+    if y > yh:
+        # above the boxes: the trunk farthest right turns lowest
+        mine = sorted(mine, key=lambda c: -_trunk[c["n"]])
+        ys = [y + 0.25 + NAC_DY * i for i in range(len(mine))]
+    elif y < yh:
+        # below the boxes: the trunk farthest right turns highest
+        mine = sorted(mine, key=lambda c: -_trunk[c["n"]])
+        ys = [y + ROW_H[lv] - 0.4 - NAC_DY * i for i in range(len(mine))]
+    else:
+        # the boxes' own row: under the boxes
+        mine = sorted(mine, key=lambda c: -_trunk[c["n"]])
+        ys = [BOX_Y[0] - 0.3 - NAC_DY * i for i in range(len(mine))]
+    assert all(y + 0.18 <= yy <= y + ROW_H[lv] - 0.18 for yy in ys), f"riser row {lv}: its NACs do not fit"
+    for c, yy in zip(mine, ys):
+        tx = _trunk[c["n"]]
+        y_box = BOX_Y[1] if yy > BOX_Y[1] else BOX_Y[0]
+        L(fr, tx * IN, y_box * IN, tx * IN, yy * IN, "dash")
+        L(fr, tx * IN, yy * IN, (X_NAC - 0.17) * IN, yy * IN, "dash")
+        C(fr, X_NAC * IN, yy * IN, 0.17 * IN)
+        # the rooms in a comma list, to keep the label short with the sounder bases (SB) in it
+        nac_lab = (f"{c['n_dev']} {c['kind']}" + (f", {c['n_base']} SB" if c["n_base"] else "")
+                   + f": NAC {c['n']}, CLASS B, "
+                   + (", ".join(c["rooms"]).upper() if c["kind"] == "STA" else nac_rooms(c))
+                   + f", {c['ma'] / 1000:.2f} A")
+        T(fr, (X_NAC + 0.25) * IN, (yy + 0.05) * IN, nac_lab, "1/16")
+        assert X_NAC + 0.25 + 0.06 * len(nac_lab) <= X_END, f"riser: the label of NAC {c['n']} runs past the floor lines"
+T(fr, 0, (R_TOP + 0.3) * IN, "ADDRESSABLE SIGNALING LINE CIRCUIT (SLC, SOLID: CLASS B, PATHWAY SURVIVABILITY LEVEL 0) "
+                             "FROM THE FACP IN RESIDENTIAL LOBBY 106. NOTIFICATION APPLIANCE CIRCUITS (NAC, DASHED: "
+                             "CLASS B, #14 CU, PATHWAY SURVIVABILITY LEVEL 0) FROM THE FACP AND THE NAC POWER SUPPLY "
+                             "(NPS) BESIDE IT, EACH WITH ITS APPLIANCES' ALARM CURRENT (E-301 NOTE 8). LEVEL 0 (NFPA 72 "
+                             "12.4.1): THE SYSTEM HAS NO VOICE EVACUATION, RELOCATION OR PARTIAL EVACUATION, FOR WHICH "
+                             "NFPA 72 CALLS FOR A HIGHER LEVEL. WIRING METHODS PER NYC EC 760.130: IN RMC, IMC OR EMT "
+                             "IN THE HOISTWAYS (760.130(B)(3)). SB = CO SOUNDER BASE, ITS 24 VDC FROM THE NAC "
+                             "OF ITS ROOM (E-301 NOTE 8). "
+                             "RM = ADDRESSABLE CONTROL RELAY: ELEVATOR RECALL (E-301 NOTE 3) AND THE FAN SHUTDOWN OF "
+                             "THE ERV AND MAKE-UP AIR UNIT "
+                             + next(k[0] for k in D.KITCHEN_OTHER if k[1].startswith("Make-up air")) + " (E-304). SEQUENCE OF OPERATION: E-304 MATRIX. SCO = 120 V PHOTOELECTRIC "
+                             "COMBINATION SMOKE/CO ALARMS LISTED TO UL 217 (8TH EDITION OR LATER) AND UL 2034 "
+                             "(BC 907.2.11.6, 915.5.3) ON UNIT CIRCUITS, INTERCONNECTED WITHIN EACH UNIT, NOT ON "
+                             "THE FACP (907.2.11, 915). CO = CO "
+                             "DETECTOR WITH SOUNDER BASE ON THE FACP IN THE A-2 AND M SPACES OVER THE GARAGE, STA = "
+                             "AMBER CO VISUAL APPLIANCE (STROBE): ONE WITHIN 10 FT OF EACH CO DETECTOR AND MORE "
+                             "WHERE ITS ROOM NEEDS THEM" + (", ITS TOILET ROOMS INCLUDED" if STA_ENCL else "")
+                             + ", THE STAS OF EACH ROOM ON ONE NAC (BC 915.1.2, 1 RCNY 915-01; NFPA 720 6.5; "
+                             "E-301 NOTE 7).",
+  "1/16", width=X_END * IN)
 RISER_NOTE = fr["texts"][-1]       # the riser's note: the E-301 notes add the monitor module (MM) to it (HOOD_FA_N)
+
+def recall_levels():
+    """{elevator: (designated level, alternate level)} (devices.json): the designated level is the level of its lobby
+    detector tagged designated, its street level (devices.py DESIGNATED); the alternate level is its next landing up
+    (the levels of its landing detectors, by elevation), so a recall detector below the designated landing, the pit's,
+    sends the car up, away from it (ASME A17.1 2.27.3.2.3(c) as BC Appendix K modifies it). Both as the fire
+    department approves."""
+    out = {}
+    for f in FA:
+        if not f.get("designated"):
+            continue
+        n = f["elev"]
+        up = sorted({g["level"] for g in FA if g.get("elev") == n and (g.get("outdoors") or "elevator lobby" in g["note"])
+                     and D.LEVEL_ELEV[g["level"]] > D.LEVEL_ELEV[f["level"]]}, key=D.LEVEL_ELEV.get)
+        assert n not in out and up, f"elevator {n}: not one designated level with a landing above it"
+        out[n] = (f["level"], up[0])
+    return out
+
+
+RECALL_LVL = recall_levels()
+assert sorted(RECALL_LVL) == sorted({f["elev"] for f in FA if f["kind"] == "RM" and f.get("elev")}), \
+    "an elevator with recall relays and no designated level"
+
+
+# ---- fire alarm sequence of operation matrix (NYC BC 907.1.1 item 11: the sequence of operation in a matrix format):
+# a table, labeled NOT TO SCALE (view scale 1, coordinates in sheet inches / 12), on E-304 under its notes (LAYOUT).
+# One row for each group of inputs that act alike, from devices.json, with the number of devices in it: for each
+# elevator, its recall detectors by what they recall it to (the lobby detectors of the levels other than its designated
+# level, the lobby detector at that level, a landing open to the outdoors, its machine room, its hoistway pit); the
+# other smoke detectors; the one at the FACP; the waterflow and tamper switches; the duct detectors; the CO detectors of
+# each room, which turn on that room's NAC; the hood system's monitor module; the NPS trouble input and the system's
+# own faults. One column for each output: the signals of the FACP (each shown at the FACP and the annunciator and sent
+# to the central station), the three recall relays of each elevator, the ERV shutdown relay, the amber strobes of each
+# room NAC, the CO sounder bases, the FDC bell. X where the input operates the output. Every initiating device of
+# devices.json is in one row (asserted). Recall to the designated level (2.27.3.2.3 (a), (b)) or the alternate level
+# (2.27.3.2.3(c), 2.27.3.2.4) as devices.py tags the detectors (elev, designated, pit).
+MX = dv("E-304.3 FIRE ALARM SEQUENCE OF OPERATION MATRIX", 1, "FIRE ALARM SEQUENCE OF OPERATION MATRIX",
+        scale_name=NTS)
+MX_IN = ("SD", "HD", "CO", "DD", "WF", "TS", "MM")
+ELEV_N = sorted({f["elev"] for f in FA if f.get("elev")})
+STA_NAC = [c for c in NACS if c["kind"] == "STA"]
+BELL_NAC = [c for c in NACS if c["kind"] == "BELL"]
+MX_COLS = ([("SIGNAL", [("ALM", "alm"), ("CO", "co"), ("SUP", "sup"), ("TBL", "tbl")])]
+           + [(f"ELEVATOR {n}", [("PRI", f"pri{n}"), ("ALT", f"alt{n}"), ("VIS", f"vis{n}")]) for n in ELEV_N]
+           + [("ERV", [("OFF", "erv")]), ("STROBES, NAC", [(str(c["n"]), f"nac{c['n']}") for c in STA_NAC]),
+              ("CO", [("SB", "sb")])] + ([("FDC", [("BELL", "bell")])] if BELL_NAC else []))
+_mr_room = {f["elev"]: f["room"] for f in FA if f["kind"] == "RM" and f.get("elev")}
+
+
+def mx_rows():
+    """[(label, devices or None, output keys)] of the matrix, and the devices of devices.json it covers."""
+    rows, used = [], []
+
+    def add(label, devs, outs, count=True):
+        if count and not devs:
+            return
+        rows.append((label, devs if count else None, set(outs)))
+        used.extend(id(f) for f in devs)
+    for n in ELEV_N:
+        mine = [f for f in FA if f.get("elev") == n]
+        lobby = [f for f in mine if f["kind"] == "SD" and "elevator lobby" in f["note"]]
+        add(f"SD, ELEVATOR {n} LOBBIES, OTHER LEVELS", [f for f in lobby if not f.get("designated")], ["alm", f"pri{n}"])
+        add(f"SD, ELEVATOR {n} LOBBY, DESIGNATED LEVEL", [f for f in lobby if f.get("designated")], ["alm", f"alt{n}"])
+        for room in sorted({f["outdoors"] for f in mine if f.get("outdoors")}):
+            add(f"HD, ELEVATOR {n} LANDING OPEN TO {room}",
+                [f for f in mine if f.get("outdoors") == room], ["alm", f"pri{n}"])
+        mr = [f for f in mine if f["kind"] == "SD" and "machine room" in f["note"]]
+        # a machine room at the designated level would recall to the alternate level (2.27.3.2.4)
+        assert all(f["level"] != RECALL_LVL[n][0] for f in mr), f"elevator {n}: its machine room at its designated level"
+        add(f"SD, ELEVATOR {n} MACHINE ROOM {_mr_room.get(n, '')}".rstrip(), mr, ["alm", f"pri{n}", f"vis{n}"])
+        add(f"HD, ELEVATOR {n} HOISTWAY PIT", [f for f in mine if f.get("pit")], ["alm", f"alt{n}", f"vis{n}"])
+    other = [f for f in FA if f["kind"] == "SD" and not f.get("elev") and "907.4.1" not in f["note"]]
+    assert all("electrical" in f["note"] or "utility" in f["note"] for f in other), \
+        "a smoke detector the matrix row 'electrical and utility rooms' does not name"
+    add("SD, ELECTRICAL AND UTILITY ROOMS", other, ["alm"])
+    add("SD AT THE FACP AND NPS (907.4.1)", [f for f in FA if f["kind"] == "SD" and "907.4.1" in f["note"]], ["alm"])
+    add("WF, SPRINKLER WATERFLOW", [f for f in FA if f["kind"] == "WF"],
+        ["alm"] + [f"pri{n}" for n in ELEV_N] + (["bell"] if BELL_NAC else []))
+    add("TS, SPRINKLER VALVE TAMPER", [f for f in FA if f["kind"] == "TS"], ["sup"])
+    add("DD, ERV RETURN AND SUPPLY AIR", [f for f in FA if f["kind"] == "DD" and "ERV" in f["note"]], ["alm", "erv"])
+    # a duct detector of another air unit (its note: "..., <unit> > 2,000 cfm (...)", the unit after the last comma):
+    # its alarm signal and the shutdown of its unit (MC 606.4), a column of its own
+    for f in (f for f in FA if f["kind"] == "DD" and "ERV" not in f["note"]):
+        unit = re.split(r"\s*[>(]", f["note"].rsplit(", ", 1)[-1])[0].upper()
+        add(f"DD, {unit}", [f], ["alm", f"off {unit}"])
+    for c in STA_NAC:
+        add(f"CO, {sheet_case(D.ROOMS[c['room']]['name'])} {c['room']}",
+            [f for f in FA if f["kind"] == "CO" and f.get("room") == c["room"]], ["co", f"nac{c['n']}", "sb"])
+    add("MM, KITCHEN HOOD SYSTEM DISCHARGE", [f for f in FA if f["kind"] == "MM"], ["alm"])
+    add("NPS TROUBLE (ITS MONITOR MODULE)", [], ["tbl"], count=False)
+    # short, as the longest label sets the width of the label column: the matrix fits the E-304 notes column with
+    # room for the column of another air unit's shutdown
+    add("WIRING FAULT; AC OR BATTERY LOSS", [], ["tbl"], count=False)
+    return rows, used
+
+
+MX_ROWS, _mx_used = mx_rows()
+# the shutdown of each other air unit with a duct detector (mx_rows), after the ERV's
+_i = next(i for i, (g, _) in enumerate(MX_COLS) if g == "ERV") + 1
+MX_COLS[_i:_i] = [(k[4:].split()[-1], [("OFF", k)]) for k in sorted({o for r in MX_ROWS for o in r[2]
+                                                                     if o.startswith("off ")})]
+assert sorted(_mx_used) == sorted(id(f) for f in FA if f["kind"] in MX_IN) and len(set(_mx_used)) == len(_mx_used), \
+    "the sequence of operation matrix does not take every initiating device of devices.json exactly once"
+_keys = [k for _, cols in MX_COLS for _, k in cols]
+assert all(r[2] <= set(_keys) for r in MX_ROWS), "a matrix row operates an output with no column"
+from annotate import text_w as _tw  # noqa: E402  Arial widths, to size the label column
+MX_PT = 0.0625 / 0.716 * 72        # 1/16 in capitals: the em in points (Arial capitals are 0.716 em)
+MX_CW, MX_RH, MX_HH = 0.27, 0.2, 0.25          # column width, row height, header row height (in)
+MX_LW = round(max(_tw(r[0], MX_PT) for r in MX_ROWS) / 72 + 0.25, 2)   # 0.06 in before the text, 0.19 after
+MX_NW = 0.35                                    # the device count column
+MX_X0 = MX_LW + MX_NW                           # the first output column
+MX_W = round(MX_X0 + MX_CW * len(_keys), 2)
+for _lab, _w in [(g, MX_CW * len(c)) for g, c in MX_COLS] + [(t, MX_CW) for _, c in MX_COLS for t, _ in c]:
+    assert _tw(_lab, MX_PT) / 72 <= _w - 0.04, f"matrix header {_lab!r} wider than its columns"
+_yb = -2 * MX_HH - MX_RH * len(MX_ROWS)          # the bottom of the table
+R(MX, 0, 0, MX_W * IN, _yb * IN, "med")
+L(MX, MX_LW * IN, 0, MX_LW * IN, _yb * IN, "thin")
+L(MX, 0, -2 * MX_HH * IN, MX_W * IN, -2 * MX_HH * IN, "med")
+T(MX, 0.06 * IN, -0.06 * IN, "INPUT (DEVICES)", "1/16")
+T(MX, (MX_LW + MX_NW / 2) * IN, (-MX_HH - 0.06) * IN, "NO.", "1/16", "C")
+_x = MX_X0
+for _g, _cols in MX_COLS:
+    L(MX, _x * IN, 0, _x * IN, _yb * IN, "med")
+    T(MX, (_x + MX_CW * len(_cols) / 2) * IN, -0.06 * IN, _g, "1/16", "C")
+    L(MX, _x * IN, -MX_HH * IN, (_x + MX_CW * len(_cols)) * IN, -MX_HH * IN, "thin")
+    for _i, (_t, _k) in enumerate(_cols):
+        if _i:
+            L(MX, (_x + MX_CW * _i) * IN, -MX_HH * IN, (_x + MX_CW * _i) * IN, _yb * IN, "thin")
+        T(MX, (_x + MX_CW * (_i + 0.5)) * IN, (-MX_HH - 0.06) * IN, _t, "1/16", "C")
+    _x += MX_CW * len(_cols)
+for _j, (_lab, _devs, _outs) in enumerate(MX_ROWS):
+    _y = -2 * MX_HH - MX_RH * _j
+    if _j:
+        L(MX, 0, _y * IN, MX_W * IN, _y * IN, "thin")
+    T(MX, 0.06 * IN, (_y - 0.04) * IN, _lab, "1/16")
+    T(MX, (MX_LW + MX_NW / 2) * IN, (_y - 0.04) * IN, str(len(_devs)) if _devs is not None else "-", "1/16", "C")
+    for _i, _k in enumerate(_keys):
+        if _k in _outs:
+            T(MX, (MX_X0 + MX_CW * (_i + 0.5)) * IN, (_y - 0.04) * IN, "X", "1/16", "C")
+MX_KEY = ("ALM, CO, SUP, TBL: FIRE ALARM, CO ALARM, SUPERVISORY AND TROUBLE SIGNALS, EACH SHOWN AT THE FACP AND THE "
+          "ANNUNCIATOR AND SENT TO THE CENTRAL STATION; WIRING FAULT = AN OPEN, SHORT OR GROUND FAULT ON A CIRCUIT. "
+          "ELEVATOR 1 AND 2, THROUGH THE CONTROL RELAYS (RM) AT THE "
+          "ELEVATOR'S CONTROLLER: PRI = PRIMARY RECALL TO THE DESIGNATED LEVEL, ITS STREET LEVEL; ALT = RECALL TO THE "
+          "ALTERNATE LEVEL, ITS NEXT LANDING UP; VIS = MACHINE ROOM/HOISTWAY VISUAL SIGNAL IN THE CAR; THE FIRST "
+          "DETECTOR TO OPERATE SETS THE RECALL LEVEL (ASME A17.1 2.27.3.2.5; E-301 NOTE 3). ERV OFF = CORRIDOR "
+          "MAKE-UP AIR ERV SHUTDOWN THROUGH "
+          "ITS RELAY, RESTART BY HAND ONLY (MC 606.4, 606.4.3). STROBES, NAC N = THE AMBER CO STROBES OF NAC N; SB = "
+          "THE SOUNDER BASES OF THE ROOM'S CO DETECTORS, CO ALARM SIGNAL (E-301 NOTES 7, 8)"
+          + (f"; BELL = THE FDC WATERFLOW BELL, NAC {BELL_NAC[0]['n']}" if BELL_NAC else "")
+          + ". THE DWELLING UNIT SMOKE/CO ALARMS (SCO) ARE NOT ON THE FACP.")
+T(MX, 0, (_yb - 0.12) * IN, MX_KEY, "1/16", width=MX_W * IN)
+# the extent of the matrix in sheet inches: the table and its key (1/16 in text, lines about 0.1 in apart)
+MX_KEY_LINES = math.ceil(_tw(MX_KEY, MX_PT) / 72 / (MX_W - 0.1)) + 1
+MX_H = round(-_yb + 0.12 + 0.1 * MX_KEY_LINES, 2)
 
 # ---- grounding riser: a schematic, labeled NOT TO SCALE (view scale 1, coordinates in sheet inches / 12).
 # Its notes are numbered R1-R6 under a RISER NOTES heading and keyed on the riser, apart from the sheet's GROUNDING NOTES.
@@ -1234,8 +1620,11 @@ def co_note():
             f"{rates}. EACH IS A WALL SETTING OF A LISTED AMBER STROBE AT ITS RATED OUTPUT THROUGH THE AMBER LENS, ITS "
             "POLAR DISPERSION THAT OF ANSI/UL 1971 OR EQUIVALENT (6.5.4), NOT OVER 1000 CD (6.5.3.4). THE STAS OF A ROOM"
             + (", ITS TOILET ROOMS INCLUDED," if toilets else "") +
-            " ARE ON ONE NAC AND FLASH ON AN ALARM OF ANY CO DETECTOR OF THE ROOM (915-01(g)(2)); ALL THE STAS FLASH "
-            "IN SYNCHRONIZATION, ACROSS THEIR NACS (6.5.5.4.2). ALL ARE ON A WALL OF THE ROOM, CLEAR OF " +
+            " ARE ON ONE NAC AND FLASH ON AN ALARM OF ANY CO DETECTOR OF THE ROOM (915-01(g)(2)); " +
+            ("THE STAS ON THE FACP'S NACS FLASH IN SYNCHRONIZATION WITH EACH OTHER, AND THOSE ON THE NPS'S NACS WITH "
+             "EACH OTHER (6.5.5.4.2; NOTE 8)" if len({c["source"] for c in NACS if c["kind"] == "STA"}) > 1 else
+             "ALL THE STAS FLASH IN SYNCHRONIZATION, ACROSS THEIR NACS (6.5.5.4.2)") +
+            ". ALL ARE ON A WALL OF THE ROOM, CLEAR OF " +
             join(["DOORS", "WINDOWS", "STOREFRONTS"] + ["THE STAIR"] * bool(stair) +
                  ["THE KITCHEN HOOD"] * any(D.hood_boxes(f["level"]) for f in FA if f["kind"] == "STA") +
                  ["THE TOILET ROOM MIRRORS"] * bool(toilets)).upper() + ": THE DETECTOR "
@@ -1369,7 +1758,7 @@ def fa_plans_note():
             + "; ".join(f"{fa_levels_text(fa_sheet_levels(s))} ON {'THIS SHEET' if s == 'E-301' else s}"
                         for s in sheets)
             + ". EACH PLAN SHOWS THE DEVICES OF ITS OWN LEVEL ONLY. THE RISER COUNTS THEM BY LEVEL AND NAMES THE SHEET "
-              "OF EACH LEVEL'S PLAN.")
+              "OF EACH LEVEL'S PLAN. THE SEQUENCE OF OPERATION MATRIX (BC 907.1.1 ITEM 11) IS ON E-304.")
 
 
 def fa_open_landings(levels=None):
@@ -1383,23 +1772,101 @@ def fa_open_landings(levels=None):
 
 def fa_recall_text():
     """E-301 note 3, the elevator recall part: a detector at every landing, a lobby smoke detector or, where the landing
-    is open to the outdoors, a weatherproof heat detector (devices.json)."""
+    is open to the outdoors, a weatherproof heat detector (devices.json); the recall levels (RECALL_LVL)."""
     hd, levels, rooms = fa_open_landings()
     n_all = sum(1 for f in FA if f.get("outdoors") or "elevator lobby" in f["note"])
     s = (f"EACH OF THE {n_all} ELEVATOR LANDINGS HAS A RECALL DETECTOR ON ITS OWN LEVEL (ASME A17.1 2.27.3.2): A SMOKE "
          "DETECTOR IN THE ELEVATOR LOBBY")
+    s2 = (" RECALL LEVELS, AS THE FIRE DEPARTMENT APPROVES: "
+          + "; ".join(f"ELEVATOR {e}, DESIGNATED {fa_levels_text([d])}, ALTERNATE {fa_levels_text([a])}"
+                      for e, (d, a) in sorted(RECALL_LVL.items()))
+          + ". THE LOBBY DETECTOR AT THE DESIGNATED LEVEL RECALLS ITS ELEVATOR TO THE ALTERNATE LEVEL (2.27.3.2.4), "
+          "EVERY OTHER LANDING DETECTOR TO THE DESIGNATED LEVEL (2.27.3.2.3(a)); THE FIRST DETECTOR TO OPERATE SETS THE "
+          "RECALL LEVEL (2.27.3.2.5).")
     if not hd:
-        return s + "."
+        return s + "." + s2
     many = len(hd) > 1
     return (s + f" OF {n_all - len(hd)} LANDINGS, AND A WEATHERPROOF HEAT DETECTOR (HD) AT THE "
             f"{f'{len(hd)} ' * many}{fa_levels_text(levels)} LANDING{'S' * many}. {'THESE OPEN' if many else 'IT OPENS'} "
-            f"ONTO {rooms}, OUTDOORS, WHERE SMOKE DETECTORS ARE NOT SUITABLE (NFPA 72 17.7.1.8). EACH HEAT DETECTOR IS "
+            f"ONTO {rooms}, OUTDOORS, WHERE SMOKE DETECTORS ARE NOT SUITABLE (NFPA 72 17.7.1.8). "
+            f"{'EACH LANDING HEAT DETECTOR IS' if many else 'THE LANDING HEAT DETECTOR IS'} "
             "ON THE HOISTWAY WALL ABOVE THE DOOR, FIXED TEMPERATURE 194 F, SO SUN ON ITS HOUSING DOES NOT TRIP IT (ASME "
             "A17.1 2.27.3.2.1; NFPA 72 21.3.9, 17.6.2.1). NO CEILING IS OVER "
             f"{'THESE LANDINGS' if many else 'THE LANDING'}, SO THE DETECTOR CANNOT BE ON A CEILING OR 4 TO 12 IN "
             "BELOW ONE (NFPA 72 17.6.3.1.3.1). THIS LOCATION IS AN ALTERNATIVE THAT NEEDS THE ACCEPTANCE OF THE "
             "AUTHORITY HAVING JURISDICTION (FDNY). IF IT IS NOT ACCEPTED, A CANOPY GOES OVER THE DOOR, WITH THE "
-            "DETECTOR ON ITS UNDERSIDE (COORDINATE WITH THE ARCHITECT).")
+            "DETECTOR ON ITS UNDERSIDE (COORDINATE WITH THE ARCHITECT)." + s2)
+
+
+def fa_machine_text():
+    """E-301 note 3, the elevator machine rooms, the hoistway pits and the recall relays (devices.json): the machine
+    rooms are not sprinklered (NYC BC 3005.5), so the smoke detector of each is its machine-room recall detector, no
+    heat detector; each hoistway of a hydraulic elevator has a pit sprinkler, so a heat detector in its pit is its
+    hoistway recall detector (devices.py PIT_HD); no shunt trip, and why; the control relays (RM) at each elevator
+    controller, their outputs from devices.py."""
+    rms = [f for f in FA if f["kind"] == "RM" and "elevator" in f["note"]]
+    rooms = sorted({f["room"] for f in rms})
+    per = len(rms) // len(rooms)
+    assert per * len(rooms) == len(rms), "the elevator controllers do not have the same recall relays"
+    assert sum(1 for f in FA if f["kind"] == "SD" and "machine room" in f["note"]) == len(rooms) and \
+        not any(f["kind"] == "HD" and "machine room" in f["note"] for f in FA), \
+        "a machine room without its recall smoke detector, or with a heat detector"
+    # the controller on the north wall between two of its relays, which face south (devices.py RECALL_WALL)
+    assert all(sum(1 for f in rms if f["room"] == r and round(math.cos(f["rot"])) == -1) == 2 for r in rooms), \
+        "the recall relays of a machine room are not round a controller on its north wall"
+    # one pit heat detector for each elevator with recall relays, at the height of the pit sprinkler (devices.py)
+    pits = [f for f in FA if f.get("pit")]
+    assert sorted(f["elev"] for f in pits) == sorted({f["elev"] for f in rms}), "an elevator without its pit detector"
+    # below the designated landing (2.27.3.2.3(c)), the alternate level above it, away from the pit
+    assert all(D.LEVEL_ELEV[RECALL_LVL[f["elev"]][1]] > D.LEVEL_ELEV[RECALL_LVL[f["elev"]][0]] > f["floor"] + f["off"]
+               for f in pits), "a pit detector not below the designated landing, or an alternate level below it"
+    pit_in = {round(f["off"] * 12) for f in pits}
+    assert len(pit_in) == 1 and pit_in.pop() <= 24, "the pit detectors are not at the pit sprinkler, 24 in or less up"
+    return (f"THE ELEVATOR MACHINE ROOMS {join(rooms).upper()} ARE NOT SPRINKLERED (NYC BC 3005.5): THE SMOKE DETECTOR "
+            "OF EACH IS ITS MACHINE-ROOM RECALL DETECTOR (ASME A17.1 2.27.3.2.1(b)), WITH NO HEAT DETECTOR IN THE "
+            "ROOM. EACH HOISTWAY HOLDS THE COMBUSTIBLE FLUID OF A HYDRAULIC ELEVATOR, SO IT HAS A SIDEWALL SPRINKLER "
+            "IN ITS PIT NOT MORE THAN 2 FT ABOVE THE PIT FLOOR (NFPA 13 8.15.5.1, 8.15.5.2) AND A HEAT DETECTOR IN "
+            f"THE PIT, {round(pits[0]['off'] * 12)} IN ABOVE ITS FLOOR (E-302), ITS HOISTWAY RECALL DETECTOR "
+            "(2.27.3.2.1(c)): 135 F, WEATHERPROOF, AS THE PIT, WET FROM ITS SPRINKLER, IS NOT SUITABLE FOR A SMOKE "
+            "DETECTOR (NFPA 72 21.3.9). IT IS BELOW THE DESIGNATED LANDING, SO IT SENDS THE CAR TO THE ALTERNATE LEVEL "
+            "(2.27.3.2.3(c) AS BC APPENDIX K MODIFIES IT). NO SHUNT TRIP OF THE ELEVATOR POWER: BC 3005.5 CALLS FOR "
+            "ONE WHERE "
+            "REQUIRED, AND ASME A17.1 2.8.3.3.2 REQUIRES IT WHERE WATER FROM THE SPRINKLERS COULD CAUSE UNSAFE "
+            "ELEVATOR OPERATION. HERE THE HOISTWAY'S ONLY SPRINKLER IS THE ONE IN ITS PIT, NOT MORE THAN 24 IN ABOVE "
+            "THE PIT FLOOR, AND THE ELEVATOR EQUIPMENT IN THE HOISTWAY LESS THAN 48 IN ABOVE THE PIT FLOOR IS "
+            "WEATHERPROOF, ITS WIRING RATED FOR WET LOCATIONS (2.8.3.3.4; BY THE ELEVATOR CONTRACTOR, COORDINATE WITH "
+            "THE SPRINKLER DESIGN). THE SPRINKLER WATERFLOW ALARM ALSO INITIATES RECALL (2.27.3.2.2). EACH ELEVATOR "
+            "CONTROLLER, ON THE NORTH WALL OF ITS MACHINE ROOM BESIDE THE FUSED DISCONNECT, HAS "
+            f"{per} ADDRESSABLE CONTROL RELAYS (RM) WITHIN 3 FT OF IT (NFPA 72 21.2.4), SEPARATE OUTPUTS TO IT (NFPA "
+            "72 21.3.13 AS BC APPENDIX Q MODIFIES IT; ASME A17.1 2.27.3.2.7): PRIMARY RECALL TO THE DESIGNATED LEVEL, "
+            "ALTERNATE-LEVEL RECALL AND THE MACHINE ROOM/HOISTWAY VISUAL SIGNAL IN THE CAR (2.27.3.1.6(h)), FROM ITS "
+            "MACHINE-ROOM OR PIT DETECTOR. THE MACHINE ROOM DOORS TAKE GROUP 2 SECURITY KEYS (2.7.3.4.2), SO THE "
+            "RELAYS MAY BE IN THE ROOMS (2.27.3.2.7(c)). WHAT EACH DETECTOR OPERATES: THE MATRIX ON E-304.")
+
+
+def nac_text():
+    """E-301 note 8, the NACs (NACS): the source, rooms, appliances, alarm current and voltage at the farthest
+    appliance of each, the loads on the FACP and the NPS against their ratings, and how the NPS is turned on and
+    synchronized."""
+    def one(c):
+        return (f"NAC {c['n']} ({nac_rooms(c)}): {c['n_dev']} {c['kind']}"
+                + (f" + {c['n_base']} SB" if c["n_base"] else "") + f", {c['ma'] / 1000:.2f} A, {c['v_far']:.1f} V")
+    by = {s: "; ".join(one(c) for c in NACS if c["source"] == s) for s in ("FACP", "NPS")}
+    return ("NOTIFICATION APPLIANCE CIRCUITS (NAC), CLASS B, #14 CU, PATHWAY SURVIVABILITY LEVEL 0, EACH WITH THE SUM "
+            "OF ITS APPLIANCES' LISTED MAXIMUM CURRENTS AT THEIR CANDELA SETTINGS (16 TO 33 V, THE GREATER OF DC "
+            "AND FULL-WAVE RECTIFIED) AND THE VOLTAGE AT ITS FARTHEST APPLIANCE: ON THE FACP, "
+            f"{by['FACP']}; ON THE NPS, {by['NPS']}. SB: THE SOUNDER BASE OF EACH CO DETECTOR TAKES ITS 24 VDC FROM "
+            "THE NAC OF ITS ROOM, AS ITS LISTED INSTRUCTIONS ALLOW, POWERED WHEN THE ROOM'S CO ALARM TURNS THE NAC ON: "
+            f"{BASE_MA:.0f} MA AT HIGH VOLUME AT 16 V ({BASE_MA_24:.0f} MA AT 24 V), IN THE NAC CURRENTS ABOVE, AND "
+            "NONE FROM THE NAC IN STANDBY. THE VOLTAGE IS "
+            f"FROM {NAC_V0} V AT THE SOURCE (24 V BATTERIES AT THE END OF THEIR DISCHARGE) WITH ALL OF THE NAC'S "
+            f"CURRENT AT ITS FARTHEST APPLIANCE, OVER {NAC_ROUTE} TIMES THE PLAN RUN PLUS THE RISE PLUS {NAC_DROPS:.0f} "
+            f"FT, AND STAYS OVER THE LOWEST OPERATING VOLTAGE OF THE APPLIANCES (STROBES {NAC_VMIN['STA']:.0f} V, BELL "
+            f"AND SOUNDER BASES {NAC_VMIN['BELL']:.0f} V). FACP {NAC_LOAD['FACP']:.2f} A IN ALL ({FACP_NAC_A} A ON A "
+            f"NAC, {FACP_NAC_TOTAL} A IN ALL); NPS {NAC_LOAD['NPS']:.2f} A ({NPS_NAC_A} A ON A NAC, {NPS_NAC_TOTAL} A "
+            "IN ALL). THE NPS, BESIDE THE FACP, TURNS ON EACH OF ITS NACS THROUGH AN ADDRESSABLE CONTROL MODULE ON THE "
+            "SLC IN ITS CABINET AND REPORTS ITS TROUBLE THROUGH A MONITOR MODULE. THE FACP SYNCHRONIZES THE STROBES "
+            "ACROSS ITS NACS AND THE NPS ACROSS ITS OWN; NO ROOM OF AN NPS NAC HAS A DOOR TO A ROOM OF AN FACP NAC.")
 
 
 def fa_lofts(levels):
@@ -1415,6 +1882,86 @@ def fa_lofts(levels):
     return [(lo, up, sorted(u)) for (lo, up), u in sorted(out.items())]
 
 
+def fa_head():
+    """Where the FACP, the NPS and the annunciator are (place.json): the wall of their room they are on (EAST...), the
+    room, the annunciator's center and the FACP's and NPS's tops above the floor (in), and whether those two are north
+    of the annunciator."""
+    from annotate import FA_SHAPE
+    import lighting as LG
+    import overhead as OH               # FA_DEPTH: body heights of the fire alarm devices (b2_families.py)
+    e = {k: next(x for x in _PL_FA if x["type"] == k) for k in ("FACP", "NPS", "ANN")}
+    sd = next(x for x in _PL_FA if x["type"] == "SD" and "907.4.1" in FA[int(x["key"].split(":")[1])]["note"])
+
+    def aff(v):
+        """The bottom of a wall device over the floor in front of it (place.py measures from that floor), ft."""
+        px, py = v["x"] - math.sin(v["rot"]), v["y"] + math.cos(v["rot"])
+        return LG.LEVEL_Z[v["level"]] + v["off"] - OH.floor_at(px, py, LG.floor_ref(v["level"], px, py))[0]
+    # the wall a wall-mounted device is on: behind it, opposite its facing (-sin rot, cos rot)
+    side = {(-1, 0): "EAST", (1, 0): "WEST", (0, 1): "SOUTH", (0, -1): "NORTH"}
+    wall = {side[(round(-math.sin(v["rot"])), round(math.cos(v["rot"])))] for v in e.values()}
+    room = {FA[int(v["key"].split(":")[1])].get("room") for v in e.values()}
+    tops = {round((aff(e[k]) + OH.FA_DEPTH[FA_SHAPE[k]]) * 12) for k in ("FACP", "NPS")}
+    up = {e[k]["y"] > e["ANN"]["y"] for k in ("FACP", "NPS")}
+    assert len(wall) == len(room) == len(tops) == len(up) == 1, "the FACP, the NPS and the annunciator are apart"
+    assert any(f["kind"] == "SD" and "907.4.1" in f["note"] for f in FA), "no smoke detector at the FACP (907.4.1)"
+    (wall,), (room,), (top,), (up,) = wall, room, tops, up
+    # the 907.4.1 smoke detector on the same wall, above the FACP and the NPS, between them along the wall, its bottom
+    # within 60 in of their tops (devices.py)
+    sd_in = round(aff(sd) * 12)
+    along = sorted(x["x"] * math.cos(x["rot"]) + x["y"] * math.sin(x["rot"]) for x in (e["FACP"], e["NPS"]))
+    assert "rot" in FA[int(sd["key"].split(":")[1])] and \
+        side[(round(-math.sin(sd["rot"])), round(math.cos(sd["rot"])))] == wall and \
+        along[0] < sd["x"] * math.cos(sd["rot"]) + sd["y"] * math.sin(sd["rot"]) < along[1] and \
+        0 < sd_in - top <= 60, "the 907.4.1 smoke detector is not on the wall above the FACP and the NPS"
+    # the FACP semi-flush (devices.py FACP_RECESS): its backbox in the wall, its body not over 4 in out (place.py)
+    rec = round(e["FACP"]["params"].get("recess", 0.0) * 12 * 2) / 2
+    assert rec > 0, "the E-302 note is written for a semi-flush FACP"
+    return dict(wall=wall, room=room, ann_c=round((aff(e["ANN"]) + OH.FA_DEPTH[FA_SHAPE["ANN"]] / 2) * 12), top=top,
+                north=up, sd_in=sd_in, recess=f"{int(rec)}" + ("-1/2" if rec % 1 else ""))
+
+
+def fa_head_text():
+    """Fire alarm plan note: where the FACP, the NPS and the annunciator are (fa_head), the annunciator at the main
+    building entrance (BC 907.6.3.1), and the smoke detector at the FACP and the NPS (907.4.1)."""
+    h = fa_head()
+    wall, room, ann_c, top, up = h["wall"], h["room"], h["ann_c"], h["top"], h["north"]
+    return (f"FACP, NAC POWER SUPPLY (NPS) AND ANNUNCIATOR (ANN) ON THE {wall} WALL OF "
+            f"{sheet_case(D.ROOMS[room]['name'] + ' ' + room)}, THE MAIN BUILDING ENTRANCE. THE ANNUNCIATOR, THE "
+            "ZONING INDICATOR PANEL, IS BY THE ENTRANCE DOORS FOR RESPONDING FIRE DEPARTMENT PERSONNEL (BC 907.6.3.1), "
+            f"{ann_c} IN ABOVE THE FLOOR TO ITS CENTER; THE FACP AND THE NPS ARE {'NORTH' if up else 'SOUTH'} OF IT, "
+            f"THEIR TOPS {top} IN ABOVE THE FLOOR. THE FACP IS SEMI-FLUSH IN A TRIM RING, ITS BACKBOX RECESSED "
+            f"{h['recess']} IN INTO THE {FACP_WALL_HR}-HR PARTY WALL, THE RECESS PROTECTED AS FOR THE RECESSED UNIT "
+            "PANELS (E-001 CODE NOTE 3); IT, THE NPS AND THE ANNUNCIATOR STAND NOT MORE THAN 4 IN OUT FROM THE WALL "
+            "(BC 1003.3.3). THE LOBBY IS NOT CONTINUOUSLY OCCUPIED, SO A SMOKE DETECTOR AT THE FACP AND THE NPS "
+            f"(907.4.1): ON THE WALL ABOVE AND BETWEEN THEM, ITS BOTTOM {h['sd_in']} IN ABOVE THE FLOOR, "
+            f"{h['sd_in'] - top} IN OVER THEIR TOPS, AS NFPA 72'S ANNEX ADVISES WHERE THE CEILING IS OVER 15 FT, AS "
+            "THE ATRIUM CEILING OF THE LOBBY IS.")
+
+
+def fa_dd_text():
+    """Fire alarm plan note on the duct detectors (devices.json): the air systems of the unit they are in, the relay that
+    shuts it down, the signal, the restart, and where the unit's location comes from."""
+    rm = [f for f in FA if f["kind"] == "RM" and f.get("unit")]
+    assert len(rm) == 1, "the duct detectors shut down one unit, through one relay"
+    u = rm[0]["unit"]
+    sides = [s for s in ("RETURN", "SUPPLY") if any(f["kind"] == "DD" and f"{s.lower()} air" in f["note"] for f in FA)]
+    cite = {"RETURN": "NYC MC 606.2.1", "SUPPLY": "606.2.4"}
+    assert all("NEMA 4" in f["note"] for f in FA if f["kind"] == "DD" and "ERV" in f["note"]) and \
+        "enclosure" in rm[0]["note"], \
+        "the E-304 note is written for duct detectors in NEMA 4 housings and the relay in the ERV control enclosure"
+    return ("DD: DUCT SMOKE DETECTORS, EACH WITH A REMOTE TEST STATION, IN THE "
+            + " AND THE ".join(f"{s} AIR ({cite[s]})" for s in sides)
+            + f" OF THE CORRIDOR MAKE-UP AIR ERV ON THE ROOF ({u['cfm']:,} CFM). EITHER ONE SHUTS THE ERV DOWN THROUGH "
+            "THE CONTROL RELAY (RM) AT ITS CONTROL PANEL (606.4) AND IS A VISIBLE AND AUDIBLE ALARM SIGNAL AT THE FACP "
+            "AND THE ANNUNCIATOR, SENT ON TO THE CENTRAL STATION, THE CONSTANTLY ATTENDED LOCATION (606.4.1; BC "
+            "907.3.1); THE ERV RESTARTS BY HAND ONLY (606.4.3). THEY ARE OUTDOORS: EACH DETECTOR IN A LISTED "
+            "WATERTIGHT (NEMA 4) DUCT DETECTOR HOUSING RATED FOR THE OUTDOOR TEMPERATURES, AND THE RELAY INSIDE THE "
+            "ERV'S CONTROL ENCLOSURE, OR IN A LISTED WEATHERPROOF ENCLOSURE THAT KEEPS IT WITHIN ITS LISTED TEMPERATURE "
+            "RANGE. THE ERV IS NOT IN THE HVAC MODEL: THE SET TAKES IT TO BE BESIDE THE DETECTORS, AND ITS LOCATION, "
+            "THE DETECTORS', THE TEST STATIONS' AND THE RELAY'S ENCLOSURE ARE TO BE CONFIRMED BY HVAC (COORD-01). "
+            "SEQUENCE OF OPERATION: THE MATRIX ON THIS SHEET.")
+
+
 def fa_sheet_note(sheet):
     """The short note block of a fire alarm plan sheet after E-301: where the notes, riser and symbols are, and what
     the plans of this sheet need said (devices.json, VIEWS)."""
@@ -1426,7 +1973,7 @@ def fa_sheet_note(sheet):
     def add(s):
         out.append(f"{len(out)}. {s}")
     if "FACP" in kinds:
-        add("FACP AND ANNUNCIATOR (ANN) IN RESIDENTIAL LOBBY 106.")
+        add(fa_head_text())
     if kinds & {"CO", "STA"}:
         co = sorted({m.group(1) for f in FA if f["kind"] == "CO" and f["level"] in levels
                      for m in [re.search(r"room (\d+)", f["note"])] if m})
@@ -1445,14 +1992,31 @@ def fa_sheet_note(sheet):
             f"CAFE KITCHEN 102, ON ITS RELEASE SWITCH: A DISCHARGE IS AN ALARM SIGNAL (E-301 NOTE {HOOD_FA_N}).")
     if kinds & {"WF", "TS"}:
         add("WF AND TS: WATERFLOW AND VALVE TAMPER SWITCHES AT THE SPRINKLER FLOOR CONTROL VALVE ON THE FLOOR LANDING "
-            "OF STAIR S3 (E-301 NOTE 4)." + (" BELL: EXTERIOR WATERFLOW ALARM AT THE FIRE DEPARTMENT CONNECTION."
-                                             if "BELL" in kinds else ""))
-    # heat detectors: the machine-room ones beside their smoke detectors, and the recall detectors of the landings
-    # open to the outdoors (devices.json 'outdoors'), each said where it is
+            "OF STAIR S3, BY THE LANDING'S EAST CORNER (WF ON THE END WALL, TS ON THE EAST SIDE WALL), CLEAR OF THE "
+            "DOOR AND ITS SWING, THEIR BOTTOMS 84 IN OR MORE ABOVE THE LANDING, ITS HEADROOM (BC 1003.3.1) (E-301 "
+            "NOTE 4)."
+            + (" BELL: EXTERIOR WATERFLOW ALARM AT THE FIRE DEPARTMENT CONNECTION." if "BELL" in kinds else ""))
+    # the elevator recall relays in the machine rooms, which are not sprinklered (devices.json)
+    rms = sorted({f["room"] for f in FA if f["kind"] == "RM" and "elevator" in f["note"] and f["level"] in levels})
+    if rms:
+        add(f"RM: ADDRESSABLE CONTROL RELAYS AT EACH ELEVATOR CONTROLLER, WITHIN 3 FT OF IT, IN MACHINE ROOMS "
+            f"{join(rms).upper()}: PRIMARY RECALL, ALTERNATE-LEVEL RECALL AND THE MACHINE ROOM/HOISTWAY VISUAL SIGNAL. "
+            "THE MACHINE ROOMS ARE NOT SPRINKLERED (NYC BC 3005.5): THE SMOKE DETECTOR OF EACH IS ITS RECALL DETECTOR, "
+            "WITH NO HEAT DETECTOR (E-301 NOTE 3).")
+    # the heat detectors of the hoistway pits (devices.json pit), below the level of the plan
+    pits = [f for f in FA if f.get("pit") and f["level"] in levels]
+    if pits:
+        side = {(-1, 0): "EAST", (1, 0): "WEST", (0, 1): "SOUTH", (0, -1): "NORTH"}
+        walls = {side[(round(-math.sin(f["rot"])), round(math.cos(f["rot"])))] for f in pits}
+        assert len(walls) == 1 and len({(f["off"], f["floor"], f["level"]) for f in pits}) == 1, \
+            "the pit detectors are not alike"
+        add(f"HD IN HOISTWAYS {join(sorted(f['pit'] for f in pits)).upper()}: A WEATHERPROOF HEAT DETECTOR, 135 F, IN "
+            f"THE PIT OF EACH, ON ITS {walls.pop()} WALL, {round(pits[0]['off'] * 12)} IN ABOVE THE PIT FLOOR, "
+            f"{round(D.LEVEL_ELEV[pits[0]['level']] - pits[0]['floor'] - pits[0]['off'], 1):g} FT BELOW THIS LEVEL, "
+            "AT THE PIT SPRINKLER: THE HOISTWAY RECALL DETECTOR, TO THE ALTERNATE LEVEL. NO SHUNT TRIP (E-301 NOTE 3; "
+            "E-304 MATRIX).")
+    # the recall heat detectors of the landings open to the outdoors (devices.json 'outdoors'), said where they are
     hd = [f for f in FA if f["kind"] == "HD" and f["level"] in levels]
-    if any("machine room" in f["note"] for f in hd):
-        add("HD: HEAT DETECTOR IN EACH ELEVATOR MACHINE ROOM, BESIDE ITS SMOKE DETECTOR; THE MACHINE ROOMS ARE "
-            "SPRINKLERED.")
     if any(f.get("outdoors") for f in hd):
         _, lv, rooms = fa_open_landings(levels)
         add(f"HD AT THE {fa_levels_text(lv)} ELEVATOR DOORS: A WEATHERPROOF HEAT DETECTOR, 194 F, ON THE HOISTWAY WALL "
@@ -1475,14 +2039,16 @@ def fa_sheet_note(sheet):
             "DINING 200 ON LEVEL 2." + (" ITS ELEVATOR LOBBY SMOKE DETECTOR IS THE ONLY DEVICE ON M1."
                                         if [f["kind"] for f in m1] == ["SD"] else ""))
     if "DD" in kinds:
-        add("DD: DUCT SMOKE DETECTOR WITH REMOTE TEST STATION AT THE CORRIDOR MAKE-UP AIR UNIT ON THE ROOF (NYC MC "
-            "606, E-301 NOTE 3).")
+        add(fa_dd_text())
     # the duct smoke detector of the kitchen's make-up air unit on the roof (devices.py; the E-202 hood note)
     if any(f["kind"] == "DD" and "kitchen make-up air unit" in f["note"] for f in FA if f["level"] in levels):
         mua = k_tag("Make-up air")
+        rly = any(f["kind"] == "RM" and f"{mua} control enclosure" in f["note"] for f in FA if f["level"] in levels)
         add(f"DD AT {mua}: DUCT SMOKE DETECTOR WITH REMOTE TEST STATION IN THE SUPPLY DUCT OF MAKE-UP AIR UNIT {mua} "
-            f"OF CAFE KITCHEN 102, ON THE ROOF (NYC MC 606.2.4); IT SHUTS {mua} DOWN (E-202 NOTE {HOOD_PWR_N}). "
-            f"DROPPED IF {mua} SUPPLIES 2,000 CFM OR LESS (COORD-01).")
+            f"OF CAFE KITCHEN 102, ON THE ROOF (NYC MC 606.2.4), IN A LISTED WATERTIGHT (NEMA 4) DUCT DETECTOR HOUSING; "
+            + (f"THE CONTROL RELAY (RM) BESIDE IT, IN {mua}'S CONTROL ENCLOSURE, SHUTS {mua} DOWN (606.4; " if rly
+               else f"IT SHUTS {mua} DOWN (")
+            + f"E-202 NOTE {HOOD_PWR_N}). DROPPED IF {mua} SUPPLIES 2,000 CFM OR LESS (COORD-01).")
     return "\n".join(out)
 
 
@@ -2213,14 +2779,17 @@ NOTES = {
              "WITHOUT OCCUPANT NOTIFICATION APPLIANCES IN R-2, TRANSMITTING TO AN APPROVED CENTRAL STATION.\n"
              "2. MANUAL FIRE ALARM BOXES: NOT PROVIDED; 907.2 EXCEPTION 2 (R-2) UNLESS THE FIRE DEPARTMENT REQUIRES THEM.\n"
              "3. SMOKE DETECTORS IN EVERY ELECTRICAL, MECHANICAL AND TELEPHONE ROOM, THE ELEVATOR MACHINE ROOMS AND THE "
-             "ELEVATOR LOBBIES; DUCT DETECTOR PER NYC MC 606. " + fa_recall_text() + "\n"
+             "ELEVATOR LOBBIES, AND AT THE FACP AND THE NPS (907.4.1); DUCT DETECTORS PER NYC MC 606 (E-304). "
+             + fa_recall_text() + " " + fa_machine_text() + "\n"
              "4. SPRINKLER WATERFLOW AND VALVE TAMPER SUPERVISED BY THE FACP (903.4); EXTERIOR WATERFLOW BELL AT THE FDC.\n"
              "5. GROUP B, M AND A-2 PORTIONS ARE BELOW THEIR 907.2 THRESHOLDS (OCCUPANT LOAD, FIRE AREA), SO NO "
-             "SEPARATE SYSTEMS ARE TRIGGERED.\n6. " + SCO_NOTE + SCO_20 + "\n7. " + CO_NOTE + "\n8. FACP POWER: DEDICATED BRANCH CIRCUIT FROM THE FIRE ALARM METER AND FUSED "
-             "SWITCH AHEAD OF THE SERVICE MAIN (E-501; NYC EC 760.41(A)(1)); SWITCH PAINTED RED, LOCKED ON AND MARKED FIRE "
-             "ALARM CIRCUIT (NYC EC 760.41(D)(2), (E)). BATTERIES (FACP AND NAC/AUXILIARY POWER SUPPLIES) SIZED FOR 24 H "
-             "SUPERVISORY FOLLOWED BY 15 MIN AT FULL LOAD (NYC EC 760.41(C)(2); 760.121(B)), FULL LOAD INCLUDING THE CO "
-             "SOUNDER BASES, THE AMBER CO VISUAL APPLIANCES AND THE FDC WATERFLOW BELL. THE CO DETECTION IS ON THIS "
+             "SEPARATE SYSTEMS ARE TRIGGERED.\n6. " + SCO_NOTE + SCO_20 + "\n7. " + CO_NOTE + "\n8. FACP AND NPS POWER: DEDICATED BRANCH CIRCUIT FROM THE FIRE ALARM METER AND "
+             "FUSED SWITCH AHEAD OF THE SERVICE MAIN (E-501; NYC EC 760.41(A)(1)); SWITCH PAINTED RED, LOCKED ON AND MARKED "
+             "FIRE ALARM CIRCUIT (NYC EC 760.41(D)(2), (E)). " + nac_text() + " BATTERIES (IN THE FACP AND IN THE NPS) "
+             "SIZED FOR 24 H "
+             "SUPERVISORY FOLLOWED BY 15 MIN AT FULL LOAD (NYC EC 760.41(C)(2); 760.121(B)), FULL LOAD INCLUDING THE "
+             "NAC CURRENTS ABOVE: THE AMBER CO VISUAL APPLIANCES, THE CO SOUNDER BASES ON THEIR NACS AND THE FDC "
+             "WATERFLOW BELL. THE CO DETECTION IS ON THIS "
              "COMBINATION (FIRE) SYSTEM, SO NFPA 720 4.5.6.2.3 ALSO APPLIES (4.5.6.2.1). THE 15 MIN IS MORE THAN THE "
              "5 MIN OF ALARM THAT ITS EXCEPTION ALLOWS IN PLACE OF 12 H: THE CENTRAL STATION OF NOTE 1 MONITORS THE "
              "SYSTEM AND ACTS ON A CO ALARM SIGNAL AS NFPA 720 7.2.2 REQUIRES.",
@@ -2559,6 +3128,10 @@ def wall_behind(e):
 _OVER_2HR = [e["params"]["panel_name"] for e in PLACE["elements"]
              if e["family"] == "SNW Panelboard 1PH" and any(h > 2 for h in wall_behind(e)[1])]
 assert not _OVER_2HR, f"E-001 code note 3: unit panels recessed in walls rated over 2 hr: {_OVER_2HR}"
+# the semi-flush FACP in lobby 106 (devices.py FACP_RECESS): its wall is the party wall of the rating the E-302 note
+# gives (fa_head_text), 2 hr or less as for the unit panels of E-001 code note 3
+assert wall_behind(_SRC["FACP"])[1] == [FACP_WALL_HR], \
+    f"the FACP's wall is not {FACP_WALL_HR}-hr: {wall_behind(_SRC['FACP'])}"
 
 
 def kp101_note(n):
@@ -2610,7 +3183,8 @@ def hood_note(n):
             "APPROVED UNIT'S DATA) IS INCLUDED IN THE KITCHEN HVAC DESIGN (NYC MC 507.3; HVAC RFI IN COORD-01)."
             + (f" (D) SMOKE IN THE SUPPLY OF {mua}: ITS DUCT SMOKE DETECTOR (DD, {FA_SHEET[mua_dd[0]['level']]}), "
                "DOWNSTREAM OF THE FILTERS AND UPSTREAM OF ANY BRANCH (NYC MC 606.2.4), IS ON THE FIRE ALARM SYSTEM, "
-               f"ANNUNCIATED AT THE FACP AND THE CENTRAL STATION (606.4.1). A FIRE ALARM RELAY AT {mua} SHUTS IT DOWN "
+               f"ANNUNCIATED AT THE FACP AND THE CENTRAL STATION (606.4.1). A FIRE ALARM CONTROL RELAY (RM) AT ITS CONTROL "
+               "PANEL SHUTS IT DOWN "
                "(606.4); IT RESTARTS ONLY BY HAND, APART FROM THE RESET OF THE FIRE ALARM SYSTEM (606.4.3). THE "
                f"DETECTOR IS DROPPED IF HVAC SETS {mua} AT 2,000 CFM OR LESS (COORD-01)." if mua_dd else ""))
 
@@ -3084,7 +3658,10 @@ LAYOUT = {
     "E-103.1": (11.12, 16.5), "E-203.1": (11.12, 16.5),
     "E-104.1": (10.67, 19.5), "E-104.2": (26.0, 19.5), "E-204.1": (10.67, 19.5), "E-204.2": (26.0, 19.5),
     "E-104.3": (26.0, 7.6), "E-204.3": (26.0, 7.6),
-    "E-301.1": (14.38, 21.5), "E-301.2": (9.0, 8.9),
+    # the fire alarm riser E-301.2: its content, 17.2 x 10.2 in, centred here by Viewport.Create, from x 1.9 to 19.1
+    # and y 3.8 to 14.0: its title bubble, about 0.33 in left of it, in line with that of the plan above (1.57 in),
+    # and the content 0.4 in short of the E-301 notes at 19.5
+    "E-301.1": (14.38, 21.5), "E-301.2": (10.5, 8.9),
     "E-302.1": (22.69, 8.6), "E-302.2": (7.05, 22.7375), "E-302.3": (18.12, 22.6725), "E-302.4": (29.51, 22.57),
     "E-303.1": (14.38, 22.95), "E-303.2": (14.38, 9.7), "E-303.3": (31.6, 25.9),
     "E-304.1": (14.38, 22.95), "E-304.2": (14.38, 9.78),
@@ -3114,6 +3691,9 @@ NOTE_POS.update({"E-302": (1.8, 15.2, 7.9), "E-303": (27.6, 21.7, 7.5), "E-304":
 def vp_ext(key):
     """Estimated extent of a plan viewport in sheet inches (x0, y0, x1, y1): the box and, below it, the title
     (0.95 in with the LABELS shift). None for a drafting view, whose size the view content sets."""
+    if key in DRAFT_EXT and key in LAYOUT:
+        (cx, cy), (w, h) = LAYOUT[key], DRAFT_EXT[key]
+        return cx - w / 2, cy - h / 2 - 0.95, cx + w / 2, cy + h / 2
     v = next((v for v in VIEWS if v["name"].split()[0] == key), None)
     if v is None or key not in LAYOUT:
         return None
@@ -3134,6 +3714,13 @@ def note_ext(sheet):
     x, y, w = NOTE_POS[sheet]
     lines = sum(max(1, math.ceil(len(p) * 0.074 / w)) for p in NOTES[kind].split("\n"))
     return x, y - 0.151 * lines, x + w, y
+
+
+# the sequence of operation matrix E-304.3, a drafting view (Viewport.Create centres its content on the LAYOUT point):
+# under the E-304 notes, at their x, 0.5 in below their last line; its extent (DRAFT_EXT, sheet inches) for the layout
+# check below
+DRAFT_EXT = {"E-304.3": (MX_W, MX_H)}
+LAYOUT["E-304.3"] = (round(NOTE_POS["E-304"][0] + MX_W / 2, 2), round(note_ext("E-304")[1] - 0.5 - MX_H / 2, 2))
 
 
 # layout check (printed, not fatal): plan viewports with their titles inside the border (a box 0.3 in or more from
@@ -3239,11 +3826,11 @@ for _e in PLACE["elements"]:
 # fire alarm plans (warnings with the layout check): every fire alarm device of devices.json (place.json 'fa:<i>', in
 # the same order) is on exactly one fire alarm plan: inside the crop of one plan that shows its level, and 1 ft or
 # more inside it, where b5_views.py and annotate.py label it. The whole device is inside that view's range, so Revit
-# draws it: from the view level (bottom, offset 0) up to the cut plane (b5_views.py: the 'range' cut offset, default
-# 29 ft), from its mounting offset to the top of its shape (shape heights as b2_families.py FA_TYPES). A plan with no
-# device on it is reported too.
+# draws it: from the view's bottom (b5_views.py: the level, offset 0, or the view's 'bottom') up to the cut plane
+# (b5_views.py: the 'range' cut offset, default 29 ft), from its mounting offset to the top of its shape (shape heights
+# as b2_families.py FA_TYPES). A plan with no device on it is reported too.
 FA_TOP = {"SD": 0.15, "HD": 0.15, "BELL": 0.15, "SCO": 0.15, "CO": 0.15, "DD": 0.4, "WF": 0.4, "TS": 0.4,
-          "STA": 0.4, "MM": 0.4, "ANN": 0.8, "FACP": 3.0}
+          "STA": 0.4, "MM": 0.4, "RM": 0.4, "ANN": 0.8, "NPS": 0.8, "FACP": 3.0}
 # Plan view ranges: the cut plane of a plan view (b5_views.py 'range', (top, cut) in ft over its level, default 30 and
 # 29) takes in every luminaire, lighting control and fire alarm device the view shows, whole. Where the top of one is
 # higher (a ceiling sensor on the structure of the lobby 106 atrium; the photosensors of mezzanine 200 on the L3
@@ -3276,12 +3863,12 @@ for _e in _fa_el:
         continue
     _v = _on[0]
     _fa_used[_v["name"]] += 1
-    _cut = _v.get("range", (30.0, 29.0))[1]
+    _cut, _bot = _v.get("range", (30.0, 29.0))[1], _v.get("bottom", 0.0)
     _z0 = D.LEVEL_ELEV[_e["level"]] + _e["off"] - D.LEVEL_ELEV[_v["level"]]
     _z1 = _z0 + FA_TOP.get(_e["type"], 3.0)
-    if not (0.0 <= _z0 and _z1 <= _cut):
-        LAYOUT_WARN.append("fire alarm %s: %.2f to %.2f ft above %s, outside the range of %s (0 to the cut at %.1f ft)"
-                           % (_what, _z0, _z1, _v["level"], _v["name"].split()[0], _cut))
+    if not (_bot <= _z0 and _z1 <= _cut):
+        LAYOUT_WARN.append("fire alarm %s: %.2f to %.2f ft above %s, outside the range of %s (%.1f to the cut at %.1f "
+                           "ft)" % (_what, _z0, _z1, _v["level"], _v["name"].split()[0], _bot, _cut))
 for _v in _fa_views:
     if not _fa_used[_v["name"]]:
         LAYOUT_WARN.append("fire alarm plan %s shows no device" % _v["name"].split()[0])

@@ -589,10 +589,14 @@ def ps_mount(num, room, rooms, level_elev, x, y, ok=None):
     fire alarm devices are (overhead.on_ceiling): on a ceiling of the model over it; else, where the space is open to
     the structure, on the underside of the deck or slab over it, moved clear of the beams and joists and of the linked
     ducts and pipes (to a spot where ok(x, y) holds: in its daylight zone). Returns (offset above its space's level
-    ft, what over it sets the height or None, x, y)."""
+    ft, what over it sets the height or None, x, y). A ceiling of a higher story counts where nothing lower is over the
+    sensor (outdoor=True in overhead: an atrium, as the ceiling of lobby 106's atrium, hosted on L3 about 29 ft over
+    the lobby floor, with the L4 deck above it): the sensor is on that ceiling, where it sees the space, not on the
+    deck above it. Over a room with a floor or deck of its own story nothing changes: that is lower."""
     import overhead
     from annotate import CONTROL           # plan body of the photosensor, as b2_families.py draws it
-    m = overhead.on_ceiling(x, y, CONTROL["Photosensor"], room_base(room, level_elev), overhead.CONTROL_DEPTH, ok=ok)
+    m = overhead.on_ceiling(x, y, CONTROL["Photosensor"], room_base(room, level_elev), overhead.CONTROL_DEPTH, ok=ok,
+                            outdoor=True)
     assert not m["mep"], f"photosensor of {num} at ({x}, {y}): within {overhead.MEP_CLEAR * 12:.0f} in of " \
         f"{m['mep']}, and no spot in its zone within {overhead.SHIFT} ft clears it"
     return round(m["z"] - level_elev[room["level"]], 2), (m["what"] or None), m["x"], m["y"]

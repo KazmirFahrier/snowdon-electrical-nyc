@@ -417,20 +417,26 @@ if want("SNW Luminaire"):
 
 # ------------------------------------------------------------------------------------------------ SNW Fire Alarm Device
 FA_TYPES = [("SD", "Smoke detector, photoelectric, addressable", "round"),
-            ("HD", "Heat detector, fixed temperature, addressable: 135 F in machine rooms, 194 F weatherproof at open "
-                   "landings", "round"),
+            # the recall heat detectors: at the landings open to the outdoors and in the hoistway pits, at the pit
+            # sprinkler (calcs/devices.py PIT_HD)
+            ("HD", "Heat detector, fixed temperature, addressable, weatherproof: 194 F at the landings open to the "
+                   "outdoors, 135 F in the hoistway pits", "round"),
             ("DD", "Duct smoke detector with remote test station", "box_s"),
             ("WF", "Sprinkler waterflow switch (monitor module)", "box_s"),
             ("TS", "Sprinkler valve tamper switch (monitor module)", "box_s"),
-            ("FACP", "Fire alarm control panel, addressable, central-station communicator", "box_l"),
+            ("FACP", "Fire alarm control panel, addressable, 4 NACs, dual-path central-station communicator", "box_l"),
             ("ANN", "Remote annunciator, LCD", "box_m"),
-            ("BELL", "Exterior waterflow alarm bell/strobe, weatherproof", "round"),
+            ("BELL", "Exterior waterflow alarm bell, 24 VDC, weatherproof (BC 903.4.2)", "round"),
             ("SCO", "Photoelectric combination smoke/CO alarm, UL 217 8th ed. and UL 2034, 120 V with battery, interconnected", "round"),
             ("CO", "Carbon monoxide detector with sounder base, addressable, on the FACP (BC 915.1.2)", "round"),
             ("STA", "CO visual notification appliance, amber lens, marked CARBON MONOXIDE (1 RCNY 915-01(g))", "box_s"),
             # the kitchen hood's fire-extinguishing system on the fire alarm system (NYC FC 904.3.5, BC 907.4.4):
             # an addressable monitor module on a release switch in the system's release cabinet (calcs/devices.py MM)
-            ("MM", "Monitor module, addressable, kitchen hood fire-extinguishing system release switch", "box_s")]
+            ("MM", "Monitor module, addressable, kitchen hood fire-extinguishing system release switch", "box_s"),
+            # the control relays of the elevator recall and of the ERV fan shutdown, and the NAC power supply of
+            # NACs 5 and 6 (calcs/devices.py RM, NPS)
+            ("RM", "Control relay module, addressable, Form C: elevator recall and fan shutdown", "box_s"),
+            ("NPS", "NAC power supply, 24 VDC, 4 Class B NACs (3.0 A each), with batteries", "box_m")]
 if want("SNW Fire Alarm Device"):
     fd = app.NewFamilyDocument(os.path.join(TPL, "Fire Alarm Device.rft"))
     fm = fd.FamilyManager

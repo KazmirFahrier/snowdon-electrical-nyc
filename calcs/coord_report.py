@@ -749,6 +749,49 @@ if _wh:
     issues.append((f"RFI-{n:02d}",) + _wh)
     n += 1
 
+
+def erv_rfi():
+    """The corridor make-up air ERV that the duct smoke detectors on R2 serve (devices.json: the unit of their fan
+    shutdown relay; its load in panels.json, its circuit number in the Revit export qa_panels.json where that has it):
+    the linked HVAC model has no such unit, so HVAC is asked to add it and confirm the locations the set assumes."""
+    fa = json.load(open(os.path.join(ROOT, "data", "devices.json")))["fire_alarm"]
+    rm = next((f for f in fa if f["kind"] == "RM" and f.get("unit")), None)
+    if not rm:
+        return None
+    u = rm["unit"]
+    hvac = json.load(open(os.path.join(ROOT, "data", "export_mep.json")))["links"].get("HVAC", [])
+    words = ("erv", "energy recovery ventilator", "make-up air", "makeup air")
+    if any(e.get("kind") == "mech_equipment" and any(w in f"{e.get('family')} {e.get('type')}".lower() for w in words)
+           for e in hvac):
+        return None
+    dd = [f for f in fa if f["kind"] == "DD" and "ERV" in f["note"]]     # the ERV's own (devices.py)
+    pan = json.load(open(os.path.join(ROOT, "data", "panels.json")))["panels"]
+    name, c = next((pd["name"], c) for pd in pan for c in pd["circuits"] if c["desc"] == u["load"])
+    _q = os.path.join(ROOT, "data", "qa_panels.json")
+    num = next((q["ckt"] for q in (json.load(open(_q))["circuits"] if os.path.exists(_q) else [])
+                if q["panel"] == name and u["load"].startswith(q["name"])), None)
+    at = " and ".join(f"({f['x']:g}, {f['y']:g})" for f in dd)
+    return (f"The corridor make-up air ERV ({u['cfm']:,} cfm; panel {name}" + (f" {num}" if num else "")
+            + f", {c['poles']}-pole {c['a']} A) is not in the linked HVAC model, whose air units are heat recovery "
+            f"units (HRU) only. The set assumes it on the roof ({u['level']}) at ({u['x']:g}, {u['y']:g}), its load "
+            f"there, beside its duct smoke detectors at {at} (return and supply air, over 2,000 cfm), with its fan "
+            f"shutdown relay at ({rm['x']:g}, {rm['y']:g}) at its control panel (E-304 duct detector note).",
+            u["level"],
+            "NYC MC 606.2.1, 606.2.4, 606.3, 606.4",
+            "HVAC to add the ERV with its return and supply ducts to the model, and confirm the locations of the "
+            "unit, its duct smoke detectors and their remote test stations, so the fire alarm plan and the unit's "
+            "power connection follow. Outdoors, the set takes each detector in a listed watertight (NEMA 4) duct "
+            "detector housing rated for the outdoor temperatures and the relay inside the ERV's control enclosure, "
+            "else in a listed weatherproof enclosure that keeps it within its listed temperature range: HVAC to "
+            "confirm the ERV's control enclosure has room for the relay and the housings fit the ducts.", "HVAC",
+            "Open")
+
+
+_erv = erv_rfi()
+if _erv:
+    issues.append((f"RFI-{n:02d}",) + _erv)
+    n += 1
+
 w("## Issue log")
 w("")
 w("| No. | Issue | Location | Reference | Action | By | Status |")

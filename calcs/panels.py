@@ -637,7 +637,7 @@ for k in range(2):
         note="210.8(B)(3): GFCI receptacles, weather-resistant, in-use covers (406.9(B))")
 ckt("LP-H", "Roof bandstand event power", 3600, 2, 30, "rec", prot="GFCI",
     note="2-pole GFCI breaker, 210.8(B)(3); in-use cover (406.9(B))")
-ckt("MP-H", "Corridor make-up air ERV", 3000, 3, 15, "hvac")
+ckt("MP-H", "Corridor make-up air ERV (roof)", 3000, 3, 15, "hvac")
 for k in range(6):
     ckt("MP-H", f"Unit heater UH-{k + 1}, 3 kW (stairs, vestibules)", 3000, 2, 20, "hvac", note="220.51")
 ch = H["CH"]["va"]

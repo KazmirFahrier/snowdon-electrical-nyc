@@ -253,6 +253,13 @@ def body(e):
     return local_rect(e), OH.CONTROL_DEPTH
 
 
+def out_rect(e):
+    """The plan rectangle of the part of an element that stands out of its wall: a semi-flush device (params recess,
+    ft: the FACP in its trim ring, devices.py FACP_RECESS) has the back of its body that far into the wall."""
+    r = local_rect(e)
+    return (r[0], r[1] + e["params"].get("recess", 0.0), r[2], r[3])
+
+
 # ------------------------------------------------------------------------------------------------ luminaires
 # Mounting heights (LTG-01): lighting.py sets each luminaire's height above the floor under it, or lower where what
 # is over it is lower (mounts: floor, h, and "off", the offset above the level the element is placed on); place.py
@@ -539,8 +546,11 @@ for i, d in enumerate(DEV["power"]):
 # detectors and their amber visual appliances (FA_WALL) are wall devices, placed with the panels in (wall_pairs,
 # below). The others are FA_OFF above that floor, or lower where what is over them is lower: among them the
 # weatherproof heat detectors of the two roof landings open to the outdoors (devices.py 'outdoors'), on the hoistway
-# wall over the elevator door with nothing over them (wall=1).
-FA_OFF = {"SD": 9.0, "HD": 9.0, "SCO": 8.5, "DD": 1.0, "WF": 7.0, "TS": 6.5, "FACP": 2.0, "ANN": 5.0, "BELL": 10.0}
+# wall over the elevator door with nothing over them (wall=1), and the smoke detector of BC 907.4.1 on the wall above
+# the FACP in the lobby 106 atrium (devices.py: a ceiling detector with a facing, rot, goes on its wall). The heat
+# detectors of the hoistway pits (devices.py PIT_HD) are their own height ("off", ft) above the pit floor ("floor", ft
+# elevation: no pit slab is modeled), on the side wall of the pit.
+FA_OFF = {"SD": 9.0, "HD": 9.0, "SCO": 8.5, "DD": 1.0, "WF": 7.0, "TS": 7.0, "FACP": 2.0, "ANN": 4.6, "BELL": 10.0}
 FA_CEILING = ("SD", "HD", "SCO")
 REG_GAPS = []           # (key, plan ft from the nearest supply register of its story): the dwelling unit alarms
 FA_WALL = ("CO", "STA")
@@ -549,12 +559,19 @@ FA_WALL = ("CO", "STA")
 # switches, or lower where what is over it is lower. It is drawn on its wall (wall=1, as the outdoor heat detectors:
 # annotate.py puts the tag on the room side) with its body turned to the room (rot), set after el below.
 FA_OFF["MM"] = 6.5
+# The others devices.py hangs on a wall with a facing: the FACP, its NAC power supply (NPS) and the annunciator on the
+# east wall of lobby 106, the ANN 4.6 ft up so its 0.8 ft body is centered 60 in above the floor (E-701.2) and the NPS
+# with its top level with the FACP's (5 ft); the sprinkler waterflow and tamper switches on the walls of a stair S3
+# landing, both 7 ft (84 in) up, the headroom of a means of egress (NYC BC 1003.3.1); the control relays (RM) of the
+# elevator recall by each controller, 4 ft up. The ERV's relay on the roof stands at the unit, 4 ft up as well.
+FA_OFF["NPS"] = 5.0 - OH.FA_DEPTH[FA_SHAPE["NPS"]]
+FA_OFF["RM"] = 4.0
 for i, f in enumerate(FA):
     e = dict(cat="fa", family="SNW Fire Alarm Device", type=f["kind"])
     rect, depth = body(e)
     x, y, lvl = f["x"], f["y"], f["level"]
     room = L.room_at(lvl, x, y)
-    if f["kind"] in FA_CEILING and not f.get("outdoors"):
+    if f["kind"] in FA_CEILING and not f.get("outdoors") and "rot" not in f:
         m = OH.on_ceiling(x, y, rect, floor_ref(lvl, x, y), depth, ok=spot_ok(lvl, room, rect, f.get("keep")),
                           outdoor=room in L.DAYLIGHT_OUTDOOR, h=FA_OFF[f["kind"]])
         if m["moved"]:
@@ -579,12 +596,15 @@ for i, f in enumerate(FA):
         # held here, in device order, and put on its wall by wall_pairs once the panels are placed
         z = OH.floor_at(x, y, floor_ref(lvl, x, y))[0] + f["cl_in"] / 12.0 - depth / 2
     elif "rot" in f:
-        # on its wall with the body turned to the room (the MM over the release cabinet, above)
-        z = OH.mount(x, y, f["rot"], rect, floor_ref(lvl, x, y), FA_OFF[f["kind"]], depth, zone=False)["z"]
+        # on its wall with the body turned to the room (the MM over the release cabinet, above); a pit heat detector
+        # from the pit floor
+        z = OH.mount(x, y, f["rot"], rect, f.get("floor", floor_ref(lvl, x, y)), f.get("off", FA_OFF[f["kind"]]), depth,
+                     zone=False)["z"]
     else:
         z = OH.mount(x, y, 0.0, rect, floor_ref(lvl, x, y), FA_OFF[f["kind"]], depth, zone=False)["z"]
     el(f"fa:{i}", "fa", "SNW Fire Alarm Device", f["kind"], lvl, x, y, round(z - L.LEVEL_Z[lvl], 3), 0.0,
-       SNW_DeviceNote=f["note"][:120], **({"wall": 1} if f.get("outdoors") else {}))
+       SNW_DeviceNote=f["note"][:120], **({"wall": 1} if f.get("outdoors") else {}),
+       **({"recess": f["recess"]} if f.get("recess") else {}))
     if "rot" in f:
         # its facing and its wall (above)
         ELEMS[-1]["rot"] = round(f["rot"], 4)
@@ -1058,11 +1078,23 @@ LOAD_TYPE = {"ltg": "Allowance", "rec": "Allowance", "hvac": "Equipment connecti
              "feeder": "Equipment connection", "pv": "Equipment connection", "spare": "Allowance"}
 
 
+# A roof unit whose place devices.py sets (a fire alarm device's "unit": the corridor make-up air ERV, at its duct
+# detectors on R2, devices.py ERV_AT) has its load there; the point is on the roof (a room of the roof levels) and the
+# name is that of a scheduled circuit (panels.py).
+ROOF_UNITS = {f["unit"]["load"]: f["unit"] for f in FA if f.get("unit")}
+for _n, _u in ROOF_UNITS.items():
+    assert any(c["desc"] == _n for p in P.PANELS.values() for c in p["circuits"]), f"roof unit {_n}: no such circuit"
+    assert any(L.room_at(_lv, _u["x"], _u["y"]) for _lv in (_u["level"], "Green Roof Hardscape")), \
+        f"roof unit {_n} at ({_u['x']}, {_u['y']}) is not on the roof"
+
+
 def load_spot(panel, k, c):
     """Location for a load connection that stands for a circuit with no modeled device."""
     desc = c["desc"]
     if desc.startswith("Exterior:"):
         return "L1 - Block 43", 60.0 - 3 * k, -32.0, 9.0
+    if desc in ROOF_UNITS:
+        return ROOF_UNITS[desc]["level"], ROOF_UNITS[desc]["x"], ROOF_UNITS[desc]["y"], 0.0
     if "(roof)" in desc or "VRF" in desc:
         x, y, _ = PANEL_POS[panel]
         return "R2", x, y, 0.0
@@ -1159,7 +1191,7 @@ for e in ELEMS:
     if e["params"].get("Comments") == "SCHEDULE LOAD":
         continue
     try:
-        hit = WL.in_wall(e["level"], e["x"], e["y"], e["rot"], local_rect(e))
+        hit = WL.in_wall(e["level"], e["x"], e["y"], e["rot"], out_rect(e))
     except Exception:
         hit = False
     if hit and e["cat"] == "luminaire" and e["key"].startswith(WALL_KEYS):
@@ -1171,7 +1203,8 @@ for e in ELEMS:
 # Mounting height check (LTG-01): no luminaire, occupancy sensor, photosensor or fire alarm device may reach above
 # what is over it or sit below the floor under it, and every ceiling device and surface luminaire is on the ceiling
 # of its room. The floor is that of its room or level there (floor_ref; for a wall CO device, the floor of its room,
-# which its toilet rooms share: co_floor) with a raised floor taken in (overhead.floor_at); what is over it is the lowest floor, roof, deck, ceiling or framing member over its body
+# which its toilet rooms share: co_floor; for the heat detector of a hoistway pit, the pit floor of devices.py) with a
+# raised floor taken in (overhead.floor_at); what is over it is the lowest floor, roof, deck, ceiling or framing member over its body
 # (overhead.head_at, the members where they are over the body, no joist zone; in an outdoor space a ceiling of any
 # level), above the ceiling for a recessed luminaire whose face is in a ceiling of the model (it fails where that
 # ceiling is over part of its face only). The ceiling of a room (overhead.ceiling_at) is a ceiling of the model over
@@ -1190,14 +1223,19 @@ SWITCH_CL = 46 / 12.0                  # ft: a light switch's center (E-701.2)
 CO_BELOW = 0.5                         # ft: a wall CO detector at least 6 in below the ceiling (System Sensor CO1224T)
 HEIGHT_FAIL = []
 HEIGHT_CHECKED = [e for e in ELEMS if e["cat"] in ("luminaire", "fa") or e["type"] in ("Occupancy sensor", "Photosensor")]
+# the heat detectors of the hoistway pits stand on the pit floor of devices.py (no pit slab is modeled)
+PIT_FLOOR = {f"fa:{i}": f["floor"] for i, f in enumerate(FA) if f.get("pit")}
 ON_CEILINGS = {}                       # ceiling devices and surface luminaires: what their top is on (printed below)
 for e in HEIGHT_CHECKED:
     rect, depth = body(e)
     pts, cx, cy = centre(e, rect)
     z = L.LEVEL_Z[e["level"]] + e["off"]
-    fz, _ = OH.floor_at(cx, cy, co_floor(CO_ROOM[e["key"]]) if e["key"] in CO_ROOM else floor_ref(e["level"], cx, cy))
+    fz, _ = OH.floor_at(cx, cy, co_floor(CO_ROOM[e["key"]]) if e["key"] in CO_ROOM else
+                        PIT_FLOOR.get(e["key"], floor_ref(e["level"], cx, cy)))
     room = L.room_at(e["level"], cx, cy)
-    outdoor = room in L.DAYLIGHT_OUTDOOR
+    # a photosensor counts a ceiling of a higher story where nothing lower is over it, as daylight.ps_mount mounts it
+    # (the lobby 106 atrium ceiling, on L3)
+    outdoor = room in L.DAYLIGHT_OUTDOOR or e["type"] == "Photosensor"
     head, what = OH.head_at(cx, cy, fz, pts, outdoor=outdoor)
     tag = e["type"].replace("Type ", "") if e["cat"] == "luminaire" else None
     if tag and L.mode(tag) == "recessed" and what.startswith("ceiling ") and abs(z - head) <= HEIGHT_TOL:
@@ -1306,6 +1344,81 @@ for k, d in SIGN_CHECKED:
             SIGN_FAIL.append(f"{tell}: its body is in that of {o['key']} ({o['type']}, {oz:.2f} to "
                              f"{oz + odepth:.2f} ft)")
 HEIGHT_FAIL += SIGN_FAIL
+# Fire alarm devices against the walls and doors of the plan of their level (walls.py): none has its symbol in the
+# leaf and swing box of a door (walls.in_door); one on a wall (wall=1: the CO detectors and amber strobes, the devices
+# devices.py gives a facing, the outdoor landing heat detectors) has a wall right behind it (walls.backed) and is out of
+# the wall bands (walls.in_wall). One devices.py hangs in a room it names (the FACP, NPS and annunciator in lobby 106,
+# the elevator recall relays) has its back within FA_FACE of the wall face (its center within half its body depth and
+# FA_FACE of it) and that room in front of it. The waterflow and tamper switches of the S3 landings keep the headroom of
+# a means of egress under them (NYC BC 1003.3.1: 84 in). Any that fails stops the build.
+FA_FACE = 0.05                         # ft
+EGRESS_HEAD = 84 / 12.0                # ft
+FA_DOOR_FAIL = []
+for e in ELEMS:
+    if e["cat"] != "fa":
+        continue
+    f = FA[int(e["key"].split(":")[1])] if int(e["key"].split(":")[1]) < len(FA) else {}
+    rect = out_rect(e)
+    tell = f"{e['key']} ({e['type']}, {e['level']}) at ({e['x']}, {e['y']})"
+    if WL.in_door(e["level"], e["x"], e["y"], e["rot"], rect):
+        FA_DOOR_FAIL.append(f"{tell}: in the leaf and swing of a door")
+    if e["params"].get("wall"):
+        if not WL.backed(e["level"], e["x"], e["y"], e["rot"], rect):
+            FA_DOOR_FAIL.append(f"{tell}: on no wall")
+        if WL.in_wall(e["level"], e["x"], e["y"], e["rot"], rect):
+            FA_DOOR_FAIL.append(f"{tell}: in a wall")
+    if f.get("room") and "rot" in f and e["type"] not in FA_WALL:
+        nx, ny = -math.sin(e["rot"]), math.cos(e["rot"])
+        if not WL.backed(e["level"], e["x"], e["y"], e["rot"], rect, depth=FA_FACE):
+            FA_DOOR_FAIL.append(f"{tell}: its back more than {FA_FACE} ft off the wall face")
+        front = (e["x"] + nx * (rect[3] + 0.5), e["y"] + ny * (rect[3] + 0.5))
+        if L.room_at(e["level"], *front) != f["room"]:
+            FA_DOOR_FAIL.append(f"{tell}: room {L.room_at(e['level'], *front)} in front of it, not {f['room']}")
+    if e["type"] in ("WF", "TS"):
+        _, cx, cy = centre(e, rect)
+        fz, _ = OH.floor_at(cx, cy, floor_ref(e["level"], cx, cy))
+        if L.LEVEL_Z[e["level"]] + e["off"] - fz < EGRESS_HEAD - HEIGHT_TOL:
+            FA_DOOR_FAIL.append(f"{tell}: bottom {12 * (L.LEVEL_Z[e['level']] + e['off'] - fz):.0f} in above the "
+                                "landing, under the 84 in headroom of BC 1003.3.1")
+# Horizontal projections (NYC BC 1003.3.3: nothing may project more than 4 in from a wall over a walking surface
+# between 27 and 80 in above it). Every fire alarm device on a wall that is drawn as its enclosure (a box shape of
+# annotate.FA_SHAPE: the FACP, NPS, annunciator, relays, modules, strobes and switches), wherever it is, stairs
+# included, and has any of its body in that band over the floor in front of it, stands FA_PROJ_IN or less out from the
+# wall face: the gap from the face to its back (walls.backed, found in WALL_STEP steps) plus the depth of the part out
+# of the wall (out_rect: less the recess of the semi-flush FACP). The round symbols are spot detectors and sounder
+# bases, drawn as the disc of a ceiling device; the ones on walls in the band are the CO detectors (E-701.2, 60 in to
+# center), whose depth on the wall is that of the detector in its sounder base, not of the disc.
+FA_PROJ_IN, PROJ_BAND, WALL_STEP = 4.0, (27 / 12.0, 80 / 12.0), 0.002
+FA_PROJ = []                           # (key, type, projection in)
+for e in ELEMS:
+    if e["cat"] != "fa" or not e["params"].get("wall") or FA_SHAPE.get(e["type"], "round") == "round":
+        continue
+    rect, depth = out_rect(e), body(e)[1]
+    nx, ny = -math.sin(e["rot"]), math.cos(e["rot"])
+    px, py = e["x"] + nx * (rect[3] + 0.5), e["y"] + ny * (rect[3] + 0.5)
+    # the floor in front of it, as the mounting height check takes it (a toilet room's strobe: the floor of its room)
+    fz, _ = OH.floor_at(px, py, co_floor(CO_ROOM[e["key"]]) if e["key"] in CO_ROOM else
+                        PIT_FLOOR.get(e["key"], floor_ref(e["level"], px, py)))
+    z0 = L.LEVEL_Z[e["level"]] + e["off"] - fz
+    if z0 + depth <= PROJ_BAND[0] or z0 >= PROJ_BAND[1]:
+        continue
+    gap = next((k * WALL_STEP for k in range(int(0.2 / WALL_STEP) + 1)
+                if WL.backed(e["level"], e["x"], e["y"], e["rot"], rect, depth=k * WALL_STEP + 1e-4)), None)
+    tell = f"{e['key']} ({e['type']}, {e['level']}) at ({e['x']}, {e['y']})"
+    if gap is None:
+        FA_DOOR_FAIL.append(f"{tell}: no wall face within 0.2 ft behind it to measure its projection from")
+        continue
+    proj = 12 * (gap + rect[3] - rect[1])
+    FA_PROJ.append((e["key"], e["type"], round(proj, 2)))
+    if proj > FA_PROJ_IN + 0.01:
+        FA_DOOR_FAIL.append(f"{tell}: {proj:.1f} in out from its wall, {12 * z0:.0f} to {12 * (z0 + depth):.0f} in "
+                            f"above the floor: over the {FA_PROJ_IN:.0f} in of BC 1003.3.3")
+print(f"place.py: {len(FA_PROJ)} wall-mounted fire alarm enclosures within 27 to 80 in above the floor, "
+      + ", ".join(f"{t} {p:.2f} in" for t, p in sorted({(t, p) for _, t, p in FA_PROJ}))
+      + f" out from the wall (BC 1003.3.3: {FA_PROJ_IN:.0f} in)")
+for msg in FA_DOOR_FAIL:
+    print("place.py: fire alarm device:", msg)
+assert not FA_DOOR_FAIL, f"{len(FA_DOOR_FAIL)} fire alarm devices in a door swing, off their wall or under headroom"
 for msg in HEIGHT_FAIL:
     print(f"place.py: HEIGHT {msg}")
 assert not HEIGHT_FAIL, f"{len(HEIGHT_FAIL)} elements above what is over them or below their floor (listed above)"

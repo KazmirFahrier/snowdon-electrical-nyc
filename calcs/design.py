@@ -974,7 +974,7 @@ HOUSE = [
      "Table 430.250: 7.5 A"),
     ("CH", "Common-area heat pumps (lobby, corridors), VRF 12 ton", round(12 * VRF_KVA_PER_TON * 1000), "motor", 3,
      "assumed 1.75 kVA/ton"),
-    ("CV", "Corridor make-up air ERV", 3000, "motor", 3, ""),
+    ("CV", "Corridor make-up air ERV (roof)", 3000, "motor", 3, ""),
     ("UH", "Stair and vestibule electric unit heaters, 6 x 3 kW", 18000, "heat", 3, "220.51, 100 %"),
     ("MR", "Elevator machine room ductless cooling, 2 x 1 ton", 2 * MR_VA_EACH, "motor", 1, "3003.1.4 venting"),
     ("HR", "House receptacles: garage, corridors, roof service (210.63)", 40 * 180, "rec", 3, "Table 220.44"),
