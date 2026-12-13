@@ -1057,7 +1057,7 @@ NAC_ROWS = {lv: [c for c in NACS if c["level"] == lv] for lv in ROWS}
 # every STA and bell of a level is on a NAC bubble of its row (the per-level count, NAC devices included)
 assert all(sum(c["n_dev"] for c in NAC_ROWS[lv]) == cnt[lv]["STA"] + cnt[lv]["BELL"] for lv in ROWS), \
     "the NAC bubbles of a row do not count the STAs and the bell of its level"
-ROW_H = {lv: 1.2 if NAC_ROWS[lv] or lv == HEAD_LVL else 0.85 for lv in ROWS}
+ROW_H = {lv: 1.3 if NAC_ROWS[lv] or lv == HEAD_LVL else 0.85 for lv in ROWS}
 Y0, _y = {}, 0.0
 for lv in ROWS:
     Y0[lv], _y = _y, _y + ROW_H[lv]
@@ -1065,6 +1065,7 @@ R_TOP = _y
 X_SLC = 8.1                         # the SLC riser
 X_END = 17.2                        # the right end of the floor lines
 X_NAC = 13.8                        # the NAC bubbles
+NAC_DY = 0.4                        # the NAC bubbles of a row apart, 0.06 in between (0.34 in across)
 FACP_BOX = (8.5, 10.9)
 NPS_BOX = (11.6, 13.2)
 yh = Y0[HEAD_LVL]
@@ -1127,15 +1128,15 @@ for lv in ROWS:
     if y > yh:
         # above the boxes: the trunk farthest right turns lowest
         mine = sorted(mine, key=lambda c: -_trunk[c["n"]])
-        ys = [y + 0.25 + 0.35 * i for i in range(len(mine))]
+        ys = [y + 0.25 + NAC_DY * i for i in range(len(mine))]
     elif y < yh:
         # below the boxes: the trunk farthest right turns highest
         mine = sorted(mine, key=lambda c: -_trunk[c["n"]])
-        ys = [y + ROW_H[lv] - 0.4 - 0.35 * i for i in range(len(mine))]
+        ys = [y + ROW_H[lv] - 0.4 - NAC_DY * i for i in range(len(mine))]
     else:
         # the boxes' own row: under the boxes
         mine = sorted(mine, key=lambda c: -_trunk[c["n"]])
-        ys = [BOX_Y[0] - 0.3 - 0.35 * i for i in range(len(mine))]
+        ys = [BOX_Y[0] - 0.3 - NAC_DY * i for i in range(len(mine))]
     assert all(y + 0.18 <= yy <= y + ROW_H[lv] - 0.18 for yy in ys), f"riser row {lv}: its NACs do not fit"
     for c, yy in zip(mine, ys):
         tx = _trunk[c["n"]]
@@ -1544,10 +1545,14 @@ def fa_machine_text():
     assert sum(1 for f in FA if f["kind"] == "SD" and "machine room" in f["note"]) == len(rooms) and \
         not any(f["kind"] == "HD" and "machine room" in f["note"] for f in FA), \
         "a machine room without its recall smoke detector, or with a heat detector"
+    # the controller on the north wall between two of its relays, which face south (devices.py RECALL_WALL)
+    assert all(sum(1 for f in rms if f["room"] == r and round(math.cos(f["rot"])) == -1) == 2 for r in rooms), \
+        "the recall relays of a machine room are not round a controller on its north wall"
     return (f"THE ELEVATOR MACHINE ROOMS {join(rooms).upper()} ARE NOT SPRINKLERED (NYC BC 3005.5): THE SMOKE DETECTOR "
             "OF EACH IS ITS MACHINE-ROOM RECALL DETECTOR (ASME A17.1 2.27.3.2.1(b)), WITH NO HEAT DETECTOR IN THE "
             "ROOM AND NO SHUNT TRIP OF THE ELEVATOR POWER. THE SPRINKLER WATERFLOW ALARM ALSO INITIATES RECALL "
-            f"(2.27.3.2.2). EACH ELEVATOR CONTROLLER HAS {per} ADDRESSABLE CONTROL RELAYS (RM) WITHIN 3 FT OF IT (NFPA "
+            "(2.27.3.2.2). EACH ELEVATOR CONTROLLER, ON THE NORTH WALL OF ITS MACHINE ROOM BESIDE THE FUSED "
+            f"DISCONNECT, HAS {per} ADDRESSABLE CONTROL RELAYS (RM) WITHIN 3 FT OF IT (NFPA "
             "72 21.2.4), SEPARATE OUTPUTS TO IT (NFPA 72 21.3.13 AS BC APPENDIX Q MODIFIES IT; ASME A17.1 2.27.3.2.7): "
             "PRIMARY RECALL TO THE DESIGNATED LEVEL, ALTERNATE-LEVEL RECALL AND THE MACHINE-ROOM SIGNAL TO THE VISUAL "
             "SIGNAL IN THE CAR (2.27.3.1.6(h)). THE MACHINE ROOM DOORS TAKE GROUP 2 SECURITY KEYS (2.7.3.4.2), SO THE "
@@ -3205,7 +3210,9 @@ LAYOUT = {
     "E-103.1": (11.12, 16.5), "E-203.1": (11.12, 16.5),
     "E-104.1": (10.67, 19.5), "E-104.2": (26.0, 19.5), "E-204.1": (10.67, 19.5), "E-204.2": (26.0, 19.5),
     "E-104.3": (26.0, 7.6), "E-204.3": (26.0, 7.6),
-    "E-301.1": (14.38, 21.5), "E-301.2": (9.0, 8.9),
+    # the fire alarm riser E-301.2: its content, 17.2 x 10.2 in, centred here by Viewport.Create, from x 1.8 to 19.0
+    # (inside the border with room for its title bubble, 0.5 in short of the E-301 notes at 19.5) and y 3.8 to 14.0
+    "E-301.1": (14.38, 21.5), "E-301.2": (10.4, 8.9),
     "E-302.1": (22.69, 8.6), "E-302.2": (7.05, 22.65), "E-302.3": (18.12, 22.76), "E-302.4": (29.51, 22.57),
     "E-303.1": (14.38, 22.95), "E-303.2": (14.38, 9.7), "E-303.3": (31.6, 25.9),
     "E-304.1": (14.38, 22.95), "E-304.2": (14.38, 9.78),
