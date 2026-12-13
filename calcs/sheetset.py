@@ -1442,6 +1442,12 @@ def fa_sheet_note(sheet):
     if "DD" in kinds:
         add("DD: DUCT SMOKE DETECTOR WITH REMOTE TEST STATION AT THE CORRIDOR MAKE-UP AIR UNIT ON THE ROOF (NYC MC "
             "606, E-301 NOTE 3).")
+    # the duct smoke detector of the kitchen's make-up air unit on the roof (devices.py; the E-202 hood note)
+    if any(f["kind"] == "DD" and "kitchen make-up air unit" in f["note"] for f in FA if f["level"] in levels):
+        mua = k_tag("Make-up air")
+        add(f"DD AT {mua}: DUCT SMOKE DETECTOR WITH REMOTE TEST STATION IN THE SUPPLY DUCT OF MAKE-UP AIR UNIT {mua} "
+            f"OF CAFE KITCHEN 102, ON THE ROOF (NYC MC 606.2.4); IT SHUTS {mua} DOWN (E-202 NOTE {HOOD_PWR_N}). "
+            f"DROPPED IF {mua} SUPPLIES 2,000 CFM OR LESS (COORD-01).")
     return "\n".join(out)
 
 
@@ -2420,10 +2426,11 @@ def kitchen_note():
 def kitchen_roof_note(n):
     """The E-202 note on the kitchen equipment on the roof over Cafe Kitchen 102, as E-204 note 10 has for the unit 405
     heat pump: where the exhaust fan, the make-up air unit and the walk-in condensing unit stand (design.KITCHEN_ROOF,
-    devices.py), how their KP-101 circuits get there (design.kitchen_roof_circuits, CALC-01 Branch VD), the disconnect
-    within sight of each, that the hood control panel starts the fan and the make-up air unit (the hood note, two
-    before), and the walk-in evaporator's wall box K9 (devices.py, design.K9_OFF). The positions it states are checked
-    against the data."""
+    devices.py), the clearances of the fan's outlet (design.KITCHEN_FAN_CLEAR: NYC MC 506.3.13, 506.5.5), how their
+    KP-101 circuits get there (design.kitchen_roof_circuits, CALC-01 Branch VD), the disconnect within sight of each and
+    their service receptacle (design.KITCHEN_ROOF_REC, devices.py: NEC 210.63(A)), that the hood control panel starts
+    the fan and the make-up air unit (the hood note, two before), and the walk-in evaporator's wall box K9 (devices.py,
+    design.K9_OFF). The positions and clearances it states are checked against the data."""
     v, _ = kitchen_devices()
     roof = kitchen_roof_devices(v)
     fan, mua, cu, evap = k_tag("exhaust fan"), k_tag("Make-up air"), k_tag("condensing unit"), k_tag("evaporator")
@@ -2431,29 +2438,48 @@ def kitchen_roof_note(n):
     assert {f"K{k}" for k in roof} == set(xy) and all(d["level"] == D.KITCHEN_ROOF_LEVEL == "R2"
                                                      for d in roof.values()), \
         "the E-202 roof equipment note is written for the fan, make-up air unit and condensing unit on R2"
-    assert D.HOOD["box"][0] <= xy[fan][0] <= D.HOOD["box"][2] + 1.0 and xy[fan][1] >= D.HOOD["box"][1], \
-        "the E-202 roof equipment note puts the exhaust fan over the hood alcove"
-    assert xy[cu][0] > xy[fan][0] and xy[cu][1] > xy[fan][1], "the condensing unit is northeast of the exhaust fan"
-    assert abs(xy[mua][1] - xy[fan][1]) < 1.0 and xy[mua][0] > xy[fan][0], "the make-up air unit is east of the fan"
-    gap = math.floor(math.dist(xy[fan], xy[mua]))
+    hb = D.HOOD["box"]
+    east = math.floor(xy[fan][0] - hb[2])
+    assert east >= 10, "the E-202 roof equipment note puts the exhaust fan on the green roof east of the hood alcove"
+    assert all(hb[0] <= xy[t][0] <= hb[2] + 5.0 and hb[3] - 4.0 <= xy[t][1] <= hb[3] for t in (mua, cu)), \
+        "the E-202 roof equipment note puts the make-up air unit and the condensing unit by the hood alcove, along " \
+        "the north parapet (on the kitchen's north wall, the alcove's north edge)"
+    import lighting as L
+    import overhead as OH
+    cl, lv = D.KITCHEN_FAN_CLEAR, D.KITCHEN_ROOF_LEVEL
+    wall, win, intake = (math.floor(x) for x in (min(cl["tall"][0], cl["low"][0]), cl["window"][0], cl["intake"][0]))
+    deck = OH.floor_at(*xy[fan], L.floor_ref(lv, *xy[fan]))[0] - D.LEVEL_ELEV[lv]      # the green roof under the fan
+    assert min(wall, win, intake) >= 10 and D.KITCHEN_FAN_TOP - deck >= 40 / 12, \
+        "the E-202 roof equipment note gives the fan's outlet 10 ft from walls, windows and the intake, 40 in up"
     ck = {c["tag"]: c for c in D.kitchen_roof_circuits()}
     runs = "; ".join(f"{t} {ck[t]['poles']}-POLE {ck[t]['a']} A, #{ck[t]['wire']} CU"
                      + (" (UPSIZED FOR VOLTAGE DROP)" if ck[t]["upsized"] else "") + f", {ck[t]['run_ft']} FT"
                      for t in (fan, mua, cu))
+    rr = D.KITCHEN_ROOF_REC
+    rec = [d for d in PWR_DEV if d.get("ckt") == rr[0]]
+    assert len(rec) == 1 and rec[0]["level"] == D.KITCHEN_ROOF_LEVEL and rec[0]["kind"] == "GFCI" and all(
+        math.dist((rec[0]["x"], rec[0]["y"]), p) <= 25.0 for p in D.KITCHEN_ROOF.values()), \
+        "the E-202 roof equipment note puts the service receptacle on the roof within 25 ft of every unit"
     k9 = next(d for d in PWR_DEV if d.get("room") == "102" and d["note"].startswith(evap + " "))
-    wall = {0.0: "SOUTH", round(math.pi, 5): "NORTH", round(-math.pi / 2, 5): "WEST", round(math.pi / 2, 5): "EAST"}
-    side = wall.get(round(float(k9.get("rot", 99.0)), 5))
+    wall_of = {0.0: "SOUTH", round(math.pi, 5): "NORTH", round(-math.pi / 2, 5): "WEST", round(math.pi / 2, 5): "EAST"}
+    side = wall_of.get(round(float(k9.get("rot", 99.0)), 5))
     assert side and k9.get("off") == D.K9_OFF, "the E-202 roof equipment note gives K9's wall and height"
-    return (f"{n}. KITCHEN EQUIPMENT ON THE ROOF (R2) OVER CAFE KITCHEN 102: EXHAUST FAN {fan} AT THE TOP OF THE "
-            f"GREASE DUCT, OVER THE HOOD ALCOVE; MAKE-UP AIR UNIT {mua} {gap} FT EAST OF IT; WALK-IN CONDENSING UNIT "
-            f"{cu} NORTHEAST OF {fan}. THEIR KP-101 CIRCUITS RISE FROM THE KITCHEN CEILING TO THE ROOF IN A CHASE "
-            f"BESIDE THE GREASE DUCT ENCLOSURE, NOT IN IT (NYC MC 506.3.11): {runs} (CALC-01, BRANCH VD). A LOCKABLE "
-            "DISCONNECT "
-            f"WITHIN SIGHT OF EACH, ON THE ROOF BESIDE IT (430.102(B) FOR {fan}; 440.14 FOR {mua} AND {cu}; 110.25). "
-            f"{fan} AND {mua} START AND STOP AT THE HCP (NOTE {n - 2}). {evap}, THE WALK-IN COOLER EVAPORATOR: A "
-            f"JUNCTION BOX ON THE {side} WALL OF THE KITCHEN, +{D.K9_OFF * 12:.0f} IN; THE ARCHITECTURAL MODEL DOES "
-            "NOT SHOW THE WALK-IN. THE WALK-IN, THE CHASE AND THE ROOF EQUIPMENT ARE IN THE HOOD RFI (COORD-01). NO "
-            "ROOF POWER PLAN IS PART OF THIS SET.")
+    return (f"{n}. KITCHEN EQUIPMENT ON THE ROOF (R2) OVER CAFE KITCHEN 102: HOOD EXHAUST FAN {fan} ON THE GREEN ROOF "
+            f"{east} FT EAST OF THE HOOD ALCOVE, ITS OUTLET DISCHARGING UP, 40 IN OR MORE ABOVE THE ROOF SURFACE, "
+            f"{wall} FT OR MORE FROM EVERY WALL STANDING ON THE ROOF, {win} FT FROM THE NEAREST OPERABLE WINDOW AND "
+            f"{intake} FT FROM MAKE-UP AIR UNIT {mua}, AND 3 FT OR MORE ABOVE ITS INTAKE (NYC MC 506.3.13); HVAC "
+            "CARRIES THE GREASE DUCT TO IT FROM THE HOOD'S ENCLOSURE. "
+            f"{mua} AND WALK-IN CONDENSING UNIT {cu} BY THE ALCOVE, ALONG THE NORTH PARAPET. THEIR KP-101 "
+            "CIRCUITS RISE FROM THE KITCHEN CEILING TO THE ROOF IN A CHASE OF THEIR OWN, NOT IN THE GREASE DUCT "
+            f"ENCLOSURE (NYC MC 506.3.11): {runs} (CALC-01, BRANCH VD). A LOCKABLE DISCONNECT WITHIN SIGHT OF EACH, "
+            f"ON THE ROOF BESIDE IT (430.102(B) FOR {fan}; 440.14 FOR {mua} AND {cu}; 110.25). A 125 V {rr[3]} A "
+            "WEATHER-RESISTANT GFCI RECEPTACLE WITH AN EXTRA-DUTY IN-USE COVER ON THE NORTH FACE OF THE ELEVATOR 1 "
+            "BULKHEAD, WITHIN 25 FT OF ALL THREE, ON A KP-101 CIRCUIT OF ITS OWN, NOT ON THE LOAD SIDE OF A DISCONNECT "
+            f"(210.63(A), 210.8(B)(3), 406.9(B)(1)). {fan} AND {mua} START AND STOP AT THE HCP (NOTE {n - 2}). {evap}, "
+            "THE WALK-IN COOLER "
+            f"EVAPORATOR: A JUNCTION BOX ON THE {side} WALL OF THE KITCHEN, +{D.K9_OFF * 12:.0f} IN; THE "
+            "ARCHITECTURAL MODEL DOES NOT SHOW THE WALK-IN. THE WALK-IN, THE CHASE, THE GREASE DUCT'S ROUTE AND THE "
+            "ROOF EQUIPMENT ARE IN THE HOOD RFI (COORD-01). NO ROOF POWER PLAN IS PART OF THIS SET.")
 
 
 def wall_behind(e):
@@ -2499,6 +2525,8 @@ def hood_note(n):
     k1, k4 = line[0], line[-1]
     fan, mua, dw = k_tag("exhaust fan"), k_tag("Make-up air"), k_tag("Dishwasher")
     assert dw in D.WARE_WASH, "the E-202 hood note puts the dishwasher at the ware-washing counter"
+    mua_dd = [f for f in FA if f["kind"] == "DD" and f"make-up air unit {mua} " in f["note"]]   # devices.py
+    assert len(mua_dd) <= 1, f"the E-202 hood note is written for one duct smoke detector at {mua}"
     return (f"{n}. KITCHEN HOOD, CAFE KITCHEN 102 (DASHED ON THE ENLARGED PLAN): A TYPE I HOOD (NYC MC 507.2) OVER THE "
             "WHOLE WEST ALCOVE, WITH A WET CHEMICAL FIRE-EXTINGUISHING SYSTEM TO NFPA 17A AS MODIFIED BY FC APPENDIX B, "
             "TESTED TO UL 300 (NYC FC 904.3.8.1; BC 904.12). THE "
@@ -2518,7 +2546,12 @@ def hood_note(n):
                if HOOD_MM else "") +
             f" (C) DISHWASHER {dw}, A VENTLESS DOOR-TYPE MACHINE WITH ITS OWN VAPOR CONDENSER, IS AT THE WARE-WASHING "
             "COUNTER, NOT UNDER THE HOOD: NO TYPE II HOOD, PROVIDED ITS HEAT AND MOISTURE GAIN TO THE SPACE (THE "
-            "APPROVED UNIT'S DATA) IS INCLUDED IN THE KITCHEN HVAC DESIGN (NYC MC 507.3; HVAC RFI IN COORD-01).")
+            "APPROVED UNIT'S DATA) IS INCLUDED IN THE KITCHEN HVAC DESIGN (NYC MC 507.3; HVAC RFI IN COORD-01)."
+            + (f" (D) SMOKE IN THE SUPPLY OF {mua}: ITS DUCT SMOKE DETECTOR (DD, {FA_SHEET[mua_dd[0]['level']]}), "
+               "DOWNSTREAM OF THE FILTERS AND UPSTREAM OF ANY BRANCH (NYC MC 606.2.4), IS ON THE FIRE ALARM SYSTEM, "
+               f"ANNUNCIATED AT THE FACP AND THE CENTRAL STATION (606.4.1). A FIRE ALARM RELAY AT {mua} SHUTS IT DOWN "
+               "(606.4); IT RESTARTS ONLY BY HAND, APART FROM THE RESET OF THE FIRE ALARM SYSTEM (606.4.3). THE "
+               f"DETECTOR IS DROPPED IF HVAC SETS {mua} AT 2,000 CFM OR LESS (COORD-01)." if mua_dd else ""))
 
 
 # the power notes, then the enlarged kitchen plan's note, the hood note, the KP-101 note and the kitchen roof
@@ -3090,6 +3123,58 @@ for _p in PAN["panels"]:
         if text_w(_nm, 9.5) > PS_DESC_PT:
             LAYOUT_WARN.append("panel %s circuit %r: %.0f pt, over the %.0f pt of the panel schedule's description "
                                "column" % (_p["name"], _nm, text_w(_nm, 9.5), PS_DESC_PT))
+# and the header notes of every panel schedule, built as revit/py/b3_place.py builds them (ps_header): Revit prints
+# them on one line across the schedule and cuts what does not fit with "...", so the whole line fits the schedule's
+# width less the 2.5 pt margins, in the same 9.5 pt Arial: 13.75 in on the SNW Branch Panel template (W_TO), 12 in on
+# the SNW Switchboard one, which the equipment of part type SwitchBoard takes (revit/py/b2_families.py: the MSB, the
+# meter centers, HDP); and b3_place.py keeps 250 characters of it
+PS_SWBD = ("SNW Switchboard MSB", "SNW Meter Center MC-R", "SNW Meter Center MC-C", "SNW Distribution Switchboard HDP")
+_PS_REC = {_q["name"]: _q for _q in PLACE.get("panels", [])}
+
+
+def ps_connected(name, seen=()):
+    """The connected VA of a panel's schedule, its feeders' panels included (b3_place.py connected_va)."""
+    tot = 0.0
+    for c in PLACE["circuits"]:
+        if c["panel"] != name:
+            continue
+        sub = [k[6:] for k in c.get("keys", []) if k.startswith("panel:") and k[6:] not in seen]
+        tot += sum(ps_connected(x, seen + (name,)) for x in sub) if c["kind"] == "feeder" and sub else c["va"]
+    return tot
+
+
+def ps_header(e):
+    """The header notes of the schedule of the placed panel e, as revit/py/b3_place.py writes them: its note, the main
+    device and rating, the CALC-01 demand where the schedule's total passes the main (demand_note) and the legend of
+    the breaker types of its circuits (bkr_note)."""
+    pr = e["params"]
+    name = pr["panel_name"]
+    mtype = {"SNW Switchboard MSB": "FUSED SWITCH", "SNW Central Lighting Inverter": "INPUT SWITCH, NON-AUTOMATIC"}.get(
+        e["family"], "MCB" if pr["mcb"] else "MLO")
+    demand, rec = "", _PS_REC.get(name)
+    if rec is not None and rec.get("mcb"):
+        k = 208.0 * (math.sqrt(3.0) if rec["phases"] == 3 else 1.0)
+        feed = [c for c in PLACE["circuits"] if c["kind"] == "feeder" and "panel:" + name in c.get("keys", [])]
+        va_a = ((float(feed[0]["va"]), float(feed[0]["va"]) / k) if feed else
+                (float(DES["service_va"]), float(DES["service_a"])) if rec["fed_from"] not in _PS_REC and
+                DES.get("service_va") else None)
+        if ps_connected(name) / k > rec["mcb"] and va_a:
+            demand = " CALC-01 DEMAND %.1f KVA, %s A (E-601 NOTE 1)." % (va_a[0] / 1000.0, "{:,.0f}".format(va_a[1]))
+    codes = list(dict.fromkeys(c["bkr"] for c in PLACE["circuits"] if c["panel"] == name and c.get("bkr")))
+    bkr = (" BREAKER TYPES: %s." % "; ".join("[%s] %s" % (k, DES["breaker_types"].get(k, k).upper()) for k in codes)
+           if codes else "")
+    return "%s. MAIN: %s%s.%s%s" % ((pr.get("note") or name).upper(), mtype, (" %d A" % pr["mcb"]) if pr["mcb"] and
+                                    mtype not in ("MLO", "INPUT SWITCH, NON-AUTOMATIC") else "", demand, bkr)
+
+
+for _e in PLACE["elements"]:
+    if _e["cat"] != "panel":
+        continue
+    _h, _w = ps_header(_e), (12.0 if _e["family"] in PS_SWBD else 13.75) * 72 - 2 * 2.5
+    if len(_h) > 250 or text_w(_h, 9.5) > _w:
+        LAYOUT_WARN.append("panel %s schedule header notes: %d characters (b3_place.py keeps 250), %.0f pt, over the "
+                           "%.0f pt of the schedule's width: %r" % (_e["params"]["panel_name"], len(_h),
+                                                                    text_w(_h, 9.5), _w, _h))
 # fire alarm plans (warnings with the layout check): every fire alarm device of devices.json (place.json 'fa:<i>', in
 # the same order) is on exactly one fire alarm plan: inside the crop of one plan that shows its level, and 1 ft or
 # more inside it, where b5_views.py and annotate.py label it. The whole device is inside that view's range, so Revit

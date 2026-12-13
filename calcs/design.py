@@ -137,9 +137,10 @@ def hp_branch_len(u):
 # schedule's header notes (revit/py/b3_place.py, from design.json) and in Section 26 24 16 (reports.py). A circuit whose
 # protection a GFCI receptacle gives (the unit bathroom and washer receptacles, the GFCI receptacles of the garage, the
 # kitchen and the elevators, the roof service receptacles) has no code: the receptacle is the GFCI. The legend texts
-# are short: the header notes hold 250 characters (b3_place.py).
-BKR = {"AFCI": "combination AFCI breaker", "DF": "dual-function breaker (combination AFCI and GFCI)",
-       "GFCI": "GFCI breaker", "CL A GFCI": "Class A GFCI breaker (422.5(A))", "ST": "shunt-trip breaker"}
+# are short: Revit prints the header notes on one line, cut at 250 characters, and the line must fit across the
+# schedule (sheetset.py layout check, as b3_place.py writes it: "BREAKER TYPES: [ST] SHUNT TRIP; ...").
+BKR = {"AFCI": "combination AFCI", "DF": "dual-function AFCI/GFCI", "GFCI": "GFCI",
+       "CL A GFCI": "Class A GFCI, 422.5(A)", "ST": "shunt trip"}
 # NEC 2020 210.12(A) as the NYC EC 2025 adopts it (Local Law 128 of 2024): its Exception No. 2 leaves AFCI protection
 # off, in multifamily dwellings greater than 3 stories (this building), (a) every receptacle outlet in a kitchen and
 # (b) the receptacle outlets in laundry areas that supply laundry equipment. So the kitchenette receptacle circuits of
@@ -670,23 +671,91 @@ KITCHEN_OTHER = [
 HOOD_CP = ("K14", "Hood control panel (HCP), hood lights", 500.0, 1, 15)
 # The kitchen equipment on the roof (E-202 kitchen roof equipment note; devices.py places each as an equipment
 # connection there, as the VRF heat pumps of the roof are, and panels.py names its circuit "(roof), with disconnect"):
-# the roof over Cafe Kitchen 102 is R2 (the linked model's TPO roof over the whole kitchen). Over the hood alcove it is
-# a pocket 9 ft by 7.7 ft between the walls standing on the roof (the elevator 1 bulkhead to the south, the wall to the
-# west) and the north parapet; east of it a strip about 7.5 ft wide, between the parapet and the green roof planter,
-# runs on to the roof terrace. The grease duct rises from the
-# hood in its own enclosure to the hood exhaust fan K10 in the pocket (the top of the grease duct); the make-up air
-# unit K11 stands in the strip east of it, 8 ft or more from the fan, and the walk-in condensing unit K8 at the
-# pocket's northeast corner. Each has its lockable disconnect within sight of it, on the roof beside it (NEC
-# 430.102(B) for the fan, 440.14 for K8 and K11; 110.25). Their circuits leave the kitchen ceiling in a chase beside
-# the grease duct enclosure, not in it (NYC MC 506.3.11: the enclosure serves a single grease duct and contains no
-# other ducts, piping or wiring), at KITCHEN_CHASE, and rise to the roof. The hood RFI of COORD-01 asks for the chase,
-# the walk-in cooler and the equipment on the roof.
-KITCHEN_ROOF = {"K10": (-95.0, 38.4), "K8": (-91.4, 40.6), "K11": (-86.8, 38.4)}
+# the roof over Cafe Kitchen 102 is R2, the main roof, under the green roof R100 (its decking and turf 1.1 to 1.25 ft
+# over R2). Over the hood alcove the roof is a pocket 9.2 ft by 7.0 ft between walls 12 ft tall (the elevator 1
+# bulkhead to the south, the stair S1 bulkhead to the west) and the 4.67 ft north parapet, with a sanitary vent and a
+# roof drain of the plumbing model in it; east of it a strip of decking about 7 ft wide runs between the parapet and a
+# planter, above operable windows of levels 3 and 5 in the north wall. The outlet of the hood exhaust fan K10 keeps
+# 10 ft (5 ft under the exception of NYC MC 506.3.13.3) from the walls standing on the roof, from the operable windows
+# and from the make-up air intake, so K10 can stand neither in the pocket nor in the strip. It stands on the green roof
+# east of them, where it clears every one by the full 10 ft (kitchen_fan_clearances, below); the grease duct rises from
+# the hood in its own enclosure and HVAC carries it on to the fan (hood RFI of COORD-01). The make-up air unit K11
+# stands in the strip beside the alcove and the walk-in condensing unit K8 over the alcove's northeast corner, both far
+# from the fan's outlet. Each has its lockable disconnect within sight of it, on the roof beside it (NEC 430.102(B) for
+# the fan, 440.14 for K8 and K11; 110.25), and a service receptacle stands within 25 ft of them (210.63(A);
+# KITCHEN_ROOF_REC). Their circuits leave the kitchen ceiling in a chase of their own at KITCHEN_CHASE, not in the
+# grease duct enclosure (NYC MC 506.3.11: the enclosure serves a single grease duct and contains no other ducts, piping
+# or wiring), and rise to the roof. The hood RFI of COORD-01 asks for the chase, the walk-in cooler, the grease duct's
+# route to the fan, the equipment on the roof and K11's airflow (its duct smoke detector, devices.py).
+KITCHEN_ROOF = {"K10": (-72.0, 25.8), "K8": (-91.4, 40.6), "K11": (-86.8, 38.4)}
 KITCHEN_ROOF_LEVEL = "R2"
 KITCHEN_CHASE = (-89.6, 35.2)          # at the southeast corner of the hood alcove, out of the hood (HOOD box)
 assert not (HOOD["box"][0] <= KITCHEN_CHASE[0] <= HOOD["box"][2] and HOOD["box"][1] <= KITCHEN_CHASE[1]
             <= HOOD["box"][3]), "the chase for the roof circuits is under the hood"
-assert math.dist(KITCHEN_ROOF["K10"], KITCHEN_ROOF["K11"]) >= 5.0, "make-up air unit K11 within 5 ft of fan K10"
+# The outlet of the hood exhaust fan K10 (NYC MC 506.3.13, 506.5.5): an upblast fan, its outlet KITCHEN_FAN_R ft in
+# radius, discharging vertically, away from the roof surface, KITCHEN_FAN_TOP ft or more above the roof level: 40 in
+# or more above the green roof deck (506.3.13.1) and above the parapet. From the edge of the outlet, in plan: 10 ft or
+# more to every wall standing on the roof higher than the discharge (506.3.13.3: parts of the same building; the 5 ft
+# of its exception is not taken), 2 ft or more to one no higher (506.5.5 exception: the parapet, the planter walls);
+# 10 ft or more to every operable window of the building, on any story (an air intake opening into the building,
+# 506.3.13.3), and to the intake of K11, taken anywhere on the unit (its point grown by KITCHEN_MUA_HALF, half the
+# length of a 7.5 ton unit); and 10 ft or more to K8, out of the plume. The outlet 3 ft or more above K11's intake is
+# for HVAC, which sets the heights (E-202 note). Checked against the walls and windows of the linked model
+# (data/export_glazing.json).
+KITCHEN_FAN_R = 1.0
+KITCHEN_FAN_TOP = 5.0
+KITCHEN_MUA_HALF = 3.75
+
+
+def kitchen_fan_clearances():
+    """Plan clearances, ft, from the edge of the outlet of hood exhaust fan K10 (KITCHEN_ROOF, KITCHEN_FAN_R; see
+    above), each with what it is to: "tall", the nearest wall standing on the roof higher than the discharge
+    (KITCHEN_FAN_TOP); "low", the nearest one no higher; "window", the nearest operable window of the building, any
+    story; "intake", make-up air unit K11's intake anywhere on the unit; "k8", the condensing unit K8."""
+    import walls as WL
+    z0 = WL.LEVEL_Z[KITCHEN_ROOF_LEVEL]
+    fx, fy = KITCHEN_ROOF["K10"]
+
+    def gap(c):
+        if WL.in_poly(fx, fy, c):
+            return -KITCHEN_FAN_R
+        out = 9e9
+        for (ax, ay), (bx, by) in zip(c, c[1:] + c[:1]):
+            dx, dy = bx - ax, by - ay
+            t = max(0.0, min(1.0, ((fx - ax) * dx + (fy - ay) * dy) / ((dx * dx + dy * dy) or 1.0)))
+            out = min(out, math.hypot(fx - ax - t * dx, fy - ay - t * dy))
+        return out - KITCHEN_FAN_R
+
+    out = dict(tall=(9e9, ""), low=(9e9, ""), window=(9e9, ""))
+    for w in WL._G.get("walls", []):
+        bb = w.get("bbox")
+        if not bb or bb[1][2] <= z0 + 0.3:
+            continue                    # no part of it above the roof
+        k = "tall" if bb[1][2] > z0 + KITCHEN_FAN_TOP else "low"
+        for c, _ in WL._wall_rects(w):
+            g = gap(c)
+            if g < out[k][0]:
+                out[k] = (g, f"{w.get('type')}, {bb[1][2] - z0:.2f} ft over the roof")
+    for w in WL._G.get("windows", []):
+        if not w.get("bbox") or "fixed" in str(w.get("family")).lower():
+            continue
+        (x0, y0, _), (x1, y1, _) = w["bbox"]
+        g = math.hypot(max(x0 - fx, 0.0, fx - x1), max(y0 - fy, 0.0, fy - y1)) - KITCHEN_FAN_R
+        if g < out["window"][0]:
+            out["window"] = (g, f"{w.get('family')} {w.get('type')}, {w.get('level')}")
+    out["intake"] = (math.dist((fx, fy), KITCHEN_ROOF["K11"]) - KITCHEN_FAN_R - KITCHEN_MUA_HALF, "K11")
+    out["k8"] = (math.dist((fx, fy), KITCHEN_ROOF["K8"]) - KITCHEN_FAN_R, "K8")
+    return {k: (round(g, 2), what) for k, (g, what) in out.items()}
+
+
+KITCHEN_FAN_CLEAR = kitchen_fan_clearances()
+assert all(KITCHEN_FAN_CLEAR[k][0] >= v for k, v in (("tall", 10.0), ("low", 2.0), ("window", 10.0), ("intake", 10.0),
+                                                     ("k8", 10.0))), \
+    f"hood exhaust fan K10's outlet too near (NYC MC 506.3.13.3, 506.5.5): {KITCHEN_FAN_CLEAR}"
+# The service receptacle of the kitchen equipment on the roof (NEC 210.63(A)): its circuit's load name, VA (180 VA,
+# 220.14(I): a yoke of the laid-out receptacles, laid_out_yokes), poles and breaker. devices.py places it, panels.py
+# gives it a KP-101 circuit of its own.
+KITCHEN_ROOF_REC = ("Kitchen roof service receptacle (GFCI, 210.63)", 180.0, 1, 20)
 # K9, the walk-in cooler's evaporator: a junction box on the kitchen wall nearest its walk point (devices.py), K9_OFF
 # above the floor, high on the wall clear of the counters; the architectural model has no walk-in (hood RFI of COORD-01)
 K9_OFF = 8.0
@@ -1303,7 +1372,8 @@ def summary():
         unit_circuits={u["panel"]: unit_branch_circuits(u) for u in UNITS},
         kitchen=dict(appliances=KITCHEN, other=KITCHEN_OTHER, hood_cp=HOOD_CP, hood_line=HOOD_LINE, hood=HOOD,
                      roof=kitchen_roof_circuits(), roof_level=KITCHEN_ROOF_LEVEL, chase=KITCHEN_CHASE,
-                     k9_off=K9_OFF),
+                     k9_off=K9_OFF, fan=dict(r=KITCHEN_FAN_R, top=KITCHEN_FAN_TOP, mua_half=KITCHEN_MUA_HALF,
+                                             clear=KITCHEN_FAN_CLEAR), roof_rec=KITCHEN_ROOF_REC[0]),
         breaker_types=BKR,
     )
     return s

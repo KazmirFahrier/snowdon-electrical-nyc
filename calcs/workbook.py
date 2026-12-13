@@ -459,7 +459,7 @@ _bv_notes = [
         "the worst case; on battery the inverter regulates its own output.",
         "KP-101 kitchen roof equipment (E-202 note): 208 V, VD % = 2 x I x L x Ze / (1000 x 208) x 100 for the "
         "1-phase circuit, SQRT(3) x I x L x Ze / (1000 x 208) x 100 for the 3-phase ones, I at the load's VA; run "
-        "from KP-101 to the chase beside the grease duct enclosure, up it to the roof (R2), across the roof to the "
+        "from KP-101 to the circuits' own chase at the hood alcove, up it to the roof (R2), across the roof to the "
         "unit, and both 9 ft drops (design.py kitchen_roof_circuits); the conductor upsized where the branch drop "
         f"would pass {D.BRANCH_VD:g} %."]
 for i, t in enumerate(_bv_notes):

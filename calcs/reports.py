@@ -119,8 +119,8 @@ def breaker_type_text():
     rec = [c["desc"] for p in PAN.values() for c in p["circuits"] if c.get("prot") == "GFCI" and not c.get("bkr")
            and "receptacle" not in (c["desc"] + " " + (c.get("note") or "")).lower()]
     assert not rec, f"GFCI circuits without a breaker code that are not receptacle circuits: {rec[:5]}"
-    return ("2.7 Breaker types: the panel schedules (E-601 to E-610) print the type in brackets after the load name "
-            "where the breaker gives the protection: " + "; ".join(f"[{k}] {S['breaker_types'][k]}" for k in codes)
+    return ("2.7 Breaker types: the panel schedules (E-601 to E-610) print the breaker type in brackets after the load "
+            "name where the breaker gives the protection: " + "; ".join(f"[{k}] {S['breaker_types'][k]}" for k in codes)
             + ". A breaker without a code is a standard thermal-magnetic breaker; on a circuit without a code whose "
             "loads need GFCI protection, GFCI receptacles give it.\n")
 

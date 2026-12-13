@@ -565,6 +565,15 @@ assert len(joined("KP-101", _hcp)) == 1, "one placed hood control panel in kitch
 ckt("KP-101", _hcp, D.HOOD_CP[2], D.HOOD_CP[3], D.HOOD_CP[4], "other", joined("KP-101", _hcp),
     note="hood lights and K10/K11 starters' controls, shunt output to the K1-K4 breakers; not shunt-tripped; "
          "continuous")
+# the service receptacle of the kitchen equipment on the roof (design.KITCHEN_ROOF_REC; devices.py places it within
+# 25 ft of K8, K10 and K11, NEC 210.63(A)): its own KP-101 circuit, after the hood control panel's so the slots of the
+# others stay, so it is on no equipment's load side; the receptacle is the GFCI (210.8(B)(3)), no breaker type; 180 VA
+# (220.14(I)), one of the laid-out yokes CALC-01 counts (design.laid_out_yokes)
+_rr = D.KITCHEN_ROOF_REC
+assert len(joined("KP-101", _rr[0])) == 1, "one placed kitchen roof service receptacle (devices.py)"
+ckt("KP-101", _rr[0], _rr[1], _rr[2], _rr[3], "rec", joined("KP-101", _rr[0]), prot="GFCI", bkr="",
+    note="WR GFCI receptacle, extra-duty in-use cover (406.9(B)(1)), within 25 ft of K8, K10, K11; not on a "
+         "disconnect's load side (210.63(A))")
 
 # ------------------------------------------------------------------------------------------------
 # House panels: remaining house loads

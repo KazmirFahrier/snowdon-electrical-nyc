@@ -215,16 +215,16 @@ HEADER_CUT = []
 
 
 def bkr_note(name):
-    """' BREAKER TYPES (IN BRACKETS AFTER THE LOAD NAME): [AFCI] COMBINATION AFCI BREAKER; [GFCI] GFCI BREAKER.'
-    for the codes on the panel."""
+    """' BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI.' for the codes on the panel: the legend of the codes
+    printed in brackets after the load names. Revit prints the header notes on one line across the schedule, so the
+    whole header must fit its width (calcs/sheetset.py checks it, building the header as this file does)."""
     codes = PANEL_BKR.get(name, [])
     if not codes:
         return ""
     missing = [k for k in codes if k not in BKR_TEXT]
     if missing:
         LOG("breaker types without a legend text (design.json breaker_types)", name, missing)
-    return " BREAKER TYPES (IN BRACKETS AFTER THE LOAD NAME): %s." % "; ".join(
-        "[%s] %s" % (k, BKR_TEXT.get(k, k).upper()) for k in codes)
+    return " BREAKER TYPES: %s." % "; ".join("[%s] %s" % (k, BKR_TEXT.get(k, k).upper()) for k in codes)
 
 
 def connected_va(name, seen=()):

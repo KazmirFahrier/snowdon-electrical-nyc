@@ -534,6 +534,16 @@ _rc = D.HOOD["rc"]
 fa("MM", ROOMS[D.HOOD["room"]]["level"], D.HOOD["wall_x"] + 0.17, (_rc[0] + _rc[1]) / 2,
    "monitor module, kitchen hood fire-extinguishing system release switch, over the release cabinet "
    "(FC 904.3.5, BC 907.4.4)", rot=-math.pi / 2)
+# The duct smoke detector of the kitchen's make-up air unit on the roof (design.KITCHEN_ROOF): NYC MC 606.2.4 puts a
+# listed duct smoke detector downstream of the air filters and upstream of any branch in a supply air system over
+# 2,000 cfm. The unit, 7.5 tons of make-up air for the Type I hood, is taken as over it until HVAC gives its airflow
+# (hood RFI of COORD-01); at 2,000 cfm or less the detector is dropped. With a remote test station, on the fire alarm
+# system (606.4.1), shutting the unit down (606.4; E-202 hood note). Beside the unit, toward the chase, on the roof
+# deck as the corridor unit's detector above. Added after the MM so the other place.json keys (fa:<n>) stay.
+_mua = next(k[0] for k in D.KITCHEN_OTHER if k[1].startswith("Make-up air"))
+fa("DD", D.KITCHEN_ROOF_LEVEL, D.KITCHEN_ROOF[_mua][0], D.KITCHEN_ROOF[_mua][1] - 1.5,
+   f"duct smoke detector with remote test station, kitchen make-up air unit {_mua} > 2,000 cfm (MC 606.2.4)")
+assert len(FA[-1]["note"]) <= 120, "the duct detector's note is cut at 120 characters on the model (place.py)"
 
 # -----------------------------------------------------------------------------------------------
 # Power devices in the detailed areas
@@ -2012,6 +2022,23 @@ pw("JBOX", ROOMS[_h["room"]]["level"], _h["wall_x"] + 0.27, _h["hcp_y"], "KP-101
    f"{_cp[0]} {_cp[1]}: {_cp[2] / 1000:.1f} kVA, {_cp[4]} A {_cp[3]}-pole, not shunt-tripped; wall, "
    f"+{_h['hcp_off'] * 12:.0f} in AFF", _h["room"], rot=-math.pi / 2, off=_h["hcp_off"], ckt=f"{_cp[0]} {_cp[1]}")
 assert len(POWER[-1]["note"]) <= 120, "the HCP note is cut at 120 characters on the model (place.py)"
+# The service receptacle of the kitchen equipment on the roof (design.KITCHEN_ROOF_REC; NEC 210.63(A): a 125 V 15 or
+# 20 A receptacle outlet at an accessible location within 25 ft of the heating, air-conditioning and refrigeration
+# equipment, on its level, not on the load side of the equipment's disconnect): a weather-resistant GFCI receptacle
+# (210.8(B)(3), 406.9(B)(1)) with an extra-duty in-use cover, on the north face of the elevator 1 bulkhead (the face of
+# the wall bands of the roof level there), ROOF_REC_X west of the top of the chase (design.KITCHEN_CHASE), facing the
+# roof, ROOF_REC_AFF over the green roof deck, on a KP-101 circuit of its own (panels.py), after every other device so
+# their device numbers stay. Within 25 ft of each kitchen unit on the roof (asserted).
+ROOF_REC_X, ROOF_REC_AFF = 2.4, 2.0
+_rl, _rr = D.KITCHEN_ROOF_LEVEL, D.KITCHEN_ROOF_REC
+_rx = D.KITCHEN_CHASE[0] - ROOF_REC_X
+_ry = max(b[3] for _c, b in WL.bands(_rl) if b[0] <= _rx <= b[2] and b[3] <= D.KITCHEN_CHASE[1])
+assert all(math.dist((_rx, _ry), xy) <= 25.0 for xy in D.KITCHEN_ROOF.values()), \
+    "the kitchen roof service receptacle is more than 25 ft from a kitchen unit on the roof (210.63(A))"
+pw("GFCI", _rl, _rx, _ry, "KP-101",
+   f"{_rr[0]}: WR, extra-duty in-use cover, +{ROOF_REC_AFF * 12:.0f} in above the roof deck", "102", rot=0.0,
+   off=round(floor_under(_rl, _rx, _ry + 0.5) - D.LEVEL_ELEV[_rl] + ROOF_REC_AFF, 3), ckt=_rr[0])
+assert len(POWER[-1]["note"]) <= 120, "the roof receptacle note is cut at 120 characters on the model (place.py)"
 # the show windows of the stores for the E-202 note: the top of each (the head of its storefront glazing) and the
 # upper tier of glazing over it, which is not part of it (upper_glazing)
 SHOW_WINDOWS = {_t["panel"]: dict(top=round(max(r["top"] for r in glazed_runs(_t["rooms"])), 4),
