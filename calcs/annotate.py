@@ -137,9 +137,11 @@ LEADER_FLAT = 45.0    # costs this much: leader and face read as one line (K2's 
 #                       box nearest the tag head (leader_end; every leader of the trial-5 set lands so)
 FLAT_SIDE = 3.0       # points: a side shorter than this on the sheet cannot read as one line with a leader (the end of
 #                       an exit sign at 1/8 in scale, 1.5 pt: exit:1's leader comes in at 11 degrees to it on E-102.1)
-PEN_BELOW = 3.0       # PEN_SIDE for a spot below its symbol with no leader: square under it before the corners (the
-#                       two-line block of ltg:102:4 on E-102.1 took the corner under ltg:102:3, cheaper than the spot
-#                       under its own body)
+PEN_BELOW = 3.0       # PEN_SIDE for a luminaire block below its symbol with no leader: square under it before the
+#                       corners (the two-line block of ltg:102:4 on E-102.1 took the corner under ltg:102:3, cheaper
+#                       than the spot under its own body); not where the block's middle half spans the symbol's centre
+#                       line (it reads as under it). Device tags and fire alarm labels keep PEN_SIDE: square under its
+#                       box, K3's 70-point circuit on E-202.4 slid west onto the plumbing fixture at the wall
 GRID_COST = 8.0       # a line of text across a column grid line (the X of exit:5 on E-101)
 BAND_COST = 150.0     # a line of text over a wall of the linked plan (calcs/walls.py: the wall's band, not only the
 DOOR_COST = 150.0     # room boundary) or over a door leaf and its swing, which its mask would blank or the wall cross:
@@ -887,9 +889,10 @@ class View:
         return False
 
     # -------------------------------------------------------------------------------------------- element blocks
-    def candidates(self, sym, hw, hh, normal, rings, leader=True):
-        """Block centres around a symbol box, cheapest first: (cost, gap, cx, cy). leader: a spot farther than NEAR
-        gets a leader (place_block), so it is not charged PEN_BELOW: the leader says whose block it is."""
+    def candidates(self, sym, hw, hh, normal, rings, leader=True, square=False):
+        """Block centres around a symbol box, cheapest first: (cost, gap, cx, cy). square: a luminaire block, charged
+        PEN_BELOW at a corner below its symbol; leader: a spot farther than NEAR gets a leader (place_block), so it is
+        not: the leader says whose block it is."""
         s = self.s
         cx0, cy0 = (sym[0] + sym[2]) / 2, (sym[1] + sym[3]) / 2
         out = []
@@ -917,7 +920,8 @@ class View:
                     cosang = ux * normal[0] + uy * normal[1]
                     pen = (1.0 - cosang) * 6.0 + (20.0 if cosang < -0.3 else 0.0)
                 else:                                   # above first, as the old tags were; square on first
-                    pen = (1.0 - uy) * 3.0 + abs(ux) * (PEN_SIDE if uy >= 0.0 or (leader and g > NEAR) else PEN_BELOW)
+                    corner = square and uy < 0.0 and abs(x - cx0) > hw / 2 and not (leader and g > NEAR)
+                    pen = (1.0 - uy) * 3.0 + abs(ux) * (PEN_BELOW if corner else PEN_SIDE)
                 cost = g + pen + (LEADER_COST if g > NEAR else 0.0)
                 out.append((cost, g, x, y))
         out.sort()
@@ -947,11 +951,12 @@ class View:
         # (E-304.2: the roof deck rooms of Green Roof Hardscape, 1.08 ft above R2, round the heat detectors at the roof
         # elevator landings)
         home = self.encl_of.get(own) or self.home(sym, level) or (self.home(sym) if level is not None else None)
-        ambig = AMBIG_COST if self.ident.get(own, ("",))[0] == "luminaire" else AMBIG_DEV
+        lum = self.ident.get(own, ("",))[0] == "luminaire"
+        ambig = AMBIG_COST if lum else AMBIG_DEV
         # a power or fire alarm block stays in its element's room where a spot there is clear (astray)
         power = self.ident.get(own, ("",))[0] in ("panel", "device", "load", "fa")
         best = spare = stray = None
-        cands = self.candidates(sym, hw, hh, normal, rings, ends is not None)
+        cands = self.candidates(sym, hw, hh, normal, rings, ends is not None, lum)
         for cost, g, x, y in cands:
             if best is not None and cost >= best[0]:
                 break
@@ -1492,7 +1497,7 @@ class View:
             hh = (TAG_H + NOTE_H) * s / 2
             pick = order[0]
             for e in order[:12]:
-                cands = self.candidates(self.sym[e["key"]], hw, hh, None, RINGS[:3])
+                cands = self.candidates(self.sym[e["key"]], hw, hh, None, RINGS[:3], square=True)
                 if any(self.in_view(b) and not self.blocked(b) for b in
                        ((x - hw, y - hh, x + hw, y + hh) for _, _, x, y in cands[:60])):
                     pick = e
