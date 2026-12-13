@@ -1047,12 +1047,21 @@ class View:
 
     def note_cost(self, e, lines, rings=NOTE_RINGS):
         """What a text note of lines (no leader) for element e costs at its best spot, as tag_block would place it
-        now, nothing taken: (no clear spot, cost)."""
+        now, nothing taken, in the order score() ranks a run: (no clear spot, left over a wall, a door swing or
+        ambiguous, astray, cost). By the cost alone, a spot of one form outside the label's room (place_block keeps
+        a fire alarm label there only where no spot in the room is clear) would win over a clear spot of the other
+        form in the room."""
         s = self.s
         hw = (max(text_w(t) for t, _ in lines) + 1.0) * s / 2
         hh = sum(TAG_H if kd == "tag" else NOTE_H for _, kd in lines) * s / 2
-        ok = self.place_block(self.sym[e["key"]], hw, hh, None, rings, None, e["key"], lines, None, e["level"])[4]
-        return not ok, self.last_cost
+        sb = self.sym[e["key"]]
+        cx, cy, order, segs, ok = self.place_block(sb, hw, hh, None, rings, None, e["key"], lines, None, e["level"])
+        boxes = self.line_boxes(cx, cy, hh, order)
+        tb = tag_line(boxes, order)
+        left = self.on_wall(boxes) or self.on_door(boxes) or \
+            self.nearer_other(cx, cy, sb, e["key"], (cx - hw, cy - hh, cx + hw, cy + hh), centre(tb))
+        stray = e["cat"] in ("panel", "device", "load", "fa") and self.astray(sb, e["level"], cx, cy, segs, e["key"])
+        return not ok, left, stray, self.last_cost
 
     def tag_block(self, e, lines, normal=None, rings=RINGS, leader=True):
         """Place a block of text lines for element e. lines: [(text, kind)] with kind 'tag' (centred on its head) or
