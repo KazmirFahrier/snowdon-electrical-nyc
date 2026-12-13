@@ -299,7 +299,7 @@ def bod():
       "more spaces later without a service change. EV charging is its own energy-monitoring category (C405.14).\n")
     w("## 7. Emergency power: comparison and choice\n")
     w("Required emergency loads: means-of-egress illumination and exit signs (BC 1008.3, NEC 700). The fire alarm "
-      "system has its own batteries: the FACP and the NAC and auxiliary power supplies carry 24 hours of supervisory "
+      "system has its own batteries: the FACP and its NAC power supply (NPS) carry 24 hours of supervisory "
       "load followed by 15 minutes at full load, including the CO sounder bases, the amber CO visual appliances and "
       "the FDC waterflow bell (NYC EC 760.41(C)(2); 760.121(B)). The building is not high-rise, so the elevators need "
       "no standby power "
@@ -371,6 +371,46 @@ def bod():
                   + ", outdoors, where smoke detectors are not suitable (NFPA 72 17.7.1.8), a weatherproof 194 F heat "
                   "detector on the hoistway wall above the door (ASME A17.1 2.27.3.2.1; NFPA 72 21.3.9, 17.6.2.1)"
                   if hd_out else "") + ".")
+    # the elevator machine rooms and the recall relays, the head end, the NACs and the duct detectors (devices.json,
+    # place.json and sheetset.py NACS: E-301 notes 3 and 8, the E-302 and E-304 notes)
+    rms = [f for f in DEV["fire_alarm"] if f["kind"] == "RM" and "elevator" in f["note"]]
+    mrooms = sorted({f["room"] for f in rms})
+    recall += (f" The elevator machine rooms {SS.join(mrooms)} are not sprinklered (NYC BC 3005.5): the smoke detector "
+               "of each is its machine-room recall detector (ASME A17.1 2.27.3.2.1(b)), with no heat detector and no "
+               "shunt trip of the elevator power, and the sprinkler waterflow alarm also initiates recall (2.27.3.2.2). "
+               f"Each elevator controller has {len(rms) // len(mrooms)} addressable control relays within 3 ft of it "
+               "(NFPA 72 21.2.4), separate outputs for primary recall, alternate-level recall and the machine-room "
+               "signal to the visual signal in the car (NFPA 72 21.3.13 as BC Appendix Q modifies it; ASME A17.1 "
+               "2.27.3.2.7, 2.27.3.1.6(h)).") if rms else ""
+    u = next((f["unit"] for f in DEV["fire_alarm"] if f["kind"] == "RM" and f.get("unit")), None)
+    duct = (f" The corridor make-up air ERV ({u['cfm']:,} cfm) has a duct smoke detector in its return air and in its "
+            "supply air (NYC MC 606.2.1, 606.2.4), each with a remote test station; either one shuts the ERV down "
+            "through a control relay at its control panel (606.4) and is a visible and audible alarm signal at the "
+            "FACP, sent to the central station (606.4.1; BC 907.3.1), and the fan restarts by hand only (606.4.3). The "
+            "ERV is not in the linked HVAC model: the set takes it to be on the roof beside its detectors, for HVAC to "
+            "confirm (COORD-01).") if u else ""
+    nacs = "; ".join(f"NAC {c['n']} ({c['source']}, {SS.join(c['rooms']) if c['kind'] == 'STA' else 'the FDC bell'}): "
+                     f"{c['ma'] / 1000:.2f} A, {c['v_far']:.1f} V at the farthest appliance" for c in SS.NACS)
+    fh = SS.fa_head()
+    head = (f"The FACP, its NAC power supply (NPS) and the annunciator are on the {fh['wall'].lower()} wall of "
+            f"{D.ROOMS[fh['room']]['name'].lower()} {fh['room']}, the main building entrance, the annunciator (zoning "
+            "indicator panel) by the entrance doors for responding "
+            "Fire Department personnel (BC 907.6.3.1), with a smoke detector in front of the FACP and the NPS, the "
+            "lobby not being continuously occupied (907.4.1). A dual-path communicator (IP and cellular) at the FACP "
+            "reports to the central station (BC 907.6.5; NFPA 72 26.6.3.3, 26.6.4.1.4 as BC Appendix Q modifies them). "
+            "The amber strobes of each room and the FDC bell are on Class B notification appliance circuits (NAC), "
+            "#14 Cu: " + nacs + f" (E-301 note 8). The currents are the listed maximum currents of a typical amber wall "
+            "strobe at its candela settings (System Sensor L-Series, data sheet AVDS871-03, UL maximum RMS current at "
+            "16 to 33 V, the greater of DC and full-wave rectified) and of a 24 VDC bell (System Sensor SSM24-10); the "
+            f"voltage is from {SS.NAC_V0} V at the source (24 V batteries at the end of their discharge) with all the "
+            "current at the farthest appliance, over the strobes' 17 V and the bell's 16 V lowest operating voltage. "
+            f"The FACP carries {SS.NAC_LOAD['FACP']:.2f} A on NACs 1 to 4 and the NPS {SS.NAC_LOAD['NPS']:.2f} A on its "
+            f"own, under the ratings of a typical listed FACP ({SS.FACP_NAC_A} A on a NAC, {SS.FACP_NAC_TOTAL} A in all: "
+            f"Fire-Lite ES-200X, DF-60957:D) and NAC power supply ({SS.NPS_NAC_A} A on a NAC, {SS.NPS_NAC_TOTAL} A "
+            "continuous: Fire-Lite FCPS-24FS6, DF-52301). The NPS turns on each of its NACs through an addressable "
+            "control module in its cabinet and reports its trouble through a monitor module; the FACP synchronizes the "
+            "strobes across its NACs and the NPS across its own, and no room of an NPS NAC has a door to a room of an "
+            "FACP NAC. ")
     # the amber CO visual appliances: the coverage of NFPA 720 6.5 and the ratings (sheetset.py from place.json)
     # (the toilet rooms off these rooms, each with a strobe of its own; the closets and the stair left without: the
     # spaces NFPA 720 6.5.2.1 asks to document, place.json sta_rooms)
@@ -411,11 +451,10 @@ def bod():
       f"cooktops (907.2.11.3 item 3, photoelectric).{near} Because the building has a fire alarm "
       "system and A-2, B and M occupancies, CO detectors with sounder bases monitored at the FACP are installed in the "
       "A-2 and M spaces over the enclosed garage (101, 102, 105, 108, 109), each with an amber visual appliance within "
-      "10 ft marked CARBON MONOXIDE (BC 915.1.2, 1 RCNY 915-01). " + sta + "FACP and annunciator at the residential "
-      "lobby. "
-      "FACP power: a dedicated branch circuit from the fire-alarm meter and fused switch ahead of the service main "
+      "10 ft marked CARBON MONOXIDE (BC 915.1.2, 1 RCNY 915-01). " + sta + head + duct.lstrip() + " "
+      "FACP and NPS power: a dedicated branch circuit from the fire-alarm meter and fused switch ahead of the service main "
       "(NYC EC 760.41(A)(1)); the switch is painted red, locked on and marked FIRE ALARM CIRCUIT (NYC EC 760.41(D)(2), "
-      "(E)). Batteries in the FACP and the NAC and auxiliary power supplies are sized for 24 hours of supervisory load "
+      "(E)). Batteries in the FACP and the NPS are sized for 24 hours of supervisory load "
       "followed by 15 minutes at full load, full load including the CO sounder bases, the amber CO visual appliances "
       "and the FDC waterflow bell (NYC EC 760.41(C)(2); 760.121(B)). The CO detection is on this combination (fire) "
       "system, so NFPA 720 4.5.6.2.3 also applies (4.5.6.2.1). The 15 minutes is more than the 5 minutes of alarm that "

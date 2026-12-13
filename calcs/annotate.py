@@ -187,7 +187,8 @@ CONTROL = {"Switch": (-0.2, 0.0, 0.2, 1.0), "Dimmer": (-0.3, 0.0, 0.3, 1.2), "LV
            "Occupancy sensor": (-0.5, -0.5, 0.5, 0.5), "Photosensor": (-0.45, -0.45, 0.45, 0.45)}
 FA_BOX = {"round": (-0.25, -0.25, 0.25, 0.25), "box_s": (-0.25, -0.15, 0.25, 0.15), "box_m": (-0.6, -0.15, 0.6, 0.15),
           "box_l": (-1.25, -0.25, 1.25, 0.25)}
-FA_SHAPE = {"DD": "box_s", "WF": "box_s", "TS": "box_s", "STA": "box_s", "MM": "box_s", "FACP": "box_l", "ANN": "box_m"}
+FA_SHAPE = {"DD": "box_s", "WF": "box_s", "TS": "box_s", "STA": "box_s", "MM": "box_s", "RM": "box_s", "FACP": "box_l",
+            "ANN": "box_m", "NPS": "box_m"}
 EQUIP = {"SNW Panelboard 3PH": (1.67, 0.5), "SNW Panelboard 1PH": (1.25, 0.33), "SNW Switchboard MSB": (12.0, 3.0),
          "SNW Meter Center MC-R": (8.0, 1.0), "SNW Meter Center MC-C": (4.0, 1.0),
          "SNW Distribution Switchboard HDP": (6.0, 2.0), "SNW Central Lighting Inverter": (3.0, 2.0)}

@@ -51,11 +51,13 @@ def set_text(s, name, value, done, same, err):
 
 
 FA = {"SD": "Smoke detector, photoelectric, addressable",
-      "HD": "Heat detector, fixed temperature, addressable: 135 F in machine rooms, 194 F weatherproof at open landings",
+      "HD": "Heat detector, fixed temperature, addressable, weatherproof, 194 F, at the landings open to the outdoors",
       "DD": "Duct smoke detector with remote test station", "WF": "Sprinkler waterflow switch (monitor module)",
       "TS": "Sprinkler valve tamper switch (monitor module)",
-      "FACP": "Fire alarm control panel, addressable, central-station communicator", "ANN": "Remote annunciator, LCD",
-      "BELL": "Exterior waterflow alarm bell/strobe, weatherproof",
+      "FACP": "Fire alarm control panel, addressable, 4 NACs, dual-path central-station communicator",
+      "ANN": "Remote annunciator, LCD", "BELL": "Exterior waterflow alarm bell, 24 VDC, weatherproof (BC 903.4.2)",
+      "RM": "Control relay module, addressable, Form C: elevator recall and fan shutdown",
+      "NPS": "NAC power supply, 24 VDC, 4 Class B NACs (3.0 A each), with batteries",
       "SCO": "Photoelectric combination smoke/CO alarm, UL 217 8th ed. and UL 2034, 120 V with battery, interconnected"}
 MARKS = {
     "SNW Wiring Device": {"Duplex": ("DUP", "Duplex receptacle 20 A 125 V"), "GFCI": ("GFCI", "GFCI duplex receptacle"),
