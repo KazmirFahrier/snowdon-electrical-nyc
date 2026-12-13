@@ -922,12 +922,17 @@ ev_boxes = [(d["x"], d["y"]) for d in POWER if d["kind"] in ("EVSE", "EVCAP")]
 for i, (x, y, a) in enumerate(perim("P01", 50.0, 1.0)):
     x, y = clear_of("P01", x, y, a, ev_boxes)
     pw("GFCI", "Parking", x, y, "LP-H", "GFCI duplex, garage (210.8(B))", "P01")
-pw("MOTOR", "Parking", -108.0, 0.0, "MP-H", "garage exhaust fan EF-1, 5 hp, with disconnect", "P01")
-pw("MOTOR", "Parking", 64.0, 38.0, "MP-H", "garage exhaust fan EF-2, 5 hp, with disconnect", "P01")
-pw("MOTOR", "Parking", 48.0, -26.0, "MP-H", "domestic water booster pump set, 2 x 7.5 hp, with disconnects", "P01")
-pw("MOTOR", "Parking", -60.0, -26.0, "MP-H", "duplex sump/ejector pumps, 2 x 2 hp, with control panel", "P01")
-pw("DISC", "Parking", -95.0, 38.5, "HDP", "elevator 1 fused disconnect, shunt-trip not used (hydraulic)", "P02")
-pw("DISC", "Parking", -1.0, 31.5, "HDP", "elevator 2 fused disconnect", "P03")
+# the equipment rows of the E-601 equipment connection schedule (the device notes), in sentence case: the sump pumps
+# with their breaker and its Class A GFCI (panels.py, NEC 2020 422.5(A)(6)); the elevator disconnects with their fuses
+# (design.ELEV_FUSE) and no shunt trip, as the machine rooms P02 and P03 are not sprinklered (NYC BC 3005.5)
+pw("MOTOR", "Parking", -108.0, 0.0, "MP-H", "Garage exhaust fan EF-1, 5 hp, with disconnect", "P01")
+pw("MOTOR", "Parking", 64.0, 38.0, "MP-H", "Garage exhaust fan EF-2, 5 hp, with disconnect", "P01")
+pw("MOTOR", "Parking", 48.0, -26.0, "MP-H", "Domestic water booster pump set, 2 x 7.5 hp, with disconnects", "P01")
+pw("MOTOR", "Parking", -60.0, -26.0, "MP-H", "Duplex sump/ejector pumps, 2 x 2 hp, with control panel: 20 A 3-pole, "
+                                               "Class A GFCI (422.5(A)(6))", "P01")
+for _e, _rm, _xy in (("1", "P02", (-95.0, 38.5)), ("2", "P03", (-1.0, 31.5))):
+    pw("DISC", "Parking", *_xy, "HDP", f"Elevator {_e} fused disconnect, {D.ELEV_FUSE} A Class J, no shunt trip: "
+                                      "machine room not sprinklered (NYC BC 3005.5)", _rm)
 
 # street level: retail perimeter receptacles every 15 ft, kept 2 ft along the wall from the store's panel (one was
 # drawn on top of RP-109); cafe and kitchen
@@ -950,6 +955,10 @@ for x, y, a in perim("101", 12.0, 1.0, avoid=[kp101]):
 #  * the dishwasher K5 is at the ware-washing counter (design.WARE_WASH), not under the hood;
 #  * nothing stands on the floor in front of the hood controls on the west wall beside the alcove (design.HOOD_CTRL:
 #    the release cabinet, the hood control panel and the appliance contactors, their 3 ft of working space).
+# The hood exhaust fan K10, the make-up air unit K11 and the walk-in condensing unit K8 are not in the kitchen: they
+# stand on the roof over it (design.KITCHEN_ROOF; E-202 kitchen roof equipment note). Each still holds the walk point
+# of its place in the list (kx), unused, so the connections after it keep theirs. The walk-in evaporator K9 is a
+# junction box on the kitchen wall nearest its walk point, design.K9_OFF above the floor.
 # Every other connection keeps the walk point of its place in the list where that point is fit for it (kx_fit: 2 ft
 # clear of the walls, out of the hood and the controls' space, KX_GAP or more from the kitchen receptacles that stay),
 # else it takes the first fit walk point that no connection has, in walk order (K6, whose point is in front of the
@@ -1058,11 +1067,23 @@ for tag, desc, va, poles, brk in D.KITCHEN:
     pw("JBOX", ROOMS["102"]["level"], *kx[tag], "KP-101", f"{tag} {desc}: {va / 1000:.1f} kW, {brk} A {poles}-pole{st}",
        "102")
 for tag, desc, va, poles, brk, note in D.KITCHEN_OTHER:
-    # the walk-in evaporator is fed at its coil, high on the wall (8 ft); at the 2 ft default its box sat under the
-    # kitchen shelving of the linked model and did not print on E-202
-    kw = {"off": 8.0} if tag == "K9" else {}
-    pw("JBOX", ROOMS["102"]["level"], *kx[tag], "KP-101", f"{tag} {desc}: {va / 1000:.1f} kVA, {brk} A {poles}-pole",
-       "102", **kw)
+    if tag in D.KITCHEN_ROOF:
+        # on the roof over the kitchen (R2), an equipment connection as the roof heat pumps are, with its lockable
+        # disconnect within sight (E-202 note); room 102, the room it serves
+        pw("JBOX", D.KITCHEN_ROOF_LEVEL, *D.KITCHEN_ROOF[tag], "KP-101",
+           f"{tag} {desc} (roof), with disconnect: {va / 1000:.1f} kVA, {brk} A {poles}-pole", "102")
+        continue
+    x, y = kx[tag]
+    kw, where = {}, ""
+    if tag == "K9":
+        # the walk-in evaporator: a junction box on the kitchen wall nearest its walk point, facing the room (place.py
+        # keeps a box with a facing on its wall), K9_OFF above the floor, over the walk-in cooler; the architectural
+        # model has no walk-in (hood RFI of COORD-01). Its walk point stays in kx, so the receptacles keep their spacing
+        wx, wy = wall_point("102", x, y)
+        kw = dict(off=D.K9_OFF, rot=round(math.atan2(-(x - wx), y - wy), 5) + 0.0)
+        x, y, where = wx, wy, f", box +{D.K9_OFF * 12:.0f} in"
+    pw("JBOX", ROOMS["102"]["level"], x, y, "KP-101",
+       f"{tag} {desc}: {va / 1000:.1f} kVA, {brk} A {poles}-pole{where}", "102", **kw)
 # kitchen receptacles (GFCI, 210.8(B)(2)). Those on a wall with a counter or work table of the linked model in front
 # of them go above it at +44 in (E-701 detail 2: receptacle above counter); at the +18 in default they sat under the
 # counters and sinks, which hid part of their symbols on E-202 (the receptacles behind the sinks on the north wall).

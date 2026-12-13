@@ -63,7 +63,9 @@ for c in P["circuits"]:
     if c["kind"] == "spare":
         data_sp[c["panel"]].append((int(c["poles"]), float(c["a"])))
         continue
-    data[c["panel"]][c["desc"][:80]] = c
+    # the load name as b4_circuits.py sets it: the printed name (the description and its breaker type), else the
+    # description of a place.json without names
+    data[c["panel"]][(c.get("name") or c["desc"])[:80]] = c
 model, model_sp = defaultdict(dict), defaultdict(list)
 for c in M["circuits"]:
     k = model_kind(c)

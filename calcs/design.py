@@ -132,8 +132,24 @@ def hp_branch_len(u):
             + 20.0 + 2 * 9.0)
 
 
+# Breaker types: the protection a circuit's own breaker gives, as a short code printed after the circuit's load name
+# on the panel schedules ("Refrigerator [GFCI]": panels.py name, revit/py/b4_circuits.py), with this legend in the
+# schedule's header notes (revit/py/b3_place.py, from design.json) and in Section 26 24 16 (reports.py). A circuit whose
+# protection a GFCI receptacle gives (the unit bathroom and washer receptacles, the GFCI receptacles of the garage, the
+# kitchen and the elevators, the roof service receptacles) has no code: the receptacle is the GFCI. The legend texts
+# are short: the header notes hold 250 characters (b3_place.py).
+BKR = {"AFCI": "combination AFCI breaker", "DF": "dual-function breaker (combination AFCI and GFCI)",
+       "GFCI": "GFCI breaker", "CL A GFCI": "Class A GFCI breaker (422.5(A))", "ST": "shunt-trip breaker"}
+# NEC 2020 210.12(A) as the NYC EC 2025 adopts it (Local Law 128 of 2024): its Exception No. 2 leaves AFCI protection
+# off, in multifamily dwellings greater than 3 stories (this building), (a) every receptacle outlet in a kitchen and
+# (b) the receptacle outlets in laundry areas that supply laundry equipment. So the kitchenette receptacle circuits of
+# the units (countertop, refrigerator, dishwasher, disposer, microwave/hood) and the washer circuit are not AFCI; the
+# lighting, general-purpose receptacle and smoke/CO alarm circuits are (210.12(A): the rooms and areas it lists).
+
+
 def unit_branch_circuits(u):
-    """Branch-circuit list for a unit panel (used for the panel schedule and for checking the panel)."""
+    """Branch-circuit list for a unit panel (used for the panel schedule and for checking the panel); bkr is the
+    breaker type (BKR) where the breaker gives the protection."""
     area = u["area_cond"]           # the allowance by the conditioned floor area (unit_record)
     ckts = []
     n_ltg = max(2, math.ceil(area * 3.0 / 1440 * 0.5 + 0.5))     # 3 VA/ft2 split lighting/receptacles
@@ -143,30 +159,35 @@ def unit_branch_circuits(u):
     assert 120 * (15 * n_ltg + 20 * n_rec) >= nec.DWELLING_VA_FT2 * u["area"], f"{u['panel']}: too few circuits"
     for i in range(n_ltg):
         ckts.append(dict(desc=f"Lighting {i + 1}", va=round(area * 0.9 / n_ltg), poles=1, a=15,
-                         wire="14", prot="AFCI", note="dimmers, 65 lm/W lamps (C405.3.3)"))
+                         wire="14", prot="AFCI", bkr="AFCI", note="dimmers, 65 lm/W lamps (C405.3.3)"))
     for i in range(n_rec):
-        ckts.append(dict(desc=f"Receptacles {i + 1}", va=180 * 6, poles=1, a=20, wire="12", prot="AFCI"))
+        ckts.append(dict(desc=f"Receptacles {i + 1}", va=180 * 6, poles=1, a=20, wire="12", prot="AFCI", bkr="AFCI"))
+    # the small-appliance circuits: a GFCI breaker, as a kitchen wall receptacle within 6 ft of the sink may join one
+    # (devices.py sink rule); the countertop receptacles are GFCI receptacles as well
     for i in range(2):
         ckts.append(dict(desc=f"Kitchen countertop SA {i + 1}", va=1500, poles=1, a=20, wire="12",
-                         prot="GFCI/AFCI", note="210.11(C)(1), 210.8(A)(6)"))
-    ckts.append(dict(desc="Laundry (washer)", va=1500, poles=1, a=20, wire="12", prot="GFCI/AFCI",
-                     note="210.11(C)(2), 210.8(A)(10)"))
-    ckts.append(dict(desc="Bathroom receptacles", va=1500, poles=1, a=20, wire="12", prot="GFCI",
-                     note="210.11(C)(3)"))
+                         prot="GFCI", bkr="GFCI", note="210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"))
+    # the washer and bathroom circuits: GFCI receptacles (devices.py UNIT_APPL, BATH_REC), a plain breaker
+    ckts.append(dict(desc="Laundry (washer)", va=1500, poles=1, a=20, wire="12", prot="GFCI", bkr="",
+                     note="210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"))
+    ckts.append(dict(desc="Bathroom receptacles", va=1500, poles=1, a=20, wire="12", prot="GFCI", bkr="",
+                     note="210.11(C)(3); GFCI receptacles"))
     for key, desc, va, volts, poles, a, note in DU_APPL:
         if key == "ERV":
             continue
         # 210.8(D) dishwasher; 210.8(A)(10) laundry area, which in the 2020 NEC covers the 208 V dryer receptacle too;
         # 210.8(A)(7): the refrigerator, disposer and microwave/hood receptacles are within 6 ft of the kitchenette sink
         # (unit 405 on E-204) and not readily accessible (behind the refrigerator, in the sink base and in the cabinet
-        # above), so their GFCI protection is a GFCI or dual-function breaker
-        prot = {"DW": "GFCI", "DISP": "GFCI", "DRYER": "GFCI", "REF": "GFCI/AFCI", "MW": "GFCI"}.get(key, "")
+        # above), so their GFCI protection is a GFCI breaker; kitchen receptacle outlets, so no AFCI (210.12(A)
+        # Exception No. 2, above)
+        prot = {"DW": "GFCI", "DISP": "GFCI", "DRYER": "GFCI", "REF": "GFCI", "MW": "GFCI"}.get(key, "")
         if key == "DRYER":
             note = (note + "; " if note else "") + "2-pole GFCI breaker, 210.8(A)(10)"
         if key in ("REF", "DISP", "MW"):
             note = (note + "; " if note else "") + "GFCI at the breaker, 210.8(A)(7)"
         wire = nec.wire_for_ocpd(a, "12")
-        ckts.append(dict(desc=desc.split(",")[0], va=va, poles=poles, a=a, wire=wire, prot=prot, note=note))
+        ckts.append(dict(desc=desc.split(",")[0], va=va, poles=poles, a=a, wire=wire, prot=prot, bkr=prot,
+                         note=note))
     hp_amps = u["tons"] * HP_KVA_PER_TON * 1000 / V
     mca = 1.25 * hp_amps
     mocp = nec.std_ocpd_at_least(mca * 1.4)
@@ -181,14 +202,16 @@ def unit_branch_circuits(u):
     # expired on September 1, 2026, so the roof heat-pump circuits of 50 A or less get a 2-pole GFCI breaker.
     gfci = mocp <= 50
     ckts.append(dict(desc=f"Heat pump outdoor unit, {u['tons']:.1f} ton (roof)", va=round(u["tons"] * HP_KVA_PER_TON * 1000),
-                     poles=2, a=mocp, wire=wire, prot="GFCI" if gfci else "", run_ft=round(run), vd_pct=round(vd, 2),
+                     poles=2, a=mocp, wire=wire, prot="GFCI" if gfci else "", bkr="GFCI" if gfci else "",
+                     run_ft=round(run), vd_pct=round(vd, 2),
                      note=f"440.33: MCA {mca:.1f} A, MOCP {mocp} A (assumed nameplate); {round(run)} ft, VD {vd:.1f} %"
                           + ("; upsized for voltage drop, EGC increased (250.122(B))"
                              if wire != nec.wire_for_ampacity(mca, "12") else "")
                           + ("; 2-pole GFCI breaker, 210.8(F)" if gfci else "")))
-    ckts.append(dict(desc="Heat pump air handler", va=AHU_VA, poles=2, a=15, wire="14", prot=""))
-    ckts.append(dict(desc="Smoke/CO alarms, ERV", va=300, poles=1, a=15, wire="14", prot="AFCI",
+    ckts.append(dict(desc="Heat pump air handler", va=AHU_VA, poles=2, a=15, wire="14", prot="", bkr=""))
+    ckts.append(dict(desc="Smoke/CO alarms, ERV", va=300, poles=1, a=15, wire="14", prot="AFCI", bkr="AFCI",
                      note="on a lighting circuit's area, not a GFCI circuit"))
+    assert all(c["bkr"] in BKR or not c["bkr"] for c in ckts), "a unit circuit with a breaker type not in BKR"
     return ckts
 
 
@@ -622,18 +645,21 @@ KITCHEN = [
     # K5: the breaker no larger than the maximum protective device marked on the unit (NEC 422.11(A), 110.3(B)): a
     # typical maker's data for a 208 V 3-phase ventless door-type machine with booster of this size (about 53.5 A)
     # gives a 60 A minimum supply circuit ampacity and a 60 A maximum protective device. Class A GFCI protection (NEC
-    # 422.5(A)(7)): panels.py, its load name "K5 <this>, Class A GFCI" short enough to print in full in the panel
+    # 422.5(A)(7)): panels.py, its load name "K5 <this> [CL A GFCI]" (BKR) short enough to print in full in the panel
     # schedule's description column (sheetset.py layout check).
     ("K5", "Dishwasher, ventless, with booster", 18500, 3, 60),
     ("K6", "Espresso machine, 208 V 1-ph", 5600, 2, 35),
     ("K7", "Heat-pump water heater, commercial, 6 kW backup", 6000, 3, 25),
 ]
 KITCHEN_OTHER = [
-    # not subject to 220.56 (motors, refrigeration, ventilation)
-    ("K8", "Walk-in cooler condensing unit, 1.5 hp, 208 V 1-ph", 2496, 2, 20, "Table 430.248: 12 A x 208"),
+    # not subject to 220.56 (motors, refrigeration, ventilation). K8, K10 and K11 stand on the roof (KITCHEN_ROOF):
+    # their load names end "(roof), with disconnect" (panels.py), short enough to print in full in the panel
+    # schedule's description column (sheetset.py layout check); the 2-pole K8 is 208 V 1-ph, the 3-pole K10 and K11
+    # 208 V 3-ph
+    ("K8", "Walk-in condensing unit, 1.5 hp", 2496, 2, 20, "Table 430.248: 12 A x 208"),
     ("K9", "Walk-in cooler evaporator", 360, 1, 15, ""),
-    ("K10", "Kitchen hood exhaust fan, 2 hp, 208 V 3-ph", 2702, 3, 15, "Table 430.250: 7.5 A"),
-    ("K11", "Make-up air unit, heat pump, 7.5 ton", 13125, 3, 60, "assumed 1.75 kVA/ton"),
+    ("K10", "Kitchen hood exhaust fan, 2 hp", 2702, 3, 15, "Table 430.250: 7.5 A"),
+    ("K11", "Make-up air unit, 7.5 ton", 13125, 3, 60, "heat pump, assumed 1.75 kVA/ton"),
     ("K12", "Ice machine", 1440, 1, 20, ""),
     ("K13", "Reach-in refrigerators (3), cord and plug", 2160, 1, 20, "3 x 720 VA"),
 ]
@@ -642,6 +668,55 @@ KITCHEN_OTHER = [
 # K10 through a discharge (E-202 note). An allowance, continuous (the hood lights are on whenever the kitchen works),
 # counted with the sign and controls circuits of the tenant at 125 % (tenant_record misc).
 HOOD_CP = ("K14", "Hood control panel (HCP), hood lights", 500.0, 1, 15)
+# The kitchen equipment on the roof (E-202 kitchen roof equipment note; devices.py places each as an equipment
+# connection there, as the VRF heat pumps of the roof are, and panels.py names its circuit "(roof), with disconnect"):
+# the roof over Cafe Kitchen 102 is R2 (the linked model's TPO roof over the whole kitchen). Over the hood alcove it is
+# a pocket 9 ft by 7.7 ft between the walls standing on the roof (the elevator 1 bulkhead to the south, the wall to the
+# west) and the north parapet; east of it a strip about 7.5 ft wide, between the parapet and the green roof planter,
+# runs on to the roof terrace. The grease duct rises from the
+# hood in its own enclosure to the hood exhaust fan K10 in the pocket (the top of the grease duct); the make-up air
+# unit K11 stands in the strip east of it, 8 ft or more from the fan, and the walk-in condensing unit K8 at the
+# pocket's northeast corner. Each has its lockable disconnect within sight of it, on the roof beside it (NEC
+# 430.102(B) for the fan, 440.14 for K8 and K11; 110.25). Their circuits leave the kitchen ceiling in a chase beside
+# the grease duct enclosure, not in it (NYC MC 506.3.11: the enclosure serves a single grease duct and contains no
+# other ducts, piping or wiring), at KITCHEN_CHASE, and rise to the roof. The hood RFI of COORD-01 asks for the chase,
+# the walk-in cooler and the equipment on the roof.
+KITCHEN_ROOF = {"K10": (-95.0, 38.4), "K8": (-91.4, 40.6), "K11": (-86.8, 38.4)}
+KITCHEN_ROOF_LEVEL = "R2"
+KITCHEN_CHASE = (-89.6, 35.2)          # at the southeast corner of the hood alcove, out of the hood (HOOD box)
+assert not (HOOD["box"][0] <= KITCHEN_CHASE[0] <= HOOD["box"][2] and HOOD["box"][1] <= KITCHEN_CHASE[1]
+            <= HOOD["box"][3]), "the chase for the roof circuits is under the hood"
+assert math.dist(KITCHEN_ROOF["K10"], KITCHEN_ROOF["K11"]) >= 5.0, "make-up air unit K11 within 5 ft of fan K10"
+# K9, the walk-in cooler's evaporator: a junction box on the kitchen wall nearest its walk point (devices.py), K9_OFF
+# above the floor, over the walk-in, which the architectural model does not have (hood RFI of COORD-01)
+K9_OFF = 8.0
+
+
+def kitchen_roof_circuits():
+    """The KP-101 circuits of the roof equipment (KITCHEN_ROOF) with their runs and voltage drop, as the roof heat
+    pumps of the units (hp_branch_len, CALC-01 Branch VD): from KP-101 to the chase, up it to the roof (R2), across the
+    roof to the unit, and a 9 ft drop at each end; the conductor for the breaker (#12 at least), larger where the drop
+    would pass BRANCH_VD."""
+    kp = next(t for t in TENANT if t["panel"] == "KP-101")
+    px, py = kp["panel_xy"]
+    out = []
+    for k in KITCHEN_OTHER:
+        if k[0] not in KITCHEN_ROOF:
+            continue
+        x, y = KITCHEN_ROOF[k[0]]
+        run = (abs(px - KITCHEN_CHASE[0]) + abs(py - KITCHEN_CHASE[1]) + LEVEL_ELEV[KITCHEN_ROOF_LEVEL]
+               - level_z(kp["level"])
+               + abs(x - KITCHEN_CHASE[0]) + abs(y - KITCHEN_CHASE[1]) + 2 * 9.0)
+        three = k[3] == 3
+        amps = k[2] / (SQ3 * V) if three else k[2] / V
+        wire = nec.wire_for_ocpd(k[4], "12")
+        base = wire
+        while nec.vdrop_pct(amps, round(run), wire, V, three) > BRANCH_VD:
+            wire = nec.next_size(wire)
+        out.append(dict(tag=k[0], desc=k[1], va=k[2], poles=k[3], a=k[4], amps=round(amps, 1), wire=wire,
+                        upsized=wire != base, run_ft=round(run), xy=[x, y],
+                        vd_pct=round(nec.vdrop_pct(amps, round(run), wire, V, three), 2)))
+    return out
 
 
 def laid_out_yokes():
@@ -1040,13 +1115,16 @@ for t in TENANT:
     FEEDERS.append(feeder(t["panel"], t["demand_va"], t["feeder_ocpd"], L, i_up=MCC_ISC, up_name="MC-C",
                           minimum="4", upstream_vd=mcc_vd, upstream_raw=mcc_raw, note=f"{t['use']} tenant"))
 
-# House distribution panel HDP (house CT meter in the MSB): the house demand less the fire alarm, which is tapped
-# ahead of the main and stays in the service total
+# House distribution switchboard HDP (house CT meter in the MSB): the house demand less the fire alarm, which is
+# tapped ahead of the main and stays in the service total. HDP has no main of its own (main lugs, panels.py): its
+# overcurrent device is the Class L fused switch in the MSB that feeds it (E-501, CALC-01)
 hdp_load = HOUSE_DEMAND - next(r["demand_va"] for r in HOUSE_ROWS if r["tag"] == "FA")
 hdp_ocpd = nec.std_ocpd_at_least(hdp_load / (SQ3 * V))
+assert hdp_ocpd > 600, "the HDP feeder note and Section 26 24 16 take its MSB fuses as Class L (601 A and up)"
 FEEDERS.append(feeder("HDP", hdp_load, hdp_ocpd, 15, i_up=MSB_ISC, up_name="MSB", minimum="1/0",
                       sets=1 if hdp_ocpd <= 400 else math.ceil(hdp_ocpd / 380), upstream_vd=SVC_VD,
-                      note="house distribution panel, CT-metered house service (house demand less the FA tap)"))
+                      note=f"house distribution switchboard (fusible), CT-metered house service, fed by the "
+                           f"{hdp_ocpd} A Class L fused switch in the MSB (house demand less the FA tap)"))
 HDP_ISC = FEEDERS[-1]["isc_a"]
 hdp_vd, hdp_raw = FEEDERS[-1]["vd_total_feeder"], FEEDERS[-1]["vd_total_raw"]
 
@@ -1223,7 +1301,10 @@ def summary():
         ev=dict(evse=N_EVSE, capable=N_EV_CAPABLE, va_each=EVSE_VA),
         aic=EQUIP_AIC,
         unit_circuits={u["panel"]: unit_branch_circuits(u) for u in UNITS},
-        kitchen=dict(appliances=KITCHEN, other=KITCHEN_OTHER, hood_cp=HOOD_CP, hood_line=HOOD_LINE, hood=HOOD),
+        kitchen=dict(appliances=KITCHEN, other=KITCHEN_OTHER, hood_cp=HOOD_CP, hood_line=HOOD_LINE, hood=HOOD,
+                     roof=kitchen_roof_circuits(), roof_level=KITCHEN_ROOF_LEVEL, chase=KITCHEN_CHASE,
+                     k9_off=K9_OFF),
+        breaker_types=BKR,
     )
     return s
 

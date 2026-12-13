@@ -466,16 +466,60 @@ def hood_rfi():
                     f"unit ({mua})")
         act.append(f"HVAC to add the hood, its grease duct, {fan} and {mua}, controlled as the E-202 kitchen hood note "
                    "describes.")
+    # the kitchen equipment on the roof over the kitchen and the walk-in cooler (design.py KITCHEN_ROOF, the E-202
+    # kitchen roof equipment note): the set puts the fan, the make-up air unit and the walk-in condensing unit on the
+    # roof, their circuits in a chase beside the grease duct enclosure, and the walk-in evaporator's box on a kitchen
+    # wall; the linked models have neither the chase nor the walk-in. The fan's outlet against the walls standing on
+    # the roof (walls.bands of the roof level) and the make-up air intake: NYC MC 506.3.13.3
+    roof = {c["tag"]: c for c in kit.get("roof", [])}
+    if roof:
+        cu, evap = tag("condensing unit"), tag("evaporator")
+        k9 = next(d for d in json.load(open(os.path.join(ROOT, "data", "devices.json")))["power"]
+                  if d.get("room") == hood["room"] and d["note"].startswith(evap + " "))
+        side = {0.0: "south", round(math.pi, 5): "north", round(-math.pi / 2, 5): "west",
+                round(math.pi / 2, 5): "east"}[round(float(k9["rot"]), 5)]
+
+        def gap(p, c):
+            """Plan distance from the point p to the wall band c (0 inside it)."""
+            if WL.in_poly(p[0], p[1], c):
+                return 0.0
+            out = 9e9
+            for (ax, ay), (bx_, by) in zip(c, c[1:] + c[:1]):
+                dx, dy = bx_ - ax, by - ay
+                t = max(0.0, min(1.0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / ((dx * dx + dy * dy) or 1.0)))
+                out = min(out, math.hypot(p[0] - ax - t * dx, p[1] - ay - t * dy))
+            return out
+
+        fxy, mxy = roof[fan]["xy"], roof[mua]["xy"]
+        wall_ft = min(gap(fxy, c) for c, _ in WL.bands(kit["roof_level"]))
+        mua_ft = math.dist(fxy, mxy)
+        said.append(f"the set puts the hood exhaust fan {fan} at the top of the grease duct on the roof "
+                    f"({kit['roof_level']}) over the hood alcove, the make-up air unit {mua} {mua_ft:.0f} ft east of "
+                    f"it and the walk-in condensing unit {cu} beside them, each with a disconnect, their circuits "
+                    "rising from the kitchen ceiling in a chase beside the grease duct enclosure (E-202 kitchen roof "
+                    f"equipment note); the fan's outlet is {wall_ft:.1f} ft from the nearest wall standing on the "
+                    "roof; the linked models have no such chase and no walk-in cooler, for which the set assumes the "
+                    f"evaporator {evap} junction box on the {side} wall of the kitchen at +{kit['k9_off'] * 12:.0f} in")
+        act.append("Architect and kitchen consultant to show the walk-in cooler (size, location, door) and confirm or "
+                   f"move the {evap} box; architect to provide the chase from the kitchen to the roof beside the "
+                   "grease duct enclosure, which may contain no other ducts, piping or wiring (MC 506.3.11), for the "
+                   "circuits "
+                   f"and the walk-in refrigerant piping; HVAC to confirm {fan} and {mua} on the roof: the fan's outlet "
+                   f"{wall_ft:.1f} ft from the nearest wall and {mua_ft:.0f} ft from the make-up air intake, where MC "
+                   "506.3.13.3 asks 10 ft, or 5 ft where the outlet discharges away from them; where they cannot stand "
+                   "there, HVAC and the architect to choose the spot, and the disconnects and circuits follow.")
+        by += ["Architect", "Kitchen consultant", "HVAC"]
     said.append(f"the ventless dishwasher {dw} at the ware-washing counter has no Type II hood, on the E-202 kitchen "
                 "hood note's condition that its heat and moisture gain to the room is in the kitchen HVAC design")
     act.append(f"HVAC to include the heat and moisture gain of {dw} to the room in the kitchen HVAC design and "
                "confirm it, from the approved unit's data (a typical 208 V ventless door-type machine with booster "
                "gives about 3,500 Btu/h sensible and 4,300 Btu/h latent; MC 507.3).")
     by.append("HVAC")
-    order = ("Architect", "Plumbing", "HVAC")
+    order = ("Architect", "Kitchen consultant", "Plumbing", "HVAC")
     return (f"Type I hood over the west alcove of cafe kitchen {hood['room']} (E-202 kitchen hood note: the cook line "
             f"{line[0]} to {line[-1]} under it, no other connection or receptacle): " + "; ".join(said) + ".",
-            hood["room"], "NYC MC 506.5.6, 507.2, 507.3" + (", 507.4.1" if risers else "") + ", 508.1", " ".join(act),
+            hood["room"], ("NYC MC 506.3.11, 506.3.13.3, " if kit.get("roof") else "NYC MC ") + "506.5.6, 507.2, 507.3"
+            + (", 507.4.1" if risers else "") + ", 508.1", " ".join(act),
             " / ".join(sorted(set(by), key=lambda b: (order.index(b) if b in order else len(order), b))), "Open")
 
 

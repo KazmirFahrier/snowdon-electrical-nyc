@@ -2026,7 +2026,8 @@ E204_NOTES = ([f"UNITS {join(sorted(d['room'] for d in BASIN2)).upper()}: THE BA
     "DISPOSER RECEPTACLE IN THE SINK BASE, +12 IN, THE DISPOSER SWITCHED AT THE COUNTER; MICROWAVE/HOOD RECEPTACLE IN "
     "THE CABINET ABOVE THE COOKTOP, +72 IN (422.16(B)(4)); INDUCTION COOKTOP HARDWIRED FROM A JUNCTION BOX IN ITS BASE "
     "CABINET, +18 IN, DISCONNECTED BY ITS U-405 BREAKER WITH A LOCK-OFF THAT STAYS IN PLACE WITHOUT THE LOCK "
-    "(422.31(B), 110.25). GFCI PROTECTION AT THE PANEL (GFCI OR DUAL-FUNCTION BREAKER) FOR THE REFRIGERATOR, DISPOSER "
+    "(422.31(B), 110.25). GFCI PROTECTION AT THE PANEL (GFCI BREAKER; NO AFCI, NYC EC 210.12(A) EXCEPTION NO. 2) FOR "
+    "THE REFRIGERATOR, DISPOSER "
     "AND MICROWAVE/HOOD RECEPTACLES"
     + (" AND THE KITCHEN WALL RECEPTACLE ON A SMALL-APPLIANCE CIRCUIT (210.52(B)(1))" if U405_SINK == 1 else
        f" AND THE {U405_SINK} KITCHEN WALL RECEPTACLES ON THE SMALL-APPLIANCE CIRCUITS (210.52(B)(1))" if U405_SINK
@@ -2381,11 +2382,19 @@ def kitchen_devices():
                if d.get("room") == "102" and d["level"] in view_levels(v)}
 
 
+def kitchen_roof_devices(v):
+    """The Cafe Kitchen 102 devices of devices.json on no level of view v (E-202.4): the kitchen equipment on the roof
+    over the kitchen (design.KITCHEN_ROOF), by their K numbers."""
+    return {int(m.group(1)): d for d in PWR_DEV if d.get("room") == "102" and d["level"] not in view_levels(v)
+            for m in [re.match(r"K(\d+) ", d["note"])] if m}
+
+
 def kitchen_note():
     """The E-202 note after the power notes, as E-204 has for unit 405: Cafe Kitchen 102 is the room drawn whole on the
     enlarged plan E-202.4 (annotate.drawn_whole, the rule leave_to_enlarged uses), so its equipment connections (the K
     numbers of devices.py, on the E-601 equipment connection schedule) and GFCI receptacles are tagged there only; the
-    Block 35 plan keeps their symbols. check_kitchen_note() checks the note against the placement."""
+    Block 35 plan keeps their symbols. The K numbers on the roof over the kitchen are in the roof equipment note
+    (kitchen_roof_note, three notes on). check_kitchen_note() checks the note against the placement."""
     import annotate as A
     v, kit = kitchen_devices()
     drawn = [r["number"] for r in D.ARCH["rooms"] if r["level"] in view_levels(v) and r.get("loops")
@@ -2393,13 +2402,58 @@ def kitchen_note():
     assert drawn == ["102"], \
         f"the E-202 kitchen note is written for Cafe Kitchen 102 drawn whole on E-202.4, not {drawn}"
     ks = sorted(int(m.group(1)) for d in kit.values() for m in [re.match(r"K(\d+) ", d["note"])] if m)
-    assert ks and ks == list(range(ks[0], ks[-1] + 1)), f"kitchen equipment connections not numbered in a row: {ks}"
+    roof = sorted(kitchen_roof_devices(v))
+    assert [f"K{k}" for k in roof] == sorted(D.KITCHEN_ROOF, key=lambda t: int(t[1:])), \
+        f"the kitchen equipment off the enlarged plan is K{roof}, not the roof equipment {sorted(D.KITCHEN_ROOF)}"
+    allk = sorted(ks + roof)
+    assert ks and allk == list(range(allk[0], allk[-1] + 1)), \
+        f"kitchen equipment connections not numbered in a row: {allk}"
     assert len(ks) + sum(1 for d in kit.values() if d["kind"] == "GFCI") == len(kit), \
         "every kitchen device is an equipment connection (K number) or a GFCI receptacle"
     n = 1 + len(re.findall(r"^\d+\. ", NOTES["pwr"], re.M))       # the next number after the power notes
-    return (f"{n}. CAFE KITCHEN 102 (ENLARGED PLAN): EACH KITCHEN EQUIPMENT CONNECTION (K{ks[0]} TO K{ks[-1]}, "
+    return (f"{n}. CAFE KITCHEN 102 (ENLARGED PLAN): EACH KITCHEN EQUIPMENT CONNECTION (K{allk[0]} TO K{allk[-1]}, "
             "EQUIPMENT CONNECTION SCHEDULE E-601) AND GFCI RECEPTACLE IS TAGGED WITH ITS CIRCUIT ON THE ENLARGED PLAN; "
-            "THE BLOCK 35 PLAN SHOWS THE KITCHEN OUTLETS AND CONNECTIONS WITHOUT CIRCUIT TAGS.")
+            "THE BLOCK 35 PLAN SHOWS THE KITCHEN OUTLETS AND CONNECTIONS WITHOUT CIRCUIT TAGS."
+            + (f" {join(f'K{k}' for k in roof)} ARE ON THE ROOF: NOTE {n + 3}." if roof else ""))
+
+
+def kitchen_roof_note(n):
+    """The E-202 note on the kitchen equipment on the roof over Cafe Kitchen 102, as E-204 note 10 has for the unit 405
+    heat pump: where the exhaust fan, the make-up air unit and the walk-in condensing unit stand (design.KITCHEN_ROOF,
+    devices.py), how their KP-101 circuits get there (design.kitchen_roof_circuits, CALC-01 Branch VD), the disconnect
+    within sight of each, that the hood control panel starts the fan and the make-up air unit (the hood note, two
+    before), and the walk-in evaporator's wall box K9 (devices.py, design.K9_OFF). The positions it states are checked
+    against the data."""
+    v, _ = kitchen_devices()
+    roof = kitchen_roof_devices(v)
+    fan, mua, cu, evap = k_tag("exhaust fan"), k_tag("Make-up air"), k_tag("condensing unit"), k_tag("evaporator")
+    xy = {t: D.KITCHEN_ROOF[t] for t in (fan, mua, cu)}
+    assert {f"K{k}" for k in roof} == set(xy) and all(d["level"] == D.KITCHEN_ROOF_LEVEL == "R2"
+                                                     for d in roof.values()), \
+        "the E-202 roof equipment note is written for the fan, make-up air unit and condensing unit on R2"
+    assert D.HOOD["box"][0] <= xy[fan][0] <= D.HOOD["box"][2] + 1.0 and xy[fan][1] >= D.HOOD["box"][1], \
+        "the E-202 roof equipment note puts the exhaust fan over the hood alcove"
+    assert xy[cu][0] > xy[fan][0] and xy[cu][1] > xy[fan][1], "the condensing unit is northeast of the exhaust fan"
+    assert abs(xy[mua][1] - xy[fan][1]) < 1.0 and xy[mua][0] > xy[fan][0], "the make-up air unit is east of the fan"
+    gap = math.floor(math.dist(xy[fan], xy[mua]))
+    ck = {c["tag"]: c for c in D.kitchen_roof_circuits()}
+    runs = "; ".join(f"{t} {ck[t]['poles']}-POLE {ck[t]['a']} A, #{ck[t]['wire']} CU"
+                     + (" (UPSIZED FOR VOLTAGE DROP)" if ck[t]["upsized"] else "") + f", {ck[t]['run_ft']} FT"
+                     for t in (fan, mua, cu))
+    k9 = next(d for d in PWR_DEV if d.get("room") == "102" and d["note"].startswith(evap + " "))
+    wall = {0.0: "SOUTH", round(math.pi, 5): "NORTH", round(-math.pi / 2, 5): "WEST", round(math.pi / 2, 5): "EAST"}
+    side = wall.get(round(float(k9.get("rot", 99.0)), 5))
+    assert side and k9.get("off") == D.K9_OFF, "the E-202 roof equipment note gives K9's wall and height"
+    return (f"{n}. KITCHEN EQUIPMENT ON THE ROOF (R2) OVER CAFE KITCHEN 102: EXHAUST FAN {fan} AT THE TOP OF THE "
+            f"GREASE DUCT, OVER THE HOOD ALCOVE; MAKE-UP AIR UNIT {mua} {gap} FT EAST OF IT; WALK-IN CONDENSING UNIT "
+            f"{cu} NORTHEAST OF {fan}. THEIR KP-101 CIRCUITS RISE FROM THE KITCHEN CEILING TO THE ROOF IN A CHASE "
+            f"BESIDE THE GREASE DUCT ENCLOSURE, NOT IN IT (NYC MC 506.3.11): {runs} (CALC-01, BRANCH VD). A LOCKABLE "
+            "DISCONNECT "
+            f"WITHIN SIGHT OF EACH, ON THE ROOF BESIDE IT (430.102(B) FOR {fan}; 440.14 FOR {mua} AND {cu}; 110.25). "
+            f"{fan} AND {mua} START AND STOP AT THE HCP (NOTE {n - 2}). {evap}, THE WALK-IN COOLER EVAPORATOR: A "
+            f"JUNCTION BOX ON THE {side} WALL OF THE KITCHEN, +{D.K9_OFF * 12:.0f} IN, OVER THE WALK-IN, WHICH THE "
+            "ARCHITECTURAL MODEL DOES NOT SHOW; THE WALK-IN, THE CHASE AND THE ROOF EQUIPMENT ARE IN THE HOOD RFI "
+            "(COORD-01). NO ROOF POWER PLAN IS PART OF THIS SET.")
 
 
 def wall_behind(e):
@@ -2467,11 +2521,13 @@ def hood_note(n):
             "APPROVED UNIT'S DATA) IS INCLUDED IN THE KITCHEN HVAC DESIGN (NYC MC 507.3; HVAC RFI IN COORD-01).")
 
 
-# the power notes, then the enlarged kitchen plan's note, the hood note and the KP-101 note
+# the power notes, then the enlarged kitchen plan's note, the hood note, the KP-101 note and the kitchen roof
+# equipment note
 _KITCHEN_NOTE = kitchen_note()
 _KN = int(re.match(r"(\d+)\. ", _KITCHEN_NOTE).group(1))
 assert _KN + 1 == HOOD_PWR_N, "the E-301 hood note gives the E-202 hood note's number"
-NOTES["E-202"] = NOTES["pwr"] + "\n" + _KITCHEN_NOTE + "\n" + hood_note(_KN + 1) + "\n" + kp101_note(_KN + 2)
+NOTES["E-202"] = (NOTES["pwr"] + "\n" + _KITCHEN_NOTE + "\n" + hood_note(_KN + 1) + "\n" + kp101_note(_KN + 2) + "\n"
+                  + kitchen_roof_note(_KN + 3))
 
 
 # ---- the kitchen hood on the enlarged kitchen plan (sheetset.json "hoods"): the Type I hood of Cafe Kitchen 102
@@ -3030,9 +3086,10 @@ from annotate import text_w  # noqa: E402  Arial character widths
 PS_DESC_PT = 3.5 * 72 - 2 * 2.5
 for _p in PAN["panels"]:
     for _c in _p["circuits"]:
-        if text_w(_c["desc"][:120], 9.5) > PS_DESC_PT:
+        _nm = _c.get("name", _c["desc"])[:120]          # the load name with its breaker type (panels.py)
+        if text_w(_nm, 9.5) > PS_DESC_PT:
             LAYOUT_WARN.append("panel %s circuit %r: %.0f pt, over the %.0f pt of the panel schedule's description "
-                               "column" % (_p["name"], _c["desc"], text_w(_c["desc"][:120], 9.5), PS_DESC_PT))
+                               "column" % (_p["name"], _nm, text_w(_nm, 9.5), PS_DESC_PT))
 # fire alarm plans (warnings with the layout check): every fire alarm device of devices.json (place.json 'fa:<i>', in
 # the same order) is on exactly one fire alarm plan: inside the crop of one plan that shows its level, and 1 ft or
 # more inside it, where b5_views.py and annotate.py label it. The whole device is inside that view's range, so Revit

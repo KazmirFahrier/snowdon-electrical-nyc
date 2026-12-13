@@ -32,7 +32,7 @@ EM_EVERY = {s["number"]: s["em_every"] for s in LT["spaces"] if s.get("em_every"
 EM_SPACES = tuple(EM_EVERY)
 # the circuit note of an appliance NEC 2020 422.5(A) lists (item: its number there), the Revit circuit Comments: Class A
 # GFCI protection in one of the places 422.5(B) allows for a hard-wired appliance (reports.py lists them in 26 24 16,
-# sheetset.py in power note 2). Its load name ends ", Class A GFCI", as the Revit panel schedule prints it.
+# sheetset.py in power note 2). Its breaker type is "CL A GFCI" (design.BKR), printed after its load name.
 GFCI_422 = ("Class A GFCI, 422.5(A){item}: {poles}-pole Class A GFCI breaker, or a listed Class A device in the supply "
             "circuit or factory-installed in the {where} (422.5(B))")
 
@@ -45,10 +45,19 @@ def add_panel(name, family, phases, mains, bus, fed_from, level, xy, rot=0.0, ai
                         aic_ka=aic, note=note, mcb=mcb, circuits=[])
 
 
-def ckt(panel, desc, va, poles, amps, kind, elems=None, prot="", note="", volts=None):
+def ckt(panel, desc, va, poles, amps, kind, elems=None, prot="", note="", volts=None, bkr=None):
+    """A branch circuit of the panel. bkr: the breaker type (design.BKR) where the breaker itself gives the
+    protection; by default the one prot names (a 422.5(A) appliance's Class A GFCI from its note), "" where a GFCI
+    receptacle gives it. name: the load name the Revit panel schedule prints (b4_circuits.py), the description and the
+    breaker type after it in brackets ("Refrigerator [GFCI]")."""
     volts = volts or (120 if poles == 1 else 208)
-    PANELS[panel]["circuits"].append(dict(desc=desc, va=round(va), poles=poles, a=amps, kind=kind,
-                                          elems=elems or [], prot=prot, note=note, volts=volts))
+    if bkr is None:
+        bkr = ("CL A GFCI" if note.startswith("Class A GFCI, 422.5(A)") else
+               {"AFCI": "AFCI", "GFCI": "GFCI", "GFCI/AFCI": "DF", "shunt trip": "ST"}.get(prot, ""))
+    assert not bkr or bkr in D.BKR, f"{panel} {desc}: breaker type {bkr!r} not in design.BKR"
+    PANELS[panel]["circuits"].append(dict(desc=desc, name=desc + (f" [{bkr}]" if bkr else ""), va=round(va),
+                                          poles=poles, a=amps, kind=kind, elems=elems or [], prot=prot, note=note,
+                                          volts=volts, bkr=bkr))
 
 
 def aic(name):
@@ -65,11 +74,15 @@ add_panel("MC-R", "meter_center", 3, FEED["MC-R"]["ocpd"], 1200, "MSB", "Parking
           rot=-math.pi / 2, aic=aic("MC-R"), note="residential meter center, 21 meter positions with unit mains")
 add_panel("MC-C", "meter_center", 3, FEED["MC-C"]["ocpd"], 800, "MSB", "Parking", (64.6, -6.0), rot=-math.pi / 2,
           aic=aic("MC-C"), note="commercial meter center, 7 tenant meter positions")
+# HDP: main lugs, no main of its own (E-501, CALC-01): its overcurrent device is the Class L fused switch in the MSB
+# that feeds it (mains_a keeps that rating for the demand check of the schedule header, b3_place.py)
 add_panel("HDP", "distribution", 3, FEED["HDP"]["ocpd"], D.HDP_BUS, "MSB", "Parking", (52.6, -5.0), rot=math.pi / 2,
-          aic=aic("HDP"), note="house distribution panel (fusible), CT-metered house service")
+          aic=aic("HDP"), note=f"house distribution switchboard (fusible), CT-metered house service, fed by the "
+                               f"{FEED['HDP']['ocpd']} A Class L fused switch in the MSB", mcb=False)
 for name, xy, rot in (("LP-H", (65.6, -0.4), -math.pi / 2), ("MP-H", (62.0, 1.7), math.pi)):
     f = FEED[name]
-    add_panel(name, "panelboard", 3, f["ocpd"], max(100, f["ocpd"]), "HDP", "Parking", xy, rot=rot, aic=aic(name))
+    add_panel(name, "panelboard", 3, f["ocpd"], max(100, f["ocpd"]), "HDP", "Parking", xy, rot=rot, aic=aic(name),
+              note=f["note"])
 f = FEED["EVP"]
 add_panel("EVP", "panelboard", 3, f["ocpd"], next(b for b in (400, 600, 800) if b >= f["ocpd"]), "HDP", "Parking",
           D.EVP_XY, rot=0.0, aic=aic("EVP"), note="EV charging panel, garage")
@@ -93,7 +106,8 @@ for u in D.UNITS:
               u["panel_xy"], aic=aic(u["panel"]), note=f"unit {u['number']}")
 for t in D.TENANT:
     add_panel(t["panel"], "panelboard", 3, t["feeder_ocpd"], t["panel_bus"], "MC-C", t["level"], t["panel_xy"],
-              aic=aic(t["panel"]), note=f"{t['use']} tenant, rooms {', '.join(t['rooms'])}")
+              aic=aic(t["panel"]),
+              note=f"{t['use']} tenant, room{'s' if len(t['rooms']) > 1 else ''} {', '.join(t['rooms'])}")
 
 # ------------------------------------------------------------------------------------------------
 # Feeders as circuits of the upstream equipment (so Revit builds the distribution tree)
@@ -366,8 +380,9 @@ for (panel, room, kind, lvl), idx in sorted(by.items()):
         label = {"DUP": "Receptacles", "CDUP": "Controlled receptacles (C405.13)", "GFCI": "GFCI receptacles"}[kind]
         prot = "AFCI" if panel.startswith("U-") else ("GFCI" if kind == "GFCI" else "")
         for k, grp in enumerate([idx[j:j + MAX_REC] for j in range(0, len(idx), MAX_REC)]):
+            # the GFCI receptacles give their own GFCI: the breaker is an AFCI in a unit, plain elsewhere
             ckt(panel, f"{label} {where}" + (f" ({k + 1})" if len(idx) > MAX_REC else ""), 180 * len(grp), 1, 20,
-                "rec", [dict(src="dev", i=i) for i in grp], prot=prot)
+                "rec", [dict(src="dev", i=i) for i in grp], prot=prot, bkr="AFCI" if prot == "AFCI" else "")
     elif kind == "FBOX":
         for k, grp in enumerate([idx[j:j + 2] for j in range(0, len(idx), 2)]):
             ckt(panel, f"Floor boxes {room} ({k + 1})", 360 * len(grp), 1, 20, "rec", [dict(src="dev", i=i) for i in grp])
@@ -382,16 +397,16 @@ for (panel, room, kind, lvl), idx in sorted(by.items()):
         for i in idx:
             d = dev[i]
             if "exhaust fan" in d["note"]:
-                ckt(panel, d["note"].split(",")[0].replace("garage exhaust fan ", "Garage exhaust fan "),
-                    16.7 * 208 * math.sqrt(3), 3, 30, "motor", [dict(src="dev", i=i)], note="5 hp, 16.7 A (T430.250)")
+                ckt(panel, d["note"].split(",")[0], 16.7 * 208 * math.sqrt(3), 3, 30, "motor", [dict(src="dev", i=i)],
+                    note="5 hp, 16.7 A (T430.250)")
             elif "booster" in d["note"]:
                 ckt(panel, "Domestic water booster pump set (duplex, 7.5 hp each)", 24.2 * 208 * math.sqrt(3), 3, 60,
                     "motor", [dict(src="dev", i=i)], note="one pump running; control panel")
             elif "sump" in d["note"]:
                 # Class A GFCI for the sump pumps, NEC 2020 422.5(A)(6) (as the dishwasher K5 below), at the breaker
-                # that feeds their control panel; the name short enough to print in full in the panel schedule's
-                # description column (sheetset.py layout check)
-                ckt(panel, "Sump / ejector pumps (duplex, 2 hp each), Class A GFCI",
+                # that feeds their control panel (breaker type CL A GFCI from the note); the name short enough to
+                # print in full in the panel schedule's description column (sheetset.py layout check)
+                ckt(panel, "Sump / ejector pumps (duplex, 2 hp each)",
                     7.5 * 208 * math.sqrt(3), 3, 20, "motor", [dict(src="dev", i=i)], prot="GFCI",
                     note=GFCI_422.format(item="(6)", poles=3, where="control panel"))
     elif kind == "JBOX" and panel == "KP-101":
@@ -405,8 +420,8 @@ for (panel, room, kind, lvl), idx in sorted(by.items()):
                 if k[0] in D.HOOD_LINE:
                     # the cook line under the hood (E-202 note): a shunt-trip breaker, which the hood control panel
                     # trips when the hood's fire-extinguishing system discharges, reset by hand (NYC FC 904.3.8.3, BC
-                    # 904.12.2); the load name says so, as the Revit panel schedule prints it
-                    ckt(panel, f"{k[0]} {k[1]}, shunt trip", k[2], k[3], k[4], "kitchen", [dict(src="dev", i=i)],
+                    # 904.12.2); breaker type ST, printed after the load name
+                    ckt(panel, f"{k[0]} {k[1]}", k[2], k[3], k[4], "kitchen", [dict(src="dev", i=i)],
                         prot="shunt trip", volts=208,
                         note="shunt-trip breaker, 120 V coil from the HCP, tripped on hood fire-extinguishing system "
                              "discharge (FC 904.3.8.3), manual reset; fed through its appliance contactor (MC 506.5.6)")
@@ -415,16 +430,23 @@ for (panel, room, kind, lvl), idx in sorted(by.items()):
                     # Class A GFCI: NEC 2020 422.5(A)(7), not amended by NYC, takes in every dishwasher rated 150 V or
                     # less to ground and 60 A or less, single- or 3-phase (208Y/120 V: 120 V to ground), at the
                     # branch-circuit breaker or a device in the supply circuit (422.5(B)(1), (2)) or factory installed
-                    # in the machine (422.5(B)(5)); the breaker no larger than the unit's marking (design.py)
-                    ckt(panel, f"{k[0]} {k[1]}, Class A GFCI", k[2], k[3], k[4], "kitchen", [dict(src="dev", i=i)],
+                    # in the machine (422.5(B)(5)); the breaker no larger than the unit's marking (design.py); breaker
+                    # type CL A GFCI from the note
+                    ckt(panel, f"{k[0]} {k[1]}", k[2], k[3], k[4], "kitchen", [dict(src="dev", i=i)],
                         prot="GFCI", volts=208, note=GFCI_422.format(item="(7)", poles=k[3], where="unit"))
                     continue
                 ckt(panel, f"{k[0]} {k[1]}", k[2], k[3], k[4], "kitchen", [dict(src="dev", i=i)], volts=208)
                 continue
             k = next(k for k in D.KITCHEN_OTHER if k[0] == tag)
             poles = k[3]
-            cord = k[0] in ("K12", "K13")          # cord-and-plug in the kitchen: 210.8(B)(2)
-            ckt(panel, f"{k[0]} {k[1]}", k[2], poles, k[4], "motor" if "hp" in k[1] or "unit" in k[1] else "other",
+            # cord-and-plug in the kitchen: 210.8(B)(2), a GFCI breaker, as their receptacles behind the ice machine
+            # and the reach-ins are not readily accessible (210.8)
+            cord = k[0] in ("K12", "K13")
+            # on the roof (design.KITCHEN_ROOF), each with its lockable disconnect within sight (E-202 note)
+            roof = " (roof), with disconnect" if k[0] in D.KITCHEN_ROOF else ""
+            assert bool(roof) == (d["level"] == D.KITCHEN_ROOF_LEVEL), f"{k[0]}: not where devices.py puts it"
+            ckt(panel, f"{k[0]} {k[1]}{roof}", k[2], poles, k[4],
+                "motor" if "hp" in k[1] or "unit" in k[1] else "other",
                 [dict(src="dev", i=i)], prot="GFCI" if cord else "",
                 note=(k[5] + "; " if k[5] else "") + ("GFCI, 210.8(B)(2)" if cord else ""),
                 volts=120 if poles == 1 else 208)
@@ -464,7 +486,8 @@ for u in D.UNITS:
             elems = [dict(src="dev", i=erv_dev[u["number"]])]
         kind = ("ltg" if c["desc"].startswith("Lighting") else "rec" if "ecept" in c["desc"] or "SA" in c["desc"]
                 or "Laundry" in c["desc"] else "hvac" if "Heat pump" in c["desc"] or "ERV" in c["desc"] else "appl")
-        ckt(p, c["desc"], c["va"], c["poles"], c["a"], kind, elems, prot=c.get("prot", ""), note=c.get("note", ""))
+        ckt(p, c["desc"], c["va"], c["poles"], c["a"], kind, elems, prot=c.get("prot", ""), note=c.get("note", ""),
+            bkr=c.get("bkr"))
     # a unit of the detailed floor whose loft story is not drawn (406): the loft is laid out as the drawn one (405,
     # E-104 and E-204 notes), so its panel gets the same loft circuits, without modeled outlets: the loft and stair
     # luminaires on a lighting circuit of their own (the loft ones and one at the foot of the stair, as 405's) and the
@@ -563,9 +586,11 @@ garage_rec = sum(c["va"] for c in PANELS["LP-H"]["circuits"] if c["kind"] == "re
 rest = H["HR"]["va"] - garage_rec
 for k in range(math.ceil(rest / 1080)):
     ckt("LP-H", f"House receptacles: corridors and roof service ({k + 1})", min(1080, rest - k * 1080), 1, 20, "rec")
+# the roof bandstand: GFCI receptacles at the stage, reset where they trip (no breaker type); the 2-pole 30 A 208 V
+# event power on a 2-pole GFCI breaker (breaker type GFCI)
 for k in range(2):
-    ckt("LP-H", f"Roof bandstand receptacles ({k + 1})", 540, 1, 20, "rec", prot="GFCI",
-        note="210.8(B)(3); weather-resistant, in-use covers (406.9(B))")
+    ckt("LP-H", f"Roof bandstand receptacles ({k + 1})", 540, 1, 20, "rec", prot="GFCI", bkr="",
+        note="210.8(B)(3): GFCI receptacles, weather-resistant, in-use covers (406.9(B))")
 ckt("LP-H", "Roof bandstand event power", 3600, 2, 30, "rec", prot="GFCI",
     note="2-pole GFCI breaker, 210.8(B)(3); in-use cover (406.9(B))")
 ckt("MP-H", "Corridor make-up air ERV", 3000, 3, 15, "hvac")
@@ -577,7 +602,7 @@ for k in range(2):
     fla = va / (208 * math.sqrt(3))
     ckt("RP-H", f"Common-area VRF heat pump HP-C{k + 1}, 6 ton", va, 3, nec.std_ocpd_at_least(fla * 1.25 * 1.4), "hvac",
         note=f"MCA {fla * 1.25:.1f} A (assumed)")
-ckt("RP-H", "Roof service receptacles (GFCI, 210.63)", 360, 1, 20, "rec", prot="GFCI")
+ckt("RP-H", "Roof service receptacles (GFCI, 210.63)", 360, 1, 20, "rec", prot="GFCI", bkr="")   # GFCI receptacles
 ckt("MP-H", "Spare", 0, 3, 20, "spare")
 
 # ------------------------------------------------------------------------------------------------
