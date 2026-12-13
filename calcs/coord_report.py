@@ -547,7 +547,7 @@ def hood_rfi():
     return (f"Type I hood over the west alcove of cafe kitchen {hood['room']} (E-202 kitchen hood note: the cook line "
             f"{line[0]} to {line[-1]} under it, no other connection or receptacle): " + "; ".join(said) + ".",
             hood["room"], "NYC MC " + ", ".join(
-                (["401.4", "506.3.7", "506.3.11", "506.3.13", "506.5.5"] if roof else []) + ["506.5.6"]
+                (["401.4", "506.3.7", "506.3.9", "506.3.11", "506.3.13", "506.5.5"] if roof else []) + ["506.5.6"]
                 + (["506.6"] if roof else []) + ["507.2", "507.3"] + (["507.4.1"] if risers else []) + ["508.1"]
                 + (["606.2.4"] if roof else [])), " ".join(act),
             " / ".join(sorted(set(by), key=lambda b: (order.index(b) if b in order else len(order), b))), "Open")

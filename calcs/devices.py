@@ -2047,6 +2047,19 @@ SHOW_WINDOWS = {_t["panel"]: dict(top=round(max(r["top"] for r in glazed_runs(_t
 OUT = dict(fire_alarm=FA, power=POWER, ev_spaces=EV, sign_doors=SIGN_DOORS, show_windows=SHOW_WINDOWS)
 if __name__ == "__main__":
     json.dump(OUT, open(os.path.join(ROOT, "data", "devices.json"), "w"), indent=1)
+    # design.py runs before this file and takes the receptacle yokes of each tenant panel (220.14(I)) from the
+    # devices.json of the run before (design.laid_out_yokes). Where this layout changed a count (a receptacle added or
+    # removed, as the kitchen roof service receptacle on KP-101), design.py runs again on the new devices.json, so one
+    # run of the calcs gives data/design.json, the panel schedules' header notes and CALC-01 the same counts. The
+    # layout here takes no count from design.py, so the second run of it changes nothing here.
+    _yokes = D.laid_out_yokes()
+    if _yokes != D.LAID_OUT:
+        import subprocess
+        print("devices.py: laid-out receptacle yokes changed (" + ", ".join(
+            f"{_k} {D.LAID_OUT.get(_k, 0)} to {_yokes.get(_k, 0)}" for _k in sorted(set(_yokes) | set(D.LAID_OUT))
+            if _yokes.get(_k) != D.LAID_OUT.get(_k)) + "); design.py run again on the new layout", flush=True)
+        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "design.py")],
+                       check=True)
     from collections import Counter
     print("FA", Counter(d["kind"] for d in FA))
     print("power", Counter((d["kind"], d["level"]) for d in POWER))

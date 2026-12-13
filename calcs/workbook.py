@@ -443,7 +443,7 @@ put(bv, r, ["Worst", "", "", "", "", "", "", "", "", "", "", f"=MAX(L{fr + 1}:L{
             f"=MAX(N{fr + 1}:N{r - 1})"])
 for col in (1, 12, 14):
     bv.cell(row=r, column=col).font = BOLD
-_bv_notes = [
+for i, t in enumerate([
         "Method (all three tables): Chapter 9 Table 9 effective Z for copper in steel conduit at pf 0.9, Ze = R x 0.9 "
         "+ X x 0.436. Service and feeder drops from the Feeders sheet (column Q). C405.11 limit 5 % combined; design "
         f"budget {D.BRANCH_VD:g} % for the branch circuit.",
@@ -457,15 +457,17 @@ _bv_notes = [
         "LP-EM upstream: the service, HDP and ELI-1 input feeder drops plus the ELI-1 output feeder at the inverter's "
         "full rated output. Counting the supply drop through the inverter (bypass or line-interactive operation) is "
         "the worst case; on battery the inverter regulates its own output.",
+        # the KP-101 table's method in two rows: a note runs on past the table and the widest sets the printed
+        # page's width (fitToWidth), so neither is longer than the LP-EM route note above
         "KP-101 kitchen roof equipment (E-202 note): 208 V, VD % = 2 x I x L x Ze / (1000 x 208) x 100 for the "
-        "1-phase circuit, SQRT(3) x I x L x Ze / (1000 x 208) x 100 for the 3-phase ones, I at the load's VA; run "
-        "from KP-101 to the circuits' own chase at the hood alcove, up it to the roof (R2), across the roof to the "
-        "unit, and both 9 ft drops (design.py kitchen_roof_circuits); the conductor upsized where the branch drop "
-        f"would pass {D.BRANCH_VD:g} %."]
-for i, t in enumerate(_bv_notes):
+        "1-phase circuit, SQRT(3) x I x L x Ze / (1000 x 208) x 100 for the 3-phase ones, I at the load's VA.",
+        "KP-101 kitchen roof runs: from KP-101 to the circuits' own chase at the hood alcove, up it to the roof (R2), "
+        "across the roof to the unit, and both 9 ft drops (design.py kitchen_roof_circuits); the conductor upsized "
+        f"where the branch drop would pass {D.BRANCH_VD:g} %."]):
     bv.cell(row=r + 2 + i, column=1, value=t)
-# KP-101: the kitchen equipment on the roof over Cafe Kitchen 102 (design.KITCHEN_ROOF), as the roof heat pumps above
-k0 = r + 2 + len(_bv_notes) + 2
+# KP-101: the kitchen equipment on the roof over Cafe Kitchen 102 (design.KITCHEN_ROOF), as the roof heat pumps above,
+# its title two rows under the notes
+k0 = bv.max_row + 3
 bv.cell(row=k0, column=1, value="KP-101 kitchen roof equipment branch circuits (C405.11)").font = Font(bold=True,
                                                                                                     size=12)
 put(bv, k0 + 1, ["Circuit", "Panel", "VA", "Load A", "Phases", "Breaker A", "Conductor Cu", "Run ft (one way)",
@@ -475,7 +477,11 @@ put(bv, k0 + 1, ["Circuit", "Panel", "VA", "Load A", "Phases", "Breaker A", "Con
 for col in range(1, 21):
     bv.cell(row=k0 + 1, column=col).font = BOLD
     bv.cell(row=k0 + 1, column=col).alignment = Alignment(wrap_text=True, vertical="center")
-bv.row_dimensions[k0 + 1].height = 45
+# the header row tall enough for five lines of bold 11 pt (13 pt a line and 6 pt), which the feeder drop's header in
+# column M takes; columns S and T, which only this table uses, as wide as their longest word ("Ampacity")
+bv.row_dimensions[k0 + 1].height = 71
+for col in ("S", "T"):
+    bv.column_dimensions[col].width = 11
 r = k0 + 2
 for c in D.kitchen_roof_circuits():
     ph = 3 if c["poles"] == 3 else 1
