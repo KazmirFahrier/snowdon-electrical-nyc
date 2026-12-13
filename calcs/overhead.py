@@ -21,6 +21,21 @@ Sources (model feet, the electrical model's coordinates, as every other export):
                                  W18x55 under L2 at 9.33 ft above L1 - Block 37 (7.583 - 0.208 - 1.508 = 5.867 ft) and
                                  the 16K6 joists at 9.71 ft (7.583 - 1.333 = 6.250 ft), as these rules give. Members
                                  of unknown size ("_Size", the edge angles of the shaft roofs) are left out.
+                                 The export's location line leaves out a member's z offset. Where a floor or roof is
+                                 dropped (the R2 TOS deck over units 405 and 406, 5 ft under R2; the loft floor of unit
+                                 405, 2'-4" under L5), the members under it keep the line of the level they belong to
+                                 and carry nothing there, but they are built under the dropped deck: the model check of
+                                 COORD-01 found the 20K6 joists over the loft of 405 with their bottom chords 6.21 ft
+                                 above L5 (53.375 - 1.667 = 51.71 ft, under the R2 TOS deck), not 11.2 ft as their
+                                 line gives. So a member that carries no slab at a point, where a structural deck of
+                                 its own level (its name the level's, or the level's and more: R2 TOS) spans the point
+                                 less than LOW_DECK under its line, is taken under that deck there (low members).
+  data/export_mep.json           (revit/py/extract_mep.py) the ducts, pipes, fittings, air terminals, equipment and
+                                 fixtures of the linked HVAC and plumbing models: bounding boxes, and the centerline of
+                                 each duct and pipe run. A straight run is taken as a body along its centerline, half
+                                 its width across the run in plan and half its height above and below the line, both
+                                 what its box has beyond the line's own extent (the box of a sloped or diagonal run is
+                                 much larger than the run); a vertical run and every other element as its box.
 
   floor_at(x, y, z_ref)          top of the floor under (x, y): from z_ref (the room's floor: its level plus its Base
                                  Offset) up through the floor slabs over the point that start less than STACK above
@@ -51,16 +66,20 @@ Sources (model feet, the electrical model's coordinates, as every other export):
                                  overhead, otherwise with the top of its body at that underside. at_head=True (surface
                                  luminaires) puts it at the underside wherever something is overhead: a ceiling of the
                                  model, else the deck, slab or member over its body; at_head="ceiling" (recessed
-                                 luminaires) where that is a ceiling of the model, and at h, capped, where the model has
-                                 no ceiling (lighting.py then puts the recessed luminaires of a space in one plane, the
-                                 design ceiling of the room). A recessed type (recessed=True) in a ceiling of the model
-                                 has its face at the ceiling and its body above it, in the space between the ceiling
-                                 and the structure.
+                                 luminaires) where that is a ceiling of the model (lighting.py lets a recessed type go
+                                 nowhere else: no room has a ceiling the model does not show). A recessed type
+                                 (recessed=True) in a ceiling of the model has its face at the ceiling and its body
+                                 above it, in the space between the ceiling and the structure.
   ceiling_at(...), on_ceiling(...)
-                                 the ceiling a ceiling device is on (a ceiling of the model, the design ceiling of a
-                                 room with recessed luminaires, or the structure: the deck or slab between the beams
-                                 and joists) and the device's insertion on it, moved off a beam or joist line where
-                                 needed.
+                                 the ceiling a ceiling device is on (a ceiling of the model, or the structure: the deck
+                                 or slab between the beams and joists) and the device's insertion on it, moved off a
+                                 beam or joist line, the edge of a ceiling or a linked duct or pipe where needed.
+  mep_hits(pts, z0, z1), mep_free(pts, z, depth, lo), mep_text(hits)
+                                 the linked MEP bodies that come within MEP_CLEAR of an element's body (its plan
+                                 footprint from z0 to z1); the highest insertion at or under a height where a body
+                                 clears them all; the first body hit, for a message. Every luminaire, ceiling device
+                                 and element placed 6 ft or more above its floor keeps MEP_CLEAR from them
+                                 (lighting.py, daylight.py, devices.py, place.py, which checks it).
 """
 import json
 import math
@@ -82,6 +101,15 @@ AISC = {"W8X10": (7.89, 3.94), "W12X26": (12.2, 6.49), "W14X30": (13.8, 6.73), "
 JOIST_CHORD = 5.0       # in: top chord width of the K and LH joists (two angles), taken for the plan band
 MEMBER_CLEAR = 2.0 / 12  # ft: a device on the deck keeps this clear of a beam flange or a joist top chord (members_at)
 CARRIED = 0.6           # share of a roof's box a structural deck must span to stand for the roof (its openings kept)
+LOW_DECK = 6.0          # ft: the farthest under a member's line a dropped deck of its level may be (low members)
+MEP_CLEAR = 2.0 / 12    # ft: every luminaire, ceiling device and element MEP_HIGH or more above its floor keeps this
+#                         clear of the body of each linked duct, pipe, fitting, terminal and piece of equipment
+#                         (mep_hits): a hanger, a flange or a joint of insulation, and the room to fix the element
+MEP_HIGH = 6.0          # ft: an element whose body is this high or more above its floor keeps MEP_CLEAR (place.py)
+MEP_CELL = 10.0         # ft: plan grid of the index of the MEP bodies
+MEP_ROUND = 0.001       # ft: a height set under an MEP body is rounded down to this (mep_free)
+MEP_TOUCH = 1e-4        # ft: the least clearance mep_hits tests a body without a centerline at, so a clearance of 0
+#                         (place.py: no element's body may be in an MEP body) still finds one it overlaps
 # bodies of the electrical families, ft above their insertion point (revit/py/b2_families.py): SNW Luminaire Depth
 # (data/luminaires.json D), SNW Fire Alarm Device by shape (annotate.FA_SHAPE), SNW Lighting Control (4 in)
 FA_DEPTH = {"round": 0.15, "box_s": 0.4, "box_m": 0.8, "box_l": 3.0}
@@ -269,12 +297,39 @@ for f in _S.get("framing", []):
                   s["box"][3] < bx_[1] - 1)]
     FRAMING.append(dict(type=f["type"], a=(p0[0], p0[1]), b=(p1[0], p1[1]), z=z, under=z - seat - d, half=hw,
                         joist=joist, box=bx_, decks=decks))
+# low members: a member under a dropped deck of its own level (the docstring: the export's line leaves out the z
+# offset). The levels of a member are those of both models from its line up to 1.5 ft over it, " TOS" (top of steel)
+# taken off their names; a structural deck of one of them whose top is 0.1 to LOW_DECK ft under the line and whose box
+# comes within 1 ft of the member's carries a copy of the member, its top of steel at the deck's underside. The copy
+# counts only where the member itself carries nothing (carries).
+_LEVELS = {lv["name"]: lv["elev"] for src in (_A, _S) for lv in src.get("levels", [])}
+
+
+def _level_name(name):
+    return re.sub(r"\s+TOS$", "", name or "")
+
+
+LOW_MEMBERS = []
+for m in list(FRAMING):
+    own = {_level_name(n) for n, e in _LEVELS.items() if -0.05 <= e - m["z"] <= 1.5}
+    for s in SLABS:
+        if s["link"] != "Structural" or not s["loops"] or _level_name(s["level"]) not in own or \
+                not (m["z"] - LOW_DECK <= s["top"] < m["z"] - 0.1) or \
+                s["box"][0] > m["box"][2] + 1 or s["box"][2] < m["box"][0] - 1 or \
+                s["box"][1] > m["box"][3] + 1 or s["box"][3] < m["box"][1] - 1:
+            continue
+        low = dict(m, z=s["bottom"], under=s["bottom"] - (m["z"] - m["under"]), decks=[s], parent=m)
+        FRAMING.append(low)
+        LOW_MEMBERS.append(low)
 
 
 def carries(m, x, y):
     """True when member m carries a slab beside its nearest point to (x, y): a slab of m["decks"] spans the point
     half the flange width plus 0.3 ft out on either side of its line. Members the structural model shows where no
-    floor or deck is (the R2 joists over the sunken bandstand R101, under its canopy) do not count."""
+    floor or deck is (the R2 joists over the sunken bandstand R101, under its canopy) do not count. A low member
+    (under a dropped deck) counts only where the member it copies carries nothing."""
+    if m.get("parent") is not None and carries(m["parent"], x, y):
+        return False
     ax, ay = m["a"]
     ex, ey = m["b"][0] - ax, m["b"][1] - ay
     ln = math.hypot(ex, ey)
@@ -314,6 +369,151 @@ def _foot_dist(m, pts):
                 return 0.0
         return min(_seg_seg(m["a"], m["b"], pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts)))
     return min(_seg_pt(p[0], p[1], m["a"], m["b"]) for p in pts)
+
+
+# ------------------------------------------------------------------------------------------------ linked MEP
+MEP_WHAT = {"duct": "duct", "duct_fitting": "duct fitting", "flex_duct": "flex duct", "air_terminal": "air terminal",
+            "mech_equipment": "HVAC equipment", "pipe": "pipe", "pipe_fitting": "pipe fitting",
+            "pipe_accessory": "pipe accessory", "plumbing_fixture": "plumbing fixture",
+            "plumbing_equipment": "plumbing equipment"}
+
+
+def _mep_label(e):
+    """'return air duct (Round Duct Tees)': the system, what it is, its family and type ('supply air terminal', not
+    'supply air air terminal')."""
+    system = (e.get("system") or "").split(",")[0].strip().lower()
+    what = MEP_WHAT.get(e["kind"], e["kind"].replace("_", " "))
+    if system.endswith(" air") and what.startswith("air "):
+        what = what[4:]
+    name = f"({e.get('family') or ''} {e.get('type') or ''})".replace("( ", "(").replace(" )", ")")
+    return " ".join(w for w in (system, what, name) if w and w != "()")
+
+
+_M = _load("export_mep.json")
+MEP = []
+for _link, _items in (_M.get("links") or {}).items():
+    for e in _items:
+        bb = e.get("bbox")
+        if not bb:
+            continue
+        (x0, y0, z0), (x1, y1, z1) = bb
+        b = dict(id=e.get("id"), link=_link, kind=e["kind"], label=_mep_label(e), box=(x0, y0, x1, y1), z0=z0, z1=z1,
+                 line=None)
+        ln = e.get("line")
+        if ln and e["kind"] in ("duct", "pipe", "flex_duct"):
+            (ax, ay, az), (bx_, by_, bz) = ln
+            dx, dy, dz = bx_ - ax, by_ - ay, bz - az
+            lp = math.hypot(dx, dy)
+            if lp > 0.05:               # a run with a plan length: a body along its line; a vertical run: its box
+                ux, uy = abs(dx) / lp, abs(dy) / lp
+                hw = ((x1 - x0) - abs(dx) + (y1 - y0) - abs(dy)) / (2 * (ux + uy))
+                b.update(line=((ax, ay, az), (bx_, by_, bz)), hw=max(hw, 0.02),
+                         hh=max(((z1 - z0) - abs(dz)) / 2, 0.02))
+        MEP.append(b)
+_MEP_GRID = {}
+for _i, _b in enumerate(MEP):
+    for _gx in range(int(math.floor(_b["box"][0] / MEP_CELL)), int(math.floor(_b["box"][2] / MEP_CELL)) + 1):
+        for _gy in range(int(math.floor(_b["box"][1] / MEP_CELL)), int(math.floor(_b["box"][3] / MEP_CELL)) + 1):
+            _MEP_GRID.setdefault((_gx, _gy), []).append(_i)
+
+
+def _pt_poly(px, py, pts):
+    """Plan distance from a point to the polygon pts (0 inside; to the point where pts is one point)."""
+    if len(pts) < 3:
+        return min(math.hypot(px - p[0], py - p[1]) for p in pts)
+    if _poly_in(px, py, pts):
+        return 0.0
+    return min(_seg_pt(px, py, pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts)))
+
+
+def _poly_gap(P, Q):
+    """Plan distance between two polygons, or a polygon and a point (0 where they overlap)."""
+    if len(P) >= 3 and any(_poly_in(q[0], q[1], P) for q in Q):
+        return 0.0
+    if len(Q) >= 3 and any(_poly_in(p[0], p[1], Q) for p in P):
+        return 0.0
+    eP = [(P[i], P[(i + 1) % len(P)]) for i in range(len(P))]
+    eQ = [(Q[i], Q[(i + 1) % len(Q)]) for i in range(len(Q))]
+    return min(_seg_seg(a, b, c, d) for a, b in eP for c, d in eQ)
+
+
+def _run_hit(b, pts, bx, z0, z1, clear):
+    """(lowest, highest) of the run b where it comes within `clear` of a body over the footprint pts (box bx) from z0
+    to z1, or None: its centerline sampled every 0.1 ft over the part of it that passes the footprint's box."""
+    (ax, ay, az), (cx, cy, cz) = b["line"]
+    reach = b["hw"] + clear
+    ta, tb = 0.0, 1.0
+    for p, q in ((ax - cx, ax - (bx[0] - reach)), (cx - ax, bx[2] + reach - ax), (ay - cy, ay - (bx[1] - reach)),
+                 (cy - ay, bx[3] + reach - ay)):
+        if abs(p) < 1e-12:
+            if q < 0:
+                return None
+        elif p < 0:
+            ta = max(ta, q / p)
+        else:
+            tb = min(tb, q / p)
+    if ta > tb:
+        return None
+    n = max(1, int(math.ceil((tb - ta) * math.hypot(cx - ax, cy - ay) / 0.1)))
+    lo = hi = None
+    for k in range(n + 1):
+        t = ta + (tb - ta) * k / n
+        if _pt_poly(ax + t * (cx - ax), ay + t * (cy - ay), pts) >= reach - 1e-6:
+            continue
+        zc = az + t * (cz - az)
+        if zc - b["hh"] < z1 + clear - 1e-6 and zc + b["hh"] > z0 - clear + 1e-6:
+            lo = zc - b["hh"] if lo is None else min(lo, zc - b["hh"])
+            hi = zc + b["hh"] if hi is None else max(hi, zc + b["hh"])
+    return None if lo is None else (lo, hi)
+
+
+def mep_hits(pts, z0, z1, clear=MEP_CLEAR):
+    """The linked MEP bodies that come within `clear` of an element's body: its plan footprint pts (its corners, as
+    foot() gives them with shrink=0; one point for a point) from elevation z0 up to z1. [(body, bottom, top)], the
+    body's bottom and top where it is within reach (a sloped run: its lowest and highest there), lowest first."""
+    bx = _box(pts)
+    seen, out = set(), []
+    for gx in range(int(math.floor((bx[0] - clear) / MEP_CELL)), int(math.floor((bx[2] + clear) / MEP_CELL)) + 1):
+        for gy in range(int(math.floor((bx[1] - clear) / MEP_CELL)), int(math.floor((bx[3] + clear) / MEP_CELL)) + 1):
+            for i in _MEP_GRID.get((gx, gy), ()):
+                if i in seen:
+                    continue
+                seen.add(i)
+                b = MEP[i]
+                bb = b["box"]
+                if b["z0"] >= z1 + clear - 1e-6 or b["z1"] <= z0 - clear + 1e-6 or bb[0] > bx[2] + clear or \
+                        bb[2] < bx[0] - clear or bb[1] > bx[3] + clear or bb[3] < bx[1] - clear:
+                    continue
+                if b["line"] is None:
+                    if _poly_gap(pts, [(bb[0], bb[1]), (bb[2], bb[1]), (bb[2], bb[3]), (bb[0], bb[3])]) < \
+                            max(clear, MEP_TOUCH) - 1e-6:
+                        out.append((b, b["z0"], b["z1"]))
+                    continue
+                hit = _run_hit(b, pts, bx, z0, z1, clear)
+                if hit:
+                    out.append((b,) + hit)
+    return sorted(out, key=lambda h: h[1])
+
+
+def mep_free(pts, z, depth, lo, clear=MEP_CLEAR):
+    """The highest insertion at or under z, and not under lo, where a body `depth` ft deep over the footprint pts
+    clears every linked MEP body by `clear` (each time under the lowest body it meets, rounded down to MEP_ROUND, so
+    the 3-decimal offset of place.json keeps the clearance); None where there is none."""
+    while z >= lo - 1e-9:
+        hits = mep_hits(pts, z, z + depth, clear)
+        if not hits:
+            return z
+        z = math.floor((min(h[1] for h in hits) - clear - depth) / MEP_ROUND) * MEP_ROUND - MEP_ROUND
+    return None
+
+
+def mep_text(hits, z_floor=None):
+    """'return air duct (Round Duct Tees), bottom 7.67 ft above the floor': the first of mep_hits() for a message."""
+    if not hits:
+        return ""
+    b, lo, _ = hits[0]
+    return b["label"] + (f", bottom {lo - z_floor:.2f} ft above the floor" if z_floor is not None else
+                         f", bottom at {lo:.2f} ft")
 
 
 # ------------------------------------------------------------------------------------------------ queries
@@ -432,8 +632,8 @@ def fit(x, y, z_floor, h, depth, pts=None, zone=True, at_head=False, outdoor=Fal
     z_floor. The insertion goes h ft above the floor where the body fits under what is overhead (head_at over its
     footprint pts); otherwise the top of the body goes at the head. at_head=True (a surface luminaire) puts it at the
     head wherever something is overhead, on a ceiling of the model or on the structure; at_head="ceiling" (a recessed
-    luminaire) where that is a ceiling of the model, so it is in the ceiling the model has, and at h elsewhere (then
-    lighting.py puts the recessed luminaires of a space in one plane, the design ceiling of its room). A recessed type
+    luminaire) where that is a ceiling of the model, so it is in the ceiling the model has, and at h elsewhere
+    (lighting.py stops the build on a recessed luminaire that is not in a ceiling of the model). A recessed type
     (recessed=True) in a ceiling of the model has its face at the ceiling and its body above it, up to what is over
     the ceiling (its face lower where the space above is shallower than the body). Returns dict(z insertion elevation,
     h above the floor, head, what is overhead where it sets the height ("" where not), capped)."""
@@ -469,7 +669,7 @@ SHIFT_STEP = 0.25       # ft
 FLUSH = 0.02            # ft: two ceilings whose undersides are within this of each other are one plane (ceiling_at)
 
 
-def ceiling_at(x, y, fz, pts=None, plane=None, outdoor=False):
+def ceiling_at(x, y, fz, pts=None, outdoor=False):
     """The ceiling a ceiling device at (x, y) (plan footprint pts, over the floor at fz) is on, by the rule of the
     design (LTG-01 Mounting heights; NFPA 72 17.7.3.2): (elevation, what it is, kind), kind
       "ceiling"  the lowest thing over it is a ceiling of the model (or ceilings flush with each other) over all of
@@ -477,10 +677,7 @@ def ceiling_at(x, y, fz, pts=None, plane=None, outdoor=False):
       "edge"     the lowest thing over it is a ceiling of the model over part of it only (a body that straddles the
                  edge of a furred ceiling or soffit): a device there would hang partly in the air beside the soffit;
       (where something else is lower than every ceiling over it, or no ceiling of the model is over it, the rest of
-      the rule applies:)
-      "design"   `plane`, the lay-in ceiling the electrical design gives a room whose luminaires are recessed where the
-                 model has no ceiling (lighting.py ceiling_plane: the face of those luminaires; LTG-01 names the rooms);
-      "under"    something over it is lower than that design ceiling, which cannot pass under it there;
+      the rule applies: the electrical design adds no ceiling the architect's model does not have)
       "deck"     a room open to the structure: the underside of the floor, roof or structural deck over it with no beam
                  or joist over the footprint (members_at), the smooth ceiling between them (NFPA 72 3.3.33.3 and
                  A.3.3.33.3: an open-web joist does not impede the flow of smoke, the deck is the ceiling);
@@ -503,10 +700,6 @@ def ceiling_at(x, y, fz, pts=None, plane=None, outdoor=False):
         if all(any(ceiling_over(c_, px, py) for c_ in flush) for px, py in sm):
             return low, cw, "ceiling"
         return low, f"the edge of {cw}", "edge"
-    if plane is not None and plane > fz + MIN_GAP:
-        if head is not None and head < plane - 1e-6:
-            return head, what, "under"
-        return plane, "design ceiling", "design"
     deck, dwhat = head_at(x, y, fz, pts, joists=False, beams=False, ceilings=False, outdoor=outdoor)
     if deck is None:
         return None, "", None
@@ -520,41 +713,65 @@ def ceiling_at(x, y, fz, pts=None, plane=None, outdoor=False):
     return low, lwhat, "beam"
 
 
-def on_ceiling(x, y, rect, z_ref, depth, plane=None, ok=None, outdoor=False, h=9.0):
+def mep_on(pts, top, depth, kind, clear=MEP_CLEAR):
+    """mep_hits() of a body on a ceiling or the structure, its top at `top` and `depth` deep, over the footprint pts.
+    On a ceiling of the model (kind "ceiling") what is above the ceiling is behind it: only what hangs below the
+    ceiling or is in it (its bottom within FLUSH of the ceiling: a diffuser or grille hosted in it) counts."""
+    hits = mep_hits(pts, top - depth, top, clear)
+    if kind == "ceiling":
+        hits = [h for h in hits if h[1] < top + FLUSH]
+    return hits
+
+
+def on_ceiling(x, y, rect, z_ref, depth, ok=None, outdoor=False, h=9.0):
     """A ceiling device (a spot detector, a smoke alarm, a ceiling sensor, a surface luminaire with a round body: plan
     body rect, body depth ft) at (x, y) on the ceiling of its room (ceiling_at), the top of its body at it: a ceiling
-    of the model over it; else the design ceiling `plane` of its room; else the deck or slab over it between the
-    beams and joists. Where a beam or joist is over it at the deck, or it straddles the edge of a ceiling of the model
-    (kind "edge"), it moves, by up to SHIFT ft in plan, to the nearest spot where it is wholly under that ceiling, or
-    on the deck clear of the beams and joists by MEMBER_CLEAR (members_at); ok(x, y), where given, must hold there (in
-    its room, clear of the walls, the device's own spacing rules). Where no such spot is found it stays, on the bottom
-    of the beam (kind "beam"), under the joist (kind "joist") or at the edge of the ceiling (kind "edge"); place.py's
-    check refuses the last two. Where nothing is over it (kind None), it is h ft above the floor, in the air, which
-    place.py's check refuses too.
-    Returns dict(x, y, floor, z insertion, h above the floor, head, what is overhead, kind, moved)."""
+    of the model over it; else the deck or slab over it between the beams and joists. Where a beam or joist is over it
+    at the deck, it straddles the edge of a ceiling of the model (kind "edge"), or its body comes within MEP_CLEAR of a
+    linked duct, pipe, fitting, terminal or piece of equipment (mep_on), it moves, by up to SHIFT ft in plan, to the
+    nearest spot where it is wholly under that ceiling, or on the deck clear of the beams and joists by MEMBER_CLEAR
+    (members_at), and clear of the linked MEP; ok(x, y), where given, must hold there (in its room, clear of the walls,
+    the device's own spacing rules). Where no such spot is found it stays, on the bottom of the beam (kind "beam"),
+    under the joist (kind "joist"), at the edge of the ceiling (kind "edge") or by the MEP it meets ("mep": what that
+    is, empty where nothing); place.py's check refuses the joist, the edge and the MEP. Where nothing is over it (kind
+    None), it is h ft above the floor, in the air, which place.py's check refuses too.
+    Returns dict(x, y, floor, z insertion, h above the floor, head, what is overhead, kind, moved, mep, off: the MEP
+    it moved off; where only a beam, joist or ceiling edge was over its own spot, the MEP over the nearest spot clear
+    of that, which it moved past; empty where the MEP played no part)."""
     def at(px, py):
         pts = foot(px, py, 0.0, rect)
         fz, _ = floor_at(px, py, z_ref)
         return pts, fz
+
+    def mep_at(px, py, top, kind):
+        return mep_on(foot(px, py, 0.0, rect, shrink=0.0), top, depth, kind)
     pts, fz = at(x, y)
-    top, what, kind = ceiling_at(x, y, fz, pts, plane, outdoor)
-    out = dict(x=x, y=y, floor=fz, moved=False, kind=kind)
+    top, what, kind = ceiling_at(x, y, fz, pts, outdoor)
+    out = dict(x=x, y=y, floor=fz, moved=False, kind=kind, mep="", off="")
     if kind is None:
         return dict(out, z=fz + h, h=h, head=None, what="")
-    if kind in ("beam", "joist", "edge"):
+    hits = mep_at(x, y, top, kind)
+    if kind in ("beam", "joist", "edge") or hits:
         n = int(round(SHIFT / SHIFT_STEP))
         cands = sorted((i * i + j * j, i, j) for i in range(-n, n + 1) for j in range(-n, n + 1)
                        if 0 < (i * i + j * j) * SHIFT_STEP ** 2 <= SHIFT ** 2)
+        passed = ""         # the MEP over the nearest spot clear of the beam, joist or ceiling edge over its own spot
         for _, i, j in cands:
             px, py = round(x + i * SHIFT_STEP, 3), round(y + j * SHIFT_STEP, 3)
             if ok is not None and not ok(px, py):
                 continue
             ppts, pfz = at(px, py)
-            ptop, pwhat, pkind = ceiling_at(px, py, pfz, ppts, plane, outdoor)
-            if pkind in ("ceiling", "design", "deck"):
+            ptop, pwhat, pkind = ceiling_at(px, py, pfz, ppts, outdoor)
+            if pkind not in ("ceiling", "deck"):
+                continue
+            phits = mep_at(px, py, ptop, pkind)
+            if not phits:
                 return dict(x=px, y=py, floor=pfz, moved=True, kind=pkind, z=ptop - depth, h=ptop - depth - pfz,
-                            head=ptop, what=pwhat)
-    return dict(out, z=top - depth, h=top - depth - fz, head=top, what=what)
+                            head=ptop, what=pwhat, mep="", off=mep_text(hits, fz) if hits else passed)
+            if not hits and not passed:
+                passed = (f"{mep_text(phits, pfz)} (its own spot under a "
+                          f"{'ceiling edge' if kind == 'edge' else kind})")
+    return dict(out, z=top - depth, h=top - depth - fz, head=top, what=what, mep=mep_text(hits, fz))
 
 
 def _pip_np(X, Y, lp):
@@ -601,4 +818,7 @@ def floors_at(X, Y, z_ref):
 
 
 if __name__ == "__main__":
-    print(f"{len(SLABS)} slabs, {len(CEILINGS)} ceilings, {len(FRAMING)} framing members; left out: {SKIPPED}")
+    print(f"{len(SLABS)} slabs, {len(CEILINGS)} ceilings, {len(FRAMING) - len(LOW_MEMBERS)} framing members and "
+          f"{len(LOW_MEMBERS)} of them under dropped decks of their level (low members); left out: {SKIPPED}")
+    print(f"{len(MEP)} linked MEP bodies ({sum(1 for b in MEP if b['line'] is not None)} runs along their "
+          f"centerlines); clearance {MEP_CLEAR * 12:.0f} in")

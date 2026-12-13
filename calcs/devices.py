@@ -13,7 +13,7 @@ Fire alarm basis (2022 NYC Building Code, read December 2026):
     backup, interconnected; 915 carbon monoxide alarms (combination smoke/CO units used, 915.5.3).
     Photoelectric, listed to UL 217 (8th edition or later, required within 20 ft of a cooking appliance,
     907.2.11.6) and UL 2034 (915.5.3); not less than 6 ft from a cooking appliance (907.2.11.3 item 3), and here
-    10 ft, out of the area of exclusion of NFPA 72 29.8.3.4(4) (alarm_spot).
+    10 ft, out of the area of exclusion of NFPA 72 29.8.3.4(4), on every story that has a spot for it (alarm_spot).
   * 915.1.2 and 1 RCNY 915-01: the building has a fire alarm system and contains A-2, B and M occupancies, so
     CO detectors with sounder bases, monitored at the FACP, go in the A-2 and M spaces over the enclosed garage
     (915-01(c)(3)), one in every HVAC zone of each (NFPA 720 5.8.5.3.1(2) as 1 RCNY 3616-08 modifies it; 915-01(e)),
@@ -175,9 +175,8 @@ fa("DD", "R2", 50.0, 14.0, "duct smoke detector, corridor make-up air unit > 2,0
 # installed per NFPA 720 (2015) as 1 RCNY 3616-08 modifies it (915-01(e)), which puts a detector "in every HVAC zone
 # of the space requiring detection" (5.8.5.3.1(2)): one CO detector with a sounder base, monitored at the FACP
 # (915-01(f)), in each HVAC zone of the room (CO_ZONES, hvac_zones), each with an amber visual appliance marked CARBON
-# MONOXIDE within 10 ft of it (915-01(g)). Both are on a wall of the room: three of the rooms are open to the
-# structure, 9 to 24 ft over their floors (101, 108, 109), and the other two have the lay-in design ceiling of their
-# recessed luminaires (102, 105; LTG-01), and one rule serves all five. place.py puts the pair on a solid wall of the
+# MONOXIDE within 10 ft of it (915-01(g)). Both are on a wall of the room: the five rooms are open to the structure,
+# 9 to 24 ft over their floors (LTG-01), and one rule serves them all. place.py puts the pair on a solid wall of the
 # room as near the middle of its zone (x, y here) as it finds a spot clear of the doors, the glazing and the other
 # devices, the STA 3 ft along the wall from the detector. The detector is CO_CL_IN above the floor to its center, at
 # least as high as a light switch (46 in, E-701.2) and more than 6 in below the ceiling, as the installation
@@ -236,14 +235,25 @@ for num in CO_ROOMS:
 #   - 3 ft (36 in) from the door of the bathroom, and from every other door and opening inside the unit (BC 907.2.11.4;
 #     NFPA 72 29.8.3.4(5)), a cased opening under a header among them (openings);
 #   - 1.5 ft from the walls and from the partitions, and 1 ft from the body of a unit luminaire on the same ceiling
-#     (lighting.json).
-# The 36 in from the supply registers of the unit's air system, and out of their direct airflow (29.8.3.4(6)), is a
-# requirement the E-301 notes put on the register layout: the HVAC model has no register locations.
+#     (lighting.json);
+#   - 36 in from the supply registers of the unit's air system and out of their direct airflow (NFPA 72 29.8.3.4(6)):
+#     the supply grilles and diffusers of the linked HVAC model in the unit on that story (supply_zones). The model
+#     gives each register as its box only, so the face of a sidewall grille is the side away from the duct it is on,
+#     and the direct airflow is taken as REG_THROW ft out (all round a square ceiling diffuser), spreading 1 in 5
+#     (E-301 note 6). place.py checks every alarm against these areas.
 COOK_FAR = 10.0         # ft from the cooktop, NFPA 72 29.8.3.4(4)
 COOK_NEAR = 7.0         # ft: more than 6 ft, the exception to 29.8.3.4(4) and BC 907.2.11.3 item 3
 BATH_CLEAR = 3.0        # ft from a bathroom door (BC 907.2.11.4, 29.8.3.4(5)): every door and opening inside the unit
 WALL_CLEAR = 1.5        # ft from the walls (and from the edge of a loft floor the alarm is under or over)
 LUM_CLEAR = 1.0         # ft from the body of a unit luminaire
+REG_CLEAR = 3.0         # ft (36 in) from the edge of a supply register, NFPA 72 29.8.3.4(6)
+REG_THROW = 10.0        # ft: the direct airflow of a supply register, out from its face (all round a ceiling diffuser)
+REG_SPREAD = 0.2        # ft wider on each side per ft out: the spread of a register's jet
+REG_STORY = 14.0        # ft: a register of a story has its top less than this over the story's floor
+REG_THIN = 0.5          # ft: a register box this thin or thinner is a sidewall grille or a linear slot (it has a face)
+REG_DUCT = 0.35         # ft: a duct box within this of a sidewall grille's side is the duct the grille is on
+REG_BODY = 0.25         # ft: an alarm's center this far out of a direct airflow box (the alarm's body)
+REG_SEG = 1.0           # ft: the direct airflow of a grille or slot as boxes this long, each as wide as its far end
 _LT_UNITS = {u["number"]: u for u in json.load(open(os.path.join(ROOT, "data", "lighting.json")))["units"]} \
     if os.path.exists(os.path.join(ROOT, "data", "lighting.json")) else {}
 
@@ -362,15 +372,79 @@ def main_space(num, X, Y, story="unit", region=None):
     return lab == int(np.argmax(sizes))
 
 
+def supply_zones(num, story):
+    """The supply registers of dwelling unit num on one story ("unit": its own floor; "loft": the loft floor) and the
+    areas a smoke/CO alarm keeps out of for each (NFPA 72 29.8.3.4(6), the rules above): the supply air terminals of
+    the linked HVAC model (overhead.MEP; the outdoor-air caps on the facade are not registers) whose middle is in the
+    unit's outline and whose top is above the story's floor and less than REG_STORY over it. For each: [x0, y0, x1, y1,
+    REG_CLEAR] (36 in from its edge) and its direct airflow: in front of the face of a sidewall grille (a box REG_THIN
+    or thinner across; its face the side away from the duct it is on, both sides where no duct, or a duct on each side,
+    is beside it) and on both sides of a linear slot diffuser, REG_THROW out from the face and as wide as the register
+    plus REG_SPREAD per ft out on each side: boxes REG_SEG long, each as wide as the jet at its far end, [x0, y0, x1,
+    y1, REG_BODY]; all round a square ceiling diffuser, [x0, y0, x1, y1, REG_THROW]. Returns [(box, register
+    label)]."""
+    import numpy as np
+    import lighting as L
+    import lofts as LF
+    import overhead as OH
+    fz = LF.FLOORS[num]["z"] if story == "loft" else LF.room_floor(num)
+    loops = L.loops_xy(num)
+    ducts = [b for b in OH.MEP if b["kind"] in ("duct", "duct_fitting", "flex_duct")]
+    out = []
+    for b in OH.MEP:
+        if b["kind"] != "air_terminal" or not b["label"].startswith("supply air") or "Cap" in b["label"]:
+            continue
+        x0, y0, x1, y1 = b["box"]
+        if not (fz < b["z1"] < fz + REG_STORY) or \
+                not L.inside(np.array([(x0 + x1) / 2]), np.array([(y0 + y1) / 2]), loops)[0]:
+            continue
+        out.append(([round(v, 3) for v in b["box"]] + [REG_CLEAR], b["label"]))
+        dx, dy = x1 - x0, y1 - y0
+        if min(dx, dy) > REG_THIN:
+            out.append(([round(v, 3) for v in b["box"]] + [REG_THROW], b["label"]))
+            continue
+        across_x = dx < dy                  # thin in x: the face looks along x
+        sides = set()
+        if "Grille" in b["label"]:
+            for d in ducts:
+                bx = d["box"]
+                if d["z1"] < b["z0"] - 0.1 or d["z0"] > b["z1"] + 0.1:
+                    continue
+                lo, hi, a0, a1, c0, c1 = (x0, x1, y0, y1, bx[1], bx[3]) if across_x else (y0, y1, x0, x1, bx[0], bx[2])
+                if c1 < a0 or c0 > a1:
+                    continue        # not beside the grille along its length
+                e0, e1 = (bx[0], bx[2]) if across_x else (bx[1], bx[3])
+                if abs(e1 - lo) < REG_DUCT or (e0 < lo - 0.05 and lo - REG_DUCT <= e1 <= hi):
+                    sides.add(-1)
+                if abs(e0 - hi) < REG_DUCT or (e1 > hi + 0.05 and lo <= e0 <= hi + REG_DUCT):
+                    sides.add(1)
+        faces = [-s_ for s_ in sides] if len(sides) == 1 else [-1, 1]
+        n = int(math.ceil(REG_THROW / REG_SEG - 1e-9))
+        for f in faces:
+            for k in range(n):
+                d0, d1 = k * REG_SEG, min((k + 1) * REG_SEG, REG_THROW)
+                if across_x:
+                    w = dy / 2 + REG_SPREAD * d1
+                    cy, fx = (y0 + y1) / 2, x1 if f > 0 else x0
+                    box = [min(fx + f * d0, fx + f * d1), cy - w, max(fx + f * d0, fx + f * d1), cy + w]
+                else:
+                    w = dx / 2 + REG_SPREAD * d1
+                    cx, fy = (x0 + x1) / 2, y1 if f > 0 else y0
+                    box = [cx - w, min(fy + f * d0, fy + f * d1), cx + w, max(fy + f * d0, fy + f * d1)]
+                out.append(([round(v, 3) for v in box] + [REG_BODY], b["label"]))
+    return out
+
+
 def alarm_spot(num, x, y, region=None, story="unit"):
     """The smoke/CO alarm spot of dwelling unit num on one story: the point nearest (x, y) in the unit's main space
     on that story (main_space), and inside region (loops: the outline of its loft floor, the alarm under or over it)
     where given, that keeps COOK_FAR from the unit's cooktop (else COOK_NEAR, where no point of the story does),
     BATH_CLEAR from the doors and the cased openings inside the unit (inner_doors, openings), WALL_CLEAR from the
-    walls, from the partitions of the story and from the edge of the region, and LUM_CLEAR from the unit luminaires
-    of that story (lighting.json: story "unit" or "loft"). Returns (x, y, cooktop distance kept, keep: the region and
-    the keep-out boxes [x0, y0, x1, y1, ft] for place.py, the partitions among them, so a move off a joist line stays
-    in the main space: crossing a partition into a room it closes off takes more than OH.SHIFT ft)."""
+    walls, from the partitions of the story and from the edge of the region, LUM_CLEAR from the unit luminaires
+    of that story (lighting.json: story "unit" or "loft"), and out of the areas of the supply registers of the story
+    (supply_zones). Returns (x, y, cooktop distance kept, keep: the region and the keep-out boxes [x0, y0, x1, y1, ft]
+    for place.py, the partitions and the registers among them, so a move off a joist line stays in the main space,
+    crossing a partition into a room it closes off takes more than OH.SHIFT ft, and stays clear of the registers)."""
     import numpy as np
     import lighting as L
     lvl = ROOMS[num]["level"]
@@ -397,6 +471,10 @@ def alarm_spot(num, x, y, region=None, story="unit"):
     # the partitions by their plan boxes, as place.py keeps a moved alarm clear of them (keep)
     ok = main & L.inside(X, Y, loops) & (L.dist_all(X, Y, loops) >= WALL_CLEAR) & \
         (gap([wall_box(w) for w in parts]) >= WALL_CLEAR) & (gap(doors) >= BATH_CLEAR) & (gap(lums) >= LUM_CLEAR)
+    zones = supply_zones(num, story)
+    regs = [b for b, _ in zones]
+    for b in regs:
+        ok &= gap([b[:4]]) >= b[4] + 0.01          # a hair more: the spot is rounded to 0.01 ft (place.py checks it)
     if region:
         ok &= L.inside(X, Y, region) & (L.dist_all(X, Y, region) >= WALL_CLEAR)
     cook = gap(tops)
@@ -407,7 +485,12 @@ def alarm_spot(num, x, y, region=None, story="unit"):
             assert main[i], f"unit {num}: its {story} smoke/CO alarm is not in the main space"
             keep = dict(avoid=[b + [need] for b in tops] + [b + [BATH_CLEAR] for b in doors] +
                         [[round(v, 3) for v in b] + [LUM_CLEAR] for b in lums] +
-                        [wall_box(w) + [WALL_CLEAR] for w in parts])
+                        [wall_box(w) + [WALL_CLEAR] for w in parts] + regs)
+            # the registers themselves, for place.py's 36 in check (29.8.3.4(6), E-301 note 6)
+            if any(b[4] == REG_CLEAR for b in regs):
+                keep["registers"] = dict(clear=REG_CLEAR, throw=REG_THROW,
+                                         boxes=[b[:4] for b in regs if b[4] == REG_CLEAR],
+                                         what=sorted({w for b, w in zones if b[4] == REG_CLEAR}))
             if region:
                 keep["within"] = [[[round(p[0], 3), round(p[1], 3)] for p in lp] for lp in region]
             return round(float(X[i]), 2), round(float(Y[i]), 2), need, keep
@@ -1308,15 +1391,18 @@ for num in LF.DRAWN:
 # the wall over the door, clear of the wall band of the linked plan (walls.clear_of_walls, as place.py off_wall), at the
 # height mount() finds: on what is solid behind it (backing: a wall of the linked model, or a curtain wall less its
 # glazed, empty and door panels, that is its frames and solid panels), its bottom SIGN_ABOVE over the door head or as
-# near that as the backing lets it be, never below the door head; else hung from the ceiling over it, its top at that
-# ceiling (a ceiling of the model or the room's design ceiling). It stays under what is over it (lid_over) and its
-# bottom EXIT_CLEAR over the top of the door's exit sign where that is under it in plan (lighting.json exit_signs,
-# EXIT_GAP around the box); where no height does all that, it moves along the wall in SLIDE_STEP steps, still over the
-# door. The walls over the office and cafe doors take it SIGN_ABOVE over the door head. The storefront doors are set
-# back in their entry recesses, in a curtain wall whose frame tops out a few inches over them, under the recess roof:
-# the box is on that head frame over the door, its bottom at the door head (108C, 108D, 109A), or, where the frame is
-# too short for it, hung from the lay-in ceiling of the store beside the exit sign over the door (105D). An accessible
-# location at the entrance, where a sign over it is fed. At an elevator landing the box is over the hoistway entrance
+# near that as the backing lets it be, never below the door head; else hung from what is over it, its top at the
+# ceiling of the model there ("ceiling") or at the underside of the deck or beam of a room open to the structure
+# ("structure"). It stays under what is over it (lid_over), its body clear of the linked ducts and pipes by
+# overhead.MEP_CLEAR (mount), and its bottom EXIT_CLEAR over the top of the door's exit sign where that is under it in
+# plan (lighting.json exit_signs, EXIT_GAP around the box); where no height on the backing does all that, it moves
+# along the wall in SLIDE_STEP steps, still over the door, and it hangs from what is over it only where no step has
+# backing for it. The walls over the office and cafe doors take it SIGN_ABOVE over the door head.
+# The storefront doors are set back in their entry recesses, in a curtain wall whose frame tops out a few inches over
+# them, under the recess roof: the box is on that head frame over the door, its bottom at the door head, beside the
+# exit sign over the door (108C, 108D, 109A), or, where the frame is too short for it, hung from the structure of the
+# store over the door beside its exit sign (105D: the store is open to the structure, LTG-01). An accessible location
+# at the entrance, where a sign over it is fed. At an elevator landing the box is over the hoistway entrance
 # (its frame is the door) on the landing face of the hoistway wall, surface-mounted, its raceway on the landing side:
 # only wiring used directly in connection with the elevator may be inside the hoistway (620.37(A); the NYC EC amends
 # 620.13, 620.21, 620.24, 620.42 and 620.62, not 620.37).
@@ -1333,9 +1419,10 @@ for num in LF.DRAWN:
 # point AVOID_GAP from those of the other devices of the room (two symbols at one spot print on top of each other) and
 # clear of the wall band as place.py off_wall would move it. Its height (mount): on the storefront over the glazing
 # (backing: the solid band of the curtain wall over the glazing and its frames), its bottom SW_ABOVE over the top of
-# the glazing or as near that as the backing lets it be (108, 109); else hung from the ceiling over it (105: the
-# lay-in ceiling, 8'-6" above the floor, is under the head of the storefront transoms). Either way its centre is
-# within SW_REACH of the top of the glazing. devices.json gives each sign outlet and show-window receptacle its centre
+# the glazing or as near that as the backing lets it be (108, 109); else hung from what is over it (105, open to the
+# structure: the bottom of the steel beam along the storefront is under the head of its transoms, and the box hangs
+# from it). Either way its centre is within SW_REACH of the top of the glazing, and its body clears the linked ducts
+# and pipes by overhead.MEP_CLEAR. devices.json gives each sign outlet and show-window receptacle its centre
 # above the floor under it (aff) and each receptacle its centre over the top of the glazing (sw_dz, below it where
 # negative), as the E-202 and E-203 notes state them (sheetset.py sign_note, show_window_note).
 # The top of the show window is the head of the street-level storefront glazing. Stores 108 and 109 are two stories
@@ -1365,11 +1452,11 @@ BACK_REACH = 0.3        # ft behind the back of a wall body that what it hangs o
                         # the face of a low wall under the storefront, in front of the curtain wall
 SOLID_PANELS = ("Solid", "Wall")        # curtain wall panels a box can hang on (not glazed, empty, door or other)
 TOL = 0.005             # ft
+MEP_STEP = 0.05         # ft: steps of the height of a box over its backing to clear the linked MEP (mep_free_z)
 BODY_H = OH.CONTROL_DEPTH       # ft: height of a wiring device or load connection body (b2_families.py, place.body)
 BOX = dict(cat="device", family="SNW Load Connection", type="Junction box")
 REC = dict(cat="device", family="SNW Wiring Device", type="Duplex")
 _LTJ = json.load(open(os.path.join(ROOT, "data", "lighting.json")))
-DESIGN_CEILING = {s["number"]: s["ceiling_z"] for s in _LTJ["spaces"] if s.get("ceiling_z") is not None}
 HOISTWAY = re.compile(r"\bElevator\b")      # the hoistway rooms of the model (E1, E2), by name
 FLOOR_TOL = 1.0         # ft: a room whose floor is this close to a landing is on the landing's floor
 CLERESTORY_BAND = 1.0   # ft: glazing of a store this far or more above the top of its show window is an upper tier
@@ -1522,10 +1609,9 @@ def lid_over(num, x, y, rot, rect, fz):
     floor at fz: the structure (overhead.head_at without ceilings: floors, roofs, beams, joists), a ceiling of the model
     over it of its own story that is the ceiling of whole rooms or a soffit whose box has its middle in room num (the
     export gives a soffit as its box only: the box of the skewed soffit over the 109 entry recess reaches past the
-    storefront into the store), and the room's design ceiling (lighting.json ceiling_z, the lay-in ceiling of 105);
-    what is "structure", "ceiling" or "design ceiling"; (None, None) where nothing is over it."""
+    storefront into the store); what is "structure" or "ceiling"; (None, None) where nothing is over it."""
     pts = OH.foot(x, y, rot, rect)
-    zs = [(OH.head_at(x, y, fz, pts, ceilings=False)[0], "structure"), (DESIGN_CEILING.get(num), "design ceiling")]
+    zs = [(OH.head_at(x, y, fz, pts, ceilings=False)[0], "structure")]
     loops = L.loops_xy(num)
     for c in OH.CEILINGS:
         if c["level_z"] is None or c["bottom"] <= fz + OH.MIN_GAP or abs(c["level_z"] - fz) > OH.STORY:
@@ -1617,17 +1703,32 @@ def backing(x, y, rot, rect):
     return out
 
 
+def mep_free_z(pts, z0, z1, want):
+    """The bottom from z0 to z1, nearest want, at which a BODY_H body over the plan footprint pts clears every linked
+    duct, pipe, fitting, terminal and piece of equipment by overhead.MEP_CLEAR (OH.mep_hits); None where none does."""
+    zs = sorted({round(z, 4) for z in list(np.arange(z0, z1 + TOL, MEP_STEP)) + [z1, min(max(want, z0), z1)]
+                 if z0 - TOL <= z <= z1 + TOL}, key=lambda z: (abs(z - want), z))
+    return next((z for z in zs if not OH.mep_hits(pts, z, z + BODY_H)), None)
+
+
 def mount(x, y, rot, rect, num, fz, lo, want, hi=math.inf):
     """(bottom z, lid z, on) of a wall box or receptacle body at (x, y, rot) (plan rect) in room num, on the floor at
-    fz: its bottom from lo to hi and as near want as it can be, on the backing behind it (on "wall"), or hung from the
-    ceiling over it, its top at that ceiling (on "ceiling"), under what is over it (lid_over); None where neither
-    fits."""
+    fz: its bottom from lo to hi and as near want as it can be, on the backing behind it (on "wall"), or hung from what
+    is over it, its top at a ceiling of the model (on "ceiling") or at the underside of the structure (on "structure":
+    the deck or beam of a room open to it), under what is over it (lid_over); its body clear of the linked MEP by
+    overhead.MEP_CLEAR (mep_free_z); None where nothing fits."""
     lid, what = lid_over(num, x, y, rot, rect, fz)
     hi = min(hi, lid - BODY_H) if lid is not None else hi
-    cands = [(min(max(want, max(lo, z0)), min(hi, z1 - BODY_H)), "wall") for z0, z1 in backing(x, y, rot, rect)
-             if max(lo, z0) <= min(hi, z1 - BODY_H) + TOL]
-    if what in ("ceiling", "design ceiling") and lo - TOL <= lid - BODY_H <= hi + TOL:
-        cands.append((lid - BODY_H, "ceiling"))
+    pts = OH.foot(x, y, rot, rect, shrink=0.0)
+    cands = []
+    for z0, z1 in backing(x, y, rot, rect):
+        if max(lo, z0) <= min(hi, z1 - BODY_H) + TOL:
+            z = mep_free_z(pts, max(lo, z0), min(hi, z1 - BODY_H), want)
+            if z is not None:
+                cands.append((z, "wall"))
+    if what in ("ceiling", "structure") and lo - TOL <= lid - BODY_H <= hi + TOL and \
+            not OH.mep_hits(pts, lid - BODY_H, lid):
+        cands.append((lid - BODY_H, what))
     if not cands:
         return None
     z, on = min(cands, key=lambda c: (abs(c[0] - want), c[1] != "wall"))
@@ -1672,6 +1773,7 @@ def sign_spot(e):
     def inside(px, py):
         return L.in_rooms(px + ix * 0.5, py + iy * 0.5, [num])
     steps = [0.0] + [k * SLIDE_STEP * g for k in range(1, int(f["half_w"] / SLIDE_STEP) + 1) for g in (1, -1)]
+    hung = None                 # the first spot where it hangs from what is over it, where no step has backing for it
     for t in steps:
         x, y, moved = WL.clear_of_walls(d["level"], wx + ix * (face - rect[1]) + ux * t,
                                         wy + iy * (face - rect[1]) + uy * t, rot, rect, inside)
@@ -1681,8 +1783,12 @@ def sign_spot(e):
         bb = _bb(WL.sym_corners(x, y, rot, rect), EXIT_GAP - TOL)
         lo = max([head] + [z1 + EXIT_CLEAR for c, _, z1 in signs if _hit(bb, _bb(c))])
         m = mount(x, y, rot, rect, num, floor_under(d["level"], x, y), lo, max(lo, head + SIGN_ABOVE))
-        if m is not None:
+        if m is not None and m[2] == "wall":
             return (x, y, rot) + m
+        if m is not None and hung is None:
+            hung = (x, y, rot) + m
+    if hung is not None:
+        return hung
     raise AssertionError(f"sign outlet at door {e['mark']}: no spot over the door where it hangs on the wall or the "
                          "ceiling, under what is over it")
 
@@ -1777,7 +1883,8 @@ def upper_glazing(t):
 
 def sw_spots(t):
     """The show-window receptacles of store t (module comment): [(room, x, y, rot, bottom z, top of the glazing, lid z,
-    on)], on "wall" or "ceiling", each from its target along the glazed length of the show window."""
+    on)], on "wall", "ceiling" or "structure" (mount), each from its target along the glazed length of the show
+    window."""
     nums, n = t["rooms"], t["show_window_outlets"]
     runs = glazed_runs(nums)
     starts, total = [], 0.0

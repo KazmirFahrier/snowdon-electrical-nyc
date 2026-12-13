@@ -216,13 +216,12 @@ for e in [e for e in ELEMS if e["key"].startswith(SETTLE)]:
 
 # The ceiling of each room, for its ceiling devices (the ceiling fire alarm devices below, the occupancy sensors;
 # daylight.ps_mount for the photosensors; overhead.ceiling_at, on_ceiling): a ceiling of the model over the device
-# where there is one; else CEILING_Z, the design ceiling of a room whose luminaires are recessed where the model has
-# no ceiling (lighting.py ceiling_plane: a lay-in ceiling at their face, which the design requires and LTG-01 and the
-# lighting notes state with its height: kitchen 102 and retail 105); else the structure, the underside of the deck or
-# slab over the device between the beams and joists (every other room is open to the structure: its luminaires are
-# pendants, chain-hung, track, or on the structure). There is no typical ceiling: in a dwelling unit a smoke or CO
-# alarm is on the furred ceiling over it where there is one, else on the deck or slab.
-CEILING_Z = {s["number"]: s["ceiling_z"] for s in LT["spaces"] if s.get("ceiling_z") is not None}
+# where there is one; else the structure, the underside of the deck or slab over the device between the beams and
+# joists, as in every room the architectural model leaves open to the structure (cafe 101, kitchen 102 and the stores
+# 105, 108 and 109 among them: their luminaires are pendants, chain-hung or track). Either way the device moves off
+# a beam or joist, and off the linked ducts and pipes (overhead.MEP_CLEAR), where it would be on one (on_ceiling).
+# There is no typical ceiling: in a dwelling unit a smoke or CO alarm is on the furred ceiling over it where there is
+# one, else on the deck or slab.
 
 
 def spot_ok(level, room, rect, keep=None):
@@ -249,7 +248,7 @@ def spot_ok(level, room, rect, keep=None):
     return ok
 
 
-CEILING_MOVES = []
+CEILING_MOVES = []      # (key, dx, dy, the linked MEP it moved off: "" where it moved off a beam or joist only)
 
 # stair luminaires (LTG-01): one at every floor landing and every intermediate landing, all on LP-EM, each STAIR_MOUNT
 # above its landing or lower where what is over it is lower (z_off above the level it is listed with)
@@ -269,8 +268,8 @@ for a in LT["accent"]:
             i += 1
 
 # exit signs (lighting.json, BC 1013.1): over the stair doors on every level, at the exterior exit doors at street
-# level, and a directional sign at the head of the cafe stair on M1; 7.5 ft above the floor at the door, or lower
-# under a lower ceiling (lighting.py exit_signs, "off" above the sign's level)
+# level, and a directional sign at the head of the cafe stair on M1; 7.5 ft above the floor at the door, or 2 in over
+# the head of a taller door's frame, never under that head (lighting.py sign_over_door, "off" above the sign's level)
 EXITS = LT["exit_signs"]
 for k, e in enumerate(EXITS):
     note = dict(SNW_DeviceNote="DIRECTIONAL EXIT SIGN, CHEVRON TOWARD THE CAFE STAIR") \
@@ -301,6 +300,82 @@ for i, s in enumerate(LT["exterior"]["items"][-1]["sconces"]):
     el(k, "luminaire", "SNW Luminaire", "Type K", s["level"], s["x"], s["y"], s.get("off", 8.0), s["rot"],
        SNW_Emergency=1)
     EXT_KEYS["entrances"].append(k)
+
+# ------------------------------------------------------------------------------------------------ linked MEP
+# OPEN4, the linked HVAC and plumbing models (data/export_mep.json, overhead.MEP): no element's body is in a duct,
+# pipe, fitting, terminal or piece of equipment, and every luminaire, every ceiling device and every element whose
+# body is HIGH or more above the floor under it keeps overhead.MEP_CLEAR from all of them. lighting.py hangs the
+# luminaires lower or moves them (LTG-01), on_ceiling moves the ceiling devices, devices.py sets the sign outlets and
+# show-window receptacles clear (mount), co_clear keeps the wall CO devices clear; a junction box or equipment
+# connection HIGH or more up (the HRU, ERV and water heater connections) moves here by up to MEP_SLIDE ft to the
+# nearest spot where it is clear, along its wall where it is on one, else in plan, out of the walls of the plan, in
+# its room and clear of the other elements (mep_slide). A lower device or box moves the same way only where its body
+# is in an MEP body (an EV box in a garage drain's fitting, a receptacle in a sanitary stack), to where it clears it
+# by MEP_CLEAR. The check after the mounting height check stops the build on any that is left; an element under HIGH
+# within MEP_CLEAR of a pipe or duct (a receptacle beside a sink's drain) is listed there, not moved, and none may be
+# in one. The one exception is a receptacle in a sink base (SINK_BASE: the disposer and dishwasher receptacles of a
+# unit kitchen, 422.16(B)(1) and (2)): it is under the sink among its trap and supplies, inside the body of the
+# plumbing model's sink connection, as designed; it is listed, not moved.
+HIGH = OH.MEP_HIGH      # ft: an element whose body is this high or more above the floor under it keeps MEP_CLEAR
+MEP_SLIDE = 3.0         # ft: the farthest a device or box moves to come clear of the linked MEP
+MEP_MOVES = []          # (key, dx, dy, what it moved off)
+SINK_BASE = "in the sink base"      # devices.py note of a receptacle in a sink base (see above)
+
+
+def sink_base(note):
+    """A receptacle in a sink base, by its device note (devices.py): inside the sink connection of the plumbing model
+    by design (see above)."""
+    return SINK_BASE in (note or "")
+
+
+def mep_slide(key, level, room, x, y, off, rot, rect, depth, wall):
+    """(x, y) of a device or box of HIGH or more above its floor, moved off the linked MEP it is within MEP_CLEAR of,
+    or of a lower one whose body is in an MEP body (see above); its own spot where it is clear, or lower than HIGH and
+    in none. A wall one slides along its wall (still backed by it, facing its room); another moves in plan. The spot is
+    out of the walls of the plan, in its room where it has one, clear of the linked MEP by MEP_CLEAR and of the bodies
+    of the elements placed so far."""
+    z = L.LEVEL_Z[level] + off
+    fz = OH.floor_at(x, y, floor_ref(level, x, y))[0]
+    pts = OH.foot(x, y, rot, rect, shrink=0.0)
+    hits = OH.mep_hits(pts, z, z + depth, OH.MEP_CLEAR if z - fz >= HIGH - HEIGHT_TOL else 0.0)
+    if not hits:
+        return x, y
+    loops = L.loops_xy(room) if room in ROOMS and ROOMS[room].get("loops") else None
+    ux, uy = math.cos(rot), math.sin(rot)
+    n = int(round(MEP_SLIDE / 0.25))
+    if wall:
+        steps = sorted(((abs(k), k * ux * 0.25, k * uy * 0.25) for k in range(-n, n + 1) if k), key=lambda s: s[0])
+    else:
+        steps = sorted((i * i + j * j, i * 0.25, j * 0.25) for i in range(-n, n + 1) for j in range(-n, n + 1)
+                       if 0 < i * i + j * j <= n * n)
+    box = WL.sym_corners
+
+    def free(px, py):
+        c = OH.foot(px, py, rot, rect, shrink=0.0)
+        if WL.in_wall(level, px, py, rot, rect) or (wall and not WL.backed(level, px, py, rot, rect)):
+            return False
+        # in its room: the footprint drawn in a hair (foot), as a wall device's back edge is on the room's outline
+        ci = OH.foot(px, py, rot, rect)
+        if loops is not None and not L.inside(np.array([p[0] for p in ci]), np.array([p[1] for p in ci]), loops).all():
+            return False
+        if OH.mep_hits(c, z, z + depth):
+            return False
+        mine = box(px, py, rot, rect)
+        for o in ELEMS:
+            if o["level"] not in L.LEVEL_Z or abs(o["x"] - px) > 6.0 or abs(o["y"] - py) > 6.0 or \
+                    o["params"].get("Comments") == "SCHEDULE LOAD":
+                continue
+            orect, odepth = body(o)
+            oz = L.LEVEL_Z[o["level"]] + o["off"]
+            if oz < z + depth and z < oz + odepth and WL.polys_hit(mine, box(o["x"], o["y"], o["rot"], orect), 0.01):
+                return False
+        return True
+    for _, dx, dy in steps:
+        if free(x + dx, y + dy):
+            MEP_MOVES.append((key, round(dx, 2), round(dy, 2), OH.mep_text(hits, fz)))
+            return round(x + dx, 3), round(y + dy, 3)
+    return x, y                 # left where it is: the check below lists it and stops the build
+
 
 # ------------------------------------------------------------------------------------------------ devices
 DEV_MAP = {"DUP": ("SNW Wiring Device", "Duplex", 1.5), "GFCI": ("SNW Wiring Device", "GFCI", 1.5),
@@ -352,6 +427,11 @@ for i, d in enumerate(DEV["power"]):
             x, y, _ = off_wall(f"dev:{i}", d["level"], room, x, y, way, rect)
         except Exception as ex:
             print(f"place.py: dev:{i} ({typ}) not moved out of the walls: {ex}")
+    # off the linked MEP where it is HIGH or more up, or out of an MEP body it is in where it is lower (the sign outlets
+    # and show-window receptacles are set clear of it by devices.py and stay where it puts them: SIGN_CHECKED; a
+    # receptacle in a sink base stays among the sink's connections: SINK_BASE)
+    if d["kind"] not in ("SIGN", "SWR") and not sink_base(d["note"]):
+        x, y = mep_slide(f"dev:{i}", d["level"], room, x, y, off, rot, rect, OH.CONTROL_DEPTH, wall)
     # wall=1: on a wall, family +Y toward the room it serves (a facing from devices.py, or snapped here); annotate.py
     # puts its tag on that side. b3_place.py does not read it.
     el(f"dev:{i}", "device", fam, typ, d["level"], x, y, off, rot, SNW_DeviceNote=d["note"][:120],
@@ -363,15 +443,16 @@ for i, d in enumerate(DEV["power"]):
 # (overhead.ceiling_at, on_ceiling), the top of the body at it: NFPA 72 (2016) puts spot smoke detectors on the ceiling
 # or on a sidewall within 12 in of it (17.7.3.2.1) and smoke alarms on the ceiling or on a wall no farther than 12 in
 # from it (29.8.3.3), and spot heat detectors go on the ceiling or 4 to 12 in down a sidewall (17.6.3.1.3.1). The
-# ceiling of the room is a ceiling of the model over the device, else the design ceiling of a room with recessed
-# luminaires (CEILING_Z), else the structure: the deck or slab between the beams and joists (17.7.3.2.4.2), moved off a
-# beam or joist line where needed (spot_ok: in its room, clear of the walls and, for a unit alarm, of the areas
-# devices.py keeps it out of). The CO detectors and their amber visual appliances (FA_WALL) are wall devices, placed
-# with the panels in (wall_pairs, below). The others are FA_OFF above that floor, or lower where what is over them,
-# or the room's design ceiling, is lower: among them the weatherproof heat detectors of the two roof landings open to
-# the outdoors (devices.py 'outdoors'), on the hoistway wall over the elevator door with nothing over them (wall=1).
+# ceiling of the room is a ceiling of the model over the device, else the structure: the deck or slab between the
+# beams and joists (17.7.3.2.4.2), moved off a beam or joist line, and off the linked ducts and pipes, where needed
+# (spot_ok: in its room, clear of the walls and, for a unit alarm, of the areas devices.py keeps it out of). The CO
+# detectors and their amber visual appliances (FA_WALL) are wall devices, placed with the panels in (wall_pairs,
+# below). The others are FA_OFF above that floor, or lower where what is over them is lower: among them the
+# weatherproof heat detectors of the two roof landings open to the outdoors (devices.py 'outdoors'), on the hoistway
+# wall over the elevator door with nothing over them (wall=1).
 FA_OFF = {"SD": 9.0, "HD": 9.0, "SCO": 8.5, "DD": 1.0, "WF": 7.0, "TS": 6.5, "FACP": 2.0, "ANN": 5.0, "BELL": 10.0}
 FA_CEILING = ("SD", "HD", "SCO")
+REG_GAPS = []           # (key, plan ft from the nearest supply register of its story): the dwelling unit alarms
 FA_WALL = ("CO", "STA")
 # A device devices.py gives a facing (rot) hangs on that wall, facing its room: the monitor module of the kitchen hood's
 # fire-extinguishing system (MM) on the wall over the system's release cabinet, FA_OFF above the floor as the tamper
@@ -384,17 +465,26 @@ for i, f in enumerate(FA):
     x, y, lvl = f["x"], f["y"], f["level"]
     room = L.room_at(lvl, x, y)
     if f["kind"] in FA_CEILING and not f.get("outdoors"):
-        m = OH.on_ceiling(x, y, rect, floor_ref(lvl, x, y), depth, plane=CEILING_Z.get(room),
-                          ok=spot_ok(lvl, room, rect, f.get("keep")), outdoor=room in L.DAYLIGHT_OUTDOOR,
-                          h=FA_OFF[f["kind"]])
+        m = OH.on_ceiling(x, y, rect, floor_ref(lvl, x, y), depth, ok=spot_ok(lvl, room, rect, f.get("keep")),
+                          outdoor=room in L.DAYLIGHT_OUTDOOR, h=FA_OFF[f["kind"]])
         if m["moved"]:
-            CEILING_MOVES.append((f"fa:{i}", round(m["x"] - x, 2), round(m["y"] - y, 2)))
+            CEILING_MOVES.append((f"fa:{i}", round(m["x"] - x, 2), round(m["y"] - y, 2), m["off"]))
         x, y, z = m["x"], m["y"], m["z"]
         # a dwelling unit alarm, moved or not, keeps every keep-out of devices.py alarm_spot: the cooktop, the doors
         # inside the unit and the partitions of its story (it is in the main space, not behind a door)
         assert all(math.hypot(max(x0 - x, 0.0, x - x1), max(y0 - y, 0.0, y - y1)) >= d - 1e-6
                    for x0, y0, x1, y1, d in (f.get("keep") or {}).get("avoid", [])), \
             f"fa:{i} ({f['note'][:60]}) at ({x}, {y}) is in an area it keeps out of"
+        # and 36 in from every supply register of its story, out of their direct airflow (NFPA 72 29.8.3.4(6), E-301
+        # note 6: the supply grilles and diffusers of the linked HVAC model, devices.py supply_zones, the airflow
+        # among the areas above)
+        regs = (f.get("keep") or {}).get("registers")
+        if regs and regs["boxes"]:
+            gap = min(math.hypot(max(x0 - x, 0.0, x - x1), max(y0 - y, 0.0, y - y1))
+                      for x0, y0, x1, y1 in regs["boxes"])
+            assert gap >= regs["clear"] - 1e-6, f"fa:{i} ({f['note'][:60]}) at ({x}, {y}) is {gap * 12:.0f} in from " \
+                f"a supply register, under the {regs['clear'] * 12:.0f} in of NFPA 72 29.8.3.4(6)"
+            REG_GAPS.append((f"fa:{i}", gap))
     elif f["kind"] in FA_WALL:
         # held here, in device order, and put on its wall by wall_pairs once the panels are placed
         z = OH.floor_at(x, y, floor_ref(lvl, x, y))[0] + f["cl_in"] / 12.0 - depth / 2
@@ -403,8 +493,6 @@ for i, f in enumerate(FA):
         z = OH.mount(x, y, f["rot"], rect, floor_ref(lvl, x, y), FA_OFF[f["kind"]], depth, zone=False)["z"]
     else:
         z = OH.mount(x, y, 0.0, rect, floor_ref(lvl, x, y), FA_OFF[f["kind"]], depth, zone=False)["z"]
-        if CEILING_Z.get(room) is not None:
-            z = min(z, CEILING_Z[room] - depth)
     el(f"fa:{i}", "fa", "SNW Fire Alarm Device", f["kind"], lvl, x, y, round(z - L.LEVEL_Z[lvl], 3), 0.0,
        SNW_DeviceNote=f["note"][:120], **({"wall": 1} if f.get("outdoors") else {}))
     if "rot" in f:
@@ -450,14 +538,14 @@ for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["num
         CTRL_DONE.add(num)
         break
     ctl = s.get("controls", "")
-    # ceiling occupancy sensors on the ceiling of their room, as the ceiling fire alarm devices (CEILING_Z)
+    # ceiling occupancy sensors on the ceiling of their room, as the ceiling fire alarm devices
     for j, (x, y) in enumerate(L.sensor_points(s) if num in ROOMS else []):
         lvl = ROOMS[num]["level"]
         rect, depth = body(dict(cat="control", family="SNW Lighting Control", type="Occupancy sensor"))
-        m = OH.on_ceiling(x, y, rect, L.daylight.room_base(ROOMS[num], L.LEVEL_ELEV), depth, plane=CEILING_Z.get(num),
+        m = OH.on_ceiling(x, y, rect, L.daylight.room_base(ROOMS[num], L.LEVEL_ELEV), depth,
                           ok=spot_ok(lvl, num, rect), h=s.get("mount_ft", 9.0))
         if m["moved"]:
-            CEILING_MOVES.append((f"os:{num}:{j}", round(m["x"] - x, 2), round(m["y"] - y, 2)))
+            CEILING_MOVES.append((f"os:{num}:{j}", round(m["x"] - x, 2), round(m["y"] - y, 2), m["off"]))
         el(f"os:{num}:{j}", "control", "SNW Lighting Control", "Occupancy sensor", lvl,
            m["x"], m["y"], round(m["z"] - L.LEVEL_Z[lvl], 3), SNW_DeviceNote=ctl[:CTRL_NOTE])
 # A space with no door of its own gets its LV station where people come in. Mezzanine dining 200 opens onto the top
@@ -691,11 +779,21 @@ def co_others(lvl, skip=()):
                  or e["key"].startswith(("exit:", "ext:ent:", "stair:")))]
 
 
-def co_clear(others):
-    """The test strobes.pair_spot takes: a symbol (rect at x, y, facing rot) ST.CO_GAP from others and from also."""
+def co_clear(others, num=None, heights=None):
+    """The test strobes.pair_spot takes: a symbol (rect at x, y, facing rot) ST.CO_GAP from others and from also; and,
+    for the symbols heights gives ({plan rect: (type, center height above the floor ft)}: the CO detector and the STA
+    of room num), its body at its height (hang) clear of the linked MEP by OH.MEP_CLEAR (OPEN4: an STA's lens is 80
+    to 96 in up)."""
     def clear(x, y, rot, rect, also=()):
         b = ST.plan_box(x, y, rot, rect)
-        return all(ST.box_gap(b, o) >= ST.CO_GAP for o in list(others) + list(also))
+        if not all(ST.box_gap(b, o) >= ST.CO_GAP for o in list(others) + list(also)):
+            return False
+        if heights and tuple(rect) in heights:
+            typ, cl = heights[tuple(rect)]
+            depth = body(dict(cat="fa", family="SNW Fire Alarm Device", type=typ))[1]
+            z0 = OH.floor_at(x, y, co_floor(num))[0] + cl - depth / 2
+            return not OH.mep_hits(OH.foot(x, y, rot, rect, shrink=0.0), z0, z0 + depth)
+        return True
     return clear
 
 
@@ -735,7 +833,9 @@ def wall_pairs():
         lvl, num = co["level"], f.get("room") or L.room_at(co["level"], f["x"], f["y"])
         assert num in ROOMS and fs.get("room", num) == num, f"{co['key']}: no room for its CO detector and STA"
         check_port(num)
-        spot = ST.pair_spot(num, lvl, f["x"], f["y"], co_clear(co_others(lvl, (co["key"], sta["key"]))))
+        spot = ST.pair_spot(num, lvl, f["x"], f["y"], co_clear(
+            co_others(lvl, (co["key"], sta["key"])), num,
+            {tuple(ST.RECT["CO"]): ("CO", f["cl_in"] / 12.0), tuple(ST.RECT["STA"]): ("STA", fs["cl_in"] / 12.0)}))
         assert spot is not None, f"{co['key']}: no wall of room {num} takes its CO detector and STA"
         cx, cy, sx, sy, rot = spot
         hang(co, cx, cy, rot, f["cl_in"], num)
@@ -753,7 +853,7 @@ def cover_rooms():
         stas = [e for e in ELEMS if CO_ROOM.get(e["key"]) == num and e["type"] == "STA"]
         lvl, cl_in = stas[0]["level"], FA[int(stas[0]["key"].split(":")[1])]["cl_in"]
         assert all(e["level"] == lvl for e in stas), f"room {num}: its STAs are on more than one level"
-        clear = co_clear(co_others(lvl))
+        clear = co_clear(co_others(lvl), num, {tuple(ST.RECT["STA"]): ("STA", cl_in / 12.0)})
         spots = [s for s in ST.sta_spots(num, lvl) if clear(*s, ST.RECT["STA"])]
         encs = {E["key"]: E for E in ST.enclosures(num)}
         # numbered the room's own first, then those of its enclosed rooms (each list in the order design chose them)
@@ -954,8 +1054,8 @@ for e in ELEMS:
 # (overhead.head_at, the members where they are over the body, no joist zone; in an outdoor space a ceiling of any
 # level), above the ceiling for a recessed luminaire whose face is in a ceiling of the model (it fails where that
 # ceiling is over part of its face only). The ceiling of a room (overhead.ceiling_at) is a ceiling of the model over
-# the whole device, else the design ceiling of a room whose luminaires are recessed (CEILING_Z), else the structure:
-# the underside of the deck or slab between the beams and joists, or the bottom of a beam over it. A ceiling device
+# the whole device, else the structure: the underside of the deck or slab between the beams and joists, or the bottom
+# of a beam over it. A ceiling device
 # (CEILING_DEV) or a surface luminaire (lighting.mode "surface", not one hung on a wall: WALL_KEYS) fails where its top
 # is anywhere else: in the air (nothing over it, below its ceiling, or at the edge of a ceiling of the model that is
 # over part of it only) or on the deck against the chord of a joist. A type L luminaire under structure more than
@@ -980,7 +1080,7 @@ for e in HEIGHT_CHECKED:
     head, what = OH.head_at(cx, cy, fz, pts, outdoor=outdoor)
     tag = e["type"].replace("Type ", "") if e["cat"] == "luminaire" else None
     if tag and L.mode(tag) == "recessed" and what.startswith("ceiling ") and abs(z - head) <= HEIGHT_TOL:
-        if OH.ceiling_at(cx, cy, fz, pts, None, outdoor)[2] == "edge":
+        if OH.ceiling_at(cx, cy, fz, pts, outdoor)[2] == "edge":
             HEIGHT_FAIL.append(f"{e['key']} ({e['type']}, {e['level']}): recessed, partly under {what}, the rest of "
                                "its face in the air beside it")
         head, what = OH.head_at(cx, cy, fz, pts, ceilings=False, outdoor=outdoor)
@@ -992,7 +1092,7 @@ for e in HEIGHT_CHECKED:
         HEIGHT_FAIL.append(f"{tell}: top {z + depth:.2f} ft is {z + depth - head:.2f} ft above the underside of {what} "
                            f"({head:.2f} ft)")
     elif (e["type"] in CEILING_DEV and e["cat"] in ("fa", "control") and not e["params"].get("wall")) or surface:
-        top, on, kind = OH.ceiling_at(cx, cy, fz, pts, CEILING_Z.get(room), outdoor)
+        top, on, kind = OH.ceiling_at(cx, cy, fz, pts, outdoor)
         if tag == "L" and kind not in ("ceiling", None) and top - fz > L.UNIT_PENDANT:
             ON_CEILINGS[e["key"]] = "pendant"
             if abs(z - fz - L.UNIT_MH) > HEIGHT_TOL:
@@ -1020,28 +1120,27 @@ for e in HEIGHT_CHECKED:
                                        z + depth - fz <= STA_LENS[1] + HEIGHT_TOL):
             HEIGHT_FAIL.append(f"{tell}: lens {12 * (z - fz):.0f} to {12 * (z + depth - fz):.0f} in above the floor, "
                                "not within 80 to 96 in (NFPA 720 6.5.5.1)")
-        ceil = min(v for v in (head, CEILING_Z.get(room)) if v is not None) if head is not None or \
-            CEILING_Z.get(room) is not None else None
         if e["type"] == "CO" and (z + depth / 2 - fz < SWITCH_CL - HEIGHT_TOL or
-                                  (ceil is not None and ceil - (z + depth) < CO_BELOW - HEIGHT_TOL)):
+                                  (head is not None and head - (z + depth) < CO_BELOW - HEIGHT_TOL)):
             HEIGHT_FAIL.append(f"{tell}: center {12 * (z + depth / 2 - fz):.0f} in above the floor: below a light "
                                "switch or within 6 in of the ceiling")
 # The sign outlet boxes over the tenant entrances (600.5(A)) and the show-window receptacles (210.62), devices.py: each
 # body (its symbol, as body() takes it) is above the floor under it and under what is over it: the structure
-# (overhead.head_at without ceilings), a ceiling of the model of its own story that is the ceiling of whole rooms or a
-# soffit whose box has its middle in the device's room (the box of the skewed soffit over the 109 entry recess reaches
-# past the storefront into the store), and the design ceiling of its room (CEILING_Z); no other element's body is in
-# it, whatever level the other is placed on (the luminaires of mezzanine 200 are on L2, its elevator landing on M1);
-# one devices.py puts on a wall ("wall") has a wall of the plan behind it (walls.backed) and one hung from a
-# ceiling ("ceiling") has its top at what is over it. A sign outlet's bottom is at or over its door head; a show-window
-# receptacle's centre is within 18 in of the top of the glazing. Any that fails stops the build, with the others.
+# (overhead.head_at without ceilings) and a ceiling of the model of its own story that is the ceiling of whole rooms
+# or a soffit whose box has its middle in the device's room (the box of the skewed soffit over the 109 entry recess
+# reaches past the storefront into the store); no other element's body is in it, whatever level the other is placed
+# on (the luminaires of mezzanine 200 are on L2, its elevator landing on M1); one devices.py puts on a wall ("wall")
+# has a wall of the plan behind it (walls.backed) and one hung from a ceiling ("ceiling") or from the structure of a
+# room open to it ("structure") has its top at what is over it. A sign outlet's bottom is at or over its door head; a
+# show-window receptacle's centre is within 18 in of the top of the glazing. Any that fails stops the build, with the
+# others.
 SIGN_FAIL = []
 SIGN_CHECKED = [(f"dev:{i}", d) for i, d in enumerate(DEV["power"]) if d["kind"] in ("SIGN", "SWR")]
 
 
 def lid_of(e, room, rect, fz):
     pts = OH.foot(e["x"], e["y"], e["rot"], rect)
-    zs = [OH.head_at(e["x"], e["y"], fz, pts, ceilings=False)[0], CEILING_Z.get(room)]
+    zs = [OH.head_at(e["x"], e["y"], fz, pts, ceilings=False)[0]]
     for c in OH.CEILINGS:
         if c["level_z"] is None or c["bottom"] <= fz + OH.MIN_GAP or abs(c["level_z"] - fz) > OH.STORY:
             continue
@@ -1067,8 +1166,8 @@ for k, d in SIGN_CHECKED:
         SIGN_FAIL.append(f"{tell}: top {z + depth:.2f} ft is above what is over it ({lid:.2f} ft)")
     if d.get("on") == "wall" and not WL.backed(e["level"], e["x"], e["y"], e["rot"], rect):
         SIGN_FAIL.append(f"{tell}: on a wall, but no wall is behind it")
-    if d.get("on") == "ceiling" and (lid is None or abs(z + depth - lid) > HEIGHT_TOL):
-        SIGN_FAIL.append(f"{tell}: hung from the ceiling, but its top {z + depth:.2f} ft is not at it ({lid})")
+    if d.get("on") in ("ceiling", "structure") and (lid is None or abs(z + depth - lid) > HEIGHT_TOL):
+        SIGN_FAIL.append(f"{tell}: hung from the {d['on']}, but its top {z + depth:.2f} ft is not at it ({lid})")
     if d["kind"] == "SIGN" and z < d["door_head"] - HEIGHT_TOL:
         SIGN_FAIL.append(f"{tell}: bottom {z:.2f} ft is below the head of door {d['door']} ({d['door_head']:.2f} ft)")
     if d["kind"] == "SWR" and abs(z + depth / 2 - d["sw_top"]) > 1.5 + HEIGHT_TOL:
@@ -1090,6 +1189,45 @@ for msg in HEIGHT_FAIL:
     print(f"place.py: HEIGHT {msg}")
 assert not HEIGHT_FAIL, f"{len(HEIGHT_FAIL)} elements above what is over them or below their floor (listed above)"
 
+# The linked MEP (see "linked MEP" above): every element's body against every MEP body, at no clearance (none may be
+# in one) and at OH.MEP_CLEAR (every luminaire, ceiling device and element HIGH or more above the floor under it).
+# A luminaire or device on a ceiling of the model is checked as lighting.py and on_ceiling put it (overhead.mep_on:
+# what is above the ceiling is behind it, a terminal hosted in the ceiling counts). Any that fails stops the build;
+# the lower elements within MEP_CLEAR are listed (MEP_NEAR).
+MEP_FAIL, MEP_NEAR, MEP_CHECKED = [], [], 0
+for e in ELEMS:
+    if e["level"] not in L.LEVEL_Z or e["params"].get("Comments") == "SCHEDULE LOAD" or e["cat"] == "panel":
+        continue
+    rect, depth = body(e)
+    pts = OH.foot(e["x"], e["y"], e["rot"], rect, shrink=0.0)
+    z = L.LEVEL_Z[e["level"]] + e["off"]
+    fz = OH.floor_at(e["x"], e["y"], co_floor(CO_ROOM[e["key"]]) if e["key"] in CO_ROOM else
+                     floor_ref(e["level"], e["x"], e["y"]))[0]
+    tell = f"{e['key']} ({e['type']}, {e['level']}, {z - fz:.2f} ft above the floor)"
+    inside = OH.mep_hits(pts, z, z + depth, 0.0)
+    on = ON_CEILINGS.get(e["key"])
+    if on == "ceiling":
+        inside = OH.mep_on(pts, z + depth, depth, "ceiling", 0.0)
+    if inside and sink_base(e["params"].get("SNW_DeviceNote")) and z - fz < HIGH - HEIGHT_TOL:
+        MEP_NEAR.append(f"{e['key']} ({e['type']}, {z - fz:.2f} ft above the floor) in a sink base, in "
+                        f"{OH.mep_text(inside, fz)} (SINK_BASE)")
+        continue
+    if inside:
+        MEP_FAIL.append(f"{tell}: in {OH.mep_text(inside, fz)}")
+        continue
+    scope = e["cat"] == "luminaire" or (e["type"] in CEILING_DEV and not e["params"].get("wall")) or \
+        z - fz >= HIGH - HEIGHT_TOL
+    near = OH.mep_on(pts, z + depth, depth, "ceiling") if on == "ceiling" else OH.mep_hits(pts, z, z + depth)
+    MEP_CHECKED += scope
+    if near and scope:
+        MEP_FAIL.append(f"{tell}: within {OH.MEP_CLEAR * 12:.0f} in of {OH.mep_text(near, fz)}")
+    elif near:
+        MEP_NEAR.append(f"{e['key']} ({e['type']}, {z - fz:.2f} ft above the floor) within "
+                        f"{OH.MEP_CLEAR * 12:.0f} in of {OH.mep_text(near, fz)}")
+for msg in MEP_FAIL:
+    print(f"place.py: MEP {msg}")
+assert not MEP_FAIL, f"{len(MEP_FAIL)} elements in or too near the linked ducts and pipes (listed above)"
+
 OUT = dict(elements=ELEMS, circuits=CIRCUITS,
            panels=[dict(name=p["name"], fed_from=p["fed_from"], phases=p["phases"], mains=p["bus_a"],
                         mcb=p["mains_a"], aic_ka=p["aic_ka"], family=p["family"], room=PANEL_ROOMS.get(p["name"]))
@@ -1104,7 +1242,11 @@ OUT = dict(elements=ELEMS, circuits=CIRCUITS,
                                                   round(E["box"][2] + ST.FLOOR_STEP / 2, 3),
                                                   round(E["box"][3] + ST.FLOOR_STEP / 2, 3)]
                                        for E in ST.enclosures(num) if E["occupiable"]})
-                      for num, r in STA_ROOMS.items()})
+                      for num, r in STA_ROOMS.items()},
+           # the ceiling devices, high boxes and devices in a duct or pipe moved off the linked MEP (LTG-01 Mounting
+           # heights): key, plan move ft, what it moved off (the ceiling devices moved off a beam or joist only are
+           # left out)
+           mep_moves=[dict(key=k, dx=dx, dy=dy, what=w) for k, dx, dy, w in CEILING_MOVES + MEP_MOVES if w])
 if __name__ == "__main__":
     json.dump(OUT, open(os.path.join(ROOT, "data", "place.json"), "w"), indent=0)
     from collections import Counter
@@ -1116,12 +1258,24 @@ if __name__ == "__main__":
           (": " + ", ".join(f"{e['key']} ({e['type']})" for e in IN_WALL) if IN_WALL else "") +
           f"; {len(ON_WALL)} wall-mounted luminaires (exit signs, landing sconces, stair lights) drawn on the wall "
           "they hang on, as expected")
-    print(f"{len(CEILING_MOVES)} ceiling devices moved clear of the beams and joists to the deck between them:",
-          ", ".join(f"{k} ({dx:+.2f}, {dy:+.2f})" for k, dx, dy in CEILING_MOVES))
+    print(f"{len(CEILING_MOVES)} ceiling devices moved clear of the beams and joists to the deck between them, or off "
+          "the linked ducts and pipes:", ", ".join(f"{k} ({dx:+.2f}, {dy:+.2f}" + (f", off {w}" if w else "") + ")"
+                                                   for k, dx, dy, w in CEILING_MOVES))
     print(f"mounting height check: {len(HEIGHT_CHECKED)} luminaires, sensors and fire alarm devices, "
           f"{len(HEIGHT_FAIL)} above what is over them, below their floor or off their ceiling; {len(SETTLED)} placed "
           "at one height lowered to what is over them" +
           (": " + ", ".join(f"{k} ({dz:+.2f} ft, {w})" for k, dz, w in SETTLED) if SETTLED else ""))
+    print(f"linked MEP check: {MEP_CHECKED} luminaires, ceiling devices and elements {HIGH:.0f} ft or more above "
+          f"their floor clear by {OH.MEP_CLEAR * 12:.0f} in, none in a duct or pipe but in a sink base; "
+          f"{len(MEP_MOVES)} "
+          f"box{'' if len(MEP_MOVES) == 1 else 'es'} and devices moved off them: " +
+          ", ".join(f"{k} ({dx:+.2f}, {dy:+.2f}, off {w})" for k, dx, dy, w in MEP_MOVES) +
+          f"; {len(MEP_NEAR)} lower elements within {OH.MEP_CLEAR * 12:.0f} in, not moved: " + "; ".join(MEP_NEAR))
+    if REG_GAPS:
+        print(f"dwelling unit smoke/CO alarms: {len(REG_GAPS)} with supply registers on their story, each 36 in or "
+              f"more from every one and out of their direct airflow (NFPA 72 29.8.3.4(6)); nearest "
+              f"{min(g for _, g in REG_GAPS) * 12:.0f} in (" +
+              ", ".join(f"{k} {g * 12:.0f} in" for k, g in REG_GAPS) + ")")
     from collections import Counter as _C
     print("ceiling devices and surface luminaires on:", dict(_C(ON_CEILINGS.values())),
           f"; {len(CO_WALL)} CO detectors and visual appliances on walls")

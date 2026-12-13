@@ -30,8 +30,6 @@ H_ANG = np.arange(0, 91, 15.0)          # quadrant symmetry (LM-63 last horizont
 # 2.5). base: the type whose body and photometry this one has, as another product (luminaires.json "base";
 # b3_place.py makes the Revit type from that type's when the family lacks it).
 TYPES = {
-    "A": dict(desc="LED flat panel, recessed 2x4, 0-10 V dimming", lm=4000, w=31, dist=("direct", 1.2, 1.2),
-              mount="recessed", cct=3500),
     "B": dict(desc="LED downlight, 4 in aperture, recessed, 0-10 V dimming", lm=1500, w=14, dist=("direct", 4.0, 4.0),
               mount="recessed", cct=3000),
     "C": dict(desc="LED linear pendant 4 ft, direct/indirect 70/30, 0-10 V dimming", lm=4400, w=34,
@@ -46,10 +44,15 @@ TYPES = {
               dist=("direct", 1.6, 0.7), mount="chain-hung", cct=4000, integral_sensor=True),
     "D1": dict(desc="LED vapor-tight linear 4 ft, back-of-house rooms, no integral sensor", lm=5200, w=38,
                dist=("direct", 1.6, 0.7), mount="chain-hung", cct=4000, base="D"),
+    # D2 is the same vapor-tight body without the sensor, for cafe kitchen 102 (NYC Health Code Article 81): enclosed
+    # and gasketed (wet location, IP66), its LEDs behind an impact-resistant polycarbonate lens closed by end caps, so
+    # nothing can break and fall onto food or food-contact surfaces (81.19(b)); listed to NSF/ANSI 2 (food equipment)
+    # for the food zone; hung on stainless aircraft cable, not chain, because a smooth cable wipes clean where chain
+    # links and S-hooks hold grease (81.17(e)(3): easily cleanable). Its lighting is on the kitchen's manual-on sensor.
+    "D2": dict(desc="LED vapor-tight linear 4 ft, kitchen, end caps, NSF/ANSI 2, aircraft cable",
+               lm=5200, w=38, dist=("direct", 1.6, 0.7), mount="pendant", cct=4000, base="D"),
     "E": dict(desc="LED track head, retail accent, 25 deg", lm=1200, w=12, dist=("direct", 14.0, 14.0),
               mount="track", cct=3000),
-    "F": dict(desc="LED troffer 2x2, gasketed, lay-in (kitchen)", lm=3400, w=26, dist=("direct", 1.2, 1.2),
-              mount="recessed", cct=4000),
     # G is the stairs' luminaire, with the integral bi-level sensor that controls it there (the stairs have no other
     # control). G1 is the same luminaire without it, for the corridors of L2 to L5, whose networked room controller,
     # with its ceiling occupancy sensor, reduces them 50 % (C405.2.1.4, C405.2.1.5) and dims those in a daylight zone
@@ -71,15 +74,16 @@ TYPES = {
     "X": dict(desc="LED exit sign, edge-lit, on central inverter", lm=0, w=2, dist=None, mount="ceiling/wall",
               cct=None),
 }
-# a type made from another (base) is that luminaire with another option: the same lumens, watts, distribution,
-# mounting and CCT (its own LM-63 file below has the same candela table)
+# a type made from another (base) is that luminaire with another option: the same lumens, watts, distribution and
+# CCT (its own LM-63 file below has the same candela table); its mounting may be another of the product's hangers
+# (D2: aircraft cable where D and D1 hang on chain)
 for _k, _t in TYPES.items():
     if _t.get("base"):
         _b = TYPES[_t["base"]]
-        assert all(_t[f] == _b[f] for f in ("lm", "w", "dist", "mount", "cct")), \
-            f"type {_k}: lumens, watts, distribution, mounting and CCT must be those of its base type {_t['base']}"
+        assert all(_t[f] == _b[f] for f in ("lm", "w", "dist", "cct")), \
+            f"type {_k}: lumens, watts, distribution and CCT must be those of its base type {_t['base']}"
 # linear bodies, laid out and placed along the longer side of their room (lighting.py, place.py, daylight.py)
-LINEAR = ("A", "C", "D", "D1", "G", "G1")
+LINEAR = ("C", "D", "D1", "D2", "G", "G1")
 
 
 def intensity_table(t):

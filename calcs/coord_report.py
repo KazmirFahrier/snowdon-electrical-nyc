@@ -110,10 +110,15 @@ w(f"Elements checked: {C['checked']}. Hard clashes: {FIRST_RUN} in the first run
   f"one head slid 6 in along its track (audit log, item 35). After the sheet-review fixes moved unit panels and "
   f"fixtures the check found {SEVENTH_RUN[0]}, and {SEVENTH_RUN[1]} once an exterior entrance light was lowered 1 ft "
   f"(audit log, item 41). With the exit signs and entrance sconces set on their door faces it found {EIGHTH_RUN}: two "
-  f"sconces, at doors 105C and 107C on the north facade, met wall air terminals of the sample's HVAC model, and {len(cl)} once they "
-  f"slid 1 ft and 6 in along the wall (audit log, item 42; {len(NUDGE)} moves in all: {n_l} luminaires and the track "
-  f"run, {n_w} wall-mounted items and devices, "
-  f"{n_p} panel{'' if n_p == 1 else 's'}). Dedicated spaces checked: {sum(1 for z in zones if z['kind'].startswith('dedicated'))}.")
+  f"sconces, at doors 105C and 107C on the north facade, met wall air terminals of the sample's HVAC model, and slid "
+  f"1 ft and 6 in along the wall (audit log, item 42). Since then the layout scripts keep every luminaire, ceiling "
+  f"device and box high on a wall clear of the ducts, pipes, air terminals and equipment of the linked HVAC and "
+  f"plumbing models before the model is built (LTG-01, clear of the linked HVAC and plumbing; calcs/place.py stops "
+  f"the build on one that is not), those two sconces among them, so the moves the check found for them, for exit sign "
+  f"102A and for the recessed luminaires of the earlier design ceilings of 102 and 105 are gone. This model has "
+  f"{len(cl)} ({len(NUDGE)} moves in all: {n_l} luminaires and the track run, {n_w} wall-mounted items and devices, "
+  f"{n_p} panel{'' if n_p == 1 else 's'}). Dedicated spaces checked: "
+  f"{sum(1 for z in zones if z['kind'].startswith('dedicated'))}.")
 w("")
 w("## Hard clashes by element and linked category")
 w("")
@@ -205,7 +210,42 @@ issues.append(("RFI-03", f"Cafe 101 has a design occupant load of {_OCC['101'] +
                "BC Table 1006.2.1, 1016.2",
                "Architect to provide a second exit. The egress lighting, exit signs and their LP-EM circuits follow it "
                "(LTG-01).", "Architect", "Open"))
-n = 4
+# found while designing the kitchen lighting (LTG-01): the ceiling of cafe kitchen 102, a food preparation area the
+# architect shows open to the structure (lighting.KITCHEN_RFI, which the E-102 kitchen note cites)
+issues.append((LG.KITCHEN_RFI, "Cafe kitchen 102 is open to the structure in the architectural model (Ceiling Finish "
+               "\"Open\"): the deck, joists, ducts and pipes are exposed over a food preparation area. NYC Health "
+               "Code 81.17(e)(2) requires the walls and ceilings of such rooms to be smooth, non-absorbent, hard, "
+               "impermeable, light colored and easily cleanable, and exposed utility service lines and pipes to be "
+               "installed so they do not obstruct or prevent cleaning of the floors, walls or ceilings.", "102",
+               "NYC Health Code 81.17(e)(2)",
+               "Architect to confirm the ceiling of 102 against 81.17(e)(2): the exposed deck and joists finished "
+               "smooth, light colored and easily cleanable, or a cleanable ceiling at the structure over the ducts "
+               "and pipes, with the ducts and pipes installed so they do not obstruct cleaning, coordinated with the "
+               "HVAC and plumbing designs. The electrical design does not depend on the answer: the type D2 "
+               "luminaires hang on aircraft cable from the structure under the ductwork either way, and their "
+               "81.19(a) results (E-102 kitchen note, LTG-01) take the exposed structure unpainted, "
+               f"{LG.TO_DECK[LG.KITCHEN][0] * 100:.0f} % reflectance over the whole height to the deck, so a "
+               "light-colored finish or ceiling only adds light.", "Architect", "Open"))
+assert issues[-1][0] == f"RFI-{len(issues):02d}", f"lighting.KITCHEN_RFI is not the next RFI, RFI-{len(issues):02d}"
+# found while setting the exit signs over the heads of their doors (LTG-01, lighting.py door_mep): linked ducts and
+# pipes that hang in front of an exit door below the head of its frame, within 1 ft of the opening
+for _s in json.load(open(os.path.join(ROOT, "data", "lighting.json")))["exit_signs"]:
+    if not _s.get("door_mep"):
+        continue
+    _tr = sorted({"Plumbing" if ("pipe" in m["what"] or "plumbing" in m["what"]) else "HVAC" for m in _s["door_mep"]})
+    _low = min(m["bottom"] for m in _s["door_mep"])
+    issues.append((f"RFI-{len(issues) + 1:02d}", f"At exit door {_s['mark']} the linked {' and '.join(_tr)} model runs "
+                   f"in front of the door, within 1 ft of the opening, below the head of the door's frame "
+                   f"({_s['door_head']:.2f} ft above the floor): " + "; ".join(
+                       f"{m['what']}, {m['bottom']:.2f} to {m['top']:.2f} ft above the floor"
+                       for m in _s["door_mep"]) + ".", f"door {_s['mark']}", "Coordination (BC 1003.3.1, 1013.1)",
+                   f"{' / '.join(_tr)} to raise or reroute it over the head of the door frame, clear of the door and "
+                   f"its hardware. It leaves {_low * 12:.0f} in of headroom, over the 84 in of BC 1003.3.1, but it "
+                   "hangs in front of the door below its head, where the exit sign over the door belongs. The exit "
+                   f"sign is over the head of the frame, its bottom {_s['h']:.2f} ft above the floor, "
+                   f"{LG.OH.MEP_CLEAR * 12:.0f} in or more clear of them (LTG-01).",
+                   " / ".join(_tr), "Open"))
+n = len(issues) + 1
 for z in zones:
     if not z["hits"]:
         continue

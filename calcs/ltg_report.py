@@ -268,9 +268,9 @@ def daylight_section(w):
              f"{'they have' if len(one) > 1 else 'it has'} a primary channel only" if one else "")
           + ". Each channel has a ceiling photosensor (PS) in the zone it controls, clear of the luminaires, the "
           "occupancy sensors and the walls, nearest the middle of the channel's luminaires. It is on the ceiling of "
-          "its space, as the occupancy sensors are: the ceiling the model has over its spot; else the design ceiling "
-          "of a space whose luminaires are recessed; else the underside of the deck or slab over it, between the "
-          "beams and joists (Mounting heights)"
+          "its space, as the occupancy sensors are: the ceiling the model has over its spot, else the underside of "
+          "the deck or slab over it, between the beams and joists, clear of the linked ducts and pipes (Mounting "
+          "heights)"
           + (" (" + "; ".join(f"{ps['channel']}: +{ps['mount_ft']:.2f} ft above its level, its top at "
                               f"{ps['under']}" for n, ps in under) + ")" if under else "")
           + ". The channels dim continuously to 15 % of full output or lower and switch off (items 5 and 6). Only "
@@ -337,17 +337,22 @@ def _and(xs):
 
 
 def _set_by(how, mts):
-    """What sets the height of the luminaires of a row that are not at their design height, and how they meet it."""
-    lim = Counter(m["lim"] for m in mts if m["lim"])
+    """What sets the height of the luminaires of a row that are not at their design height, and how they meet it: what
+    is over them, or the linked MEP (mep_dz: hung that much lower, MEP_CLEAR under a duct or pipe; lighting.py
+    mep_hang, accent)."""
+    lim = Counter((m["lim"], round(m.get("mep_dz", 0.0), 2)) for m in mts if m["lim"])
     parts = []
-    for what, n in sorted(lim.items()):
+    for (what, dz), n in sorted(lim.items()):
         ceiling = what.startswith("ceiling ")
-        if how == "pendant":
+        if dz > 0:
+            parts.append(f"{n}{' heads: run' if how == 'track' else ':'} {dz:.2f} ft lower, "
+                         f"{OH.MEP_CLEAR * 12:.0f} in under {what}")
+        elif how == "pendant":
             parts.append(f"{n}: stem shortened, top at {what}")
         elif how in ("recessed", "surface"):
             parts.append(f"{n}: {'in' if how == 'recessed' else 'on'} {what}" if ceiling else
                          f"{n}: {'ceiling plane' if how == 'recessed' else 'top'} at {what}")
-        elif what.startswith("moved "):
+        elif what.startswith("moved ") or what.startswith("over "):
             parts.append(f"{n}: {what}")
         elif how == "track":
             parts.append(f"{n} heads: run lowered, top at {what}")
@@ -445,22 +450,70 @@ def deck_fc(grp):
     return float(E.mean()), float(E.min())
 
 
-def design_ceilings():
-    """The design ceilings (lighting.json spaces ceiling_z: the lay-in ceiling at the face of the recessed luminaires
-    of a room the model gives no ceiling), each as 'kitchen 102 at 9.09 ft above the floor, ...'."""
-    out = []
-    for sp in LT["spaces"]:
-        if sp.get("ceiling_z") is None:
-            continue
-        # the face of the recessed luminaires is at the design ceiling: their heights above the floor under each
-        hs = sorted({m["h"] for m in sp.get("mounts", [])}) or \
-            [round(sp["ceiling_z"] - L.daylight.room_base(L.ROOMS[sp["number"]], L.LEVEL_Z), 2)]
-        h = f"{hs[0]:.2f}" if len(hs) == 1 else f"{hs[0]:.2f} to {hs[-1]:.2f}"
-        what = (", of smooth, nonabsorbent, light-colored, washable tiles, as NYC Health Code 81.17(e)(2) requires of "
-                "the ceilings of food preparation areas" if "Kitchen" in sp["name"] else "")
-        under = f", under {sp['ceiling_under']}" if sp.get("ceiling_under") else ""
-        out.append(f"{sp['name'].lower()} {sp['number']} at {h} ft above the floor (type {sp['type']}){under}{what}")
-    return out
+def mep_section(w, placed):
+    """Clear of the linked HVAC and plumbing (lighting.py, overhead.py MEP; place.py checks it): the rule, and every
+    luminaire moved or hung lower for it (lighting.json spaces, accent and units 'mep'; the rows of the stairs, exit
+    signs, sconces and exterior groups with mep_dz) and every ceiling device or high box moved for it (place.json
+    mep_moves)."""
+    clear = f"{OH.MEP_CLEAR * 12:.0f} in"
+    # exit doors the linked MEP hangs in front of below the head (lighting.py door_mep): an RFI each in COORD-01
+    infront = [s["mark"] for s in LT["exit_signs"] if s.get("door_mep")]
+    w("\n### Clear of the linked HVAC and plumbing\n")
+    w("The ducts, pipes, fittings, air terminals, plumbing fixtures and equipment of the linked HVAC and plumbing "
+      "models (data/export_mep.json; a sloped or diagonal run by its centerline and thickness, not its box) are in "
+      f"the layout. No luminaire's body comes within {clear} of one: a hung luminaire (pendant, chain-hung) or a wall "
+      f"one (exit sign, sconce, the stair type on its wall) goes lower, by up to {L.HANG_DROP * 12:.0f} in, never with "
+      f"its bottom under {L.HEADROOM:.0f} ft over its floor (BC 1003.3.1: 84 in headroom over any walking surface; the "
+      "80 in of 1003.3.3 limits how far an object projects, not the headroom), and an exit sign never under the head "
+      "of its door's frame, where it would hang in front of the opening: where no height down to the head clears the "
+      "MEP, the sign goes higher over the door, up to what is over it, or else off the wall, hung from the structure "
+      "and still centred on the door (Mounting heights)" +
+      ((f"; where a duct or pipe itself hangs in front of an exit door below its head (door"
+        f"{'s' if len(infront) > 1 else ''} {', '.join(infront)}), COORD-01 asks its trade to raise it over the head")
+       if infront else "") +
+      "; a luminaire of a space that no such height clears moves in "
+      f"plan to the nearest clear spot within {L.MEP_REACH:.0f} ft, out of the walls, inside its room and clear of the "
+      "hood, and a sconce to the next spot along its wall beside its door; a surface or recessed one, which has no "
+      "other height, only moves; a track head slides along its run, the run moves across its line by up to "
+      f"{L.TRACK_SHIFT:.0f} ft to keep its height, and only where no such line does it hang lower on its stems, down "
+      f"to {L.HEADROOM:.0f} ft. The ceiling devices (detectors, alarms, "
+      f"sensors) move up to {OH.SHIFT:.0f} ft to a clear spot of the deck or ceiling, as they do off a beam or joist; "
+      f"a box or device {OH.MEP_HIGH:.0f} ft or more above its floor moves up to 3 ft (along its wall where it is on "
+      "one), and a lower one the same way where its body is in a duct, pipe or fitting (a receptacle in a sink base "
+      "stays among the sink's connections, as designed); the sign outlets and show-window receptacles are set clear "
+      "where devices.py places them, the wall CO "
+      "devices where place.py does. calcs/place.py then checks every placed element against every linked MEP body "
+      f"and stops the build if one is in a duct or pipe, or if a luminaire, a ceiling device or an element "
+      f"{OH.MEP_HIGH:.0f} ft or more above its floor is within {clear} of one. The photometry takes each luminaire "
+      "where it ends up. Supports go to the structure beside the ducts, never to a duct or pipe (26 51 00 3.1).\n")
+    rows = [(m["key"], m["frm"], m["to"], m["dz"], m["h"], m["off"], m["under"])
+            for grp in ("spaces", "accent", "units") for s in LT[grp] for m in s.get("mep", [])]
+    named = [(f"stair {s['number']} {p['level']}", p) for s in LT["stairs"] for p in s["points"]] + \
+        [(f"exit sign {m.get('mark', '')}".strip(), m) for m in LT["exit_signs"]] + \
+        [(f"sconce {m.get('mark', '')}".strip(), m) for i in LT["exterior"]["items"]
+         for m in i.get("sconces") or []] + \
+        [(f"exterior {g}", m) for g, ms in LT["exterior"]["mounts"].items() for m in ms]
+    for name, m in named:
+        # a wall luminaire hangs lower (mep_dz); a sconce slides along its wall off a wall air terminal (mep, frm)
+        if m.get("mep_dz") or m.get("mep"):
+            xy = [m["x"], m["y"]] if "x" in m else None
+            rows.append((name, m.get("frm", xy), xy, m.get("mep_dz", 0.0), m["h"], m.get("mep", ""),
+                         m["lim"] if m.get("mep_dz") else ""))
+    if rows:
+        w(f"| Luminaire | From (x, y ft) | To | Lower, ft | Mounted, ft above the floor | Moved off | Hangs {clear} "
+          "under |")
+        w("|---|---|---|---:|---:|---|---|")
+        for k, frm, to, dz, h, off, under in rows:
+            xy = (lambda p: "-" if p is None else f"{p[0]:.2f}, {p[1]:.2f}")
+            w(f"| {k} | {xy(frm)} | {'in place' if frm == to else xy(to)} | {dz:.2f} | {h:.2f} | {off or '-'} | "
+              f"{under or '-'} |")
+        w("")
+    pj = os.path.join(ROOT, "data", "place.json")
+    dev = json.load(open(pj)).get("mep_moves", []) if os.path.exists(pj) else []
+    w(f"{len(rows)} luminaires moved or hang lower for it" +
+      ("; ceiling devices and boxes moved off it: " + "; ".join(
+          f"{m['key']} ({placed.get(m['key'], {}).get('type', '')}, {m['dx']:+.2f}, {m['dy']:+.2f} ft, off {m['what']})"
+          for m in dev) if dev else "; no ceiling device or box needed to move for it") + ".\n")
 
 
 def mounting_section(w):
@@ -469,7 +522,8 @@ def mounting_section(w):
     where that is not the design height."""
     placed = _placed()
     w("\n## Mounting heights\n")
-    dc = design_ceilings()
+    rec = sorted(k for k, t in TYPES.items() if t["mount"] == "recessed")
+    pend = sorted(k for k, t in TYPES.items() if t["mount"] == "pendant")
     # the chain-hung types and the spaces that have them (lighting.py SPACES), the rooms in level order
     chain = {}
     for num, sp in L.SPACES.items():
@@ -500,36 +554,36 @@ def mounting_section(w):
       "wholly under the ceiling or onto the deck beside the joist, as the ceiling devices do. In the two-story spaces "
       "of the loft units, "
       f"where the roof deck is more than {L.UNIT_PENDANT:.0f} ft over the floor, type L hangs as a pendant "
-      f"{L.UNIT_MH:.1f} ft above the floor (E-601: surface/pendant). A recessed type (A, B, F) is in a ceiling: the "
+      f"{L.UNIT_MH:.1f} ft above the floor (E-601: surface/pendant). A recessed type ({_and(rec)}) is only in a "
       "ceiling the model has over it, its face at the ceiling and its body above it, higher or lower than its design "
-      "height; where the model has none, the recessed luminaires of the room share one ceiling plane, the lowest their "
-      "bodies allow under the structure and the MEP over the room (2 in or more under the bottom of the HVAC or "
-      "plumbing equipment hung over it, with no luminaire under equipment its body would reach; their bodies under "
-      "the duct tees the model check found over a row of them, COORD-01), and that plane is the room's design "
-      "ceiling, a lay-in ceiling this design requires at their face" + (
-          " (stated in the lighting notes of E-101 to E-104 too): " + "; ".join(dc) + ". Every other room the model "
-          "gives no ceiling is open to the structure" if dc else
-          ". Every room the model gives no ceiling is open to the structure") +
-      f": the garage and the back-of-house rooms there have their chain-hung type ({chain}), on chain from the "
-      "structure to its design height (E-601: chain-hung), the pendants (C, H) hang on "
-      "aircraft cable at theirs and the track (E) at its height, each with its top no higher than what is over it, "
-      "a pendant's cable shortened until the top of the body is at the underside. A track run is one height: it is "
+      "height. Every room the model gives no ceiling is open to the structure, as the architect shows it (the cafe "
+      "101, kitchen 102, retail 105, 108 and 109, the garage and the back-of-house rooms): no ceiling is added for the "
+      f"lighting. The garage and the back-of-house rooms have their chain-hung type ({chain}), on chain from the "
+      f"structure to its design height (E-601: chain-hung), the pendants ({_and(pend)}) hang on aircraft cable at "
+      "theirs (the kitchen's type D2 among them: Cafe kitchen 102, below) and the track (E) at its height, each with "
+      "its top no higher than what is over it, a pendant's cable shortened until the top of the body is at the "
+      "underside, and each clear of the linked ducts and pipes (Clear of the linked HVAC and plumbing, below). A "
+      "track run is one height: it is "
       "split where what is "
-      "over its line steps by more than 2 ft, each part with its own current limiter. The stair luminaires, the exit "
-      "signs and the sconces keep their design heights on their walls, "
-      "except where the clash check moved one. The heights are measured from the floor under each luminaire; "
+      "over its line steps by more than 2 ft, each part with its own current limiter. The stair luminaires and the "
+      "sconces keep their design heights on their walls, "
+      "except where the clash check moved one or the linked MEP sets one lower. An exit sign is centred on its door "
+      f"with its bottom {L.SIGN_MOUNT:.1f} ft above the floor, or {L.SIGN_GAP * 12:.0f} in over the head of the door's "
+      "frame where the door is taller (the 96 and 108 in doors and the storefront doors), and never under that head; "
+      "where what is over it leaves no room there it moves off the wall into the room, hung from the structure. The "
+      "heights are measured from the "
+      "floor under each luminaire; "
       "calcs/place.py turns them into offsets from the Revit level each one is placed on. The illuminance and egress "
       "results take each luminaire at its own height and each grid point on the floor under it.\n")
     cl = {f["kind"]: f["cl_in"] for f in json.load(open(os.path.join(ROOT, "data", "devices.json")))["fire_alarm"]
           if f.get("cl_in")}
     w("The ceiling devices (spot smoke and heat detectors, the dwelling unit smoke/CO alarms, occupancy sensors, "
       "photosensors) are on the ceiling of their room, the top of the device at it: the ceiling of the model wholly "
-      "over them where there is one; else the design ceiling of a room whose luminaires are recessed" +
-      (" (" + ", ".join(d.split(" at ")[0] for d in dc) + ", above)" if dc else "") +
-      "; else the structure, the underside of the deck or slab "
+      "over them where there is one; else the structure, the underside of the deck or slab "
       "over them between the beams and joists: an open-web joist is not a ceiling, and a device that falls on a beam "
       "or joist line moves up to 3 ft to the deck beside it (NFPA 72 17.7.3.2.4, which 29.8.3.4(11) applies to smoke "
-      "alarms). A room open to the structure has no ceiling its luminaires need: its devices are on the structure. In "
+      "alarms); one within 2 in of a linked duct, pipe or terminal moves the same way (below). A room open to the "
+      "structure has its devices on the structure. In "
       "a dwelling unit the smoke/CO alarm is on the furred ceiling over it where there is one, else on the deck or "
       f"slab; in the two-story units ({', '.join(sorted(D.LOFTS))}) the lower story's alarm is on the ceiling or deck "
       "under the loft, not on the roof deck high over the two-story space, and the loft story's is on the ceiling or "
@@ -539,7 +593,7 @@ def mounting_section(w):
       "room's ceiling. calcs/place.py checks every luminaire, sensor and fire alarm device it places against the floor "
       "under it and what is over it, every ceiling device and surface luminaire against the ceiling of its room, and "
       "the wall CO devices against their wall and heights, and stops the build if one is below its floor, reaches "
-      "above what is over it, or has its top anywhere but a ceiling of the model, a design ceiling or the structure "
+      "above what is over it, or has its top anywhere but a ceiling of the model or the structure "
       "(in the air, on the deck against a joist chord, or at the edge of a ceiling with part of its body beside it), "
       "or is a recessed luminaire whose face is at the edge of a ceiling of the model.\n")
     w("| Luminaires | Type, mounting | Qty | Design height, ft | Mounted, ft above the floor under each | "
@@ -564,7 +618,8 @@ def mounting_section(w):
         num, tag, h = L.EXT_MOUNT[grp]
         name = next((i["area"] for i in ext["items"] if num in i["area"]), num)
         row(name, tag, h, mts)
-    row("Exit signs over their doors (bottom above the sill)", "X", L.SIGN_MOUNT,
+    row(f"Exit signs over their doors (bottom above the sill; {L.SIGN_GAP * 12:.0f} in over the frame of a taller "
+        "door)", "X", L.SIGN_MOUNT,
         as_placed(LT["exit_signs"], [f"exit:{k}" for k in range(len(LT["exit_signs"]))], placed), "over the door")
     sc = next((i for i in ext["items"] if i.get("sconces")), None)
     if sc:
@@ -593,6 +648,64 @@ def mounting_section(w):
           "are types listed for the height they are mounted at: each occupancy sensor covers its zone from that "
           "height (in the open offices a zone of 600 ft2 or less), and each photosensor is aimed down at the work "
           "surface of its daylight zone, away from the glazing.\n")
+    mep_section(w, placed)
+
+
+def kitchen_section(w):
+    """Cafe kitchen 102, lit as a kitchen (lighting.py KITCHEN, KITCHEN_ZONES, HOOD; lighting.json spaces 'kitchen'):
+    NYC Health Code Article 81 zone by zone, the type and how it hangs, the hood over the cook line with its own
+    lights, the lighting power, the exposed structure the results take (lighting.TO_DECK: unpainted, so they do not
+    depend on its finish) and the RFI on that finish (lighting.KITCHEN_RFI, COORD-01)."""
+    sp = SP[L.KITCHEN]
+    k = sp["kitchen"]
+    t = TYPES[sp["type"]]
+    rows = Counter(round(p[1], 2) for p in sp["points"])
+    hood = k["hood"]
+    w(f"### Cafe kitchen {sp['number']} (NYC Health Code Article 81)\n")
+    deck = sp["to_deck"]
+    w(f"Cafe kitchen {sp['number']} is lit as a kitchen, zone by zone, to NYC Health Code 81.19(a): at least 50 fc at "
+      "the surfaces where food workers prepare food and work with utensils or equipment (81.19(a)(1)), taken as every "
+      "counter and work table of the plan at 3.0 ft above the floor but the pot sink, so the prep tables are among "
+      "them; and at least 20 fc 30 in above the floor where hands and wares are washed and equipment and utensils are "
+      "stored (81.19(a)(2)), taken as the pot sink (ware washing) and the rest of the kitchen, so the light is there "
+      f"wherever the equipment layout puts the dishwasher, the sinks and the reach-ins. Type {sp['type']} "
+      f"({sp['count']}, {t['lm']} lm, {t['w']} "
+      "W) is the vapor-tight linear 4 ft of the garage and the back-of-house rooms without the integral sensor: "
+      "gasketed and enclosed for a wet location, its LEDs behind an impact-resistant lens closed by end caps, so that "
+      "nothing can break and fall onto food or food-contact surfaces (81.19(b): shielded and encased, with end caps), "
+      "listed to NSF/ANSI 2, its housing smooth and easily cleanable (81.17(e)(3)). It hangs on stainless-steel "
+      "aircraft cable, not chain, whose links and hooks hold grease, from the structure under the ductwork, "
+      f"{sp['mount_ft']:.2f} ft above the floor, in {len(rows)} rows over the front edges of the counters, where a "
+      "cook stands (" + ", ".join(f"{n} at y {y:.2f}" for y, n in sorted(rows.items(), reverse=True)) + "), each "
+      "clear of the linked ducts and pipes. The room is open to the structure as the architect shows it. The results "
+      "below take the exposed deck, joists, ducts and pipes over it as they come, unpainted: "
+      f"{deck['rho'][0] * 100:.0f} % reflectance (walls {deck['rho'][1] * 100:.0f} %, floor "
+      f"{deck['rho'][2] * 100:.0f} %), the reflected light taken over the whole {deck['cavity_ft']:.2f} ft to the "
+      "deck, not 1 ft over the luminaires as under a ceiling. Any finish the Health Code allows over them is light "
+      f"colored (81.17(e)(2)) and only adds light, so the 81.19(a) results do not depend on it; {L.KITCHEN_RFI} asks "
+      "the architect for that finish (COORD-01), and the luminaires hang under the ductwork either way.\n")
+    w(f"The cook line (K1 to K4) is under the Type I hood over the whole west alcove (x {hood[0]:.2f} to "
+      f"{hood[2]:.2f}, y {hood[1]:.2f} to {hood[3]:.2f}; drawn on E-202.4). Its own lights light the cook line, and "
+      "the documents require of them (E-102 kitchen note, 26 51 00 3.1): by the hood manufacturer and listed with the "
+      "hood for use in it, shielded and encased (81.19(b)), at least 50 fc at the cooking surfaces of K1 to K4 "
+      "(81.19(a)(1)), with their photometry in the hood submittal. "
+      f"No general luminaire's body is within {k['hood_clear']:.1f} ft of the hood (the nearest is "
+      f"{k['hood_gap']:.1f} ft from it), and the hood area is left out of the calculation below. The hood lights are "
+      "part of the listed hood, installed by its manufacturer, so they are not in the connected lighting power "
+      "(NYCECC C405.3.1 item 8). The calculation takes each luminaire at the middle of its body, turned as it is "
+      "placed, at its own height, the full-height core partition blocking the light (a counter on one side of it is "
+      "lit by its own row), on a 0.5 ft grid 0.25 ft in from the edges of each counter at its work plane and over "
+      "the rest of the kitchen, off the counters and the hood, at 30 in; light loss factor "
+      f"{LT['llf']}, plus the interreflected component of the Method taken to the deck, as above.\n")
+    w("| Work zone | Work plane, ft | Required, fc | Points | Avg fc | Min fc | Max fc | Max/min | Result |")
+    w("|---|---:|---:|---:|---:|---:|---:|---:|---|")
+    for z in k["zones"]:
+        w(f"| {z['name']} | {z['wp']:.1f} | {z['need']:.0f} (81.19(a)({1 if z['need'] >= 50 else 2})) | {z['n']} "
+          f"| {z['avg']} | {z['min']} | {z['max']} | {z['max_min']} | {'complies' if z['ok'] else 'FAILS'} |")
+    w(f"\nThe whole room, off the hood, on the 2 ft grid of the other spaces at 3.0 ft: {sp['avg_fc']} fc average, "
+      f"{sp['min_fc']} fc minimum, {sp['max_fc']} fc maximum. Lighting power {sp['watts']} W, {sp['lpd']:.2f} W/ft2 "
+      f"against {sp['lpd_allow']:.2f} W/ft2 for a food preparation area ({sp['allowance_w']:.0f} W, Table "
+      "C405.3.2(2)).\n")
 
 
 def daylight_check():
@@ -632,19 +745,38 @@ def main():
     w("# LTG-01 Lighting report\n")
     w(f"Snowdon Towers, Brooklyn NY (assumed site). **{NOTE}.**\n")
     w("## Method\n")
+    # the rooms computed to the deck (lighting.TO_DECK), all at one reflectance for the exposed structure
+    DECK = [s for s in LT["spaces"] if s.get("to_deck")]
+    rhos = {tuple(s["to_deck"]["rho"]) for s in DECK}
+    assert DECK and len(rhos) == 1, "the rooms open to the structure are taken at one reflectance (lighting.OPEN_RHO)"
+    DECK_RHO = rhos.pop()
     w("Point-by-point horizontal illuminance on a 2 ft grid, 2 ft in from the walls (1 ft for the egress path), from "
       "the luminaires' LM-63 photometric files, plus a uniform interreflected component from the integrating-sphere "
-      "estimate (ceiling 80 %, walls 50 %, floor 20 %). Light loss factor "
+      "estimate (ceiling 80 %, walls 50 %, floor 20 %), its cavity to 1 ft over the luminaires, as under a ceiling. "
+      "The rooms this design takes open to the structure are computed to the deck instead, over their whole height ("
+      + "; ".join(f"{s['number']} {s['name'].lower()} {s['to_deck']['cavity_ft']:.2f} ft" for s in DECK)
+      + "), with the deck, joists, ducts and pipes exposed overhead as they come, unpainted: "
+      f"{DECK_RHO[0] * 100:.0f} % (walls {DECK_RHO[1] * 100:.0f} %, floor {DECK_RHO[2] * 100:.0f} %). Over kitchen "
+      "102 any finish the Health Code allows is light colored (81.17(e)(2), "
+      f"{L.KITCHEN_RFI}) and only adds light. The other rooms open to the structure (" + ", ".join(
+          s["number"] for s in LT["spaces"] if not s.get("to_deck") and
+          "Open" in str(L.ROOMS[s["number"]]["params"].get("Ceiling Finish"))) + ") keep the convention of "
+      "the earlier design, a reflecting plane of 80 % 1 ft over the luminaires; their targets are IES "
+      "recommendations, not code minimums. Light loss factor "
       f"{LT['llf']} (LED depreciation 0.90 x dirt 0.95). Room outlines come from the rooms in Autodesk's architectural "
-      "model. DIALux evo was in the proposal; the hand method replaces its radiosity solution and gives slightly "
-      "conservative averages in rooms with dark finishes. The photometric files are generic distributions written for "
-      "this study (lighting/ies), to be replaced by the manufacturer's files at submittal.\n")
+      "model. DIALux evo was in the proposal; the hand method replaces its radiosity solution. Under a ceiling it "
+      "gives slightly conservative averages in rooms with dark finishes; under a tall or dark structure the 80 % "
+      "plane gives higher averages than the structure itself would, which is why the rooms this design opens are "
+      "taken to the deck. The photometric files are generic distributions written for this study (lighting/ies), to "
+      "be replaced by the manufacturer's files at submittal.\n")
     _np = os.path.join(ROOT, "data", "nudges.json")
     _nl = sum(1 for k in (json.load(open(_np)) if os.path.exists(_np) else {}) if k.startswith(("ltg:", "unit_ltg:")))
     w(f"Layouts are coordinated with the linked structure, ducts and pipes in the Revit model (COORD-01): {_nl} "
       "luminaires were moved up to 3 ft to the nearest clear position found by the clash check; the electrical room "
-      "P05 is laid out in two rows over the working spaces and clear of the switchboards (NEC 110.26(D)); and every "
-      "luminaire is at its design height above the floor under it or at what is over it (Mounting heights, below). "
+      "P05 is laid out in two rows over the working spaces and clear of the switchboards (NEC 110.26(D)); every "
+      "luminaire is at its design height above the floor under it or at what is over it (Mounting heights, below); and "
+      f"every one clears the ducts and pipes of the linked HVAC and plumbing models by {OH.MEP_CLEAR * 12:.0f} in, "
+      "hung lower or moved where it must be (Clear of the linked HVAC and plumbing, below). "
       "The calculations use the moved positions, each luminaire at its own height, and each grid point on the floor "
       "under it.\n")
     w("Energy code: 2025 NYCECC, space-by-space method (C405.3.2.2), one method for the whole building. Dwelling "
@@ -694,9 +826,11 @@ def main():
       "(NEC 220.43(B) exception).\n")
     w("## Illuminance results (IES recommended targets)\n")
     w("Targets: open office 30-40 fc at 2.5 ft (IES RP-1), retail sales 30 fc ambient plus accent (RP-2), parking "
-      "garage 5 fc average with 1 fc minimum at the floor (RP-20 basic), corridors 10 fc, kitchen 50 fc.\n")
+      "garage 5 fc average with 1 fc minimum at the floor (RP-20 basic), corridors 10 fc; the kitchen by work zone "
+      "to NYC Health Code 81.19(a) (below).\n")
     for f in figs:
         w(f"![{f}](figures/{f})\n")
+    kitchen_section(w)
     w("## Egress lighting (Building Code 1008.3, NEC 700)\n")
     w("| Space | Luminaires on the inverter | Avg fc | Min fc | Max/min | Result |\n|---|---:|---:|---:|---:|---|")
     for e in LT["egress"]:

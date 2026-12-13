@@ -1,17 +1,5 @@
 [
  {
-  "tag": "A",
-  "desc": "LED flat panel, recessed 2x4, 0-10 V dimming",
-  "lm": 4000,
-  "w": 31,
-  "cct": 3500,
-  "mount": "recessed",
-  "L": 4.0,
-  "W": 2.0,
-  "D": 0.33,
-  "ies": "SNW-A.ies"
- },
- {
   "tag": "B",
   "desc": "LED downlight, 4 in aperture, recessed, 0-10 V dimming",
   "lm": 1500,
@@ -61,6 +49,19 @@
   "base": "D"
  },
  {
+  "tag": "D2",
+  "desc": "LED vapor-tight linear 4 ft, kitchen, end caps, NSF/ANSI 2, aircraft cable",
+  "lm": 5200,
+  "w": 38,
+  "cct": 4000,
+  "mount": "pendant",
+  "L": 4.0,
+  "W": 0.5,
+  "D": 0.33,
+  "ies": "SNW-D2.ies",
+  "base": "D"
+ },
+ {
   "tag": "E",
   "desc": "LED track head, retail accent, 25 deg",
   "lm": 1200,
@@ -71,18 +72,6 @@
   "W": 0.33,
   "D": 0.5,
   "ies": "SNW-E.ies"
- },
- {
-  "tag": "F",
-  "desc": "LED troffer 2x2, gasketed, lay-in (kitchen)",
-  "lm": 3400,
-  "w": 26,
-  "cct": 4000,
-  "mount": "recessed",
-  "L": 2.0,
-  "W": 2.0,
-  "D": 0.33,
-  "ies": "SNW-F.ies"
  },
  {
   "tag": "G",
