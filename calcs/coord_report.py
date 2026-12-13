@@ -510,16 +510,20 @@ def passage_rfis():
     for num in sorted(P.get("sta_rooms", {})):
         z = LG.LEVEL_ELEV[D.ROOMS[num]["level"]]
         for E in ST.passages(num):
-            m = both(E["doors"])
+            m, one = both(E["doors"]), len(E["doors"]) == 1
             room = f"{D.ROOMS[num]['name'].lower().replace('é', 'e')} {num}"
-            types = both(sorted({doors[k]["type"] for k in E["doors"] if k in doors}))
-            land = sorted({it["type"] for it in lt.get("exterior", {}).get("items", [])
-                           if set(it.get("doors") or []) & set(E["doors"])})
+            tl = sorted({doors[k]["type"] for k in E["doors"] if k in doors})
+            ext = lt.get("exterior", {}).get("items", [])
+            land = sorted({it["type"] for it in ext if set(it.get("doors") or []) & set(E["doors"])})
             drawn = ([f"the exit sign over {m}"] * any(s["mark"] in E["doors"] for s in lt.get("exit_signs", [])) +
                      [f"the type {both(land)} landing light{'s' * (len(land) > 1)} of {m}"] * bool(land))
-            # the room's luminaires: on its floor, the exit signs left out (they are on the door's own list)
+            # the room's luminaires: on its floor, the exit signs and the door's landing lights (lighting.json
+            # sconces, wherever they stand) left out, as they are on the door's own list
+            at_door = [(s["level"], s["x"], s["y"]) for it in ext for s in it.get("sconces") or []
+                       if s.get("mark") in E["doors"]]
             lums = [e for e in P["elements"] if e["cat"] == "luminaire" and e.get("type") != "Type X" and
-                    abs(LG.LEVEL_ELEV.get(e["level"], 1e9) - z) < 1.0 and ST.in_encl(E, e["x"], e["y"])]
+                    abs(LG.LEVEL_ELEV.get(e["level"], 1e9) - z) < 1.0 and ST.in_encl(E, e["x"], e["y"]) and
+                    not any(lv == e["level"] and math.hypot(e["x"] - x, e["y"] - y) < 0.5 for lv, x, y in at_door)]
             if not lums:
                 print(f"COORD-01: no luminaire in the room behind {m} (place.json), so its RFI says nothing of its "
                       "lighting")
@@ -533,14 +537,17 @@ def passage_rfis():
                     [f"the room's luminaire{'s' * (len(lums) > 1)} {'go' if len(lums) > 1 else 'goes'} to normal "
                      f"power ({E['panel']})"] * bool(normal))
             cd = ST.rating(max(E["box"][2] - E["box"][0], E["box"][3] - E["box"][1]))
-            issue = (f"Door {m} of {room} is of an exterior type ({types}), but it opens into an enclosed room of "
-                     f"{E['ft2']:.0f} ft2 that has no room element, and the architectural model shows no other door or "
-                     f"opening out of that room. The set takes {m} as the way out of {num} through a service passage"
+            issue = (f"Door{'' if one else 's'} {m} of {room} {'is' if one else 'are'} "
+                     + (f"of the exterior type{'s' * (len(tl) > 1)} {both(tl)}" if tl else "of an exterior type")
+                     + f", but {'it opens' if one else 'they open'} into an enclosed room of {E['ft2']:.0f} ft2 that "
+                     "has no room element, and the architectural model shows no other door or opening out of that "
+                     f"room. The set takes {m} as the way out of {num} through a service passage"
                      + (" (" + both(drawn) + ")" if drawn else "") + ", and the room has no amber CO strobe: a "
                      "service passage or storage room is not an area occupied on a regular basis (NFPA 720 6.5.1.2, "
                      "3.3.19; E-301 note 7).")
             act = ("Architect to show the door out of the room, or to say what the room is. If it is a storage room, "
-                   f"egress cannot pass through it (BC 1016.2 item 5) and {m} is no exit access door"
+                   f"egress cannot pass through it (BC 1016.2 item 5) and {m} "
+                   + ("is no exit access door" if one else "are no exit access doors")
                    + (": " + both(then) if then else "") + ". If it is occupied on a regular basis, an amber CO "
                    f"strobe ({cd} cd, the lowest wall setting that covers the room, NFPA 720 Table 6.5.5.4.1(a)) is "
                    "added in it.")
