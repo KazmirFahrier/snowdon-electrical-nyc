@@ -221,6 +221,24 @@ def em_ckt(desc, pts, elems, note):
 # NEC 620.23(A),(B): machine-room lighting on its own circuit, no other loads, no GFCI ahead, switch at the entry
 MR_NOTE = ("620.23(A): lighting only, no other loads, not on the load side of a GFCI; switch at the point of entry "
            "(620.23(B))")
+# A room with no room element (lighting.py pocket_rooms) whose luminaires are on the panel of the room its door opens
+# from joins a lighting circuit of that room where it has room (MAX_LTG_VA): the toilet rooms of the tenant spaces are
+# on the tenant's lighting circuit, ahead of the tenant's room controller, each switched by its own sensor, and the
+# circuit's description names them. The others have circuits of their own: service passage 102A on LP-EM, booster
+# pump room P01A on LP-H.
+ROOM_CKTS = defaultdict(list)       # room -> (panel, circuit, VA unrounded) of its normal lighting circuits
+JOINED = {}                         # id(circuit) -> (description without the rooms joined, [(number, name)])
+
+
+def joined_desc(base, rooms):
+    """A circuit's description with the rooms joined to it, by name: 'Lighting 105 Commercial/Retail, toilet rooms
+    105A, 105B'."""
+    by = defaultdict(list)
+    for n, name in rooms:
+        by[name.lower()].append(n)
+    return base + "".join(f", {name}{'s' if len(ns) > 1 else ''} {', '.join(sorted(ns))}" for name, ns in by.items())
+
+
 for s in LT["spaces"]:
     num, t = s["number"], s["type"]
     va = luminaire_va(t)
@@ -238,7 +256,21 @@ for s in LT["spaces"]:
             for k, g in enumerate(grps):
                 em_ckt(f"Lighting {num} {s['name']}{part}" + (f" ({k + 1})" if len(grps) > 1 else ""),
                        [loads[j] for j in g], [dict(src="ltg", space=num, i=pts[j]) for j in g],
+                       # the stair luminaire G of service passage 102A: its own bi-level sensor, with a UL 924 bypass
+                       "egress lighting, bi-level sensor" if "bi-level" in s["controls"] else
                        "egress lighting, UL 924 relay")
+            continue
+        of = (s.get("pocket") or {}).get("of")
+        host = min((h for h in ROOM_CKTS.get(of, []) if h[0] == panel and h[2] + va * len(pts) <= MAX_LTG_VA),
+                   key=lambda h: h[2], default=None)
+        if host is not None:
+            _, c, raw = host
+            ROOM_CKTS[of][ROOM_CKTS[of].index(host)] = (panel, c, raw + va * len(pts))
+            c["va"] = round(raw + va * len(pts))
+            c["elems"] += [dict(src="ltg", space=num, i=i) for i in pts]
+            base, rooms = JOINED.setdefault(id(c), (c["desc"], []))
+            rooms.append((num, s["name"]))
+            c["desc"] = joined_desc(base, rooms)
             continue
         for k, grp in enumerate(chunk_by_va(pts, va, MAX_LTG_VA)):
             ckt(panel, f"Lighting {num} {s['name']}" + (f" ({k + 1})" if len(pts) * va > MAX_LTG_VA else ""),
@@ -246,6 +278,7 @@ for s in LT["spaces"]:
                 # the room's whole control string, daylight clause included (lighting.py); no schedule prints it,
                 # b4_circuits.py writes it into the circuit Comments (250 characters), so it is not cut mid-word
                 note=MR_NOTE if s["name"] == "Machine RM" else s["controls"])
+            ROOM_CKTS[num].append((panel, PANELS[panel]["circuits"][-1], va * len(grp)))
 for s in LT["stairs"]:
     loads = [(p["level"], p["x"], p["y"], p["z_off"], luminaire_va("G")) for p in s["points"]]
     grps = em_groups(loads)

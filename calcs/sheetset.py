@@ -2247,12 +2247,16 @@ def ceilings_note():
     hung = [t["tag"] for t in LUMS if t["mount"] == "pendant" and any(sp["type"] == t["tag"] for sp in LT["spaces"])]
     cable = [(t["tag"], sp) for t in LUMS if t["mount"] == "pendant" and "aircraft cable" in t["desc"]
              for sp in LT["spaces"] if sp["type"] == t["tag"]]
+    # the rooms lit from their wall, open to the structure (lighting.py POCKET_ROOMS wall: service passage 102A)
+    wl = [f"{sp['name']} {sp['number']}" for sp in LT["spaces"] if (sp.get("pocket") or {}).get("wall")]
     out = ("CEILINGS (LTG-01): EVERY ROOM WITHOUT A CEILING IN THE MODEL IS OPEN TO THE STRUCTURE, AS THE "
            f"ARCHITECTURAL MODEL SHOWS IT: ITS LUMINAIRES ARE PENDANT (TYPE{'S' if len(hung) > 1 else ''} "
            f"{sheet_case(join(hung))}" + "".join(
                f"; {t} IN {sheet_case(sp['name'] + ' ' + sp['number'])} ON AIRCRAFT CABLE" for t, sp in cable) +
-           f"), CHAIN-HUNG (TYPE{'S' if len(chain) > 1 else ''} {sheet_case(join(chain))}), ON TRACK, OR "
-           "SURFACE-MOUNTED ON THE DECK BETWEEN THE JOISTS, AT THE HEIGHTS IN LTG-01, AND ITS OCCUPANCY SENSORS, "
+           f"), CHAIN-HUNG (TYPE{'S' if len(chain) > 1 else ''} {sheet_case(join(chain))}), ON TRACK, "
+           + (f"SURFACE-MOUNTED ON THE DECK BETWEEN THE JOISTS, OR ON THE WALL AS IN THE STAIRS ({sheet_case(join(wl))})"
+              if wl else "OR SURFACE-MOUNTED ON THE DECK BETWEEN THE JOISTS") +
+           ", AT THE HEIGHTS IN LTG-01, AND ITS OCCUPANCY SENSORS, "
            "PHOTOSENSORS AND SMOKE AND HEAT DETECTORS ARE ON THE DECK OR SLAB BETWEEN THE BEAMS AND JOISTS. EVERY "
            f"LUMINAIRE AND CEILING DEVICE, AND EVERY BOX OR DEVICE {OH.MEP_HIGH:.0f} FT OR MORE ABOVE ITS FLOOR, "
            f"CLEARS THE DUCTS, PIPES AND EQUIPMENT OF THE LINKED HVAC AND PLUMBING MODELS BY {OH.MEP_CLEAR * 12:.0f} "
@@ -2273,7 +2277,7 @@ NOTES["ltg"] += f"\n{NOTES['ltg'].count(chr(10)) + 1}. " + ceilings_note()
 def kitchen_ltg_note(n):
     """Lighting note n of E-102, the lighting plan of cafe kitchen 102 (lighting.py KITCHEN): its luminaires and how
     they meet NYC Health Code Article 81 zone by zone (lighting.json spaces 'kitchen', LTG-01), what the hood's own
-    lights must do over the cook line, the lighting power, the exposed structure the results take (lighting.TO_DECK:
+    lights must do over the cook line, the lighting power, the exposed structure the results take (lighting.OPEN_RHO:
     unpainted, so they do not depend on its finish) and the RFI to the architect on that finish (lighting.KITCHEN_RFI,
     COORD-01)."""
     import lighting as L

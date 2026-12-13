@@ -29,6 +29,7 @@ from photometry import LINEAR, TYPES, ies_path  # noqa: E402  LINEAR: linear bod
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARCH = json.load(open(os.path.join(ROOT, "data", "export_Architectural.json")))
 ROOMS = {r["number"]: r for r in ARCH["rooms"]}
+POCKET = {}         # the rooms that have no room element in the model, by number (pocket_rooms; load_pockets)
 LLF = 0.85          # LLD 0.90 (L80 at 60,000 h, 50,000 h service) x LDD 0.95 (clean, 2-year cleaning), rounded
 
 # number: (LPD space type, luminaire, mounting height ft, work plane ft, target avg fc, target min fc,
@@ -186,7 +187,7 @@ LIMITER_STEP = 50
 # points are the insertions, each body 0.75 ft south of its point (local_rect), and the photometry of a designed
 # layout takes each luminaire at the middle of its body, turned as it is placed (photo_xy). The room is open to the
 # structure, as the architect shows it (no ceiling): the reflected light is taken over the whole height to the deck,
-# with the exposed deck, joists, ducts and pipes as they come, unpainted (TO_DECK). A light-colored finish over them,
+# with the exposed deck, joists, ducts and pipes as they come, unpainted (deck, OPEN_RHO). A light-colored finish over them,
 # which 81.17(e)(2) asks of a kitchen's ceiling and the RFI to the architect is about (KITCHEN_RFI, COORD-01, E-102
 # kitchen note), only adds light: the 81.19(a) results do not depend on the answer, and the luminaires hang under
 # the ductwork either way.
@@ -206,15 +207,37 @@ KITCHEN_ZONES = [
     ("south counter, east", (-82.2, 25.45, -70.52, 28.45), 3.0, 50.0, "prep"),
     ("the rest of the kitchen (washing, storage, aisles)", None, 2.5, 20.0, "rest"),
 ]
-# The rooms this design opens to the structure (no ceiling in the model: OPEN1) are computed to the deck: the cavity of
-# the uniform interreflected component (illum.interreflected) is the room's own height, to the underside of the
-# structure, not 1 ft over the luminaires as under a ceiling, and the exposed deck, joists, ducts and pipes over them
+# One method for every room (evaluate; LTG-01 Method). Under a ceiling of the model the uniform interreflected
+# component (illum.interreflected) takes that ceiling at 80 % (walls 50 %, floor 20 %), its cavity to 1 ft over the
+# luminaires or the room's height where that is lower. A room open to the structure, where no ceiling of the model is
+# over more than OPEN_SHARE of its floor (deck: every room of the architect's Ceiling Finish "Open", and lobby 106,
+# whose ceilings cover a quarter of it under its three-story volume), is computed to the deck: the cavity is the mean
+# height of the floor, roof or structural deck over its floor, and the exposed deck, joists, ducts and pipes over it
 # are taken as they come, unpainted: steel deck and joists, galvanized ducts, the cavities between them trapping
 # light, OPEN_RHO (overhead, walls, floor). In kitchen 102 any finish the Health Code allows over them is light
 # colored (81.17(e)(2)), so whatever the architect answers (KITCHEN_RFI) it only adds light: the 81.19(a) results do
-# not depend on it. The other rooms keep the method of the earlier design (evaluate).
+# not depend on it.
 OPEN_RHO = (0.30, 0.50, 0.20)
-TO_DECK = {"102": OPEN_RHO, "105": OPEN_RHO}
+OPEN_SHARE = 0.5
+DECK_GRID = 2.0         # ft: the grid (1 ft in from the walls) on which deck() looks up what is over the floor
+_DECK = {}
+
+
+def deck(num, loops, floor):
+    """(share of the floor of room num with no ceiling of the model over it, mean height of the floor, roof or
+    structural deck over its floor, ft above it): its outline loops, its floor at elevation `floor`, looked up on a
+    DECK_GRID grid 1 ft in from its walls (overhead.ceiling_at; head_at without the beams, joists and ceilings)."""
+    if num not in _DECK:
+        X, Y = grid_pts(loops, DECK_GRID, 1.0)
+        if len(X) < 4:
+            X, Y = grid_pts(loops, 1.0, 0.5)
+        kinds = [OH.ceiling_at(float(x), float(y), floor)[2] for x, y in zip(X, Y)]
+        tops = [OH.head_at(float(x), float(y), floor, joists=False, beams=False, ceilings=False)[0]
+                for x, y in zip(X, Y)]
+        tops = [t_ - floor for t_ in tops if t_ is not None]
+        assert kinds and tops, f"{num}: nothing over its floor"
+        _DECK[num] = (sum(k_ != "ceiling" for k_ in kinds) / len(kinds), float(np.mean(tops)))
+    return _DECK[num]
 # coordination moves found in the Revit model check (calcs/nudges.py -> data/nudges.json)
 _NP = os.path.join(ROOT, "data", "nudges.json")
 NUDGE = json.load(open(_NP)) if os.path.exists(_NP) else {}
@@ -231,9 +254,26 @@ def nudged(prefix, pts):
     return out
 
 
+def pockets():
+    """POCKET: found by this run of lighting.py (pocket_rooms), else, for place.py and the reports that import it,
+    read from lighting.json (load_pockets)."""
+    if not POCKET and __name__ != "__main__":
+        p = os.path.join(ROOT, "data", "lighting.json")
+        if os.path.exists(p):
+            load_pockets(json.load(open(p)))
+    return POCKET
+
+
 def loops_xy(num):
+    if num not in ROOMS and num in pockets():
+        return [[(p[0], p[1]) for p in loop] for loop in POCKET[num]["loops"]]
     return [[(p[0], p[1]) for p in loop[:-1]] if loop[0] == loop[-1] else [(p[0], p[1]) for p in loop]
             for loop in ROOMS[num]["loops"]]
+
+
+def room(num):
+    """The room record of num: a room of the model, or a room it has no room element for (POCKET)."""
+    return POCKET[num] if num not in ROOMS and num in pockets() else ROOMS[num]
 
 
 # --------------------------------------------------------------------------------------------
@@ -503,8 +543,8 @@ def evaluate(loops, pts, tag, mh, wp, area, perim, room_h, zs=None, gfloor=None,
     and walls, the inner walls that block its light (lums_at, direct_lit). grid: the points (X, Y), else a 2 ft grid
     2 ft in from the walls; keep(X, Y): the part of them that counts (kitchen 102: all but the hood). The uniform
     interreflected component takes a ceiling (80 %, walls 50 %, floor 20 %) 1 ft over the luminaires, or the room's
-    whole height where it is lower; rho (a room computed to the deck, TO_DECK): the room's whole height, with these
-    reflectances."""
+    whole height where it is lower; rho (a room computed to the deck, deck): room_h is then the mean height of the
+    structure over its floor, the cavity, with these reflectances."""
     zs = [mh] * len(pts) if zs is None else zs
     lums = lums_at(tag, pts, zs, rots)
     if grid is not None:
@@ -540,12 +580,14 @@ def kitchen_zones(pts, rots, zs, gfloor):
     """Illuminance in each work zone of kitchen 102 (KITCHEN_ZONES), each luminaire at its height zs over the floor,
     its body's middle and turn (lums_at), the core partition blocking (direct_lit): a 0.5 ft grid over each counter
     (0.25 ft in from its edges, inside the room) at its work plane, and over the rest of the kitchen (off the counters
-    and the hood) at 30 in; the reflected light to the deck (TO_DECK). [dict(name, kind, wp, need, n, avg, min, max,
+    and the hood) at 30 in; the reflected light to the deck (deck). [dict(name, kind, wp, need, n, avg, min, max,
     max_min, ok)]."""
     r = ROOMS[KITCHEN]
     loops = loops_xy(KITCHEN)
     lums = lums_at(SPACES[KITCHEN][1], pts, zs, rots)
-    eir = illum.interreflected(lums, r["area"], r["perimeter"], r["height"], TO_DECK[KITCHEN])
+    share, cavity = deck(KITCHEN, loops, daylight.room_base(r, LEVEL_Z))
+    assert share > OPEN_SHARE, "kitchen 102 is open to the structure"
+    eir = illum.interreflected(lums, r["area"], r["perimeter"], cavity, OPEN_RHO)
     boxes = [z[1] for z in KITCHEN_ZONES if z[1] is not None]
     out = []
     for name, box, wp, need, kind in KITCHEN_ZONES:
@@ -585,21 +627,34 @@ def mep_rows(prefix, pts, mt, moved, level):
 
 
 def design_space(num):
-    space, tag, mh, wp, target, tmin, panel, controls, area_tag = SPACES[num]
-    r = ROOMS[num]
+    pk = POCKET.get(num)                            # a room with no room element in the model (pocket_rooms)
+    space, tag, mh, wp, target, tmin, panel, controls, area_tag = pk["spec"] if pk else SPACES[num]
+    r = room(num)
     loops = loops_xy(num)
     area, perim, h = r["area"], r["perimeter"], r["height"]
     t = TYPES[tag]
-    base = daylight.room_base(r, LEVEL_Z)          # the room's floor: its level plus its Base Offset
+    # the room's floor: its level plus its Base Offset (a pocket: the floor of the room its door opens from)
+    base = r["floor"] if pk else daylight.room_base(r, LEVEL_Z)
     rot = space_rot(num, tag)
+    # a room lit from its wall (POCKET_ROOMS wall): its one luminaire on its wall at its height, as the stair
+    # luminaires are (wall_spot; mount on_ceiling False), not on a ceiling or the structure
+    wall = bool(pk and pk.get("wall"))
+    # computed to the deck where no ceiling of the model is over more than OPEN_SHARE of the floor (deck)
+    share, cavity = deck(num, loops, base)
+    rho = OPEN_RHO if share > OPEN_SHARE else None
 
     def gfloor(X, Y):                               # floor under each grid point, ft above the room's floor
         return OH.floors_at(X, Y, base) - base
 
-    def mounts(pts, rots=None):
-        return [mount(tag, x, y, base, mh, a) for (x, y), a in zip(pts, rots or [rot] * len(pts))]
+    def mnt(x, y, a):
+        return mount(tag, x, y, base, mh, a, on_ceiling=False if wall else None)
 
-    designed = num in FIXED
+    def mounts(pts, rots=None):
+        return [mnt(x, y, a) for (x, y), a in zip(pts, rots or [rot] * len(pts))]
+
+    # a designed layout (FIXED), or the one luminaire of a room lit from its wall: photometry at the middle of each
+    # body, turned as placed (lums_at)
+    designed = num in FIXED or wall
     walls = loops[1:] if designed else None         # the inner walls block the light of a designed layout
     keep = off_hood if num == KITCHEN else None      # the hood's own lights light under it
     rect = lum_rect(tag)
@@ -626,7 +681,7 @@ def design_space(num):
                     dist_all(np.array([px]), np.array([py]), loops)[0] >= 1.0 and \
                     all(math.hypot(px - ox, py - oy) >= 3.0 for j, (ox, oy) in enumerate(out) if j != k) and \
                     (num != KITCHEN or hood_gap(tag, px, py, rots[k]) >= HOOD_CLEAR) and \
-                    not mount(tag, px, py, base, mh, rots[k])["mep"]
+                    not mnt(px, py, rots[k])["mep"]
             spot = next(((round(x + i * 0.25, 2), round(y + j * 0.25, 2)) for _, i, j in steps
                          if fits(x + i * 0.25, y + j * 0.25)), None)
             assert spot is not None, f"type {tag} luminaire {k} of {num} at ({x}, {y}) is within " \
@@ -638,6 +693,38 @@ def design_space(num):
 
     MOVED = []
 
+    def off_framing(pts, rots):
+        """A recessed luminaire whose body does not fit over the ceiling where it is (a joist or beam over the ceiling
+        closer than the body is deep: mount puts its face under the ceiling) moves to the nearest spot within
+        WALL_REACH ft where its face is in the ceiling, its body over it, out of the walls and inside the room, 1 ft
+        or more from the walls and 3 ft or more from the other luminaires."""
+        if mode(tag) != "recessed":
+            return pts
+
+        def sunk(m):
+            return m["head"] is not None and m["z"] < m["head"] - 0.01
+        out = list(pts)
+        n = int(round(WALL_REACH / 0.25))
+        steps = sorted((i * i + j * j, i, j) for i in range(-n, n + 1) for j in range(-n, n + 1)
+                       if 0 < i * i + j * j <= n * n)
+        for k, (x, y) in enumerate(pts):
+            if not sunk(mnt(x, y, rots[k])):
+                continue
+
+            def fits(px, py):
+                c = OH.foot(px, py, rots[k], rect, shrink=0.0)
+                return not WL.in_wall(r["level"], px, py, rots[k], rect) and \
+                    bool(inside(np.array([p[0] for p in c]), np.array([p[1] for p in c]), loops).all()) and \
+                    dist_all(np.array([px]), np.array([py]), loops)[0] >= 1.0 and \
+                    all(math.hypot(px - ox, py - oy) >= 3.0 for j, (ox, oy) in enumerate(out) if j != k) and \
+                    not sunk(mnt(px, py, rots[k]))
+            spot = next(((round(x + i * 0.25, 2), round(y + j * 0.25, 2)) for _, i, j in steps
+                         if fits(x + i * 0.25, y + j * 0.25)), None)
+            assert spot is not None, f"type {tag} luminaire {k} of {num} at ({x}, {y}): its body does not fit over " \
+                f"the ceiling within {WALL_REACH} ft"
+            out[k] = spot
+        return out
+
     def check(pts, mt=None, rots=None):
         """Illuminance and the target, minimum and egress tests of a layout: at the design height mh over the room's
         floor (mt None), or with each luminaire at its own height mt over the floor under each point; a designed
@@ -646,13 +733,21 @@ def design_space(num):
         zs = None if mt is None else [m["z"] - base for m in mt]
         gf = None if mt is None else gfloor
         rr = (rots or [rot] * len(pts)) if designed else None
-        E, X, Y = evaluate(loops, pts, tag, mh, wp, area, perim, h, zs, gf, rots=rr, keep=keep, walls=walls,
-                           rho=TO_DECK.get(num))
+        E, X, Y = evaluate(loops, pts, tag, mh, wp, area, perim, cavity if rho else h, zs, gf, rots=rr, keep=keep,
+                           walls=walls, rho=rho)
         st = illum.stats(E)
-        # egress spaces must also pass 1 fc avg / 0.1 fc min / 40:1 on the emergency luminaires alone (BC 1008.3.5)
+        # egress spaces must also pass 1 fc avg / 0.1 fc min / 40:1 on the emergency luminaires alone (BC 1008.3.5);
+        # an egress space whose sensors take its lighting down to 50 % keeps 1 fc on the floor at its darkest point
+        # so, by the same calculation on the floor (BC 1008.2.3, 1008.2.1)
+
+        def floor_min():
+            return st["min"] if wp == 0 else illum.stats(evaluate(
+                loops, pts, tag, mh, 0.0, area, perim, cavity if rho else h, zs, gf, rots=rr, keep=keep, walls=walls,
+                rho=rho)[0])["min"]
         k = EM_EVERY.get(num)
         ok = st["avg"] >= target and (tmin == 0 or st["min"] >= tmin) and (
-            k is None or egress_stats(loops, pts[::k], tag, mh, None if zs is None else zs[::k], gf)["ok"])
+            k is None or egress_stats(loops, pts[::k], tag, mh, None if zs is None else zs[::k], gf)["ok"]) and (
+            k is None or "50 % reduction" not in controls or 0.5 * floor_min() >= 1.0)
         if num == KITCHEN:
             zones = kitchen_zones(pts, rr, zs if zs is not None else [mh] * len(pts), gf or (lambda X_, Y_: 0.0))
             ok = ok and all(z_["ok"] for z_ in zones)
@@ -706,7 +801,7 @@ def design_space(num):
     s = math.sqrt(area / n_est) * 2.5          # start sparse, tighten by 7 % steps: fewest luminaires that work
     inset = min(3.0, s / 2)
     best = None
-    for _ in range(0 if num in FIXED else 80):
+    for _ in range(0 if num in FIXED or wall else 80):
         pts = lay(s, inset)
         if not pts:
             s *= 0.9
@@ -717,19 +812,20 @@ def design_space(num):
             break
         s *= 0.93
         inset = min(3.0, s / 2)
-    pts, s = (FIXED[num], s) if num in FIXED else best
+    spot = wall_spot(num, loops, tag, r["level"], base, mh) if wall else None
+    pts, s = (FIXED[num], s) if num in FIXED else ([spot[:2]], 0.0) if wall else best
     # then each luminaire at its own height over the floor under it (coordination moves applied); where the layout
     # no longer meets the target that way, the spacing tightens on until it does
-    for _ in range(0 if num in FIXED else 40):
+    for _ in range(0 if num in FIXED or wall else 40):
         moved, rots = clear(nudged(f"ltg:{num}", pts))
-        moved = off_mep(moved, rots)
+        moved = off_mep(off_framing(moved, rots), rots)
         if check(moved, mounts(moved, rots), rots)[0]:
             break
         s *= 0.93
         inset = min(3.0, s / 2)
         pts = lay(s, inset) or pts
-    pts, rots = clear(nudged(f"ltg:{num}", pts))
-    pts = off_mep(pts, rots)
+    pts, rots = ([spot[:2]], [spot[2]]) if wall else clear(nudged(f"ltg:{num}", pts))
+    pts = off_mep(off_framing(pts, rots), rots)
     mt = [mep_clear(m, f"type {tag} luminaire {k} of {num}") for k, m in enumerate(mounts(pts, rots))]
     if mode(tag) == "recessed":
         # a recessed type only in a ceiling of the model over it: no room has a ceiling the model does not show
@@ -738,7 +834,7 @@ def design_space(num):
     if num == KITCHEN:
         near = [k for k, ((x, y), a) in enumerate(zip(pts, rots)) if hood_gap(tag, x, y, a) < HOOD_CLEAR - 1e-6]
         assert not near, f"kitchen luminaires {near} within {HOOD_CLEAR} ft of the hood"
-    if mode(tag) == "surface":
+    if mode(tag) == "surface" and not wall:
         # a surface type of a space (G1: the corridors) goes only where a ceiling of the model is wholly over it:
         # nothing moves it off a joist line or the edge of a ceiling, as unit_mount moves the dwelling unit type L
         rect = local_rect(dict(cat="luminaire", family="SNW Luminaire", type=f"Type {tag}"))
@@ -748,6 +844,9 @@ def design_space(num):
             assert kind == "ceiling", f"type {tag} luminaire {k} of {num} at ({x}, {y}) is surface-mounted but not " \
                 f"wholly under a ceiling of the model ({kind})"
     ok, E, X, Y, st = check(pts, mt, rots)
+    # a room with no room element has the one layout its rules give (a room lit from its wall, one luminaire): it
+    # meets its target, minimum and egress tests with it
+    assert ok or not pk, f"{num}: its layout does not meet its target, minimum or egress tests"
     zones = kitchen_zones(pts, rots, [m["z"] - base for m in mt], gfloor) if num == KITCHEN else None
     watts = len(pts) * t["w"]
     allow = nycecc.SBS_LPD[space] * area
@@ -763,7 +862,10 @@ def design_space(num):
                 mep=mep_rows(f"ltg:{num}", pts, mt, MOVED, r["level"]),
                 **({"photometry": "designed: each luminaire at the middle of its body, turned as placed, the inner "
                                   "walls blocking"} if designed else {}),
-                **({"to_deck": dict(cavity_ft=round(h, 2), rho=list(TO_DECK[num]))} if num in TO_DECK else {}),
+                **({"to_deck": dict(cavity_ft=round(cavity, 2), rho=list(rho), open_share=round(share, 2))}
+                   if rho else {}),
+                **({"pocket": dict(doors=pk["doors"], of=pk["of"], loops=pk["loops"], ceiling=pk["ceiling"],
+                                   wall=wall, perimeter=pk["perimeter"], height=pk["height"])} if pk else {}),
                 **({"kitchen": dict(zones=zones, hood=list(HOOD), hood_clear=HOOD_CLEAR,
                                     hood_gap=round(min(hood_gap(tag, x, y, a) for (x, y), a in zip(pts, rots)), 2))}
                    if zones else {}),
@@ -1159,7 +1261,7 @@ def egress(num, every=1):
     zs = [LEVEL_Z[d["level"]] + m["off"] - base for m in d["mounts"][::every]]
     st = egress_stats(loops_xy(num), pts, d["type"], d["mount_ft"], zs,
                       lambda X, Y: OH.floors_at(X, Y, base) - base)
-    return dict(number=num, name=ROOMS[num]["name"], em_count=len(pts), em_every=every, count=d["count"],
+    return dict(number=num, name=room(num)["name"], em_count=len(pts), em_every=every, count=d["count"],
                 em_points=pts, avg_fc=round(st["avg"], 2), min_fc=round(st["min"], 2), max_min=round(st["max_min"], 1),
                 complies=st["ok"], grid=dict(x=st["X"].round(1).tolist(), y=st["Y"].round(1).tolist(),
                                              e=st["E"].round(2).tolist()))
@@ -1877,6 +1979,225 @@ def entrance_sconces(signs, marks):
     return out
 
 
+# --------------------------------------------------------------------------------------------
+# The rooms that have no room element in the model (lofts.py pockets)
+# --------------------------------------------------------------------------------------------
+# lofts.py finds the rooms behind the doors of each tenant space and of the garage that the architectural model has
+# no room element for (lofts.pockets; design.py counts their floor in the tenant's and the garage's areas): the
+# single-user toilet rooms of the stores, the cafe and the offices, the room behind kitchen door 102A and the booster
+# pump room behind garage door P01. They are lit as the rooms of the model are (design_space: the layout loop, the
+# point-by-point calculation, the mounting rules, the walls and the linked MEP), from their outlines on the raster of
+# lofts.py (pocket_rooms), each named by the door into it (the toilet room behind door 101B of cafe 101 is 101B), and
+# listed in LTG-01 with the others; place.py places them and their sensors, panels.py puts them on circuits.
+#  - A toilet room (a water closet of the plumbing model in it) is a restroom (Table C405.3.2(2)), 15 fc at 30 in
+#    (TOILET_FC: the IES recommendation for a restroom's wash area, its general area 5 fc; BC 1205.3.2 asks 10 fc at
+#    30 in in every room). Where a ceiling of the model is over all of it (the gypsum board ceilings 9 ft over the
+#    street-floor toilet rooms) it has the recessed downlight B in that ceiling, moved off a joist over the ceiling
+#    where its body would not fit above it (design_space: off_framing). Where it is open to the structure (the office
+#    toilet rooms 301C, 401B and 501B, under a W18 beam 11.1 ft up and the ducts and pipes round it) no type has a
+#    ceiling to go in or on (a surface type of a space goes only under a ceiling of the model), so it has the pendant
+#    of the room its door opens from at that room's height: type C, 9 ft over the floor, as the open office. Its
+#    controls: a ceiling occupancy sensor (C405.2.1 item 11) that turns the lights off within 15 minutes (C405.2.1.1
+#    item 1), on automatically with no manual control (C405.2.1.1 exception 1 allows both in restrooms); no time
+#    switch (C405.2.2: the sensor complies with C405.2.1.1) and no dimming control (C405.2.3 item 11: only where it
+#    does not). It is on the tenant's lighting circuit (panels.py).
+#  - The other rooms are named in POCKET_ROOMS, with what they are and how they are lit.
+#  - A closet under 40 ft2 that is no toilet room has no luminaire (POCKET_UNLIT): NYC BC 1205.1 exception 2, under
+#    40 ft2 and used only for storage or for mechanical facilities with no rotating or moving parts, combustion or
+#    other hazardous equipment (closet 101A: 6.2 ft2, 2.95 by 2.1 ft, with only the domestic water pipes and an
+#    exhaust duct of the linked models in it).
+# None of them has a window or glazed wall within 1 ft of its outline (export_glazing.json): no daylight zone
+# (C405.2.4), so daylight.py does not take them.
+TOILET_FC = 15.0
+TOILET_CONTROLS = ("occupancy sensor, automatic on, off within 15 min, no manual control (C405.2.1 item 11, "
+                   "C405.2.1.1 exception 1)")
+PUMP_CONTROLS = ("vacancy sensor: manual on, off within 15 min (C405.2.1.1); switch at the point of entry "
+                 "(NEC 210.70(C))")
+POCKET_ROOMS = {
+    # door mark -> the room behind it: number, name, the SPACES fields, wall (its luminaire on a wall of the room at
+    # its height, as the stair luminaires are: wall_spot), em (every n-th luminaire on LP-EM, EM_EVERY).
+    # The room behind kitchen door 102A is on the kitchen's way out as the set draws it (the exit sign over 102A, the
+    # type K landing light): a service passage of the exit access (the RFI of COORD-01 asks the architect what it
+    # is), a corridor of Table C405.3.2(2), with one luminaire on LP-EM as its egress lighting (BC 1008.3; 1008.3.5
+    # checked on it alone on the floor). It is lit to BC 1205.3.2, 10 fc average at 30 in, as a room the size of a
+    # toilet room is (the public corridors of the floors above take 10 fc on the floor: SPACES), its floor well over
+    # the 1 fc of BC 1008.2.1 on normal power. Open to the structure, it has the stair luminaire G on its longer wall,
+    # STAIR_MOUNT over its floor, as on the stairs: the integral bi-level sensor (C405.2.1 item 15, corridors and
+    # transition areas; C405.2.1.1 exception 1) takes it down to 50 % within 15 minutes of vacancy (C405.2.1.4), never
+    # under 1 fc on the floor (BC 1008.2.3), and its listed UL 924 bypass takes it to full output on the inverter
+    # (26 51 00 2.5).
+    "102A": dict(number="102A", name="Service passage", wall=True, em=1,
+                 spec=("Corridor", "G", STAIR_MOUNT, 2.5, 10.0, 0, "LP-EM",
+                       "integral bi-level sensor, 50 % reduction (C405.2.1.4); on the inverter (egress)", "")),
+    # The room behind garage door P01 holds the domestic water booster pump: equipment requiring servicing, so a
+    # lighting outlet at or near it with a switch at the entry (NEC 210.70(C)); a room of 300 ft2 or less enclosed by
+    # full-height walls, so an occupancy sensor (C405.2.1 item 17), on by hand (C405.2.1.1 items 1 to 3: a vacancy
+    # sensor, the switch its manual control). Open to the structure, it has type D1 chain-hung, 30 fc at 2.5 ft, as
+    # the elevator machine rooms and storage P04 of the garage, on house lighting panel LP-H. Number P01A: the door
+    # into it has the garage's number.
+    "P01": dict(number="P01A", name="Booster pump room", wall=False, em=0,
+                spec=("Electrical/mechanical room", "D1", 9.0, 2.5, 30.0, 0, "LP-H", PUMP_CONTROLS, "")),
+}
+EM_EVERY.update({p["number"]: p["em"] for p in POCKET_ROOMS.values() if p["em"]})
+POCKET_UNLIT = 40.0     # ft2: a closet under this that is no toilet room has no luminaire (BC 1205.1 exception 2)
+POCKET_CELL = 1.0       # ft2: smaller parts of the raster between the walls are left over from the walls, not rooms
+WC = re.compile(r"Water ?Closet", re.I)
+
+
+def toilet_spec(of, ceiling):
+    """The SPACES fields of a toilet room whose door opens from room `of`, on that room's panel: the recessed type B
+    in a ceiling of the model over it, else the pendant of room `of` at its height."""
+    panel = SPACES[of][6]
+    if ceiling:
+        return ("Restroom", "B", 9.0, 2.5, TOILET_FC, 0, panel, TOILET_CONTROLS, "")
+    tag, mh = SPACES[of][1], SPACES[of][2]
+    assert mode(tag) in HUNG_MODES, f"a toilet room of {of}, open to the structure: {of} has no pendant type ({tag})"
+    return ("Restroom", tag, mh, 2.5, TOILET_FC, 0, panel, TOILET_CONTROLS, "")
+
+
+def _outline(mask, gx, gy, cell):
+    """The outline loops of the cells of mask (a raster of `cell` ft squares centred on gx, gy): the cell edges
+    between a cell of it and one that is not, joined end to end, its inside on their left, and only the corners
+    kept."""
+    m = np.pad(mask, 1)
+    x0, y0 = gx[0] - cell * 1.5, gy[0] - cell * 1.5      # corner (0, 0) of the padded raster
+    nxt = {}
+    ii, jj = np.nonzero(m[1:-1, 1:-1])
+    for i, j in zip((ii + 1).tolist(), (jj + 1).tolist()):
+        if not m[i - 1, j]:
+            nxt[(j, i)] = (j + 1, i)                   # bottom edge, going +x
+        if not m[i + 1, j]:
+            nxt[(j + 1, i + 1)] = (j, i + 1)           # top edge, going -x
+        if not m[i, j - 1]:
+            nxt[(j, i + 1)] = (j, i)                   # left edge, going -y
+        if not m[i, j + 1]:
+            nxt[(j + 1, i)] = (j + 1, i + 1)           # right edge, going +y
+    loops = []
+    while nxt:
+        start = min(nxt)
+        lp, q = [start], nxt.pop(start)
+        while q != start:
+            lp.append(q)
+            q = nxt.pop(q)
+        keep = [c for k, c in enumerate(lp)
+                if (c[0] - lp[k - 1][0]) * (lp[(k + 1) % len(lp)][1] - c[1]) !=
+                (c[1] - lp[k - 1][1]) * (lp[(k + 1) % len(lp)][0] - c[0])]
+        loops.append([(round(float(x0 + a * cell), 3), round(float(y0 + b * cell), 3)) for a, b in keep])
+    return loops
+
+
+def wall_spot(num, loops, tag, level, base, mh):
+    """(x, y, rot) of the one luminaire of a room lit from its wall (POCKET_ROOMS wall): on the middle of its longest
+    wall that runs the way the luminaire does (space_rot), turned so its body is in the room with its back against
+    the wall face (lum_rect: the body of the SNW Luminaire family lies to the -y side of its insertion point), out of
+    the wall bands of the linked plan, mh over the floor (mount, as the stair luminaires) and clear of the linked MEP;
+    the next wall where it is not."""
+    rot = space_rot(num, tag)
+    rect = lum_rect(tag)
+    ux, uy = math.cos(rot), math.sin(rot)
+    edges = sorted(((math.hypot(b[0] - a[0], b[1] - a[1]), a, b) for lp in loops for a, b in zip(lp, lp[1:] + lp[:1])
+                    if abs((b[0] - a[0]) * uy - (b[1] - a[1]) * ux) < 1e-6), key=lambda e: -e[0])
+    for ln, a, b in edges:
+        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        nx, ny = -(b[1] - a[1]) / ln, (b[0] - a[0]) / ln          # into the room: it is on the left of its outline
+        ang = round(math.atan2(nx, -ny), 4)                         # the family's -y into the room
+        for k in range(41):
+            d = 0.02 + rect[3] + 0.05 * k                         # the back of the body 0.02 ft off the wall face
+            x, y = round(mx + nx * d, 3), round(my + ny * d, 3)
+            c = OH.foot(x, y, ang, rect, shrink=0.0)
+            if not WL.in_wall(level, x, y, ang, rect) and \
+                    bool(inside(np.array([p[0] for p in c]), np.array([p[1] for p in c]), loops).all()):
+                break
+        else:
+            continue
+        if not mount(tag, x, y, base, mh, ang, on_ceiling=False)["mep"]:
+            return x, y, ang
+    raise AssertionError(f"{num}: no wall for its type {tag} luminaire, clear of the walls and the linked MEP")
+
+
+def pocket_rooms():
+    """The rooms behind the doors of each tenant space (the rooms of one tenant panel in SPACES, as design.py TENANTS
+    has them) and of the garage that the model has no room element for (lofts.pockets): ({number: room record}, the
+    closets left unlit [dict(doors, ft2, of, reason)]). A record has what a room of the model has (name, level, loops,
+    area and perimeter inside the walls, height: to its ceiling, or the mean height of the structure over it) and
+    floor (elevation), doors (marks), of (the room its door opens from, whose level it is on), ceiling (a ceiling of
+    the model over all of it), spec (the SPACES fields) and wall."""
+    import lofts as LF
+    groups = {}
+    for n, sp in SPACES.items():
+        if sp[6] != "LP-H":
+            groups.setdefault(sp[6], []).append(n)
+    groups["garage"] = ["P01"]
+    out, unlit = {}, []
+    fixtures = [e for e in OH.MEP if e["kind"] == "plumbing_fixture" and WC.search(e["label"])]
+    for nums in groups.values():
+        for f in LF.space_floors(nums):
+            added = []
+            gx, gy, _, base = LF.outside_region(None, f, clip=False, added=added)
+            if not added:
+                continue
+            own = np.zeros_like(base)
+            for g in f["groups"]:
+                own |= LF._pip_grid(gx, gy, g)
+            lab, _ = LF._label(base & ~own)
+            parts = []
+            for k in range(1, int(lab.max()) + 1):
+                ii, jj = np.nonzero(lab == k)
+                if len(ii) * LF.CELL ** 2 >= POCKET_CELL:
+                    parts.append((lab == k, round(len(ii) * LF.CELL ** 2, 1),
+                                  (gx[jj.min()], gy[ii.min()], gx[jj.max()], gy[ii.max()])))
+            for p in added:
+                doors = [d for d in LF.DOORS if d["mark"] in p["doors"] and abs(d["z"] - f["z"]) <= LF.FLOOR_JOIN]
+                hit = [q for q in parts if abs(q[1] - p["ft2"]) <= 0.2 and any(
+                    q[2][0] - 1.5 <= d["x"] <= q[2][2] + 1.5 and q[2][1] - 1.5 <= d["y"] <= q[2][3] + 1.5
+                    for d in doors)]
+                assert len(hit) == 1, f"pocket behind {p['doors']}: {len(hit)} parts of the raster match it"
+                mask, ft2, box = hit[0]
+                loops = _outline(mask, gx, gy, LF.CELL)
+                d = next(d for d in doors
+                         if box[0] - 1.5 <= d["x"] <= box[2] + 1.5 and box[1] - 1.5 <= d["y"] <= box[3] + 1.5)
+                of = next((n for n in nums for sgn in (1.0, -1.0)
+                           if inside(np.array([d["x"] + sgn * d["n"][0]]), np.array([d["y"] + sgn * d["n"][1]]),
+                                     loops_xy(n))[0]), nums[0])
+                wc = any(box[0] <= (e["box"][0] + e["box"][2]) / 2 <= box[2] and
+                         box[1] <= (e["box"][1] + e["box"][3]) / 2 <= box[3] and abs(e["z0"] - f["z"]) <= 2.0
+                         for e in fixtures)
+                mark = p["doors"][0]
+                if not wc and mark not in POCKET_ROOMS:
+                    assert ft2 < POCKET_UNLIT, f"the room behind {mark} ({ft2} ft2) is no toilet room and not in " \
+                        "POCKET_ROOMS: say what it is and how it is lit"
+                    unlit.append(dict(doors=p["doors"], ft2=ft2, of=of, reason=f"closet of {ft2} ft2, under "
+                                      f"{POCKET_UNLIT:.0f} ft2, for storage or mechanical facilities with no moving "
+                                      "parts (BC 1205.1 exception 2)"))
+                    continue
+                X, Y = grid_pts(loops, 1.0, 0.5)
+                kinds = [OH.ceiling_at(float(x), float(y), f["z"]) for x, y in zip(X, Y)]
+                ceil = all(k_[2] == "ceiling" for k_ in kinds)
+                info = POCKET_ROOMS.get(mark) or dict(number=mark, name="Toilet room", wall=False, em=0,
+                                                      spec=toilet_spec(of, ceil))
+                perim = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for lp in loops for a, b in zip(lp, lp[1:] + lp[:1]))
+                height = (float(np.mean([k_[0] for k_ in kinds])) - f["z"]) if ceil else \
+                    deck(info["number"], loops, f["z"])[1]
+                out[info["number"]] = dict(number=info["number"], name=info["name"], level=ROOMS[of]["level"],
+                                           floor=round(f["z"], 4), loops=[[list(q) for q in lp] for lp in loops],
+                                           area=ft2, perimeter=round(perim, 2), height=round(height, 3),
+                                           doors=p["doors"], of=of, ceiling=ceil, spec=info["spec"],
+                                           wall=info["wall"], params={})
+    return out, unlit
+
+
+def load_pockets(lt):
+    """POCKET from lighting.json (lt): place.py and the reports take the rooms with no room element from there."""
+    for s in lt.get("spaces", []):
+        pk = s.get("pocket")
+        if pk:
+            POCKET[s["number"]] = dict(number=s["number"], name=s["name"], level=s["level"], floor=s["floor_ft"],
+                                       loops=pk["loops"], area=s["area"], perimeter=pk["perimeter"],
+                                       height=pk["height"], doors=pk["doors"], of=pk["of"],
+                                       ceiling=pk["ceiling"], wall=pk["wall"], params={})
+    return POCKET
+
+
 def sensor_points(s):
     """Ceiling occupancy sensors of a space (place.py keys os:<room>:<j>), 2 ft east of a luminaire of its layout: in
     the open offices ("occupancy zones") one for each 600 ft2 share of the layout, elsewhere one; none where the
@@ -1885,7 +2206,7 @@ def sensor_points(s):
     pts = s.get("points") or []
     if not ("occupancy" in ctl or "vacancy" in ctl) or "integral" in ctl or not pts:
         return []
-    n = max(1, math.ceil(ROOMS[s["number"]]["area"] / 600.0)) if "occupancy zones" in ctl else 1
+    n = max(1, math.ceil(room(s["number"])["area"] / 600.0)) if "occupancy zones" in ctl else 1
     return [(pts[int((j + 0.5) * len(pts) / n)][0] + 2.0, pts[int((j + 0.5) * len(pts) / n)][1]) for j in range(n)]
 
 
@@ -1894,10 +2215,17 @@ DESIGN = {}
 if __name__ == "__main__":
     for num in SPACES:
         DESIGN[num] = design_space(num)
+    # the rooms that have no room element in the model (pocket_rooms), after the rooms of the model
+    found, UNLIT = pocket_rooms()
+    POCKET.update(found)
+    for num, pk in POCKET.items():
+        check_integral(num, pk["spec"][0], pk["spec"][1], pk["spec"][7])
+        DESIGN[num] = design_space(num)
     # sidelit daylight zones (C405.2.4, daylight.py) of the spaces next to fenestration; what they mean for each space
-    # (control required, exempt, under the thresholds, no zone) is added to its controls
-    DL = daylight.analyse(list(DESIGN.values()), ROOMS, LEVEL_ELEV, ARCH, LUM, {k: t["w"] for k, t in TYPES.items()},
-                          DAYLIGHT_OUTDOOR, sensor_points)
+    # (control required, exempt, under the thresholds, or no zone) is added to its controls. The rooms with no room
+    # element have no window or glazed wall (pocket_rooms)
+    DL = daylight.analyse([d for d in DESIGN.values() if not d.get("pocket")], ROOMS, LEVEL_ELEV, ARCH, LUM,
+                          {k: t["w"] for k, t in TYPES.items()}, DAYLIGHT_OUTDOOR, sensor_points)
     for d in DL:
         d["clause"] = daylight.clause(d)
         DESIGN[d["number"]]["controls"] += "; " + d["clause"]
@@ -1928,7 +2256,7 @@ if __name__ == "__main__":
                accent_w=acc_w, general_w=general, trk_w=trk, tclp_w=tclp, allowance_w=round(allow, 3),
                retail_extra_used_w=round(used, 1), allowance_total_w=round(allow_total, 3),
                pct_of_allowance=round(100 * tclp / allow_total, 1), pct_general=round(100 * general / allow, 1),
-               egress=egr, exit_signs=signs, units=units, exterior=ext, daylight=DL)
+               egress=egr, exit_signs=signs, units=units, exterior=ext, daylight=DL, pockets_unlit=UNLIT)
     json.dump(out, open(os.path.join(ROOT, "data", "lighting.json"), "w"), indent=1)
     print(f"{'room':6} {'space':28} {'typ'} {'n':>3} {'W':>5} {'W/ft2':>6} {'allow':>6} {'avg':>5} {'min':>5} "
           f"{'tgt':>4}")

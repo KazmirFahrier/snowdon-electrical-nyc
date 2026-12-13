@@ -481,12 +481,15 @@ class View:
         self.rooms = [r for r in rooms if r["level"] in self.levels]
         # an amber CO strobe in a toilet room off its room (place.py: params encl, the toilet room's door; place.json
         # sta_rooms boxes, the plan box of its floor), which is no room of the export: that toilet room is the room
-        # its label keeps to (place_block), not the room on the far side of the wall
-        boxes = {k: b for r in place.get("sta_rooms", {}).values() for k, b in r.get("boxes", {}).items()}
-        self.encl_of = {e["key"]: dict(number=e["params"]["encl"], level=e["level"],
-                                       loops=[[(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])]])
-                        for e in place["elements"] if e["key"] in self.sym and e["params"].get("encl") in boxes
-                        for b in [boxes[e["params"]["encl"]]]}
+        # its label keeps to (place_block), not the room on the far side of the wall. So too the luminaires and
+        # controls of the rooms with no room element that the lighting design lights (place.json pockets: their
+        # outlines; lighting.py pocket_rooms)
+        boxes = {k: [[(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])]]
+                 for r in place.get("sta_rooms", {}).values() for k, b in r.get("boxes", {}).items()}
+        for k, pk in place.get("pockets", {}).items():
+            boxes.setdefault(k, [[(p[0], p[1]) for p in lp] for lp in pk["loops"]])
+        self.encl_of = {e["key"]: dict(number=e["params"]["encl"], level=e["level"], loops=boxes[e["params"]["encl"]])
+                        for e in place["elements"] if e["key"] in self.sym and e["params"].get("encl") in boxes}
         import lofts as LF                      # the straight loft stairs, which the export does not have either
         self.keep_out = []                      # (x, y, radius): spiral stairs, from their centre poles
         self.stair_boxes = []                   # plan boxes of the straight loft stairs in the rooms (lofts.STAIRS)

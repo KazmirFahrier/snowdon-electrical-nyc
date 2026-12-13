@@ -526,14 +526,18 @@ def mounting_section(w):
     pend = sorted(k for k, t in TYPES.items() if t["mount"] == "pendant")
     # the chain-hung types and the spaces that have them (lighting.py SPACES), the rooms in level order
     chain = {}
-    for num, sp in L.SPACES.items():
-        if TYPES[sp[1]]["mount"] == "chain-hung":
-            chain.setdefault(sp[1], []).append(num)
+    for sp in LT["spaces"]:
+        if TYPES[sp["type"]]["mount"] == "chain-hung":
+            chain.setdefault(sp["type"], []).append(sp)
     # the corridors' luminaire type (on the corridor ceilings) and the stairs' (on their walls)
     cor = sorted({sp[1] for sp in L.SPACES.values() if sp[0] == "Corridor"})
     stair = sorted({s["type"] for s in LT["stairs"]})
-    chain = "; ".join(f"type {t}: " + _and(sorted(ns, key=lambda n: (L.LEVEL_ELEV[L.ROOMS[n]["level"]], n)))
-                      for t, ns in sorted(chain.items()))
+    chain = "; ".join(f"type {t}: " + _and([sp["number"] for sp in sorted(
+        ss, key=lambda sp: (L.LEVEL_ELEV[sp["level"]], sp["number"]))]) for t, ss in sorted(chain.items()))
+    # the rooms lit from their wall (lighting.py POCKET_ROOMS wall: service passage 102A) and those open to the
+    # structure (computed to the deck)
+    wallp = [f"{sp['name'].lower()} {sp['number']}" for sp in LT["spaces"] if (sp.get("pocket") or {}).get("wall")]
+    opened = [sp["number"] for sp in LT["spaces"] if sp.get("to_deck")]
     w("Each luminaire is mounted as its type's mounting says (E-601), at its design height above the floor under it "
       "where the space is tall enough, and otherwise at what is over it, and none is in the air. The floor under a "
       "luminaire is its room's floor (the level plus the room's Base "
@@ -547,7 +551,9 @@ def mounting_section(w):
       "names (AISC W and C shapes, SJI joist designations; a beam that carries joists sits 2.5 in below their top "
       f"chord). A surface type is on a surface. In the corridors of L2 to L5, type {_and(cor)} is on the ceiling the "
       "model has over the corridor, each luminaire wholly under it (lighting.py stops the build if one is not); in "
-      f"the stairs type {_and(stair)} is on the wall (below). The dwelling unit type L is on the furred ceiling of the "
+      f"the stairs type {_and(stair)} is on the wall (below)"
+      + (f", as it is in {_and(wallp)}, at the stairs' height on its longer wall" if wallp else "") +
+      ". The dwelling unit type L is on the furred ceiling of the "
       "unit where it is wholly under "
       "one, else on the structure, the top of its body at the underside of the deck or slab between the joists or at "
       "the bottom of a beam: one that falls on a joist line, or on the edge of a furred ceiling, moves up to 3 ft, "
@@ -556,9 +562,8 @@ def mounting_section(w):
       f"where the roof deck is more than {L.UNIT_PENDANT:.0f} ft over the floor, type L hangs as a pendant "
       f"{L.UNIT_MH:.1f} ft above the floor (E-601: surface/pendant). A recessed type ({_and(rec)}) is only in a "
       "ceiling the model has over it, its face at the ceiling and its body above it, higher or lower than its design "
-      "height. Every room the model gives no ceiling is open to the structure, as the architect shows it (the cafe "
-      "101, kitchen 102, retail 105, 108 and 109, the garage and the back-of-house rooms): no ceiling is added for the "
-      f"lighting. The garage and the back-of-house rooms have their chain-hung type ({chain}), on chain from the "
+      "height. Every room the model gives no ceiling over most of its floor is open to the structure, as the architect "
+      f"shows it ({_and(opened)}): no ceiling is added for the lighting. The garage and the back-of-house rooms have their chain-hung type ({chain}), on chain from the "
       f"structure to its design height (E-601: chain-hung), the pendants ({_and(pend)}) hang on aircraft cable at "
       "theirs (the kitchen's type D2 among them: Cafe kitchen 102, below) and the track (E) at its height, each with "
       "its top no higher than what is over it, a pendant's cable shortened until the top of the body is at the "
@@ -605,7 +610,8 @@ def mounting_section(w):
         w(f"| {name} | {tag}, {how} | {len(mts)} | {'-' if design is None else f'{design:.2f}'} | "
           f"{_span([m['h'] for m in mts])} | {_span([m['floor'] for m in mts])} | {_set_by(L.mode(tag), mts)} |")
     for s in LT["spaces"]:
-        row(f"{s['number']} {s['name']}", s["type"], s["mount_ft"], s["mounts"])
+        row(f"{s['number']} {s['name']}", s["type"], s["mount_ft"], s["mounts"],
+            "on the wall" if (s.get("pocket") or {}).get("wall") else None)
     for s in LT["stairs"]:
         row(f"{s['number']} {s['name']}", s["type"], L.STAIR_MOUNT,
             as_placed(s["points"], [f"stair:{s['number']}:{p['level']}:{p['i']}" for p in s["points"]], placed),
@@ -654,7 +660,7 @@ def mounting_section(w):
 def kitchen_section(w):
     """Cafe kitchen 102, lit as a kitchen (lighting.py KITCHEN, KITCHEN_ZONES, HOOD; lighting.json spaces 'kitchen'):
     NYC Health Code Article 81 zone by zone, the type and how it hangs, the hood over the cook line with its own
-    lights, the lighting power, the exposed structure the results take (lighting.TO_DECK: unpainted, so they do not
+    lights, the lighting power, the exposed structure the results take (lighting.OPEN_RHO: unpainted, so they do not
     depend on its finish) and the RFI on that finish (lighting.KITCHEN_RFI, COORD-01)."""
     sp = SP[L.KITCHEN]
     k = sp["kitchen"]
@@ -708,6 +714,93 @@ def kitchen_section(w):
       "C405.3.2(2)).\n")
 
 
+def pocket_section(w):
+    """The rooms the architectural model has no room element for (lighting.py pocket_rooms; lighting.json spaces
+    'pocket' and pockets_unlit): each one's door, area, what is over it, type, results, panel and controls, why it has
+    that type, and the closets left without a luminaire and why."""
+    pk = [s for s in LT["spaces"] if s.get("pocket")]
+    unlit = LT.get("pockets_unlit", [])
+    if not pk and not unlit:
+        return
+    w("### Rooms with no room element in the model\n")
+    w(f"The architectural model has no room element for {len(pk) + len(unlit)} rooms behind the doors of the tenant "
+      "spaces and the garage. calcs/lofts.py finds them from the walls round them, and each is named by the door into "
+      "it (the toilet room behind door 101B of cafe 101 is 101B; the booster pump room behind garage door P01, whose "
+      "door has the garage's number, is P01A). They are lit, calculated, placed, circuited and listed as the other "
+      "rooms are (the tables above and below), their luminaires and sensors clear of the walls, the door swings, the "
+      "linked ducts and pipes and the structure by the same rules.\n")
+    w("| Room | Door, off room | Area ft2 | Over it | Type, mounting, ft above the floor | Qty | Avg / min fc "
+      "(target, work plane ft) | Panel | Controls |")
+    w("|---|---|---:|---|---|---:|---|---|---|")
+    for s in pk:
+        p = s["pocket"]
+        over = ("a ceiling of the model" if p["ceiling"] else
+                f"open to the structure, {s['to_deck']['cavity_ft']:.1f} ft" if s.get("to_deck") else
+                "open to the structure")
+        how = "on the wall" if p["wall"] else TYPES[s["type"]]["mount"]
+        w(f"| {s['number']} {s['name']} | {', '.join(p['doors'])}, {p['of']} | {s['area']:.1f} | {over} | "
+          f"{s['type']}, {how}, {s['mount_ft']:.2f} | {s['count']} | {s['avg_fc']} / {s['min_fc']} "
+          f"({s['target_fc']:.0f}, {s['workplane_ft']:.1f}) | {s['panel']} | {s['controls']} |")
+    toil = [s for s in pk if s["space"] == "Restroom"]
+    rec = [s["number"] for s in toil if s["pocket"]["ceiling"]]
+    hung = [s for s in toil if not s["pocket"]["ceiling"]]
+    if toil:
+        txt = (f"\nThe toilet rooms ({len(toil)}, a water closet of the linked plumbing model in each) are restrooms "
+               f"of Table C405.3.2(2), lit to {L.TOILET_FC:.0f} fc at 30 in. ")
+        if rec:
+            txt += (f"Where the model has a ceiling over the whole room ({_and(rec)}: the gypsum board ceilings 9 ft "
+                    "over the street-floor toilet rooms) the room has type B, the recessed downlight, in that ceiling: "
+                    "the recessed type goes in a ceiling of the model, and one downlight lights a room this size. "
+                    "Where a joist over the ceiling leaves no room for its body it moves off the joist, inside "
+                    "the room. ")
+        for t in sorted({s["type"] for s in hung}):
+            ns = [s for s in hung if s["type"] == t]
+            of = sorted({s["pocket"]["of"] for s in ns})
+            txt += (f"Where the room is open to the structure ({_and([s['number'] for s in ns])}: the deck "
+                    f"{min(s['pocket']['height'] for s in ns):.1f} ft over the floor, the ducts and pipes under it), "
+                    "no type has a ceiling to go in or on: a surface type of a space goes only where a ceiling of the "
+                    "model is wholly over it, and the chain-hung vapor-tight types are the garage's and the "
+                    "back-of-house rooms'. Each has the pendant of the room its door opens from "
+                    f"({_and(of)}), type {t} at that room's {ns[0]['mount_ft']:.1f} ft, on aircraft cable from the "
+                    "structure. ")
+        txt += ("Each toilet room has a ceiling occupancy sensor (C405.2.1 item 11) that turns its light on as someone "
+                "enters and off within 15 minutes of vacancy, with no manual control (C405.2.1.1 item 1; exception 1 "
+                "allows full automatic-on and no manual control in restrooms). With that sensor it needs no time switch "
+                "(C405.2.2) and no light-reduction control (C405.2.3 item 11). The toilet rooms are on the lighting "
+                "circuits of their tenants' panels.")
+        w(txt + "\n")
+    pas = next((s for s in pk if s["pocket"]["wall"]), None)
+    if pas:
+        e = next(x for x in LT["egress"] if x["number"] == pas["number"])
+        w(f"Service passage {pas['number']} ({pas['area']:.1f} ft2 behind kitchen door {pas['pocket']['doors'][0]}, "
+          "walled by the kitchen, the cafe toilet rooms, the north exterior wall and the stair S2 core, under the M1 "
+          "floor and the cafe stair landing) is on the kitchen's way out as the set draws it (the exit sign over door "
+          f"{pas['pocket']['doors'][0]}, the type K landing light): an exit-access passage, lit as a corridor of Table "
+          f"C405.3.2(2). Its {pas['count']} luminaire is egress lighting on LP-EM (BC 1008.3), shaded on the plans: "
+          f"type {pas['type']}, the stair luminaire, on its longer wall {pas['mount_ft']:.1f} ft over the floor as on "
+          "the stairs, since the room has no ceiling and the structure over it is up to "
+          f"{pas['pocket']['height']:.1f} ft away on average. {pas['avg_fc']} fc average and {pas['min_fc']} fc "
+          f"minimum at {pas['workplane_ft'] * 12:.0f} in on normal power (BC 1205.3.2: 10 fc average); on the "
+          f"inverter alone {e['avg_fc']} fc average, {e['min_fc']} fc minimum on the floor, max/min {e['max_min']} "
+          "(BC 1008.3.5). Its integral bi-level sensor (C405.2.1 item 15, corridors; C405.2.1.1 exception 1) takes it "
+          "down to 50 % within 15 minutes of vacancy (C405.2.1.4), never under 1 fc on the floor (BC 1008.2.1, "
+          "1008.2.3), and its listed UL 924 bypass takes it to full output when normal power fails.\n")
+    pump = next((s for s in pk if s["panel"] == "LP-H"), None)
+    if pump:
+        w(f"{pump['name']} {pump['number']} ({pump['area']:.1f} ft2 behind garage door "
+          f"{pump['pocket']['doors'][0]}) holds the domestic water booster pump of the linked plumbing model: "
+          "equipment requiring servicing, so a lighting outlet at or near it and a point of control at the usual "
+          f"point of entry (NEC 210.70(C)). Its {pump['count']} type {pump['type']}, the vapor-tight back-of-house "
+          f"luminaire, is chain-hung {pump['mount_ft']:.1f} ft over the floor as in storage P04 and the elevator "
+          f"machine rooms, {pump['target_fc']:.0f} fc at {pump['workplane_ft']:.1f} ft as the other mechanical "
+          "rooms, on house lighting panel LP-H. A room of 300 ft2 or less enclosed by full-height walls, it has a "
+          "vacancy sensor (C405.2.1 item 17; manual on, off within 15 minutes, C405.2.1.1) whose switch is beside "
+          "its door.\n")
+    for u in unlit:
+        w(f"Closet {', '.join(u['doors'])} ({u['ft2']:.1f} ft2, off room {u['of']}) has no luminaire: a "
+          f"{u['reason']}. Only the domestic water pipes and an exhaust duct of the linked models are in it.\n")
+
+
 def daylight_check():
     """The functional test line for the daylight-responsive controls (C408.3.1.3 items 1 to 3, with the C405.2.4.1
     functions), from lighting.json daylight."""
@@ -745,30 +838,33 @@ def main():
     w("# LTG-01 Lighting report\n")
     w(f"Snowdon Towers, Brooklyn NY (assumed site). **{NOTE}.**\n")
     w("## Method\n")
-    # the rooms computed to the deck (lighting.TO_DECK), all at one reflectance for the exposed structure
+    # one method for every room (lighting.py evaluate, deck): under a ceiling of the model the ceiling at 80 %, its
+    # cavity to 1 ft over the luminaires; every room open to the structure computed to the deck (lighting.json spaces
+    # to_deck), the exposed structure at lighting.OPEN_RHO over the mean height of the deck over its floor
     DECK = [s for s in LT["spaces"] if s.get("to_deck")]
-    rhos = {tuple(s["to_deck"]["rho"]) for s in DECK}
-    assert DECK and len(rhos) == 1, "the rooms open to the structure are taken at one reflectance (lighting.OPEN_RHO)"
-    DECK_RHO = rhos.pop()
-    w("Point-by-point horizontal illuminance on a 2 ft grid, 2 ft in from the walls (1 ft for the egress path), from "
-      "the luminaires' LM-63 photometric files, plus a uniform interreflected component from the integrating-sphere "
-      "estimate (ceiling 80 %, walls 50 %, floor 20 %), its cavity to 1 ft over the luminaires, as under a ceiling. "
-      "The rooms this design takes open to the structure are computed to the deck instead, over their whole height ("
-      + "; ".join(f"{s['number']} {s['name'].lower()} {s['to_deck']['cavity_ft']:.2f} ft" for s in DECK)
-      + "), with the deck, joists, ducts and pipes exposed overhead as they come, unpainted: "
-      f"{DECK_RHO[0] * 100:.0f} % (walls {DECK_RHO[1] * 100:.0f} %, floor {DECK_RHO[2] * 100:.0f} %). Over kitchen "
-      "102 any finish the Health Code allows is light colored (81.17(e)(2), "
-      f"{L.KITCHEN_RFI}) and only adds light. The other rooms open to the structure (" + ", ".join(
-          s["number"] for s in LT["spaces"] if not s.get("to_deck") and
-          "Open" in str(L.ROOMS[s["number"]]["params"].get("Ceiling Finish"))) + ") keep the convention of "
-      "the earlier design, a reflecting plane of 80 % 1 ft over the luminaires; their targets are IES "
-      "recommendations, not code minimums. Light loss factor "
-      f"{LT['llf']} (LED depreciation 0.90 x dirt 0.95). Room outlines come from the rooms in Autodesk's architectural "
-      "model. DIALux evo was in the proposal; the hand method replaces its radiosity solution. Under a ceiling it "
-      "gives slightly conservative averages in rooms with dark finishes; under a tall or dark structure the 80 % "
-      "plane gives higher averages than the structure itself would, which is why the rooms this design opens are "
-      "taken to the deck. The photometric files are generic distributions written for this study (lighting/ies), to "
-      "be replaced by the manufacturer's files at submittal.\n")
+    assert DECK and {tuple(s["to_deck"]["rho"]) for s in DECK} == {tuple(L.OPEN_RHO)}, \
+        "the rooms open to the structure are all taken at lighting.OPEN_RHO"
+    assert not [s["number"] for s in LT["spaces"] if not s.get("to_deck") and s["number"] in L.ROOMS and
+                "Open" in str(L.ROOMS[s["number"]]["params"].get("Ceiling Finish"))], \
+        "a room the architect leaves open to the structure (Ceiling Finish Open) is not computed to the deck"
+    w("One method for every room: point-by-point horizontal illuminance from the luminaires' LM-63 photometric files "
+      "on a 2 ft grid 2 ft in from the walls (a 1 ft grid 1 ft in where that leaves fewer than 4 points, in the "
+      "smallest rooms; 1 ft in for the egress path), plus a uniform interreflected component from the "
+      "integrating-sphere estimate. Under a ceiling of the model that component takes the ceiling at 80 % (walls "
+      "50 %, floor 20 %), its cavity to 1 ft over the luminaires, or the room's height where that is lower. Every room "
+      f"open to the structure (no ceiling of the model over more than {L.OPEN_SHARE * 100:.0f} % of its floor) is "
+      "computed to the deck: its cavity is the mean height of the floor, roof or structural deck over its floor, and "
+      "the deck, joists, ducts and pipes exposed overhead are taken as they come, unpainted: "
+      f"{L.OPEN_RHO[0] * 100:.0f} % (walls {L.OPEN_RHO[1] * 100:.0f} %, floor {L.OPEN_RHO[2] * 100:.0f} %). Those "
+      "rooms, with their cavities in ft: " + "; ".join(f"{s['number']} {s['to_deck']['cavity_ft']:.2f}" for s in DECK)
+      + f". Over kitchen 102 any finish the Health Code allows is light colored (81.17(e)(2), {L.KITCHEN_RFI}) and "
+      "only adds light. The layout loop sets each room's luminaire count: the spacing tightens until the room meets "
+      "its target average and minimum and, where it is on the inverter, its egress test (Egress lighting, below). "
+      f"Light loss factor {LT['llf']} (LED depreciation 0.90 x dirt 0.95). Room outlines come from the rooms in "
+      "Autodesk's architectural model, and for the rooms it has no room element for from the walls round them (Rooms "
+      "with no room element, below). DIALux evo was in the proposal; the hand method replaces its radiosity solution. "
+      "The photometric files are generic distributions written for this study (lighting/ies), to be replaced by the "
+      "manufacturer's files at submittal.\n")
     _np = os.path.join(ROOT, "data", "nudges.json")
     _nl = sum(1 for k in (json.load(open(_np)) if os.path.exists(_np) else {}) if k.startswith(("ltg:", "unit_ltg:")))
     w(f"Layouts are coordinated with the linked structure, ducts and pipes in the Revit model (COORD-01): {_nl} "
@@ -825,12 +921,18 @@ def main():
       "only the track. In the feeder calculation the track counts at the limiter ratings, not at 150 VA per 2 ft "
       "(NEC 220.43(B) exception).\n")
     w("## Illuminance results (IES recommended targets)\n")
+    pas = SP.get("102A")
     w("Targets: open office 30-40 fc at 2.5 ft (IES RP-1), retail sales 30 fc ambient plus accent (RP-2), parking "
-      "garage 5 fc average with 1 fc minimum at the floor (RP-20 basic), corridors 10 fc; the kitchen by work zone "
-      "to NYC Health Code 81.19(a) (below).\n")
+      "garage 5 fc average with 1 fc minimum at the floor (RP-20 basic), corridors 10 fc, the toilet rooms "
+      f"{L.TOILET_FC:.0f} fc at 30 in (the IES recommendation for the wash area of a restroom)"
+      + (f", service passage {pas['number']} {pas['target_fc']:.0f} fc at {pas['workplane_ft'] * 12:.0f} in (NYC BC "
+         "1205.3.2, the average every room needs)" if pas else "") +
+      ", the electrical and mechanical rooms 30 fc at 2.5 ft; the kitchen by work zone to NYC Health Code 81.19(a) "
+      "(below).\n")
     for f in figs:
         w(f"![{f}](figures/{f})\n")
     kitchen_section(w)
+    pocket_section(w)
     w("## Egress lighting (Building Code 1008.3, NEC 700)\n")
     w("| Space | Luminaires on the inverter | Avg fc | Min fc | Max/min | Result |\n|---|---:|---:|---:|---:|---|")
     for e in LT["egress"]:
@@ -845,7 +947,11 @@ def main():
     signs = LT["exit_signs"]
     w("\nThe whole floor of each space is checked as the path of egress, on a grid 1 ft in from the walls, with the "
       "emergency luminaires alone and no interreflection credit; that is stricter than BC 1008.3.5, which applies "
-      "along the egress path. Emergency luminaires: corridors, the residential lobby, all stairs and the garage, "
+      "along the egress path. Emergency luminaires: corridors, "
+      + (f"service passage {pas['number']} on the kitchen's way out (its one luminaire; the exit sign over door "
+         f"{pas['pocket']['doors'][0]} and the type K light on the landing outside mark that way), " if pas and
+         pas.get("em_every") else "") +
+      "the residential lobby, all stairs and the garage, "
       "the electrical rooms P05 (it holds the service disconnect) and 107 (it holds the central inverter ELI-1 and "
       "panel LP-EM), BC 1008.3.3 item 1, and every third luminaire in "
       f"retail 108, whose occupant load of {o108} ({SP['108']['area']:,.0f} ft2 at {L.OCC_FT2['108']:.0f} ft2 per "
@@ -887,7 +993,8 @@ def main():
     integ = {}
     for s in LT["spaces"] + LT["stairs"]:
         if TYPES[s["type"]].get("integral_sensor"):
-            integ.setdefault(s["type"], set()).add(WHERE.get(s["space"], s["space"].lower()))
+            integ.setdefault(s["type"], set()).add(f"{s['name'].lower()} {s['number']}" if s.get("pocket") else
+                                                   WHERE.get(s["space"], s["space"].lower()))
     cor = sorted({s["type"] for s in LT["spaces"] if s["space"] == "Corridor" and s["number"] in L.EM_EVERY
                   and not TYPES[s["type"]].get("integral_sensor")})
     reduced = "; ".join(["those in " + _and([f"the {_and(sorted(ws))} (type {t})" for t, ws in sorted(integ.items())])
@@ -949,17 +1056,29 @@ def main():
            any(k in s["controls"] for k in ("manual on", "manual-on"))]
     mr = [s["number"] for s in LT["spaces"] if L.MR_CONTROLS in s["controls"]]
     man = [s["number"] for s in LT["spaces"] if s["controls"].startswith("manual switch")]
+    # the rooms whose sensor turns the lights on with no manual control (restrooms, C405.2.1.1 exception 1), the rooms
+    # with equipment requiring servicing (NEC 210.70(C)) and the rooms with no room element on integral bi-level
+    # sensors (service passage 102A)
+    auto = [s["number"] for s in LT["spaces"] if "no manual control" in s["controls"]]
+    serv = [s["number"] for s in LT["spaces"] if "210.70(C)" in s["controls"]]
+    bil = [f"{s['name'].lower()} {s['number']}" for s in LT["spaces"]
+           if s.get("pocket") and TYPES[s["type"]].get("integral_sensor")]
     checks = [
         "Occupant sensors: placement and sensitivity cover the whole space; lights go off (or to the setback level) "
         "within 15 minutes of vacancy; manual-on or 50 % auto-on where required. Include the manual-on sensors in "
         + _and(mon) + (f"; the switches of elevator machine rooms {_and(mr)} are at the point of entry (NEC "
-                       "620.23(B))" if mr else "") + ".",
+                       "620.23(B))" if mr else "")
+        + (f"; the switch of {_and(serv)} is at its door, its luminaire at the equipment (NEC 210.70(C))" if serv
+           else "")
+        + (f"; the sensors of toilet rooms {_and(auto)} turn the light on as someone enters, with no manual control "
+           "(C405.2.1.1 exception 1)" if auto else "") + ".",
         *([f"Electrical rooms {_and(man)}: lighting on a manual switch only, with no occupant sensor or time switch "
            "(NEC 110.26(D); C405.2 exception 1); their luminaires come on at full output with the switch off in the "
            "emergency lighting test below."] if man else []),
         "Open office: each control zone is 600 ft2 or less and reduces to 20 % or off when unoccupied.",
-        "Corridors (room controllers and ceiling sensors) and stairs (integral bi-level sensors): output reduces at "
-        "least 50 % within 15 minutes of vacancy; with it reduced, open "
+        "Corridors (room controllers and ceiling sensors) and stairs" + (f" and {_and(bil)}" if bil else "")
+        + " (integral bi-level sensors): output reduces at least 50 % within 15 minutes of vacancy; with it reduced, "
+        "open "
         f"{inv_in}: each luminaire goes to full output (its listed bypass, NEC 700.24).",
         "Time switches: correct date, time and holiday schedule; override limited to 2 hours per 5,000 ft2 zone.",
         daylight_check(),
@@ -973,7 +1092,7 @@ def main():
         "within 15 minutes, and the lighting returns to its normal settings when the signal ends.",
         f"Emergency lighting: open {inv_in}; every LP-EM luminaire and exit sign comes on at full output. Spot-check "
         "1 fc average and 0.1 fc minimum on the egress paths, including the garage, P05, the cafe aisles, the cafe "
-        "stair and the mezzanine.",
+        "stair and the mezzanine" + (f", and {_and(bil)}" if bil else "") + ".",
         "Documentation: as-built control zones, sequences and the test report to the owner within 90 days of the "
         "certificate of occupancy.",
     ]
