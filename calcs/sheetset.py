@@ -1593,18 +1593,24 @@ def fa_head():
     room, the annunciator's center and the FACP's and NPS's tops above the floor (in), and whether those two are north
     of the annunciator."""
     from annotate import FA_SHAPE
-    from overhead import FA_DEPTH       # body heights of the fire alarm devices (b2_families.py)
+    import lighting as LG
+    import overhead as OH               # FA_DEPTH: body heights of the fire alarm devices (b2_families.py)
     e = {k: next(x for x in _PL_FA if x["type"] == k) for k in ("FACP", "NPS", "ANN")}
+
+    def aff(v):
+        """The bottom of a wall device over the floor in front of it (place.py measures from that floor), ft."""
+        px, py = v["x"] - math.sin(v["rot"]), v["y"] + math.cos(v["rot"])
+        return LG.LEVEL_Z[v["level"]] + v["off"] - OH.floor_at(px, py, LG.floor_ref(v["level"], px, py))[0]
     # the wall a wall-mounted device is on: behind it, opposite its facing (-sin rot, cos rot)
     side = {(-1, 0): "EAST", (1, 0): "WEST", (0, 1): "SOUTH", (0, -1): "NORTH"}
     wall = {side[(round(-math.sin(v["rot"])), round(math.cos(v["rot"])))] for v in e.values()}
     room = {FA[int(v["key"].split(":")[1])].get("room") for v in e.values()}
-    tops = {round((e[k]["off"] + FA_DEPTH[FA_SHAPE[k]]) * 12) for k in ("FACP", "NPS")}
+    tops = {round((aff(e[k]) + OH.FA_DEPTH[FA_SHAPE[k]]) * 12) for k in ("FACP", "NPS")}
     up = {e[k]["y"] > e["ANN"]["y"] for k in ("FACP", "NPS")}
     assert len(wall) == len(room) == len(tops) == len(up) == 1, "the FACP, the NPS and the annunciator are apart"
     assert any(f["kind"] == "SD" and "907.4.1" in f["note"] for f in FA), "no smoke detector at the FACP (907.4.1)"
     (wall,), (room,), (top,), (up,) = wall, room, tops, up
-    return dict(wall=wall, room=room, ann_c=round((e["ANN"]["off"] + FA_DEPTH[FA_SHAPE["ANN"]] / 2) * 12), top=top,
+    return dict(wall=wall, room=room, ann_c=round((aff(e["ANN"]) + OH.FA_DEPTH[FA_SHAPE["ANN"]] / 2) * 12), top=top,
                 north=up)
 
 
@@ -1669,9 +1675,10 @@ def fa_sheet_note(sheet):
             f"CAFE KITCHEN 102, ON ITS RELEASE SWITCH: A DISCHARGE IS AN ALARM SIGNAL (E-301 NOTE {HOOD_FA_N}).")
     if kinds & {"WF", "TS"}:
         add("WF AND TS: WATERFLOW AND VALVE TAMPER SWITCHES AT THE SPRINKLER FLOOR CONTROL VALVE ON THE FLOOR LANDING "
-            "OF STAIR S3, ON THE LANDING'S END WALL BESIDE THE DOOR, CLEAR OF THE DOOR AND ITS SWING, THEIR BOTTOMS 84 IN "
-            "OR MORE ABOVE THE LANDING, ITS HEADROOM (BC 1003.3.1) (E-301 NOTE 4)." + (" BELL: EXTERIOR WATERFLOW ALARM AT THE FIRE DEPARTMENT CONNECTION."
-                                             if "BELL" in kinds else ""))
+            "OF STAIR S3, BY THE LANDING'S EAST CORNER (WF ON THE END WALL, TS ON THE EAST SIDE WALL), CLEAR OF THE "
+            "DOOR AND ITS SWING, THEIR BOTTOMS 84 IN OR MORE ABOVE THE LANDING, ITS HEADROOM (BC 1003.3.1) (E-301 "
+            "NOTE 4)."
+            + (" BELL: EXTERIOR WATERFLOW ALARM AT THE FIRE DEPARTMENT CONNECTION." if "BELL" in kinds else ""))
     # the elevator recall relays in the machine rooms, which are not sprinklered (devices.json)
     rms = sorted({f["room"] for f in FA if f["kind"] == "RM" and "elevator" in f["note"] and f["level"] in levels})
     if rms:

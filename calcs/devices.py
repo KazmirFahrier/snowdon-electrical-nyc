@@ -203,11 +203,16 @@ for s in ARCH["specialty"]:
 # sprinkler floor control valves in stair S3, one on the floor landing of each level: waterflow + tamper. The floor
 # landing is the end of the stair at that level's S3 door, as lighting.py stair_points() finds it: the north end on
 # every level but the street level, where the S3 doors (S31A, S31B) are at the south end and on L1 - Block 43
-# (el. 0.0 ft), the level of the stair's street floor. The two switches (their monitor modules) hang on the end wall of
-# that landing, east of the door and clear of its leaf and swing (place.py checks it), facing into the stair (rot), 2 ft
-# apart so each label stays by its own symbol; their bottoms 84 in above the landing (place.py FA_OFF), the headroom
-# over the walking surface of a means of egress (NYC BC 1003.3.1), and they stand 3.6 in off the wall, under the 4 in
-# of 1003.3.3, so the egress width of the landing is kept.
+# (el. 0.0 ft), the level of the stair's street floor. The two switches (their monitor modules) hang by the landing's
+# east corner, facing into the stair, clear of the door leaf and swing (place.py checks it; the S3 doors are in the end
+# wall west of them, or in the west wall on Parking): the waterflow switch on the end wall 3.6 ft from the east side
+# wall, east of the door swing, and the tamper switch on the east side wall 3.5 ft from the end wall. So each plan
+# label stays in the stair, by its own switch: with both on the end wall 2 ft apart, the waterflow label had no room on
+# L2 to L5 (the door swing on one side, the tamper label's text line on the other, annotate.py SAME_GAP) and went out
+# of the stair; with the tamper switch nearer the end wall, the stair's room tag on L2 (its point is on the landing,
+# and it keeps 2 ft from the switches, annotate.py ROOM_SYM) left its label no room. Their bottoms are 84 in above the
+# landing (place.py FA_OFF), the headroom over the walking surface of a means of egress (NYC BC 1003.3.1), and they
+# stand 3.6 in off the wall, under the 4 in of 1003.3.3, so the egress width of the landing is kept.
 import lighting as L  # noqa: E402
 S3_LO = min(p[1] for p in L.loops_xy("S3")[0])
 S3_HI = max(p[1] for p in L.loops_xy("S3")[0])
@@ -218,10 +223,12 @@ for d_ in ARCH["doors"]:
 S3_XHI = max(p[0] for p in L.loops_xy("S3")[0])
 for lvl in ("Parking", "L1 - Block 43", "L2", "L3", "L4", "L5"):
     south = abs(S3_DOOR[lvl] - S3_LO) < abs(S3_DOOR[lvl] - S3_HI)
-    _rot, _y0 = (0.0, S3_LO + 1.0) if south else (math.pi, S3_HI - 1.0)
-    for _k, _back, _note in (("WF", 3.6, "waterflow switch, floor control valve (903.4)"),
-                             ("TS", 1.6, "valve tamper switch (903.4)")):
-        fa(_k, lvl, *on_wall(lvl, S3_XHI - _back, _y0, _rot, _k), _note, rot=_rot)
+    # the landing's end wall, the way into the stair, and the turn of a switch on that wall (rot 0: +y, pi: -y)
+    _end, _in, _rot = (S3_LO, 1.0, 0.0) if south else (S3_HI, -1.0, math.pi)
+    fa("WF", lvl, *on_wall(lvl, S3_XHI - 3.6, _end + _in * 1.0, _rot, "WF"),
+       "waterflow switch, floor control valve (903.4)", rot=_rot)
+    fa("TS", lvl, *on_wall(lvl, S3_XHI - 1.0, _end + _in * 3.5, math.pi / 2, "TS"), "valve tamper switch (903.4)",
+       rot=math.pi / 2)
 fa("BELL", "L1 - Block 43", 66.0, -30.0, "exterior waterflow alarm at the FDC (903.4.2)")
 # Duct smoke detectors (NYC MC 606.2): the HRUs are under 2,000 cfm (500 cfm each); the corridor make-up air ERV moves
 # 2,400 cfm, over it on both sides: a detector in its return air (606.2.1: upstream of its filters and outdoor air
@@ -998,18 +1005,38 @@ pw("DISC", "Parking", -1.0, 31.5, "HDP", "elevator 2 fused disconnect", "P03")
 # on the SLC, one for each separate output to the elevator controller (NFPA 72 21.3.13 as BC Appendix Q modifies it;
 # ASME A17.1 2.27.3.2.7 as Appendix K modifies it): primary recall to the designated level, alternate-level recall
 # (the recall level set by the first initiating device to operate, 2.27.3.2.5) and the machine-room visual signal (the
-# visual signal in the car, 2.27.3.1.6(h)). Each within 3 ft of the controller
-# (NFPA 72 21.2.4): on the north wall of the machine room beside the elevator's fused disconnect (DISC, above), where
-# the controller stands, 1 ft apart, facing into the room. The machine rooms need Group 2 security only (Appendix K
-# 2.7.3.4.2), so the relays may be there (2.27.3.2.7(c)). No shunt-trip relay: the machine rooms are not sprinklered
-# (BC 3005.5). Waterflow also initiates recall (2.27.3.2.2), programmed at the FACP.
+# visual signal in the car, 2.27.3.1.6(h)), each within 3 ft of the controller (NFPA 72 21.2.4). The controller
+# stands on the north wall beside the elevator's fused disconnect (DISC, above), on the side of it away from the door
+# (RECALL_WALL: the side wall with no door; the door of P02 is in its east wall, that of P03 in its west wall), in the
+# 2.7 ft of wall between two relays: one 0.6 ft from the disconnect and one 3.2 ft past it. The third relay is on that
+# side wall, 2.9 ft from the north wall, under 3 ft from the controller's nearest corner for any controller over 2 in
+# deep. All face into the room (start points 1 ft in from their wall, which on_wall moves back onto it; rot pi faces
+# -y, pi/2 -x, -pi/2 +x). So the plan label of each relay sits beside it, in its room, clear of the door swing, of the
+# smoke detector and its label in the middle of the room and of the other relay labels (3/32" text lines, 1.33 ft
+# high and "RM" about 1.8 ft long at 1/8" = 1'-0", 6 points apart in a column and 12 on a line: annotate.py COL_GAP,
+# SAME_GAP). Each room is too small for its tag, which sits outside with a leader in (annotate.py annot["rooms"]): in
+# P03 through the east wall, past the third relay, with the relay over the leader and its label under it, as Revit
+# draws the leader (from the side of the tag, about 0.5 ft under the tag point; level with the tag point, 3 ft from
+# the north wall, the relay had the drawn leader through it). In a row of three on the north wall the labels had no
+# room (the rooms are 9.2 and 9.4 ft wide; three labels on one line take about 9 ft) and were pushed off their relays,
+# onto the door swing of P03 and out of P02; in a column on the side wall the end relays were over 3 ft from any
+# controller beside the column, and two labels in P03 were pushed out into P01. The machine rooms need Group 2
+# security only (Appendix K 2.7.3.4.2), so the relays may be there (2.27.3.2.7(c)). No shunt-trip relay: the machine
+# rooms are not sprinklered (BC 3005.5). Waterflow also initiates recall (2.27.3.2.2), programmed at the FACP.
 RECALL = ("primary recall (designated level)", "alternate level recall", "machine-room visual signal (fire hat)")
+RECALL_WALL = {"P02": "west", "P03": "east"}
 for _num, _n in (("P02", 1), ("P03", 2)):
-    _ds = next(d for d in POWER if d["kind"] == "DISC" and d["room"] == _num)
-    for _j, _what in enumerate(RECALL):
-        fa("RM", "Parking", *on_wall("Parking", _ds["x"] - 1.5 - _j, _ds["y"], math.pi, "RM"),
+    _lp = L.loops_xy(_num)[0]
+    _s = 1.0 if RECALL_WALL[_num] == "east" else -1.0          # toward the side wall with no door
+    _xs = max(p[0] for p in _lp) if _s > 0 else min(p[0] for p in _lp)
+    _y1 = max(p[1] for p in _lp)
+    _dx = next(d["x"] for d in POWER if d["kind"] == "DISC" and d["room"] == _num)
+    _at = [(_dx + 0.6 * _s, _y1 - 1.0, math.pi), (_dx + 3.8 * _s, _y1 - 1.0, math.pi),
+           (_xs - 1.0 * _s, _y1 - 2.9, _s * math.pi / 2)]
+    for (_x, _y, _rot), _what in zip(_at, RECALL):
+        fa("RM", "Parking", *on_wall("Parking", _x, _y, _rot, "RM"),
            f"control relay, elevator {_n} {_what}, within 3 ft of its controller (NFPA 72 21.2.4, 21.3.13)",
-           rot=math.pi, room=_num)
+           rot=_rot, room=_num)
 
 # street level: retail perimeter receptacles every 15 ft, kept 2 ft along the wall from the store's panel (one was
 # drawn on top of RP-109); cafe and kitchen

@@ -461,9 +461,9 @@ FA_WALL = ("CO", "STA")
 FA_OFF["MM"] = 6.5
 # The others devices.py hangs on a wall with a facing: the FACP, its NAC power supply (NPS) and the annunciator on the
 # east wall of lobby 106, the ANN 4.6 ft up so its 0.8 ft body is centered 60 in above the floor (E-701.2) and the NPS
-# with its top level with the FACP's (5 ft); the sprinkler waterflow and tamper switches on the end wall of a stair S3
+# with its top level with the FACP's (5 ft); the sprinkler waterflow and tamper switches on the walls of a stair S3
 # landing, both 7 ft (84 in) up, the headroom of a means of egress (NYC BC 1003.3.1); the control relays (RM) of the
-# elevator recall beside each controller, 4 ft up. The ERV's relay on the roof stands at the unit, 4 ft up as well.
+# elevator recall by each controller, 4 ft up. The ERV's relay on the roof stands at the unit, 4 ft up as well.
 FA_OFF["NPS"] = 5.0 - OH.FA_DEPTH[FA_SHAPE["NPS"]]
 FA_OFF["RM"] = 4.0
 for i, f in enumerate(FA):
