@@ -1,7 +1,7 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b3_place.py",
- "seconds": 15.09,
+ "seconds": 13.79,
  "result": {
   "distribution": [
    "120/208 1PH 3W",
@@ -11,11 +11,11 @@
   ],
   "snw_families": [
    "SNW Central Lighting Inverter (1 types)",
-   "SNW Distribution Switchboard HDP (1 types)",
-   "SNW Fire Alarm Device (11 types)",
-   "SNW Lighting Control (4 types)",
-   "SNW Load Connection (8 types)",
-   "SNW Luminaire (12 types)",
+   "SNW Distribution Switchboard HDP (2 types)",
+   "SNW Fire Alarm Device (14 types)",
+   "SNW Lighting Control (5 types)",
+   "SNW Load Connection (9 types)",
+   "SNW Luminaire (15 types)",
    "SNW Meter Center MC-C (1 types)",
    "SNW Meter Center MC-R (1 types)",
    "SNW Panelboard 1PH (1 types)",
@@ -55,7 +55,10 @@
    "Transformer",
    "X-Ray"
   ],
-  "placed": 1306,
+  "derived_types": [],
+  "derived_type_errors": [],
+  "placed": 1429,
+  "header_notes_cut": [],
   "missing_symbols": {},
   "errors": [],
   "n_errors": 0,
@@ -87,7 +90,7 @@
   ]
  },
  "log_tail": [
-  "deleted 1306 previous elements",
+  "deleted 1429 previous elements",
   "saved"
  ]
 }

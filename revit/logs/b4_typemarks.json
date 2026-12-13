@@ -1,9 +1,16 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b4_typemarks.py",
- "seconds": 0.84,
+ "seconds": 0.66,
  "result": {
-  "types": 44
+  "types": 49,
+  "mounting_read": "B recessed, C pendant, D chain-hung, D1 chain-hung, D2 pendant, E track, G surface, G1 surface, H pendant, J ground, K wall, L surface/pendant, X ceiling/wall",
+  "mounting_set": [],
+  "mounting_unchanged": 13,
+  "mounting_errors": [],
+  "photometric_set": [],
+  "photometric_unchanged": 13,
+  "photometric_errors": []
  },
  "log_tail": []
 }

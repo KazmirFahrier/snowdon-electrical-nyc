@@ -1,12 +1,12 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b4_circuits.py",
- "seconds": 34.61,
+ "seconds": 37.97,
  "result": {
   "schedule_templates": {
    "ELI-1": "SNW Branch Panel - No Main",
    "EVP": "SNW Branch Panel",
-   "HDP": "SNW Switchboard",
+   "HDP": "SNW Switchboard - No Main",
    "KP-101": "SNW Branch Panel - 54 Slots",
    "LP-EM": "SNW Branch Panel - No Main",
    "LP-H": "SNW Branch Panel",
@@ -52,17 +52,19 @@
    "CA": 5,
    "BC": 5
   },
-  "circuits": 584,
+  "circuits": 599,
   "failed": 0,
   "fails": [],
+  "circuits_named_by_desc": 0,
   "schedules": 38
  },
  "log_tail": [
-  "circuits made 584 failed 0",
+  "circuits made 599 failed 0",
   "template SNW Branch Panel edits ['widen']",
   "template SNW Branch Panel - 54 Slots edits ['slots 54', 'widen']",
   "template SNW Branch Panel - No Main edits ['no main', 'widen']",
   "template SNW Switchboard edits ['rows 21', 'main label']",
+  "template SNW Switchboard - No Main edits ['rows 21', 'no main']",
   "template SNW Switchboard - Service edits ['rows 21', 'main label', 'supply from']",
   "templates used 38 errors 0",
   "spares MP-H 1 of 1 slots [[27, 29, 31]]"

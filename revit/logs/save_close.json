@@ -1,0 +1,13 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\save_close.py",
+ "seconds": 0.04,
+ "result": {
+  "closed": [],
+  "open": [
+   "Electrical-Default",
+   "SNW-template-work-open"
+  ]
+ },
+ "log_tail": []
+}

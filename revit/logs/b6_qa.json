@@ -1,9 +1,9 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b6_qa.py",
- "seconds": 2.39,
+ "seconds": 2.37,
  "result": {
-  "circuits": 584,
+  "circuits": 599,
   "spares": 1,
   "panels": 38,
   "views": 38,

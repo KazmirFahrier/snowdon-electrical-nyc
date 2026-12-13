@@ -1,14 +1,14 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b7_template.py",
- "seconds": 37.69,
+ "seconds": 32.27,
  "result": {
-  "circuits": 585,
-  "instances": 1306,
-  "sheets": 24,
+  "circuits": 600,
+  "instances": 1429,
+  "sheets": 27,
   "panel_schedules": 0,
-  "drafting": 5,
-  "plans": 17,
+  "drafting": 6,
+  "plans": 29,
   "links": 4,
   "template": "C:\\Users\\Public\\RVT\\export\\RVT-01 SNW Electrical Template.rte",
   "view_templates": [

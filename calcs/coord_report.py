@@ -603,11 +603,12 @@ def passage_rfis():
     """The rooms the set takes as service passages (strobes.passages: behind a door of an exterior type of a room with
     CO detection, enclosed in the architectural model with no other door or opening: the room behind kitchen door
     102A). The door is of an exterior type, but the model shows no way on out of the room. The set takes the door as
-    the way out of its room through a service passage, with its exit sign and type K landing light (lighting.json) and
+    the way out of its room through a service passage, with its exit sign (lighting.json; no landing light, the door
+    opening into the passage, lighting.exterior_exit_doors) and
     the room's luminaire (place.json, on the panel of its circuit), and leaves the room without an amber CO strobe as a
     service passage or storage room, not an area occupied on a regular basis (NFPA 720 6.5.1.2, 3.3.19; E-301 note 7).
     The architect is asked to show the door out of the room or say what the room is: a storage room takes no egress
-    (BC 1016.2 item 5), so the door's exit sign and landing light go and the room's luminaire goes to the normal power
+    (BC 1016.2 item 5), so the door's exit sign goes and the room's luminaire goes to the normal power
     of the tenant (its panel, design.TENANT); a room occupied on a regular basis takes an amber CO strobe, at the
     lowest wall setting whose room size takes in the room (strobes.rating). The room's luminaires are those whose
     bodies are on its floor (body_mid, on_encl_floor): the luminaire on a wall of the room has its insertion point in

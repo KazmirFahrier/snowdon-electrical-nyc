@@ -817,7 +817,7 @@ def pocket_section(w):
         w(f"Service passage {pas['number']} ({pas['area']:.1f} ft2 behind kitchen door {pas['pocket']['doors'][0]}, "
           "walled by the kitchen, the cafe toilet rooms, the north exterior wall and the stair S2 core, under the M1 "
           "floor and the cafe stair landing) is on the kitchen's way out as the set draws it (the exit sign over door "
-          f"{pas['pocket']['doors'][0]}, the type K landing light): an exit-access passage, lit as a corridor of Table "
+          f"{pas['pocket']['doors'][0]}): an exit-access passage, lit as a corridor of Table "
           f"C405.3.2(2). Its {pas['count']} luminaire is egress lighting on LP-EM (BC 1008.3), shaded on the plans: "
           f"type {pas['type']}, the stair luminaire, on its longer wall {pas['mount_ft']:.1f} ft over the floor as on "
           "the stairs, since the room has no ceiling: the M1 floor and the cafe stair landing over it are "

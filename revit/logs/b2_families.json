@@ -1,103 +1,32 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b2_families.py",
- "seconds": 30.22,
+ "seconds": 11.19,
  "result": {
-  "luminaire_locked_faces": 4,
-  "luminaire_flex_check": [
-   [
-    "A",
-    4.0,
-    2.0,
-    0.33
-   ],
-   [
-    "B",
-    0.5,
-    0.5,
-    0.5
-   ],
-   [
-    "C",
-    4.0,
-    0.25,
-    0.25
-   ],
-   [
-    "D",
-    4.0,
-    0.5,
-    0.33
-   ],
-   [
-    "E",
-    0.33,
-    0.33,
-    0.5
-   ],
-   [
-    "F",
-    2.0,
-    2.0,
-    0.33
-   ],
-   [
-    "G",
-    4.0,
-    0.5,
-    0.25
-   ],
-   [
-    "H",
-    1.5,
-    1.5,
-    1.0
-   ],
-   [
-    "J",
-    0.6,
-    0.6,
-    3.5
-   ],
-   [
-    "K",
-    1.0,
-    0.5,
-    0.67
-   ],
-   [
-    "L",
-    1.17,
-    1.17,
-    0.33
-   ],
-   [
-    "X",
-    1.0,
-    0.17,
-    0.67
-   ]
+  "fa_types": [
+   "TS",
+   "FACP",
+   "STA",
+   "HD",
+   "tmp",
+   "BELL",
+   "MM",
+   "DD",
+   "SD",
+   "WF",
+   "ANN",
+   "NPS",
+   "RM",
+   "CO",
+   "SCO"
   ],
-  "light_types": [
-   "Type A",
-   "Type B",
-   "Type C",
-   "Type D",
-   "Type E",
-   "Type F",
-   "Type G",
-   "Type H",
-   "Type J",
-   "Type K",
-   "Type L",
-   "Type X"
-  ],
+  "fa_type_errors": [],
   "families": [
-   "SNW Luminaire"
+   "SNW Fire Alarm Device"
   ],
   "shared_param_file": "C:\\Users\\Public\\RVT\\revit\\SNW_SharedParameters.txt"
  },
  "log_tail": [
-  "loaded SNW Luminaire id 914658"
+  "loaded SNW Fire Alarm Device id 967800"
  ]
 }

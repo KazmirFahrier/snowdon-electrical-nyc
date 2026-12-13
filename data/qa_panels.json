@@ -6,7 +6,7 @@
 "name": "Feeder MC-R",
 "poles": 3,
 "rating": 800.0,
-"va": 793832.0,
+"va": 794306.0,
 "elements": 1,
 "kind": "circuit"
 },
@@ -15,8 +15,8 @@
 "ckt": "2",
 "name": "Feeder MC-C",
 "poles": 3,
-"rating": 700.0,
-"va": 224626.9,
+"rating": 800.0,
+"va": 231039.2,
 "elements": 1,
 "kind": "circuit"
 },
@@ -26,7 +26,7 @@
 "name": "Feeder HDP",
 "poles": 3,
 "rating": 1000.0,
-"va": 273855.8,
+"va": 274089.1,
 "elements": 1,
 "kind": "circuit"
 },
@@ -56,7 +56,7 @@
 "name": "Unit 204 panel U-204",
 "poles": 2,
 "rating": 125.0,
-"va": 38688.0,
+"va": 38682.0,
 "elements": 1,
 "kind": "circuit"
 },
@@ -155,8 +155,8 @@
 "ckt": "13",
 "name": "Unit 405 panel U-405",
 "poles": 2,
-"rating": 150.0,
-"va": 39236.0,
+"rating": 125.0,
+"va": 38376.0,
 "elements": 1,
 "kind": "circuit"
 },
@@ -166,7 +166,7 @@
 "name": "Unit 406 panel U-406",
 "poles": 2,
 "rating": 125.0,
-"va": 36016.0,
+"va": 37356.0,
 "elements": 1,
 "kind": "circuit"
 },
@@ -245,8 +245,8 @@
 "ckt": "1",
 "name": "Retail tenant panel RP-105",
 "poles": 3,
-"rating": 50.0,
-"va": 13225.6,
+"rating": 70.0,
+"va": 13843.4,
 "elements": 1,
 "kind": "circuit"
 },
@@ -255,8 +255,8 @@
 "ckt": "2",
 "name": "Retail tenant panel RP-108",
 "poles": 3,
-"rating": 80.0,
-"va": 19400.0,
+"rating": 100.0,
+"va": 19921.1,
 "elements": 1,
 "kind": "circuit"
 },
@@ -265,8 +265,8 @@
 "ckt": "3",
 "name": "Retail tenant panel RP-109",
 "poles": 3,
-"rating": 45.0,
-"va": 11584.4,
+"rating": 60.0,
+"va": 11955.6,
 "elements": 1,
 "kind": "circuit"
 },
@@ -276,7 +276,7 @@
 "name": "Office tenant panel OP-301",
 "poles": 3,
 "rating": 80.0,
-"va": 20356.7,
+"va": 21858.9,
 "elements": 1,
 "kind": "circuit"
 },
@@ -285,8 +285,8 @@
 "ckt": "5",
 "name": "Office tenant panel OP-401",
 "poles": 3,
-"rating": 70.0,
-"va": 19014.4,
+"rating": 80.0,
+"va": 20403.3,
 "elements": 1,
 "kind": "circuit"
 },
@@ -296,7 +296,7 @@
 "name": "Office tenant panel OP-501",
 "poles": 3,
 "rating": 70.0,
-"va": 19017.2,
+"va": 20255.0,
 "elements": 1,
 "kind": "circuit"
 },
@@ -306,7 +306,7 @@
 "name": "Restaurant tenant panel KP-101",
 "poles": 3,
 "rating": 300.0,
-"va": 122028.6,
+"va": 122801.9,
 "elements": 1,
 "kind": "circuit"
 },
@@ -326,7 +326,7 @@
 "name": "Panel LP-H",
 "poles": 3,
 "rating": 80.0,
-"va": 25147.8,
+"va": 25126.7,
 "elements": 1,
 "kind": "circuit"
 },
@@ -356,7 +356,7 @@
 "name": "Panel ELI-1",
 "poles": 3,
 "rating": 30.0,
-"va": 4290.0,
+"va": 4544.4,
 "elements": 1,
 "kind": "circuit"
 },
@@ -366,7 +366,7 @@
 "name": "Emergency lighting panel LP-EM (inverter output)",
 "poles": 3,
 "rating": 30.0,
-"va": 4290.0,
+"va": 4544.4,
 "elements": 1,
 "kind": "circuit"
 },
@@ -406,8 +406,8 @@
 "name": "Lighting P02 Machine RM",
 "poles": 1,
 "rating": 20.0,
-"va": 57.8,
-"elements": 2,
+"va": 42.2,
+"elements": 1,
 "kind": "circuit"
 },
 {
@@ -416,8 +416,8 @@
 "name": "Lighting P03 Machine RM",
 "poles": 1,
 "rating": 20.0,
-"va": 57.8,
-"elements": 2,
+"va": 42.2,
+"elements": 1,
 "kind": "circuit"
 },
 {
@@ -426,13 +426,23 @@
 "name": "Lighting P04 Storage",
 "poles": 1,
 "rating": 20.0,
-"va": 28.9,
+"va": 42.2,
 "elements": 1,
 "kind": "circuit"
 },
 {
 "panel": "LP-H",
 "ckt": "4",
+"name": "Lighting P01A Booster pump room",
+"poles": 1,
+"rating": 20.0,
+"va": 42.2,
+"elements": 1,
+"kind": "circuit"
+},
+{
+"panel": "LP-H",
+"ckt": "5",
 "name": "Exterior: Pocket park 104 (plaza)",
 "poles": 1,
 "rating": 20.0,
@@ -442,7 +452,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "5",
+"ckt": "6",
 "name": "Exterior: Green roof hardscape R100 (plaza)",
 "poles": 1,
 "rating": 20.0,
@@ -452,7 +462,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "6",
+"ckt": "7",
 "name": "Exterior: Outdoor covered dining 103",
 "poles": 1,
 "rating": 20.0,
@@ -462,17 +472,17 @@
 },
 {
 "panel": "LP-H",
-"ckt": "7",
-"name": "Exterior: Bandstand R101 (canopy)",
+"ckt": "8",
+"name": "Exterior: Bandstand R101 (plaza)",
 "poles": 1,
 "rating": 20.0,
-"va": 155.6,
-"elements": 10,
+"va": 110.0,
+"elements": 9,
 "kind": "circuit"
 },
 {
 "panel": "LP-H",
-"ckt": "8",
+"ckt": "9",
 "name": "GFCI receptacles P01 (1)",
 "poles": 1,
 "rating": 20.0,
@@ -482,7 +492,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "9",
+"ckt": "10",
 "name": "GFCI receptacles P01 (2)",
 "poles": 1,
 "rating": 20.0,
@@ -492,7 +502,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "10",
+"ckt": "11",
 "name": "Telecom room: equipment racks, BDA head end",
 "poles": 1,
 "rating": 20.0,
@@ -502,7 +512,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "11",
+"ckt": "12",
 "name": "Access control and intercom power supplies",
 "poles": 1,
 "rating": 20.0,
@@ -512,7 +522,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "12",
+"ckt": "13",
 "name": "Elevator 1 car lights, fan and car-top receptacle",
 "poles": 1,
 "rating": 20.0,
@@ -522,7 +532,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "13",
+"ckt": "14",
 "name": "Elevator 1 machine room P02 GFCI receptacle",
 "poles": 1,
 "rating": 20.0,
@@ -532,7 +542,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "14",
+"ckt": "15",
 "name": "Elevator 1 pit lighting and receptacle",
 "poles": 1,
 "rating": 20.0,
@@ -542,7 +552,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "15",
+"ckt": "16",
 "name": "Elevator 2 car lights, fan and car-top receptacle",
 "poles": 1,
 "rating": 20.0,
@@ -552,7 +562,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "16",
+"ckt": "17",
 "name": "Elevator 2 machine room P03 GFCI receptacle",
 "poles": 1,
 "rating": 20.0,
@@ -562,7 +572,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "17",
+"ckt": "18",
 "name": "Elevator 2 pit lighting and receptacle",
 "poles": 1,
 "rating": 20.0,
@@ -572,7 +582,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "18,20",
+"ckt": "19,21",
 "name": "Elevator machine room ductless cooling MR-1",
 "poles": 2,
 "rating": 20.0,
@@ -582,7 +592,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "19,21",
+"ckt": "20,22",
 "name": "Elevator machine room ductless cooling MR-2",
 "poles": 2,
 "rating": 20.0,
@@ -592,7 +602,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "22",
+"ckt": "23",
 "name": "House receptacles: corridors and roof service (1)",
 "poles": 1,
 "rating": 20.0,
@@ -602,7 +612,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "23",
+"ckt": "24",
 "name": "House receptacles: corridors and roof service (2)",
 "poles": 1,
 "rating": 20.0,
@@ -612,7 +622,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "24",
+"ckt": "25",
 "name": "House receptacles: corridors and roof service (3)",
 "poles": 1,
 "rating": 20.0,
@@ -622,7 +632,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "25",
+"ckt": "26",
 "name": "House receptacles: corridors and roof service (4)",
 "poles": 1,
 "rating": 20.0,
@@ -632,7 +642,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "26",
+"ckt": "27",
 "name": "House receptacles: corridors and roof service (5)",
 "poles": 1,
 "rating": 20.0,
@@ -642,7 +652,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "27",
+"ckt": "28",
 "name": "Roof bandstand receptacles (1)",
 "poles": 1,
 "rating": 20.0,
@@ -652,7 +662,7 @@
 },
 {
 "panel": "LP-H",
-"ckt": "28",
+"ckt": "29",
 "name": "Roof bandstand receptacles (2)",
 "poles": 1,
 "rating": 20.0,
@@ -662,8 +672,8 @@
 },
 {
 "panel": "LP-H",
-"ckt": "29,31",
-"name": "Roof bandstand event power",
+"ckt": "30,32",
+"name": "Roof bandstand event power [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 3600.0,
@@ -703,7 +713,7 @@
 {
 "panel": "MP-H",
 "ckt": "8,10,12",
-"name": "Sump / ejector pump control panel (duplex, 2 hp each)",
+"name": "Sump / ejector pumps (duplex, 2 hp each) [CL A GFCI]",
 "poles": 3,
 "rating": 20.0,
 "va": 2702.0,
@@ -713,7 +723,7 @@
 {
 "panel": "MP-H",
 "ckt": "13,15,17",
-"name": "Corridor make-up air ERV",
+"name": "Corridor make-up air ERV (roof)",
 "poles": 3,
 "rating": 15.0,
 "va": 3000.0,
@@ -983,7 +993,7 @@
 {
 "panel": "LP-EM",
 "ckt": "2",
-"name": "Stair S3 lighting, all landings",
+"name": "Stair S2 lighting, all landings",
 "poles": 1,
 "rating": 15.0,
 "va": 288.9,
@@ -1003,11 +1013,11 @@
 {
 "panel": "LP-EM",
 "ckt": "4",
-"name": "Exterior: entrances and exit landings (16 doors)",
+"name": "Stair S3 lighting, all landings",
 "poles": 1,
 "rating": 15.0,
-"va": 284.4,
-"elements": 16,
+"va": 288.9,
+"elements": 13,
 "kind": "circuit"
 },
 {
@@ -1016,8 +1026,8 @@
 "name": "Lighting 108 Commercial/Retail (egress)",
 "poles": 1,
 "rating": 15.0,
-"va": 340.0,
-"elements": 9,
+"va": 377.8,
+"elements": 10,
 "kind": "circuit"
 },
 {
@@ -1033,20 +1043,20 @@
 {
 "panel": "LP-EM",
 "ckt": "7",
-"name": "Lighting 402 Corridor",
+"name": "Exterior: entrances and exit landings (15 doors)",
 "poles": 1,
 "rating": 15.0,
-"va": 177.8,
-"elements": 8,
+"va": 266.7,
+"elements": 15,
 "kind": "circuit"
 },
 {
 "panel": "LP-EM",
 "ckt": "8",
-"name": "Lighting 106 Residential Lobby",
+"name": "Lighting 502 Corridor",
 "poles": 1,
 "rating": 15.0,
-"va": 168.9,
+"va": 177.8,
 "elements": 8,
 "kind": "circuit"
 },
@@ -1056,27 +1066,27 @@
 "name": "Lighting P05 Utility",
 "poles": 1,
 "rating": 15.0,
-"va": 202.2,
-"elements": 7,
+"va": 211.1,
+"elements": 5,
 "kind": "circuit"
 },
 {
 "panel": "LP-EM",
 "ckt": "10",
-"name": "Lighting 302 Corridor",
+"name": "Lighting 402 Corridor",
 "poles": 1,
 "rating": 15.0,
-"va": 133.3,
-"elements": 6,
+"va": 177.8,
+"elements": 8,
 "kind": "circuit"
 },
 {
 "panel": "LP-EM",
 "ckt": "11",
-"name": "Stair S2 lighting, all landings",
+"name": "Lighting 106 Residential Lobby",
 "poles": 1,
 "rating": 15.0,
-"va": 288.9,
+"va": 274.4,
 "elements": 13,
 "kind": "circuit"
 },
@@ -1093,17 +1103,17 @@
 {
 "panel": "LP-EM",
 "ckt": "13",
-"name": "Lighting 107 Utility",
+"name": "Lighting 101 Caf\u00e9 (egress)",
 "poles": 1,
 "rating": 15.0,
-"va": 115.6,
-"elements": 4,
+"va": 105.6,
+"elements": 5,
 "kind": "circuit"
 },
 {
 "panel": "LP-EM",
 "ckt": "14",
-"name": "Exit signs L1 - Block 43",
+"name": "Exit signs L1 - Block 37",
 "poles": 1,
 "rating": 15.0,
 "va": 15.6,
@@ -1133,7 +1143,7 @@
 {
 "panel": "LP-EM",
 "ckt": "17",
-"name": "Lighting 502 Corridor",
+"name": "Lighting 302 Corridor",
 "poles": 1,
 "rating": 15.0,
 "va": 177.8,
@@ -1143,66 +1153,16 @@
 {
 "panel": "LP-EM",
 "ckt": "18",
-"name": "Lighting 101 Caf\u00e9 (egress)",
+"name": "Lighting 107 Utility",
 "poles": 1,
 "rating": 15.0,
-"va": 105.6,
-"elements": 5,
+"va": 168.9,
+"elements": 4,
 "kind": "circuit"
 },
 {
 "panel": "LP-EM",
 "ckt": "19",
-"name": "Exit signs L3",
-"poles": 1,
-"rating": 15.0,
-"va": 6.7,
-"elements": 3,
-"kind": "circuit"
-},
-{
-"panel": "LP-EM",
-"ckt": "20",
-"name": "Exit signs L4",
-"poles": 1,
-"rating": 15.0,
-"va": 6.7,
-"elements": 3,
-"kind": "circuit"
-},
-{
-"panel": "LP-EM",
-"ckt": "21",
-"name": "Exit signs R2",
-"poles": 1,
-"rating": 15.0,
-"va": 6.7,
-"elements": 3,
-"kind": "circuit"
-},
-{
-"panel": "LP-EM",
-"ckt": "22",
-"name": "Exit signs L2",
-"poles": 1,
-"rating": 15.0,
-"va": 4.4,
-"elements": 2,
-"kind": "circuit"
-},
-{
-"panel": "LP-EM",
-"ckt": "23",
-"name": "Exit signs L1 - Block 37",
-"poles": 1,
-"rating": 15.0,
-"va": 15.6,
-"elements": 7,
-"kind": "circuit"
-},
-{
-"panel": "LP-EM",
-"ckt": "24",
 "name": "Exit signs L1 - Block 35",
 "poles": 1,
 "rating": 15.0,
@@ -1212,8 +1172,58 @@
 },
 {
 "panel": "LP-EM",
-"ckt": "25",
+"ckt": "20",
+"name": "Exit signs L3",
+"poles": 1,
+"rating": 15.0,
+"va": 6.7,
+"elements": 3,
+"kind": "circuit"
+},
+{
+"panel": "LP-EM",
+"ckt": "21",
 "name": "Exit signs L5",
+"poles": 1,
+"rating": 15.0,
+"va": 6.7,
+"elements": 3,
+"kind": "circuit"
+},
+{
+"panel": "LP-EM",
+"ckt": "22",
+"name": "Exit signs R2",
+"poles": 1,
+"rating": 15.0,
+"va": 6.7,
+"elements": 3,
+"kind": "circuit"
+},
+{
+"panel": "LP-EM",
+"ckt": "23",
+"name": "Lighting 102A Service passage",
+"poles": 1,
+"rating": 15.0,
+"va": 22.2,
+"elements": 1,
+"kind": "circuit"
+},
+{
+"panel": "LP-EM",
+"ckt": "24",
+"name": "Exit signs L1 - Block 43",
+"poles": 1,
+"rating": 15.0,
+"va": 15.6,
+"elements": 7,
+"kind": "circuit"
+},
+{
+"panel": "LP-EM",
+"ckt": "25",
+"name": "Exit signs L4",
 "poles": 1,
 "rating": 15.0,
 "va": 6.7,
@@ -1233,6 +1243,16 @@
 {
 "panel": "LP-EM",
 "ckt": "27",
+"name": "Exit signs L2",
+"poles": 1,
+"rating": 15.0,
+"va": 4.4,
+"elements": 2,
+"kind": "circuit"
+},
+{
+"panel": "LP-EM",
+"ckt": "28",
 "name": "Exit signs M1",
 "poles": 1,
 "rating": 15.0,
@@ -1243,7 +1263,7 @@
 {
 "panel": "U-202",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 378.0,
@@ -1253,7 +1273,7 @@
 {
 "panel": "U-202",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 378.0,
@@ -1263,7 +1283,7 @@
 {
 "panel": "U-202",
 "ckt": "3",
-"name": "Receptacles 1",
+"name": "Receptacles 1 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -1273,7 +1293,7 @@
 {
 "panel": "U-202",
 "ckt": "4",
-"name": "Receptacles 2",
+"name": "Receptacles 2 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -1283,7 +1303,7 @@
 {
 "panel": "U-202",
 "ckt": "5",
-"name": "Receptacles 3",
+"name": "Receptacles 3 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -1293,7 +1313,7 @@
 {
 "panel": "U-202",
 "ckt": "6",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -1303,7 +1323,7 @@
 {
 "panel": "U-202",
 "ckt": "7",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -1343,7 +1363,7 @@
 {
 "panel": "U-202",
 "ckt": "11,13",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -1363,7 +1383,7 @@
 {
 "panel": "U-202",
 "ckt": "15",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -1373,7 +1393,7 @@
 {
 "panel": "U-202",
 "ckt": "17",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -1383,7 +1403,7 @@
 {
 "panel": "U-202",
 "ckt": "18",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -1393,7 +1413,7 @@
 {
 "panel": "U-202",
 "ckt": "19",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -1403,7 +1423,7 @@
 {
 "panel": "U-202",
 "ckt": "20,22",
-"name": "Heat pump outdoor unit, 2.0 ton (roof)",
+"name": "Heat pump outdoor unit, 2.0 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 35.0,
 "va": 4000.0,
@@ -1423,7 +1443,7 @@
 {
 "panel": "U-202",
 "ckt": "24",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -1433,7 +1453,7 @@
 {
 "panel": "U-203",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 267.0,
@@ -1443,7 +1463,7 @@
 {
 "panel": "U-203",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 267.0,
@@ -1453,7 +1473,7 @@
 {
 "panel": "U-203",
 "ckt": "3",
-"name": "Receptacles 1",
+"name": "Receptacles 1 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -1463,7 +1483,7 @@
 {
 "panel": "U-203",
 "ckt": "4",
-"name": "Receptacles 2",
+"name": "Receptacles 2 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -1473,7 +1493,7 @@
 {
 "panel": "U-203",
 "ckt": "5",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -1483,7 +1503,7 @@
 {
 "panel": "U-203",
 "ckt": "6",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -1523,7 +1543,7 @@
 {
 "panel": "U-203",
 "ckt": "10,12",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -1543,7 +1563,7 @@
 {
 "panel": "U-203",
 "ckt": "14",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -1553,7 +1573,7 @@
 {
 "panel": "U-203",
 "ckt": "16",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -1563,7 +1583,7 @@
 {
 "panel": "U-203",
 "ckt": "17",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -1573,7 +1593,7 @@
 {
 "panel": "U-203",
 "ckt": "18",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -1583,7 +1603,7 @@
 {
 "panel": "U-203",
 "ckt": "19,21",
-"name": "Heat pump outdoor unit, 1.5 ton (roof)",
+"name": "Heat pump outdoor unit, 1.5 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 3000.0,
@@ -1603,7 +1623,7 @@
 {
 "panel": "U-203",
 "ckt": "23",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -1613,27 +1633,27 @@
 {
 "panel": "U-204",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
-"va": 386.0,
+"va": 383.0,
 "elements": 1,
 "kind": "circuit"
 },
 {
 "panel": "U-204",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
-"va": 386.0,
+"va": 383.0,
 "elements": 1,
 "kind": "circuit"
 },
 {
 "panel": "U-204",
 "ckt": "3",
-"name": "Receptacles 1",
+"name": "Receptacles 1 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -1643,7 +1663,7 @@
 {
 "panel": "U-204",
 "ckt": "4",
-"name": "Receptacles 2",
+"name": "Receptacles 2 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -1653,7 +1673,7 @@
 {
 "panel": "U-204",
 "ckt": "5",
-"name": "Receptacles 3",
+"name": "Receptacles 3 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -1663,7 +1683,7 @@
 {
 "panel": "U-204",
 "ckt": "6",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -1673,7 +1693,7 @@
 {
 "panel": "U-204",
 "ckt": "7",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -1713,7 +1733,7 @@
 {
 "panel": "U-204",
 "ckt": "11,13",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -1733,7 +1753,7 @@
 {
 "panel": "U-204",
 "ckt": "15",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -1743,7 +1763,7 @@
 {
 "panel": "U-204",
 "ckt": "17",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -1753,7 +1773,7 @@
 {
 "panel": "U-204",
 "ckt": "18",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -1763,7 +1783,7 @@
 {
 "panel": "U-204",
 "ckt": "19",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -1773,7 +1793,7 @@
 {
 "panel": "U-204",
 "ckt": "20,22",
-"name": "Heat pump outdoor unit, 2.0 ton (roof)",
+"name": "Heat pump outdoor unit, 2.0 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 35.0,
 "va": 4000.0,
@@ -1793,7 +1813,7 @@
 {
 "panel": "U-204",
 "ckt": "24",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -1803,7 +1823,7 @@
 {
 "panel": "U-205",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 497.0,
@@ -1813,7 +1833,7 @@
 {
 "panel": "U-205",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 497.0,
@@ -1823,7 +1843,7 @@
 {
 "panel": "U-205",
 "ckt": "3",
-"name": "Receptacles 1",
+"name": "Receptacles 1 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -1833,7 +1853,7 @@
 {
 "panel": "U-205",
 "ckt": "4",
-"name": "Receptacles 2",
+"name": "Receptacles 2 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -1843,7 +1863,7 @@
 {
 "panel": "U-205",
 "ckt": "5",
-"name": "Receptacles 3",
+"name": "Receptacles 3 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -1853,7 +1873,7 @@
 {
 "panel": "U-205",
 "ckt": "6",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -1863,7 +1883,7 @@
 {
 "panel": "U-205",
 "ckt": "7",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -1903,7 +1923,7 @@
 {
 "panel": "U-205",
 "ckt": "11,13",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -1923,7 +1943,7 @@
 {
 "panel": "U-205",
 "ckt": "15",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -1933,7 +1953,7 @@
 {
 "panel": "U-205",
 "ckt": "17",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -1943,7 +1963,7 @@
 {
 "panel": "U-205",
 "ckt": "18",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -1953,7 +1973,7 @@
 {
 "panel": "U-205",
 "ckt": "19",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -1963,7 +1983,7 @@
 {
 "panel": "U-205",
 "ckt": "20,22",
-"name": "Heat pump outdoor unit, 2.5 ton (roof)",
+"name": "Heat pump outdoor unit, 2.5 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 45.0,
 "va": 5000.0,
@@ -1983,7 +2003,7 @@
 {
 "panel": "U-205",
 "ckt": "24",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -1993,7 +2013,7 @@
 {
 "panel": "U-303",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 378.0,
@@ -2003,7 +2023,7 @@
 {
 "panel": "U-303",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 378.0,
@@ -2013,7 +2033,7 @@
 {
 "panel": "U-303",
 "ckt": "3",
-"name": "Receptacles 1",
+"name": "Receptacles 1 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -2023,7 +2043,7 @@
 {
 "panel": "U-303",
 "ckt": "4",
-"name": "Receptacles 2",
+"name": "Receptacles 2 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -2033,7 +2053,7 @@
 {
 "panel": "U-303",
 "ckt": "5",
-"name": "Receptacles 3",
+"name": "Receptacles 3 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -2043,7 +2063,7 @@
 {
 "panel": "U-303",
 "ckt": "6",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -2053,7 +2073,7 @@
 {
 "panel": "U-303",
 "ckt": "7",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -2093,7 +2113,7 @@
 {
 "panel": "U-303",
 "ckt": "11,13",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -2113,7 +2133,7 @@
 {
 "panel": "U-303",
 "ckt": "15",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -2123,7 +2143,7 @@
 {
 "panel": "U-303",
 "ckt": "17",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -2133,7 +2153,7 @@
 {
 "panel": "U-303",
 "ckt": "18",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -2143,7 +2163,7 @@
 {
 "panel": "U-303",
 "ckt": "19",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -2153,7 +2173,7 @@
 {
 "panel": "U-303",
 "ckt": "20,22",
-"name": "Heat pump outdoor unit, 2.0 ton (roof)",
+"name": "Heat pump outdoor unit, 2.0 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 35.0,
 "va": 4000.0,
@@ -2173,7 +2193,7 @@
 {
 "panel": "U-303",
 "ckt": "24",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -2183,7 +2203,7 @@
 {
 "panel": "U-304",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 267.0,
@@ -2193,7 +2213,7 @@
 {
 "panel": "U-304",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 267.0,
@@ -2203,7 +2223,7 @@
 {
 "panel": "U-304",
 "ckt": "3",
-"name": "Receptacles 1",
+"name": "Receptacles 1 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -2213,7 +2233,7 @@
 {
 "panel": "U-304",
 "ckt": "4",
-"name": "Receptacles 2",
+"name": "Receptacles 2 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -2223,7 +2243,7 @@
 {
 "panel": "U-304",
 "ckt": "5",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -2233,7 +2253,7 @@
 {
 "panel": "U-304",
 "ckt": "6",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -2273,7 +2293,7 @@
 {
 "panel": "U-304",
 "ckt": "10,12",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -2293,7 +2313,7 @@
 {
 "panel": "U-304",
 "ckt": "14",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -2303,7 +2323,7 @@
 {
 "panel": "U-304",
 "ckt": "16",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -2313,7 +2333,7 @@
 {
 "panel": "U-304",
 "ckt": "17",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -2323,7 +2343,7 @@
 {
 "panel": "U-304",
 "ckt": "18",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -2333,7 +2353,7 @@
 {
 "panel": "U-304",
 "ckt": "19,21",
-"name": "Heat pump outdoor unit, 1.5 ton (roof)",
+"name": "Heat pump outdoor unit, 1.5 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 3000.0,
@@ -2353,7 +2373,7 @@
 {
 "panel": "U-304",
 "ckt": "23",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -2363,7 +2383,7 @@
 {
 "panel": "U-306",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 515.0,
@@ -2373,7 +2393,7 @@
 {
 "panel": "U-306",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 515.0,
@@ -2383,7 +2403,7 @@
 {
 "panel": "U-306",
 "ckt": "3",
-"name": "Receptacles 1",
+"name": "Receptacles 1 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -2393,7 +2413,7 @@
 {
 "panel": "U-306",
 "ckt": "4",
-"name": "Receptacles 2",
+"name": "Receptacles 2 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -2403,7 +2423,7 @@
 {
 "panel": "U-306",
 "ckt": "5",
-"name": "Receptacles 3",
+"name": "Receptacles 3 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -2413,7 +2433,7 @@
 {
 "panel": "U-306",
 "ckt": "6",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -2423,7 +2443,7 @@
 {
 "panel": "U-306",
 "ckt": "7",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -2463,7 +2483,7 @@
 {
 "panel": "U-306",
 "ckt": "11,13",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -2483,7 +2503,7 @@
 {
 "panel": "U-306",
 "ckt": "15",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -2493,7 +2513,7 @@
 {
 "panel": "U-306",
 "ckt": "17",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -2503,7 +2523,7 @@
 {
 "panel": "U-306",
 "ckt": "18",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -2513,7 +2533,7 @@
 {
 "panel": "U-306",
 "ckt": "19",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -2543,7 +2563,7 @@
 {
 "panel": "U-306",
 "ckt": "24",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -2553,7 +2573,7 @@
 {
 "panel": "U-307",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 497.0,
@@ -2563,7 +2583,7 @@
 {
 "panel": "U-307",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 497.0,
@@ -2573,7 +2593,7 @@
 {
 "panel": "U-307",
 "ckt": "3",
-"name": "Receptacles 1",
+"name": "Receptacles 1 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -2583,7 +2603,7 @@
 {
 "panel": "U-307",
 "ckt": "4",
-"name": "Receptacles 2",
+"name": "Receptacles 2 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -2593,7 +2613,7 @@
 {
 "panel": "U-307",
 "ckt": "5",
-"name": "Receptacles 3",
+"name": "Receptacles 3 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -2603,7 +2623,7 @@
 {
 "panel": "U-307",
 "ckt": "6",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -2613,7 +2633,7 @@
 {
 "panel": "U-307",
 "ckt": "7",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -2653,7 +2673,7 @@
 {
 "panel": "U-307",
 "ckt": "11,13",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -2673,7 +2693,7 @@
 {
 "panel": "U-307",
 "ckt": "15",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -2683,7 +2703,7 @@
 {
 "panel": "U-307",
 "ckt": "17",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -2693,7 +2713,7 @@
 {
 "panel": "U-307",
 "ckt": "18",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -2703,7 +2723,7 @@
 {
 "panel": "U-307",
 "ckt": "19",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -2713,7 +2733,7 @@
 {
 "panel": "U-307",
 "ckt": "20,22",
-"name": "Heat pump outdoor unit, 2.5 ton (roof)",
+"name": "Heat pump outdoor unit, 2.5 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 45.0,
 "va": 5000.0,
@@ -2733,7 +2753,7 @@
 {
 "panel": "U-307",
 "ckt": "24",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -2743,7 +2763,7 @@
 {
 "panel": "U-308",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 262.0,
@@ -2753,7 +2773,7 @@
 {
 "panel": "U-308",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 262.0,
@@ -2763,7 +2783,7 @@
 {
 "panel": "U-308",
 "ckt": "3",
-"name": "Receptacles 1",
+"name": "Receptacles 1 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -2773,7 +2793,7 @@
 {
 "panel": "U-308",
 "ckt": "4",
-"name": "Receptacles 2",
+"name": "Receptacles 2 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -2783,7 +2803,7 @@
 {
 "panel": "U-308",
 "ckt": "5",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -2793,7 +2813,7 @@
 {
 "panel": "U-308",
 "ckt": "6",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -2833,7 +2853,7 @@
 {
 "panel": "U-308",
 "ckt": "10,12",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -2853,7 +2873,7 @@
 {
 "panel": "U-308",
 "ckt": "14",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -2863,7 +2883,7 @@
 {
 "panel": "U-308",
 "ckt": "16",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -2873,7 +2893,7 @@
 {
 "panel": "U-308",
 "ckt": "17",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -2883,7 +2903,7 @@
 {
 "panel": "U-308",
 "ckt": "18",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -2893,7 +2913,7 @@
 {
 "panel": "U-308",
 "ckt": "19,21",
-"name": "Heat pump outdoor unit, 1.5 ton (roof)",
+"name": "Heat pump outdoor unit, 1.5 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 3000.0,
@@ -2913,7 +2933,7 @@
 {
 "panel": "U-308",
 "ckt": "23",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -2923,7 +2943,7 @@
 {
 "panel": "U-309",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 345.0,
@@ -2933,7 +2953,7 @@
 {
 "panel": "U-309",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 345.0,
@@ -2943,7 +2963,7 @@
 {
 "panel": "U-309",
 "ckt": "3",
-"name": "Receptacles 1",
+"name": "Receptacles 1 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -2953,7 +2973,7 @@
 {
 "panel": "U-309",
 "ckt": "4",
-"name": "Receptacles 2",
+"name": "Receptacles 2 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -2963,7 +2983,7 @@
 {
 "panel": "U-309",
 "ckt": "5",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -2973,7 +2993,7 @@
 {
 "panel": "U-309",
 "ckt": "6",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -3013,7 +3033,7 @@
 {
 "panel": "U-309",
 "ckt": "10,12",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -3033,7 +3053,7 @@
 {
 "panel": "U-309",
 "ckt": "14",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -3043,7 +3063,7 @@
 {
 "panel": "U-309",
 "ckt": "16",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -3053,7 +3073,7 @@
 {
 "panel": "U-309",
 "ckt": "17",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -3063,7 +3083,7 @@
 {
 "panel": "U-309",
 "ckt": "18",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -3073,7 +3093,7 @@
 {
 "panel": "U-309",
 "ckt": "19,21",
-"name": "Heat pump outdoor unit, 2.0 ton (roof)",
+"name": "Heat pump outdoor unit, 2.0 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 35.0,
 "va": 4000.0,
@@ -3093,7 +3113,7 @@
 {
 "panel": "U-309",
 "ckt": "23",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -3103,7 +3123,7 @@
 {
 "panel": "U-403",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 80.0,
@@ -3113,7 +3133,7 @@
 {
 "panel": "U-403",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 100.0,
@@ -3123,7 +3143,7 @@
 {
 "panel": "U-403",
 "ckt": "3",
-"name": "Receptacles 403 (1)",
+"name": "Receptacles 403 (1) [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -3133,7 +3153,7 @@
 {
 "panel": "U-403",
 "ckt": "4",
-"name": "Receptacles 403 (2)",
+"name": "Receptacles 403 (2) [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 540.0,
@@ -3143,7 +3163,7 @@
 {
 "panel": "U-403",
 "ckt": "5",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -3153,7 +3173,7 @@
 {
 "panel": "U-403",
 "ckt": "6",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -3193,7 +3213,7 @@
 {
 "panel": "U-403",
 "ckt": "10,12",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -3213,7 +3233,7 @@
 {
 "panel": "U-403",
 "ckt": "14",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -3223,7 +3243,7 @@
 {
 "panel": "U-403",
 "ckt": "16",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -3233,7 +3253,7 @@
 {
 "panel": "U-403",
 "ckt": "17",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -3243,7 +3263,7 @@
 {
 "panel": "U-403",
 "ckt": "18",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -3253,7 +3273,7 @@
 {
 "panel": "U-403",
 "ckt": "19,21",
-"name": "Heat pump outdoor unit, 2.0 ton (roof)",
+"name": "Heat pump outdoor unit, 2.0 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 35.0,
 "va": 4000.0,
@@ -3273,7 +3293,7 @@
 {
 "panel": "U-403",
 "ckt": "23",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -3283,7 +3303,7 @@
 {
 "panel": "U-404",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 40.0,
@@ -3293,7 +3313,7 @@
 {
 "panel": "U-404",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 60.0,
@@ -3303,7 +3323,7 @@
 {
 "panel": "U-404",
 "ckt": "3",
-"name": "Receptacles 404",
+"name": "Receptacles 404 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -3313,7 +3333,7 @@
 {
 "panel": "U-404",
 "ckt": "4",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -3323,7 +3343,7 @@
 {
 "panel": "U-404",
 "ckt": "5",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -3363,7 +3383,7 @@
 {
 "panel": "U-404",
 "ckt": "9,11",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -3383,7 +3403,7 @@
 {
 "panel": "U-404",
 "ckt": "13",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -3393,7 +3413,7 @@
 {
 "panel": "U-404",
 "ckt": "15",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -3403,7 +3423,7 @@
 {
 "panel": "U-404",
 "ckt": "16",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -3413,7 +3433,7 @@
 {
 "panel": "U-404",
 "ckt": "17",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -3423,7 +3443,7 @@
 {
 "panel": "U-404",
 "ckt": "18,20",
-"name": "Heat pump outdoor unit, 1.5 ton (roof)",
+"name": "Heat pump outdoor unit, 1.5 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 3000.0,
@@ -3443,7 +3463,7 @@
 {
 "panel": "U-404",
 "ckt": "22",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -3453,27 +3473,27 @@
 {
 "panel": "U-405",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
-"va": 60.0,
-"elements": 3,
+"va": 100.0,
+"elements": 5,
 "kind": "circuit"
 },
 {
 "panel": "U-405",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 (loft and stair) [AFCI]",
 "poles": 1,
 "rating": 15.0,
-"va": 60.0,
-"elements": 3,
+"va": 80.0,
+"elements": 4,
 "kind": "circuit"
 },
 {
 "panel": "U-405",
 "ckt": "3",
-"name": "Receptacles 405 (1)",
+"name": "Receptacles 405 (1) [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -3483,37 +3503,37 @@
 {
 "panel": "U-405",
 "ckt": "4",
-"name": "Receptacles 405 (2)",
+"name": "Receptacles 405 (2) [AFCI]",
 "poles": 1,
 "rating": 20.0,
-"va": 360.0,
-"elements": 2,
-"kind": "circuit"
-},
-{
-"panel": "U-405",
-"ckt": "5",
-"name": "Kitchen countertop SA 1",
-"poles": 1,
-"rating": 20.0,
-"va": 1500.0,
+"va": 180.0,
 "elements": 1,
 "kind": "circuit"
 },
 {
 "panel": "U-405",
-"ckt": "6",
-"name": "Kitchen countertop SA 2",
+"ckt": "5",
+"name": "Receptacles 405 loft (1) [AFCI]",
 "poles": 1,
 "rating": 20.0,
-"va": 1500.0,
+"va": 1080.0,
+"elements": 6,
+"kind": "circuit"
+},
+{
+"panel": "U-405",
+"ckt": "6",
+"name": "Receptacles 405 loft (2) [AFCI]",
+"poles": 1,
+"rating": 20.0,
+"va": 180.0,
 "elements": 1,
 "kind": "circuit"
 },
 {
 "panel": "U-405",
 "ckt": "7",
-"name": "Laundry (washer)",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -3523,6 +3543,26 @@
 {
 "panel": "U-405",
 "ckt": "8",
+"name": "Kitchen countertop SA 2 [GFCI]",
+"poles": 1,
+"rating": 20.0,
+"va": 1500.0,
+"elements": 2,
+"kind": "circuit"
+},
+{
+"panel": "U-405",
+"ckt": "9",
+"name": "Laundry (washer)",
+"poles": 1,
+"rating": 20.0,
+"va": 1500.0,
+"elements": 1,
+"kind": "circuit"
+},
+{
+"panel": "U-405",
+"ckt": "10",
 "name": "Bathroom receptacles",
 "poles": 1,
 "rating": 20.0,
@@ -3532,7 +3572,7 @@
 },
 {
 "panel": "U-405",
-"ckt": "9,11",
+"ckt": "11,13",
 "name": "Electric range (induction)",
 "poles": 2,
 "rating": 50.0,
@@ -3542,8 +3582,8 @@
 },
 {
 "panel": "U-405",
-"ckt": "10,12",
-"name": "Clothes dryer",
+"ckt": "12,14",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -3552,7 +3592,7 @@
 },
 {
 "panel": "U-405",
-"ckt": "13,15",
+"ckt": "15,17",
 "name": "Heat-pump water heater",
 "poles": 2,
 "rating": 30.0,
@@ -3562,8 +3602,8 @@
 },
 {
 "panel": "U-405",
-"ckt": "14",
-"name": "Dishwasher",
+"ckt": "16",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -3572,8 +3612,8 @@
 },
 {
 "panel": "U-405",
-"ckt": "16",
-"name": "Food waste disposer",
+"ckt": "18",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -3582,8 +3622,8 @@
 },
 {
 "panel": "U-405",
-"ckt": "17",
-"name": "Microwave and hood combination",
+"ckt": "19",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -3592,8 +3632,8 @@
 },
 {
 "panel": "U-405",
-"ckt": "18",
-"name": "Refrigerator",
+"ckt": "20",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -3602,17 +3642,17 @@
 },
 {
 "panel": "U-405",
-"ckt": "19,21",
-"name": "Heat pump outdoor unit, 3.5 ton (roof)",
+"ckt": "21,23",
+"name": "Heat pump outdoor unit, 2.5 ton (roof) [GFCI]",
 "poles": 2,
-"rating": 60.0,
-"va": 7000.0,
+"rating": 45.0,
+"va": 5000.0,
 "elements": 1,
 "kind": "circuit"
 },
 {
 "panel": "U-405",
-"ckt": "20,22",
+"ckt": "22,24",
 "name": "Heat pump air handler",
 "poles": 2,
 "rating": 15.0,
@@ -3622,8 +3662,8 @@
 },
 {
 "panel": "U-405",
-"ckt": "23",
-"name": "Smoke/CO alarms, ERV",
+"ckt": "25",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -3633,7 +3673,7 @@
 {
 "panel": "U-406",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 40.0,
@@ -3643,7 +3683,7 @@
 {
 "panel": "U-406",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 40.0,
@@ -3653,7 +3693,7 @@
 {
 "panel": "U-406",
 "ckt": "3",
-"name": "Receptacles 406 (1)",
+"name": "Receptacles 406 (1) [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -3663,7 +3703,7 @@
 {
 "panel": "U-406",
 "ckt": "4",
-"name": "Receptacles 406 (2)",
+"name": "Receptacles 406 (2) [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 180.0,
@@ -3673,7 +3713,7 @@
 {
 "panel": "U-406",
 "ckt": "5",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -3683,7 +3723,7 @@
 {
 "panel": "U-406",
 "ckt": "6",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -3723,7 +3763,7 @@
 {
 "panel": "U-406",
 "ckt": "10,12",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -3743,7 +3783,7 @@
 {
 "panel": "U-406",
 "ckt": "14",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -3753,7 +3793,7 @@
 {
 "panel": "U-406",
 "ckt": "16",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -3763,7 +3803,7 @@
 {
 "panel": "U-406",
 "ckt": "17",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -3773,7 +3813,7 @@
 {
 "panel": "U-406",
 "ckt": "18",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -3783,7 +3823,7 @@
 {
 "panel": "U-406",
 "ckt": "19,21",
-"name": "Heat pump outdoor unit, 2.0 ton (roof)",
+"name": "Heat pump outdoor unit, 2.0 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 35.0,
 "va": 4000.0,
@@ -3803,7 +3843,7 @@
 {
 "panel": "U-406",
 "ckt": "23",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -3811,9 +3851,39 @@
 "kind": "circuit"
 },
 {
+"panel": "U-406",
+"ckt": "24",
+"name": "Lighting 3 (loft and stair) [AFCI]",
+"poles": 1,
+"rating": 15.0,
+"va": 80.0,
+"elements": 1,
+"kind": "circuit"
+},
+{
+"panel": "U-406",
+"ckt": "25",
+"name": "Receptacles 406 loft (1) [AFCI]",
+"poles": 1,
+"rating": 20.0,
+"va": 1080.0,
+"elements": 1,
+"kind": "circuit"
+},
+{
+"panel": "U-406",
+"ckt": "26",
+"name": "Receptacles 406 loft (2) [AFCI]",
+"poles": 1,
+"rating": 20.0,
+"va": 180.0,
+"elements": 1,
+"kind": "circuit"
+},
+{
 "panel": "U-407",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 100.0,
@@ -3823,7 +3893,7 @@
 {
 "panel": "U-407",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 120.0,
@@ -3833,7 +3903,7 @@
 {
 "panel": "U-407",
 "ckt": "3",
-"name": "Receptacles 407 (1)",
+"name": "Receptacles 407 (1) [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -3843,7 +3913,7 @@
 {
 "panel": "U-407",
 "ckt": "4",
-"name": "Receptacles 407 (2)",
+"name": "Receptacles 407 (2) [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 720.0,
@@ -3853,7 +3923,7 @@
 {
 "panel": "U-407",
 "ckt": "5",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -3863,7 +3933,7 @@
 {
 "panel": "U-407",
 "ckt": "6",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -3903,7 +3973,7 @@
 {
 "panel": "U-407",
 "ckt": "10,12",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -3923,7 +3993,7 @@
 {
 "panel": "U-407",
 "ckt": "14",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -3933,7 +4003,7 @@
 {
 "panel": "U-407",
 "ckt": "16",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -3943,7 +4013,7 @@
 {
 "panel": "U-407",
 "ckt": "17",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -3953,7 +4023,7 @@
 {
 "panel": "U-407",
 "ckt": "18",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -3983,7 +4053,7 @@
 {
 "panel": "U-407",
 "ckt": "23",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -3993,7 +4063,7 @@
 {
 "panel": "U-408",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 100.0,
@@ -4003,7 +4073,7 @@
 {
 "panel": "U-408",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 100.0,
@@ -4013,7 +4083,7 @@
 {
 "panel": "U-408",
 "ckt": "3",
-"name": "Receptacles 408 (1)",
+"name": "Receptacles 408 (1) [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -4023,7 +4093,7 @@
 {
 "panel": "U-408",
 "ckt": "4",
-"name": "Receptacles 408 (2)",
+"name": "Receptacles 408 (2) [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 900.0,
@@ -4033,7 +4103,7 @@
 {
 "panel": "U-408",
 "ckt": "5",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -4043,7 +4113,7 @@
 {
 "panel": "U-408",
 "ckt": "6",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -4083,7 +4153,7 @@
 {
 "panel": "U-408",
 "ckt": "10,12",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -4103,7 +4173,7 @@
 {
 "panel": "U-408",
 "ckt": "14",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -4113,7 +4183,7 @@
 {
 "panel": "U-408",
 "ckt": "16",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -4123,7 +4193,7 @@
 {
 "panel": "U-408",
 "ckt": "17",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -4133,7 +4203,7 @@
 {
 "panel": "U-408",
 "ckt": "18",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -4143,7 +4213,7 @@
 {
 "panel": "U-408",
 "ckt": "19,21",
-"name": "Heat pump outdoor unit, 2.5 ton (roof)",
+"name": "Heat pump outdoor unit, 2.5 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 45.0,
 "va": 5000.0,
@@ -4163,7 +4233,7 @@
 {
 "panel": "U-408",
 "ckt": "23",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -4173,7 +4243,7 @@
 {
 "panel": "U-409",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 40.0,
@@ -4183,7 +4253,7 @@
 {
 "panel": "U-409",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 40.0,
@@ -4193,7 +4263,7 @@
 {
 "panel": "U-409",
 "ckt": "3",
-"name": "Receptacles 409 (1)",
+"name": "Receptacles 409 (1) [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -4203,7 +4273,7 @@
 {
 "panel": "U-409",
 "ckt": "4",
-"name": "Receptacles 409 (2)",
+"name": "Receptacles 409 (2) [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 180.0,
@@ -4213,7 +4283,7 @@
 {
 "panel": "U-409",
 "ckt": "5",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -4223,7 +4293,7 @@
 {
 "panel": "U-409",
 "ckt": "6",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -4263,7 +4333,7 @@
 {
 "panel": "U-409",
 "ckt": "10,12",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -4283,7 +4353,7 @@
 {
 "panel": "U-409",
 "ckt": "14",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -4293,7 +4363,7 @@
 {
 "panel": "U-409",
 "ckt": "16",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -4303,7 +4373,7 @@
 {
 "panel": "U-409",
 "ckt": "17",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -4313,7 +4383,7 @@
 {
 "panel": "U-409",
 "ckt": "18",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -4323,7 +4393,7 @@
 {
 "panel": "U-409",
 "ckt": "19,21",
-"name": "Heat pump outdoor unit, 1.5 ton (roof)",
+"name": "Heat pump outdoor unit, 1.5 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 3000.0,
@@ -4343,7 +4413,7 @@
 {
 "panel": "U-409",
 "ckt": "23",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -4353,7 +4423,7 @@
 {
 "panel": "U-410",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 60.0,
@@ -4363,7 +4433,7 @@
 {
 "panel": "U-410",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 60.0,
@@ -4373,7 +4443,7 @@
 {
 "panel": "U-410",
 "ckt": "3",
-"name": "Receptacles 410 (1)",
+"name": "Receptacles 410 (1) [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -4383,7 +4453,7 @@
 {
 "panel": "U-410",
 "ckt": "4",
-"name": "Receptacles 410 (2)",
+"name": "Receptacles 410 (2) [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 360.0,
@@ -4393,7 +4463,7 @@
 {
 "panel": "U-410",
 "ckt": "5",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -4403,7 +4473,7 @@
 {
 "panel": "U-410",
 "ckt": "6",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -4443,7 +4513,7 @@
 {
 "panel": "U-410",
 "ckt": "10,12",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -4463,7 +4533,7 @@
 {
 "panel": "U-410",
 "ckt": "14",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -4473,7 +4543,7 @@
 {
 "panel": "U-410",
 "ckt": "16",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -4483,7 +4553,7 @@
 {
 "panel": "U-410",
 "ckt": "17",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -4493,7 +4563,7 @@
 {
 "panel": "U-410",
 "ckt": "18",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -4503,7 +4573,7 @@
 {
 "panel": "U-410",
 "ckt": "19,21",
-"name": "Heat pump outdoor unit, 2.0 ton (roof)",
+"name": "Heat pump outdoor unit, 2.0 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 35.0,
 "va": 4000.0,
@@ -4523,7 +4593,7 @@
 {
 "panel": "U-410",
 "ckt": "23",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -4533,7 +4603,7 @@
 {
 "panel": "U-504",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 267.0,
@@ -4543,7 +4613,7 @@
 {
 "panel": "U-504",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 267.0,
@@ -4553,7 +4623,7 @@
 {
 "panel": "U-504",
 "ckt": "3",
-"name": "Receptacles 1",
+"name": "Receptacles 1 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -4563,7 +4633,7 @@
 {
 "panel": "U-504",
 "ckt": "4",
-"name": "Receptacles 2",
+"name": "Receptacles 2 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -4573,7 +4643,7 @@
 {
 "panel": "U-504",
 "ckt": "5",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -4583,7 +4653,7 @@
 {
 "panel": "U-504",
 "ckt": "6",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -4623,7 +4693,7 @@
 {
 "panel": "U-504",
 "ckt": "10,12",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -4643,7 +4713,7 @@
 {
 "panel": "U-504",
 "ckt": "14",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -4653,7 +4723,7 @@
 {
 "panel": "U-504",
 "ckt": "16",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -4663,7 +4733,7 @@
 {
 "panel": "U-504",
 "ckt": "17",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -4673,7 +4743,7 @@
 {
 "panel": "U-504",
 "ckt": "18",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -4683,7 +4753,7 @@
 {
 "panel": "U-504",
 "ckt": "19,21",
-"name": "Heat pump outdoor unit, 1.5 ton (roof)",
+"name": "Heat pump outdoor unit, 1.5 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 3000.0,
@@ -4703,7 +4773,7 @@
 {
 "panel": "U-504",
 "ckt": "23",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -4713,7 +4783,7 @@
 {
 "panel": "U-506",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 497.0,
@@ -4723,7 +4793,7 @@
 {
 "panel": "U-506",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 497.0,
@@ -4733,7 +4803,7 @@
 {
 "panel": "U-506",
 "ckt": "3",
-"name": "Receptacles 1",
+"name": "Receptacles 1 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -4743,7 +4813,7 @@
 {
 "panel": "U-506",
 "ckt": "4",
-"name": "Receptacles 2",
+"name": "Receptacles 2 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -4753,7 +4823,7 @@
 {
 "panel": "U-506",
 "ckt": "5",
-"name": "Receptacles 3",
+"name": "Receptacles 3 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -4763,7 +4833,7 @@
 {
 "panel": "U-506",
 "ckt": "6",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -4773,7 +4843,7 @@
 {
 "panel": "U-506",
 "ckt": "7",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -4813,7 +4883,7 @@
 {
 "panel": "U-506",
 "ckt": "11,13",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -4833,7 +4903,7 @@
 {
 "panel": "U-506",
 "ckt": "15",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -4843,7 +4913,7 @@
 {
 "panel": "U-506",
 "ckt": "17",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -4853,7 +4923,7 @@
 {
 "panel": "U-506",
 "ckt": "18",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -4863,7 +4933,7 @@
 {
 "panel": "U-506",
 "ckt": "19",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -4873,7 +4943,7 @@
 {
 "panel": "U-506",
 "ckt": "20,22",
-"name": "Heat pump outdoor unit, 2.5 ton (roof)",
+"name": "Heat pump outdoor unit, 2.5 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 45.0,
 "va": 5000.0,
@@ -4893,7 +4963,7 @@
 {
 "panel": "U-506",
 "ckt": "24",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -4903,7 +4973,7 @@
 {
 "panel": "U-507",
 "ckt": "1",
-"name": "Lighting 1",
+"name": "Lighting 1 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 412.0,
@@ -4913,7 +4983,7 @@
 {
 "panel": "U-507",
 "ckt": "2",
-"name": "Lighting 2",
+"name": "Lighting 2 [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 412.0,
@@ -4923,7 +4993,7 @@
 {
 "panel": "U-507",
 "ckt": "3",
-"name": "Receptacles 1",
+"name": "Receptacles 1 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -4933,7 +5003,7 @@
 {
 "panel": "U-507",
 "ckt": "4",
-"name": "Receptacles 2",
+"name": "Receptacles 2 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -4943,7 +5013,7 @@
 {
 "panel": "U-507",
 "ckt": "5",
-"name": "Receptacles 3",
+"name": "Receptacles 3 [AFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1080.0,
@@ -4953,7 +5023,7 @@
 {
 "panel": "U-507",
 "ckt": "6",
-"name": "Kitchen countertop SA 1",
+"name": "Kitchen countertop SA 1 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -4963,7 +5033,7 @@
 {
 "panel": "U-507",
 "ckt": "7",
-"name": "Kitchen countertop SA 2",
+"name": "Kitchen countertop SA 2 [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -5003,7 +5073,7 @@
 {
 "panel": "U-507",
 "ckt": "11,13",
-"name": "Clothes dryer",
+"name": "Clothes dryer [GFCI]",
 "poles": 2,
 "rating": 30.0,
 "va": 5000.0,
@@ -5023,7 +5093,7 @@
 {
 "panel": "U-507",
 "ckt": "15",
-"name": "Dishwasher",
+"name": "Dishwasher [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
@@ -5033,7 +5103,7 @@
 {
 "panel": "U-507",
 "ckt": "17",
-"name": "Food waste disposer",
+"name": "Food waste disposer [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1176.0,
@@ -5043,7 +5113,7 @@
 {
 "panel": "U-507",
 "ckt": "18",
-"name": "Microwave and hood combination",
+"name": "Microwave and hood combination [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1500.0,
@@ -5053,7 +5123,7 @@
 {
 "panel": "U-507",
 "ckt": "19",
-"name": "Refrigerator",
+"name": "Refrigerator [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 800.0,
@@ -5063,7 +5133,7 @@
 {
 "panel": "U-507",
 "ckt": "20,22",
-"name": "Heat pump outdoor unit, 2.5 ton (roof)",
+"name": "Heat pump outdoor unit, 2.5 ton (roof) [GFCI]",
 "poles": 2,
 "rating": 45.0,
 "va": 5000.0,
@@ -5083,7 +5153,7 @@
 {
 "panel": "U-507",
 "ckt": "24",
-"name": "Smoke/CO alarms, ERV",
+"name": "Smoke/CO alarms, ERV [AFCI]",
 "poles": 1,
 "rating": 15.0,
 "va": 300.0,
@@ -5096,8 +5166,8 @@
 "name": "Lighting 105 Commercial/Retail",
 "poles": 1,
 "rating": 20.0,
-"va": 482.2,
-"elements": 14,
+"va": 673.3,
+"elements": 19,
 "kind": "circuit"
 },
 {
@@ -5106,8 +5176,8 @@
 "name": "Display track lighting 105 (separate control, C405.2.5)",
 "poles": 1,
 "rating": 20.0,
-"va": 333.3,
-"elements": 25,
+"va": 400.0,
+"elements": 26,
 "kind": "circuit"
 },
 {
@@ -5161,13 +5231,23 @@
 "kind": "circuit"
 },
 {
+"panel": "RP-105",
+"ckt": "10",
+"name": "Show-window receptacles (210.62)",
+"poles": 1,
+"rating": 20.0,
+"va": 360.0,
+"elements": 2,
+"kind": "circuit"
+},
+{
 "panel": "RP-108",
 "ckt": "1",
 "name": "Lighting 108 Commercial/Retail",
 "poles": 1,
 "rating": 20.0,
-"va": 680.0,
-"elements": 18,
+"va": 711.1,
+"elements": 20,
 "kind": "circuit"
 },
 {
@@ -5176,8 +5256,8 @@
 "name": "Display track lighting 108 (separate control, C405.2.5)",
 "poles": 1,
 "rating": 20.0,
-"va": 520.0,
-"elements": 39,
+"va": 650.0,
+"elements": 40,
 "kind": "circuit"
 },
 {
@@ -5227,7 +5307,7 @@
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
-"elements": 1,
+"elements": 2,
 "kind": "circuit"
 },
 {
@@ -5241,13 +5321,23 @@
 "kind": "circuit"
 },
 {
+"panel": "RP-108",
+"ckt": "11",
+"name": "Show-window receptacles (210.62)",
+"poles": 1,
+"rating": 20.0,
+"va": 360.0,
+"elements": 2,
+"kind": "circuit"
+},
+{
 "panel": "RP-109",
 "ckt": "1",
 "name": "Lighting 109 Commercial/Retail",
 "poles": 1,
 "rating": 20.0,
-"va": 491.1,
-"elements": 13,
+"va": 635.6,
+"elements": 18,
 "kind": "circuit"
 },
 {
@@ -5256,8 +5346,8 @@
 "name": "Display track lighting 109 (separate control, C405.2.5)",
 "poles": 1,
 "rating": 20.0,
-"va": 253.3,
-"elements": 19,
+"va": 300.0,
+"elements": 20,
 "kind": "circuit"
 },
 {
@@ -5321,13 +5411,23 @@
 "kind": "circuit"
 },
 {
+"panel": "RP-109",
+"ckt": "11",
+"name": "Show-window receptacles (210.62)",
+"poles": 1,
+"rating": 20.0,
+"va": 180.0,
+"elements": 1,
+"kind": "circuit"
+},
+{
 "panel": "OP-301",
 "ckt": "1",
 "name": "Lighting 301 Office Unit",
 "poles": 1,
 "rating": 20.0,
-"va": 906.7,
-"elements": 24,
+"va": 1208.9,
+"elements": 32,
 "kind": "circuit"
 },
 {
@@ -5343,6 +5443,16 @@
 {
 "panel": "OP-301",
 "ckt": "3",
+"name": "Sign outlet (600.5(A))",
+"poles": 1,
+"rating": 20.0,
+"va": 1200.0,
+"elements": 2,
+"kind": "circuit"
+},
+{
+"panel": "OP-301",
+"ckt": "5",
 "name": "Lighting controls, EMS, fire/smoke dampers",
 "poles": 1,
 "rating": 20.0,
@@ -5352,7 +5462,7 @@
 },
 {
 "panel": "OP-301",
-"ckt": "5",
+"ckt": "7",
 "name": "Controlled receptacles (C405.13) 301 (1)",
 "poles": 1,
 "rating": 20.0,
@@ -5362,7 +5472,7 @@
 },
 {
 "panel": "OP-301",
-"ckt": "7",
+"ckt": "8",
 "name": "Controlled receptacles (C405.13) 301 (2)",
 "poles": 1,
 "rating": 20.0,
@@ -5372,7 +5482,7 @@
 },
 {
 "panel": "OP-301",
-"ckt": "8",
+"ckt": "9",
 "name": "Controlled receptacles (C405.13) 301 (3)",
 "poles": 1,
 "rating": 20.0,
@@ -5382,7 +5492,7 @@
 },
 {
 "panel": "OP-301",
-"ckt": "9",
+"ckt": "10",
 "name": "Receptacles 301 (1)",
 "poles": 1,
 "rating": 20.0,
@@ -5392,7 +5502,7 @@
 },
 {
 "panel": "OP-301",
-"ckt": "10",
+"ckt": "11",
 "name": "Receptacles 301 (2)",
 "poles": 1,
 "rating": 20.0,
@@ -5402,7 +5512,7 @@
 },
 {
 "panel": "OP-301",
-"ckt": "11",
+"ckt": "12",
 "name": "Copier / break room appliances",
 "poles": 1,
 "rating": 20.0,
@@ -5416,8 +5526,8 @@
 "name": "Lighting 401 Office Unit",
 "poles": 1,
 "rating": 20.0,
-"va": 944.4,
-"elements": 25,
+"va": 1133.3,
+"elements": 30,
 "kind": "circuit"
 },
 {
@@ -5513,6 +5623,16 @@
 {
 "panel": "OP-401",
 "ckt": "11",
+"name": "Sign outlet (600.5(A))",
+"poles": 1,
+"rating": 20.0,
+"va": 1200.0,
+"elements": 2,
+"kind": "circuit"
+},
+{
+"panel": "OP-401",
+"ckt": "13",
 "name": "Lighting controls, EMS, fire/smoke dampers",
 "poles": 1,
 "rating": 20.0,
@@ -5526,8 +5646,8 @@
 "name": "Lighting 501 Office Unit",
 "poles": 1,
 "rating": 20.0,
-"va": 982.2,
-"elements": 26,
+"va": 1020.0,
+"elements": 27,
 "kind": "circuit"
 },
 {
@@ -5543,6 +5663,16 @@
 {
 "panel": "OP-501",
 "ckt": "3",
+"name": "Sign outlet (600.5(A))",
+"poles": 1,
+"rating": 20.0,
+"va": 1200.0,
+"elements": 2,
+"kind": "circuit"
+},
+{
+"panel": "OP-501",
+"ckt": "5",
 "name": "Lighting controls, EMS, fire/smoke dampers",
 "poles": 1,
 "rating": 20.0,
@@ -5552,7 +5682,7 @@
 },
 {
 "panel": "OP-501",
-"ckt": "5",
+"ckt": "7",
 "name": "Controlled receptacles (C405.13) 501 (1)",
 "poles": 1,
 "rating": 20.0,
@@ -5562,7 +5692,7 @@
 },
 {
 "panel": "OP-501",
-"ckt": "7",
+"ckt": "8",
 "name": "Controlled receptacles (C405.13) 501 (2)",
 "poles": 1,
 "rating": 20.0,
@@ -5572,7 +5702,7 @@
 },
 {
 "panel": "OP-501",
-"ckt": "8",
+"ckt": "9",
 "name": "Controlled receptacles (C405.13) 501 (3)",
 "poles": 1,
 "rating": 20.0,
@@ -5582,7 +5712,7 @@
 },
 {
 "panel": "OP-501",
-"ckt": "9",
+"ckt": "10",
 "name": "Receptacles 501 (1)",
 "poles": 1,
 "rating": 20.0,
@@ -5592,7 +5722,7 @@
 },
 {
 "panel": "OP-501",
-"ckt": "10",
+"ckt": "11",
 "name": "Receptacles 501 (2)",
 "poles": 1,
 "rating": 20.0,
@@ -5602,7 +5732,7 @@
 },
 {
 "panel": "OP-501",
-"ckt": "11",
+"ckt": "12",
 "name": "Copier / break room appliances",
 "poles": 1,
 "rating": 20.0,
@@ -5616,8 +5746,8 @@
 "name": "Lighting 101 Caf\u00e9",
 "poles": 1,
 "rating": 20.0,
-"va": 84.4,
-"elements": 4,
+"va": 131.1,
+"elements": 7,
 "kind": "circuit"
 },
 {
@@ -5626,8 +5756,8 @@
 "name": "Lighting 102 Caf\u00e9 Kitchen",
 "poles": 1,
 "rating": 20.0,
-"va": 375.6,
-"elements": 13,
+"va": 422.2,
+"elements": 10,
 "kind": "circuit"
 },
 {
@@ -5683,7 +5813,7 @@
 {
 "panel": "KP-101",
 "ckt": "8,10,12",
-"name": "K1 Combination oven, 10-pan",
+"name": "K1 Combination oven, 10-pan [ST]",
 "poles": 3,
 "rating": 50.0,
 "va": 11000.0,
@@ -5693,7 +5823,7 @@
 {
 "panel": "KP-101",
 "ckt": "9,11,13",
-"name": "K2 Induction range, 4 hob with oven",
+"name": "K2 Induction range, 4 hob with oven [ST]",
 "poles": 3,
 "rating": 50.0,
 "va": 14000.0,
@@ -5703,7 +5833,7 @@
 {
 "panel": "KP-101",
 "ckt": "14,16,18",
-"name": "K3 Fryer, 50 lb",
+"name": "K3 Fryer, 50 lb [ST]",
 "poles": 3,
 "rating": 50.0,
 "va": 14000.0,
@@ -5713,7 +5843,7 @@
 {
 "panel": "KP-101",
 "ckt": "15,17,19",
-"name": "K4 Griddle, 36 in",
+"name": "K4 Griddle, 36 in [ST]",
 "poles": 3,
 "rating": 40.0,
 "va": 10800.0,
@@ -5723,9 +5853,9 @@
 {
 "panel": "KP-101",
 "ckt": "20,22,24",
-"name": "K5 Dishwasher, high-temp door type with booster",
+"name": "K5 Dishwasher, ventless, with booster [CL A GFCI]",
 "poles": 3,
-"rating": 70.0,
+"rating": 60.0,
 "va": 18500.0,
 "elements": 1,
 "kind": "circuit"
@@ -5753,7 +5883,7 @@
 {
 "panel": "KP-101",
 "ckt": "26,28",
-"name": "K8 Walk-in cooler condensing unit, 1.5 hp, 208 V 1-ph",
+"name": "K8 Walk-in condensing unit, 1.5 hp (roof), with disconnect",
 "poles": 2,
 "rating": 20.0,
 "va": 2496.0,
@@ -5773,7 +5903,7 @@
 {
 "panel": "KP-101",
 "ckt": "31,33,35",
-"name": "K10 Kitchen hood exhaust fan, 2 hp, 208 V 3-ph",
+"name": "K10 Hood exhaust fan, 2 hp (roof), with disconnect",
 "poles": 3,
 "rating": 15.0,
 "va": 2702.0,
@@ -5783,7 +5913,7 @@
 {
 "panel": "KP-101",
 "ckt": "32,34,36",
-"name": "K11 Make-up air unit, heat pump, 7.5 ton",
+"name": "K11 Make-up air unit, 7.5 ton (roof), with disconnect",
 "poles": 3,
 "rating": 60.0,
 "va": 13125.0,
@@ -5793,7 +5923,7 @@
 {
 "panel": "KP-101",
 "ckt": "37",
-"name": "K12 Ice machine",
+"name": "K12 Ice machine [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 1440.0,
@@ -5803,7 +5933,7 @@
 {
 "panel": "KP-101",
 "ckt": "38",
-"name": "K13 Reach-in refrigerators (3), cord and plug",
+"name": "K13 Reach-in refrigerators (3), cord and plug [GFCI]",
 "poles": 1,
 "rating": 20.0,
 "va": 2160.0,
@@ -5827,7 +5957,7 @@
 "poles": 1,
 "rating": 20.0,
 "va": 1200.0,
-"elements": 1,
+"elements": 2,
 "kind": "circuit"
 },
 {
@@ -5837,6 +5967,26 @@
 "poles": 1,
 "rating": 20.0,
 "va": 300.0,
+"elements": 1,
+"kind": "circuit"
+},
+{
+"panel": "KP-101",
+"ckt": "44",
+"name": "K14 Hood control panel (HCP), hood lights",
+"poles": 1,
+"rating": 15.0,
+"va": 500.0,
+"elements": 1,
+"kind": "circuit"
+},
+{
+"panel": "KP-101",
+"ckt": "45",
+"name": "Kitchen roof service receptacle (GFCI, 210.63)",
+"poles": 1,
+"rating": 20.0,
+"va": 180.0,
 "elements": 1,
 "kind": "circuit"
 },
@@ -5853,19 +6003,19 @@
 ],
 "panels": {
 "MSB": {
-"connected_va": 1292314.7
+"connected_va": 1299434.3
 },
 "MC-R": {
-"connected_va": 793832.0
+"connected_va": 794306.0
 },
 "MC-C": {
-"connected_va": 224626.9
+"connected_va": 231039.2
 },
 "HDP": {
-"connected_va": 273855.8
+"connected_va": 274089.1
 },
 "LP-H": {
-"connected_va": 25147.8
+"connected_va": 25126.7
 },
 "MP-H": {
 "connected_va": 44452.0
@@ -5877,10 +6027,10 @@
 "connected_va": 21360.0
 },
 "ELI-1": {
-"connected_va": 4290.0
+"connected_va": 4544.4
 },
 "LP-EM": {
-"connected_va": 4290.0
+"connected_va": 4544.4
 },
 "U-202": {
 "connected_va": 38672.0
@@ -5889,7 +6039,7 @@
 "connected_va": 36370.0
 },
 "U-204": {
-"connected_va": 38688.0
+"connected_va": 38682.0
 },
 "U-205": {
 "connected_va": 39910.0
@@ -5919,10 +6069,10 @@
 "connected_va": 34856.0
 },
 "U-405": {
-"connected_va": 39236.0
+"connected_va": 38376.0
 },
 "U-406": {
-"connected_va": 36016.0
+"connected_va": 37356.0
 },
 "U-407": {
 "connected_va": 38696.0
@@ -5946,25 +6096,25 @@
 "connected_va": 39740.0
 },
 "RP-105": {
-"connected_va": 13225.6
+"connected_va": 13843.4
 },
 "RP-108": {
-"connected_va": 19400.0
+"connected_va": 19921.1
 },
 "RP-109": {
-"connected_va": 11584.4
+"connected_va": 11955.6
 },
 "OP-301": {
-"connected_va": 20356.7
+"connected_va": 21858.9
 },
 "OP-401": {
-"connected_va": 19014.4
+"connected_va": 20403.3
 },
 "OP-501": {
-"connected_va": 19017.2
+"connected_va": 20255.0
 },
 "KP-101": {
-"connected_va": 122028.6
+"connected_va": 122801.9
 }
 },
 "views": {
@@ -6121,7 +6271,7 @@
 [
 [
 1,
-"MAIN SWITCHBOARD: CON ED CT SECTION, 2500 A MAIN FUSED SWITCH, DISTRIBUTION. MAIN: FUSED SWITCH 2500 A. CALC-01 DEMAND 825.0 KVA, 2,290 A (E-601 NOTE 1)."
+"MAIN SWITCHBOARD: CON ED CT SECTION, 2500 A MAIN FUSED SWITCH, DISTRIBUTION. MAIN: FUSED SWITCH 2500 A. CALC-01 DEMAND 851.4 KVA, 2,363 A (E-601 NOTE 1)."
 ]
 ]
 ]
@@ -6297,7 +6447,7 @@
 [
 [
 1,
-"RESIDENTIAL METER CENTER, 21 METER POSITIONS WITH UNIT MAINS. MAIN: MCB 800 A. CALC-01 DEMAND 280.0 KVA, 777 A (E-601 NOTE 1)."
+"RESIDENTIAL METER CENTER, 21 METER POSITIONS WITH UNIT MAINS. MAIN: MCB 800 A. CALC-01 DEMAND 281.1 KVA, 780 A (E-601 NOTE 1)."
 ]
 ]
 ]
@@ -6377,7 +6527,7 @@
 ],
 [
 6,
-"100 kA"
+"200 kA"
 ]
 ],
 [
@@ -6447,7 +6597,7 @@
 ],
 [
 6,
-"700 A"
+"800 A"
 ]
 ],
 [
@@ -6459,13 +6609,13 @@
 [
 [
 1,
-"COMMERCIAL METER CENTER, 7 TENANT METER POSITIONS. MAIN: MCB 700 A."
+"COMMERCIAL METER CENTER, 7 TENANT METER POSITIONS. MAIN: MCB 800 A."
 ]
 ]
 ]
 },
 "HDP": {
-"template": "SNW Switchboard",
+"template": "SNW Switchboard - No Main",
 "width_in": 12.0,
 "slots": [
 1,
@@ -6566,7 +6716,7 @@
 ],
 [
 6,
-"FUSED SWITCH"
+"MLO"
 ]
 ],
 [
@@ -6603,14 +6753,6 @@
 [
 2,
 "NEMA 1"
-],
-[
-5,
-"Main OCPD:"
-],
-[
-6,
-"1000 A"
 ]
 ],
 [
@@ -6622,7 +6764,7 @@
 [
 [
 1,
-"HOUSE DISTRIBUTION PANEL (FUSIBLE), CT-METERED HOUSE SERVICE. MAIN: FUSED SWITCH 1000 A."
+"HOUSE DISTRIBUTION SWITCHBOARD (FUSIBLE), CT-METERED HOUSE SERVICE, FED BY THE 1000 A CLASS L FUSED SWITCH IN THE MSB. MAIN: MLO."
 ]
 ]
 ]
@@ -6694,18 +6836,19 @@
 "15",
 "16",
 "17",
-"18,20",
+"18",
 "19,21",
 "2",
-"22",
+"20,22",
 "23",
 "24",
 "25",
 "26",
 "27",
 "28",
-"29,31",
+"29",
 "3",
+"30,32",
 "4",
 "5",
 "6",
@@ -6829,7 +6972,7 @@
 [
 [
 1,
-"LP-H. MAIN: MCB 80 A."
+"HOUSE LIGHTING AND RECEPTACLE PANEL. MAIN: MCB 80 A. BREAKER TYPES: [GFCI] GFCI."
 ]
 ]
 ]
@@ -7021,7 +7164,7 @@
 [
 [
 1,
-"MP-H. MAIN: MCB 150 A."
+"HOUSE MECHANICAL PANEL (PUMPS, FANS, UNIT HEATERS). MAIN: MCB 150 A. BREAKER TYPES: [CL A GFCI] CLASS A GFCI, 422.5(A)."
 ]
 ]
 ]
@@ -7656,6 +7799,7 @@
 "25",
 "26",
 "27",
+"28",
 "3",
 "4",
 "5",
@@ -7971,7 +8115,7 @@
 [
 [
 1,
-"UNIT 202. MAIN: MCB 125 A. CALC-01 DEMAND 23.0 KVA, 111 A (E-601 NOTE 1)."
+"UNIT 202. MAIN: MCB 125 A. CALC-01 DEMAND 23.1 KVA, 111 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -8169,7 +8313,7 @@
 [
 [
 1,
-"UNIT 203. MAIN: MCB 110 A. CALC-01 DEMAND 21.7 KVA, 104 A (E-601 NOTE 1)."
+"UNIT 203. MAIN: MCB 110 A. CALC-01 DEMAND 21.8 KVA, 105 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -8368,7 +8512,7 @@
 [
 [
 1,
-"UNIT 204. MAIN: MCB 125 A. CALC-01 DEMAND 23.0 KVA, 111 A (E-601 NOTE 1)."
+"UNIT 204. MAIN: MCB 125 A. CALC-01 DEMAND 23.2 KVA, 111 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -8567,7 +8711,7 @@
 [
 [
 1,
-"UNIT 205. MAIN: MCB 125 A. CALC-01 DEMAND 24.3 KVA, 117 A (E-601 NOTE 1)."
+"UNIT 205. MAIN: MCB 125 A. CALC-01 DEMAND 24.5 KVA, 118 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -8766,7 +8910,7 @@
 [
 [
 1,
-"UNIT 303. MAIN: MCB 125 A. CALC-01 DEMAND 23.0 KVA, 111 A (E-601 NOTE 1)."
+"UNIT 303. MAIN: MCB 125 A. CALC-01 DEMAND 23.1 KVA, 111 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -8964,7 +9108,7 @@
 [
 [
 1,
-"UNIT 304. MAIN: MCB 110 A. CALC-01 DEMAND 21.7 KVA, 104 A (E-601 NOTE 1)."
+"UNIT 304. MAIN: MCB 110 A. CALC-01 DEMAND 21.8 KVA, 105 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -9163,7 +9307,7 @@
 [
 [
 1,
-"UNIT 306. MAIN: MCB 125 A. CALC-01 DEMAND 25.4 KVA, 122 A (E-601 NOTE 1)."
+"UNIT 306. MAIN: MCB 125 A. CALC-01 DEMAND 25.5 KVA, 123 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -9362,7 +9506,7 @@
 [
 [
 1,
-"UNIT 307. MAIN: MCB 125 A. CALC-01 DEMAND 24.3 KVA, 117 A (E-601 NOTE 1)."
+"UNIT 307. MAIN: MCB 125 A. CALC-01 DEMAND 24.5 KVA, 118 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -9560,7 +9704,7 @@
 [
 [
 1,
-"UNIT 308. MAIN: MCB 110 A. CALC-01 DEMAND 21.7 KVA, 104 A (E-601 NOTE 1)."
+"UNIT 308. MAIN: MCB 110 A. CALC-01 DEMAND 21.8 KVA, 105 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -9758,7 +9902,7 @@
 [
 [
 1,
-"UNIT 309. MAIN: MCB 125 A. CALC-01 DEMAND 22.9 KVA, 110 A (E-601 NOTE 1)."
+"UNIT 309. MAIN: MCB 125 A. CALC-01 DEMAND 23.1 KVA, 111 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -9956,7 +10100,7 @@
 [
 [
 1,
-"UNIT 403. MAIN: MCB 125 A. CALC-01 DEMAND 23.0 KVA, 111 A (E-601 NOTE 1)."
+"UNIT 403. MAIN: MCB 125 A. CALC-01 DEMAND 23.1 KVA, 111 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -10153,7 +10297,7 @@
 [
 [
 1,
-"UNIT 404. MAIN: MCB 110 A. CALC-01 DEMAND 21.7 KVA, 104 A (E-601 NOTE 1)."
+"UNIT 404. MAIN: MCB 110 A. CALC-01 DEMAND 21.8 KVA, 105 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -10217,23 +10361,25 @@
 ],
 "circuits": [
 "1",
-"10,12",
-"13,15",
-"14",
+"10",
+"11,13",
+"12,14",
+"15,17",
 "16",
-"17",
 "18",
-"19,21",
+"19",
 "2",
-"20,22",
-"23",
+"20",
+"21,23",
+"22,24",
+"25",
 "3",
 "4",
 "5",
 "6",
 "7",
 "8",
-"9,11"
+"9"
 ],
 "header": [
 [
@@ -10321,7 +10467,7 @@
 ],
 [
 6,
-"225 A"
+"125 A"
 ]
 ],
 [
@@ -10339,7 +10485,7 @@
 ],
 [
 6,
-"150 A"
+"125 A"
 ]
 ],
 [
@@ -10351,7 +10497,7 @@
 [
 [
 1,
-"UNIT 405. MAIN: MCB 150 A. CALC-01 DEMAND 26.8 KVA, 129 A (E-601 NOTE 1)."
+"UNIT 405. MAIN: MCB 125 A. CALC-01 DEMAND 24.5 KVA, 118 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -10425,6 +10571,9 @@
 "2",
 "20,22",
 "23",
+"24",
+"25",
+"26",
 "3",
 "4",
 "5",
@@ -10549,7 +10698,7 @@
 [
 [
 1,
-"UNIT 406. MAIN: MCB 125 A. CALC-01 DEMAND 23.1 KVA, 111 A (E-601 NOTE 1)."
+"UNIT 406. MAIN: MCB 125 A. CALC-01 DEMAND 23.2 KVA, 111 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -10747,7 +10896,7 @@
 [
 [
 1,
-"UNIT 407. MAIN: MCB 125 A. CALC-01 DEMAND 25.4 KVA, 122 A (E-601 NOTE 1)."
+"UNIT 407. MAIN: MCB 125 A. CALC-01 DEMAND 25.5 KVA, 123 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -10945,7 +11094,7 @@
 [
 [
 1,
-"UNIT 408. MAIN: MCB 125 A. CALC-01 DEMAND 24.3 KVA, 117 A (E-601 NOTE 1)."
+"UNIT 408. MAIN: MCB 125 A. CALC-01 DEMAND 24.5 KVA, 118 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -11143,7 +11292,7 @@
 [
 [
 1,
-"UNIT 409. MAIN: MCB 110 A. CALC-01 DEMAND 21.7 KVA, 104 A (E-601 NOTE 1)."
+"UNIT 409. MAIN: MCB 110 A. CALC-01 DEMAND 21.8 KVA, 105 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -11341,7 +11490,7 @@
 [
 [
 1,
-"UNIT 410. MAIN: MCB 125 A. CALC-01 DEMAND 22.9 KVA, 110 A (E-601 NOTE 1)."
+"UNIT 410. MAIN: MCB 125 A. CALC-01 DEMAND 23.1 KVA, 111 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -11539,7 +11688,7 @@
 [
 [
 1,
-"UNIT 504. MAIN: MCB 110 A. CALC-01 DEMAND 21.7 KVA, 104 A (E-601 NOTE 1)."
+"UNIT 504. MAIN: MCB 110 A. CALC-01 DEMAND 21.8 KVA, 105 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -11738,7 +11887,7 @@
 [
 [
 1,
-"UNIT 506. MAIN: MCB 125 A. CALC-01 DEMAND 24.3 KVA, 117 A (E-601 NOTE 1)."
+"UNIT 506. MAIN: MCB 125 A. CALC-01 DEMAND 24.5 KVA, 118 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -11937,7 +12086,7 @@
 [
 [
 1,
-"UNIT 507. MAIN: MCB 125 A. CALC-01 DEMAND 24.1 KVA, 116 A (E-601 NOTE 1)."
+"UNIT 507. MAIN: MCB 125 A. CALC-01 DEMAND 24.3 KVA, 117 A (E-601 NOTE 1). BREAKER TYPES: [AFCI] COMBINATION AFCI; [GFCI] GFCI."
 ]
 ]
 ]
@@ -12001,6 +12150,7 @@
 ],
 "circuits": [
 "1",
+"10",
 "2",
 "3",
 "4",
@@ -12112,7 +12262,7 @@
 ],
 [
 6,
-"50 A"
+"70 A"
 ]
 ],
 [
@@ -12124,7 +12274,7 @@
 [
 [
 1,
-"RETAIL TENANT, ROOMS 105. MAIN: MCB 50 A."
+"RETAIL TENANT, ROOM 105. MAIN: MCB 70 A."
 ]
 ]
 ]
@@ -12188,6 +12338,7 @@
 ],
 "circuits": [
 "1",
+"11",
 "2",
 "3",
 "4",
@@ -12300,7 +12451,7 @@
 ],
 [
 6,
-"80 A"
+"100 A"
 ]
 ],
 [
@@ -12312,7 +12463,7 @@
 [
 [
 1,
-"RETAIL TENANT, ROOMS 108. MAIN: MCB 80 A."
+"RETAIL TENANT, ROOM 108. MAIN: MCB 100 A."
 ]
 ]
 ]
@@ -12376,6 +12527,7 @@
 ],
 "circuits": [
 "1",
+"11",
 "2",
 "3",
 "4",
@@ -12488,7 +12640,7 @@
 ],
 [
 6,
-"45 A"
+"60 A"
 ]
 ],
 [
@@ -12500,7 +12652,7 @@
 [
 [
 1,
-"RETAIL TENANT, ROOMS 109. MAIN: MCB 45 A."
+"RETAIL TENANT, ROOM 109. MAIN: MCB 60 A."
 ]
 ]
 ]
@@ -12566,6 +12718,7 @@
 "1",
 "10",
 "11",
+"12",
 "2,4,6",
 "3",
 "5",
@@ -12689,7 +12842,7 @@
 [
 [
 1,
-"OFFICE TENANT, ROOMS 301. MAIN: MCB 80 A."
+"OFFICE TENANT, ROOM 301. MAIN: MCB 80 A."
 ]
 ]
 ]
@@ -12755,6 +12908,7 @@
 "1",
 "10,12,14",
 "11",
+"13",
 "2",
 "3",
 "4",
@@ -12868,7 +13022,7 @@
 ],
 [
 6,
-"70 A"
+"80 A"
 ]
 ],
 [
@@ -12880,7 +13034,7 @@
 [
 [
 1,
-"OFFICE TENANT, ROOMS 401. MAIN: MCB 70 A."
+"OFFICE TENANT, ROOM 401. MAIN: MCB 80 A."
 ]
 ]
 ]
@@ -12946,6 +13100,7 @@
 "1",
 "10",
 "11",
+"12",
 "2,4,6",
 "3",
 "5",
@@ -13069,7 +13224,7 @@
 [
 [
 1,
-"OFFICE TENANT, ROOMS 501. MAIN: MCB 70 A."
+"OFFICE TENANT, ROOM 501. MAIN: MCB 70 A."
 ]
 ]
 ]
@@ -13162,6 +13317,8 @@
 "4",
 "40",
 "42",
+"44",
+"45",
 "5",
 "6",
 "7",
@@ -13284,7 +13441,7 @@
 [
 [
 1,
-"RESTAURANT TENANT, ROOMS 101, 102, 200. MAIN: MCB 300 A. CALC-01 DEMAND 99.9 KVA, 277 A (E-601 NOTE 1)."
+"RESTAURANT TENANT, ROOMS 101, 102, 200. MAIN: MCB 300 A. CALC-01 DEMAND 101.7 KVA, 282 A (E-601 NOTE 1). BREAKER TYPES: [ST] SHUNT TRIP; [CL A GFCI] CLASS A GFCI, 422.5(A); [GFCI] GFCI."
 ]
 ]
 ]

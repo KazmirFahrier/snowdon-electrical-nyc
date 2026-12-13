@@ -1,8 +1,9 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b6_export.py",
- "seconds": 34.65,
+ "seconds": 68.82,
  "result": {
+  "pdf": true,
   "dwg_E-401": true,
   "dwg_E-501": true,
   "png": 9,
@@ -17,6 +18,7 @@
    "Plumbing.json",
    "RVT-01 SNW Electrical Template.0001.rte",
    "RVT-01 SNW Electrical Template.0002.rte",
+   "RVT-01 SNW Electrical Template.0003.rte",
    "RVT-01 SNW Electrical Template.rte",
    "SNW-E Electrical Drawing Set.pdf",
    "Site.json",
@@ -26,6 +28,7 @@
    "img - Sheet - E-101 - LIGHTING PLAN - PARKING GARAGE.png",
    "img - Sheet - E-104 - LIGHTING PLAN - LEVEL 4 RESIDENTIAL AND LOFT UNIT 405.png",
    "img - Sheet - E-204 - POWER PLAN - LEVEL 4 RESIDENTIAL AND LOFT UNIT 405.png",
+   "img - Sheet - E-301 - FIRE ALARM PLAN - LEVEL 4, RISER AND NOTES.png",
    "img - Sheet - E-301 - FIRE ALARM PLAN, RISER AND NOTES.png",
    "img - Sheet - E-401 - ENLARGED MAIN ELECTRICAL ROOM P05.png",
    "img - Sheet - E-501 - ONE-LINE DIAGRAM.png",

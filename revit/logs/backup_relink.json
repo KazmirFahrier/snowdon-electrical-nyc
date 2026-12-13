@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\backup_relink.py",
+ "seconds": 26.81,
+ "result": {
+  "relinked": {
+   "Snowdon Towers Sample Architectural.rvt": "C:\\Users\\Public\\RVT\\backup\\links\\Snowdon Towers Sample Architectural.rvt",
+   "Snowdon Towers Sample Structural.rvt": "C:\\Users\\Public\\RVT\\backup\\links\\Snowdon Towers Sample Structural.rvt",
+   "Snowdon Towers Sample HVAC.rvt": "C:\\Users\\Public\\RVT\\backup\\links\\Snowdon Towers Sample HVAC.rvt",
+   "Snowdon Towers Sample Plumbing.rvt": "C:\\Users\\Public\\RVT\\backup\\links\\Snowdon Towers Sample Plumbing.rvt"
+  },
+  "links": {
+   "Snowdon Towers Sample Architectural.rvt": [
+    "Loaded",
+    "Relative",
+    "C:\\Users\\Public\\RVT\\backup\\links\\Snowdon Towers Sample Architectural.rvt"
+   ],
+   "Snowdon Towers Sample Structural.rvt": [
+    "Loaded",
+    "Relative",
+    "C:\\Users\\Public\\RVT\\backup\\links\\Snowdon Towers Sample Structural.rvt"
+   ],
+   "Snowdon Towers Sample HVAC.rvt": [
+    "Loaded",
+    "Relative",
+    "C:\\Users\\Public\\RVT\\backup\\links\\Snowdon Towers Sample HVAC.rvt"
+   ],
+   "Snowdon Towers Sample Plumbing.rvt": [
+    "Loaded",
+    "Relative",
+    "C:\\Users\\Public\\RVT\\backup\\links\\Snowdon Towers Sample Plumbing.rvt"
+   ]
+  },
+  "saved_links": {
+   "Snowdon Towers Sample Architectural.rvt": [
+    "links\\Snowdon Towers Sample Architectural.rvt",
+    "Relative"
+   ],
+   "Snowdon Towers Sample Structural.rvt": [
+    "links\\Snowdon Towers Sample Structural.rvt",
+    "Relative"
+   ],
+   "Snowdon Towers Sample HVAC.rvt": [
+    "links\\Snowdon Towers Sample HVAC.rvt",
+    "Relative"
+   ],
+   "Snowdon Towers Sample Plumbing.rvt": [
+    "links\\Snowdon Towers Sample Plumbing.rvt",
+    "Relative"
+   ]
+  }
+ },
+ "log_tail": []
+}

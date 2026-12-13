@@ -1,14 +1,11 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b6_coord.py",
- "seconds": 19.06,
+ "seconds": 28.36,
  "result": {
   "p05_clear_height_ft": 15.92,
   "fixes": 0,
-  "no_fix": [
-   "ltg:105:4",
-   "ltg:105:5"
-  ],
+  "no_fix": [],
   "panel_fixes": {
    "U-309": [
     2.75,
@@ -19,8 +16,8 @@
     0.0
    ]
   },
-  "checked": 856,
-  "clashes": 12,
+  "checked": 961,
+  "clashes": 0,
   "zones": [
    [
     "MSB",

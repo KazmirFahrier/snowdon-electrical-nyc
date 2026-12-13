@@ -1,7 +1,7 @@
 {
  "status": "ok",
  "script": "C:\\Users\\Public\\RVT\\py\\b5_views.py",
- "seconds": 749.54,
+ "seconds": 400.4,
  "result": {
   "masked_text_type": true,
   "line_styles": [
@@ -27,7 +27,7 @@
    "<Wide Lines>",
    "MEP Hidden"
   ],
-  "emergency_luminaires": 193,
+  "emergency_luminaires": 199,
   "level_filter_param": "-1002062",
   "tag_types": {
    "ltg": 869695,
@@ -35,13 +35,13 @@
    "dev": 869691,
    "fa": 411958
   },
-  "circuit_label_elements": 1184,
+  "circuit_label_elements": 1245,
   "circuit_label_misses": 0,
   "annot": {
    "E-101.1": {
     "placed": true,
-    "leaders": 3,
-    "labels": 43,
+    "leaders": 7,
+    "labels": 44,
     "skipped": 0,
     "heads_off": []
    },
@@ -54,96 +54,180 @@
    },
    "E-102.1": {
     "placed": true,
-    "leaders": 2,
-    "labels": 14,
+    "leaders": 6,
+    "labels": 17,
     "skipped": 0,
     "heads_off": []
    },
    "E-102.2": {
     "placed": true,
-    "leaders": 5,
-    "labels": 21,
+    "leaders": 10,
+    "labels": 23,
     "skipped": 0,
     "heads_off": []
    },
    "E-102.3": {
     "placed": true,
-    "leaders": 3,
-    "labels": 18,
+    "leaders": 10,
+    "labels": 22,
     "skipped": 0,
     "heads_off": []
    },
    "E-202.1": {
     "placed": true,
-    "leaders": 7,
-    "labels": 0,
-    "skipped": 0,
+    "leaders": 5,
+    "labels": 1,
+    "skipped": 17,
     "heads_off": []
    },
    "E-202.2": {
     "placed": true,
-    "leaders": 0,
-    "labels": 0,
+    "leaders": 1,
+    "labels": 3,
     "skipped": 0,
     "heads_off": []
    },
    "E-202.3": {
     "placed": true,
-    "leaders": 1,
-    "labels": 0,
+    "leaders": 7,
+    "labels": 6,
     "skipped": 0,
     "heads_off": []
    },
    "E-103.1": {
     "placed": true,
     "leaders": 0,
-    "labels": 4,
+    "labels": 5,
     "skipped": 0,
     "heads_off": []
    },
    "E-203.1": {
     "placed": true,
     "leaders": 0,
-    "labels": 0,
+    "labels": 2,
     "skipped": 1,
     "heads_off": []
    },
    "E-104.1": {
     "placed": true,
-    "leaders": 0,
+    "leaders": 3,
     "labels": 62,
     "skipped": 1,
     "heads_off": []
    },
    "E-104.2": {
     "placed": true,
-    "leaders": 0,
+    "leaders": 1,
     "labels": 6,
     "skipped": 2,
     "heads_off": []
    },
-   "E-204.1": {
+   "E-104.3": {
     "placed": true,
     "leaders": 0,
+    "labels": 3,
+    "skipped": 0,
+    "heads_off": []
+   },
+   "E-204.1": {
+    "placed": true,
+    "leaders": 5,
     "labels": 0,
-    "skipped": 5,
+    "skipped": 27,
     "heads_off": []
    },
    "E-204.2": {
     "placed": true,
-    "leaders": 0,
+    "leaders": 1,
     "labels": 0,
     "skipped": 7,
     "heads_off": []
    },
-   "E-102.4": {
+   "E-204.3": {
     "placed": true,
     "leaders": 0,
+    "labels": 0,
+    "skipped": 0,
+    "heads_off": []
+   },
+   "E-102.4": {
+    "placed": true,
+    "leaders": 1,
     "labels": 4,
     "skipped": 0,
     "heads_off": []
    },
+   "E-202.4": {
+    "placed": true,
+    "leaders": 1,
+    "labels": 1,
+    "skipped": 0,
+    "heads_off": []
+   },
    "E-301.1": {
+    "placed": true,
+    "leaders": 0,
+    "labels": 0,
+    "skipped": 0,
+    "heads_off": []
+   },
+   "E-302.1": {
+    "placed": true,
+    "leaders": 2,
+    "labels": 0,
+    "skipped": 0,
+    "heads_off": []
+   },
+   "E-302.2": {
+    "placed": true,
+    "leaders": 0,
+    "labels": 0,
+    "skipped": 0,
+    "heads_off": []
+   },
+   "E-302.3": {
+    "placed": true,
+    "leaders": 0,
+    "labels": 0,
+    "skipped": 0,
+    "heads_off": []
+   },
+   "E-302.4": {
+    "placed": true,
+    "leaders": 0,
+    "labels": 0,
+    "skipped": 0,
+    "heads_off": []
+   },
+   "E-303.1": {
+    "placed": true,
+    "leaders": 0,
+    "labels": 0,
+    "skipped": 0,
+    "heads_off": []
+   },
+   "E-303.2": {
+    "placed": true,
+    "leaders": 0,
+    "labels": 0,
+    "skipped": 0,
+    "heads_off": []
+   },
+   "E-303.3": {
+    "placed": true,
+    "leaders": 0,
+    "labels": 0,
+    "skipped": 0,
+    "heads_off": []
+   },
+   "E-304.1": {
+    "placed": true,
+    "leaders": 0,
+    "labels": 0,
+    "skipped": 0,
+    "heads_off": []
+   },
+   "E-304.2": {
     "placed": true,
     "leaders": 0,
     "labels": 0,
@@ -158,131 +242,278 @@
     "heads_off": []
    }
   },
+  "view_bottom": {
+   "E-104.3": -3.0,
+   "E-204.3": -3.0,
+   "E-302.1": -4.5
+  },
   "views": {
    "E-101.1": {
-    "id": 936248,
-    "tags": 58,
+    "id": 977444,
+    "tags": 55,
     "rooms": 6,
     "link_view": "SNW-E Underlay - Parking",
-    "tracks": 0
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
    },
    "E-201.1": {
-    "id": 936365,
+    "id": 977559,
     "tags": 40,
     "rooms": 6,
     "link_view": "SNW-E Underlay - Parking",
-    "tracks": 0
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
    },
    "E-102.1": {
-    "id": 936437,
+    "id": 977631,
     "tags": 56,
     "rooms": 5,
     "link_view": "SNW-E Underlay - L1 - Block 35",
-    "tracks": 0
+    "tracks": 0,
+    "daylight": 1,
+    "hoods": 0
    },
    "E-102.2": {
-    "id": 936522,
-    "tags": 72,
+    "id": 977726,
+    "tags": 82,
     "rooms": 5,
     "link_view": "SNW-E Underlay - L1 - Block 37",
-    "tracks": 2
+    "tracks": 2,
+    "daylight": 2,
+    "hoods": 0
    },
    "E-102.3": {
-    "id": 936663,
-    "tags": 113,
+    "id": 977887,
+    "tags": 121,
     "rooms": 2,
     "link_view": "SNW-E Underlay - L1 - Block 43",
-    "tracks": 3
+    "tracks": 5,
+    "daylight": 2,
+    "hoods": 0
    },
    "E-202.1": {
-    "id": 936876,
-    "tags": 35,
+    "id": 978128,
+    "tags": 17,
     "rooms": 5,
     "link_view": "SNW-E Underlay - L1 - Block 35",
-    "tracks": 0
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
    },
    "E-202.2": {
-    "id": 936926,
-    "tags": 15,
+    "id": 978161,
+    "tags": 18,
     "rooms": 5,
     "link_view": "SNW-E Underlay - L1 - Block 37",
-    "tracks": 0
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
    },
    "E-202.3": {
-    "id": 936956,
-    "tags": 30,
+    "id": 978197,
+    "tags": 36,
     "rooms": 2,
     "link_view": "SNW-E Underlay - L1 - Block 43",
-    "tracks": 0
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
    },
    "E-103.1": {
-    "id": 936998,
+    "id": 978251,
+    "tags": 34,
+    "rooms": 1,
+    "link_view": "SNW-E Underlay - L4",
+    "tracks": 0,
+    "daylight": 1,
+    "hoods": 0
+   },
+   "E-203.1": {
+    "id": 978343,
     "tags": 29,
     "rooms": 1,
     "link_view": "SNW-E Underlay - L4",
-    "tracks": 0
-   },
-   "E-203.1": {
-    "id": 937042,
-    "tags": 27,
-    "rooms": 1,
-    "link_view": "SNW-E Underlay - L4",
-    "tracks": 0
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
    },
    "E-104.1": {
-    "id": 937080,
+    "id": 978385,
     "tags": 77,
     "rooms": 9,
     "link_view": "SNW-E Underlay - L4",
-    "tracks": 0
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
    },
    "E-104.2": {
-    "id": 937238,
+    "id": 978543,
     "tags": 7,
     "rooms": 1,
     "link_view": "SNW-E Underlay - L4",
-    "tracks": 0
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
+   },
+   "E-104.3": {
+    "id": 978567,
+    "tags": 3,
+    "rooms": 0,
+    "link_view": "SNW-E Underlay - L5",
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
    },
    "E-204.1": {
-    "id": 937262,
-    "tags": 88,
+    "id": 978583,
+    "tags": 79,
     "rooms": 9,
     "link_view": "SNW-E Underlay - L4",
-    "tracks": 0
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
    },
    "E-204.2": {
-    "id": 937369,
-    "tags": 10,
+    "id": 978681,
+    "tags": 22,
     "rooms": 1,
     "link_view": "SNW-E Underlay - L4",
-    "tracks": 0
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
+   },
+   "E-204.3": {
+    "id": 978714,
+    "tags": 7,
+    "rooms": 0,
+    "link_view": "SNW-E Underlay - L5",
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
    },
    "E-102.4": {
-    "id": 937390,
+    "id": 978731,
     "tags": 13,
     "rooms": 1,
     "link_view": "SNW-E Underlay - M1",
-    "tracks": 0
+    "tracks": 0,
+    "daylight": 1,
+    "hoods": 0
+   },
+   "E-202.4": {
+    "id": 978766,
+    "tags": 19,
+    "rooms": 1,
+    "link_view": "SNW-E Underlay - L1 - Block 35",
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 1
    },
    "E-301.1": {
-    "id": 937418,
+    "id": 978812,
     "tags": 21,
     "rooms": 10,
     "link_view": "SNW-E Underlay - L4",
-    "tracks": 0
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
+   },
+   "E-302.1": {
+    "id": 978853,
+    "tags": 22,
+    "rooms": 6,
+    "link_view": "SNW-E Underlay - Parking",
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
+   },
+   "E-302.2": {
+    "id": 978891,
+    "tags": 13,
+    "rooms": 5,
+    "link_view": "SNW-E Underlay - L1 - Block 35",
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
+   },
+   "E-302.3": {
+    "id": 978919,
+    "tags": 16,
+    "rooms": 5,
+    "link_view": "SNW-E Underlay - L1 - Block 37",
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
+   },
+   "E-302.4": {
+    "id": 978950,
+    "tags": 19,
+    "rooms": 2,
+    "link_view": "SNW-E Underlay - L1 - Block 43",
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
+   },
+   "E-303.1": {
+    "id": 978981,
+    "tags": 11,
+    "rooms": 7,
+    "link_view": "SNW-E Underlay - L2",
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
+   },
+   "E-303.2": {
+    "id": 979009,
+    "tags": 18,
+    "rooms": 8,
+    "link_view": "SNW-E Underlay - L3",
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
+   },
+   "E-303.3": {
+    "id": 979045,
+    "tags": 1,
+    "rooms": 0,
+    "link_view": "SNW-E Underlay - M1",
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
+   },
+   "E-304.1": {
+    "id": 979056,
+    "tags": 13,
+    "rooms": 8,
+    "link_view": "SNW-E Underlay - L5",
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
+   },
+   "E-304.2": {
+    "id": 979087,
+    "tags": 8,
+    "rooms": 3,
+    "link_view": "SNW-E Underlay - R2",
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
    },
    "E-401.1": {
-    "id": 937459,
-    "tags": 13,
+    "id": 979108,
+    "tags": 11,
     "rooms": 1,
     "link_view": "SNW-E Underlay - Parking",
-    "tracks": 0
+    "tracks": 0,
+    "daylight": 0,
+    "hoods": 0
    },
    "E-001.2": {
-    "id": 937523
+    "id": 979170
    },
    "E-501.1": {
-    "id": 937707,
+    "id": 979407,
     "scale_name": [
      1,
      "NOT TO SCALE",
@@ -291,10 +522,19 @@
     ]
    },
    "E-502.1": {
-    "id": 938110
+    "id": 979810
    },
    "E-301.2": {
-    "id": 938753,
+    "id": 980453,
+    "scale_name": [
+     1,
+     "NOT TO SCALE",
+     1,
+     " 12\" = 1'-0\" "
+    ]
+   },
+   "E-304.3": {
+    "id": 980672,
     "scale_name": [
      1,
      "NOT TO SCALE",
@@ -303,7 +543,7 @@
     ]
    },
    "E-701.1": {
-    "id": 938932,
+    "id": 980866,
     "scale_name": [
      1,
      "NOT TO SCALE",
@@ -312,7 +552,7 @@
     ]
    },
    "E-701.2": {
-    "id": 938968,
+    "id": 980902,
     "scale_name": [
      1,
      "NOT TO SCALE",

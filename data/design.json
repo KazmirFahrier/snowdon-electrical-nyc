@@ -13,16 +13,17 @@
    "number": "202",
    "name": "Live/Work Unit",
    "level": "L2",
-   "area": 838.9,
+   "area": 940.2,
+   "area_cond": 838.9,
    "tons": 2.0,
-   "gen_ltg_va": 2517,
+   "gen_ltg_va": 2821,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 31033,
-   "demand_other_va": 18413,
+   "general_va": 31337,
+   "demand_other_va": 18535,
    "hvac_va": 4600,
-   "demand_va": 23013,
-   "amps": 110.6,
+   "demand_va": 23135,
+   "amps": 111.2,
    "feeder_ocpd": 125,
    "panel_bus": 125,
    "panel": "U-202",
@@ -37,22 +38,23 @@
    "number": "203",
    "name": "Studio Unit",
    "level": "L2",
-   "area": 592.9,
+   "area": 670.1,
+   "area_cond": 592.9,
    "tons": 1.5,
-   "gen_ltg_va": 1779,
+   "gen_ltg_va": 2010,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 30295,
-   "demand_other_va": 18118,
+   "general_va": 30526,
+   "demand_other_va": 18211,
    "hvac_va": 3600,
-   "demand_va": 21718,
-   "amps": 104.4,
+   "demand_va": 21811,
+   "amps": 104.9,
    "feeder_ocpd": 110,
    "panel_bus": 125,
    "panel": "U-203",
    "panel_xy": [
-    -21.74,
-    9.71
+    -20.99,
+    17.25
    ],
    "panel_level": "L2",
    "feeder": "U-203"
@@ -61,22 +63,23 @@
    "number": "204",
    "name": "Two Story Studio Unit",
    "level": "L2",
-   "area": 858.8,
+   "area": 978.2,
+   "area_cond": 850.2,
    "tons": 2.0,
-   "gen_ltg_va": 2576,
+   "gen_ltg_va": 2935,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 31092,
-   "demand_other_va": 18437,
+   "general_va": 31451,
+   "demand_other_va": 18580,
    "hvac_va": 4600,
-   "demand_va": 23037,
-   "amps": 110.8,
+   "demand_va": 23180,
+   "amps": 111.4,
    "feeder_ocpd": 125,
    "panel_bus": 125,
    "panel": "U-204",
    "panel_xy": [
     -18.76,
-    14.5
+    14.0
    ],
    "panel_level": "L2",
    "feeder": "U-204"
@@ -85,16 +88,17 @@
    "number": "205",
    "name": "Live/Work Unit",
    "level": "L2",
-   "area": 1105.2,
+   "area": 1219.1,
+   "area_cond": 1105.2,
    "tons": 2.5,
-   "gen_ltg_va": 3315,
+   "gen_ltg_va": 3657,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 31831,
-   "demand_other_va": 18733,
+   "general_va": 32173,
+   "demand_other_va": 18869,
    "hvac_va": 5600,
-   "demand_va": 24333,
-   "amps": 117.0,
+   "demand_va": 24469,
+   "amps": 117.6,
    "feeder_ocpd": 125,
    "panel_bus": 125,
    "panel": "U-205",
@@ -109,16 +113,17 @@
    "number": "303",
    "name": "Live/Work Unit",
    "level": "L3",
-   "area": 839.5,
+   "area": 935.8,
+   "area_cond": 839.5,
    "tons": 2.0,
-   "gen_ltg_va": 2518,
+   "gen_ltg_va": 2807,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 31034,
-   "demand_other_va": 18414,
+   "general_va": 31323,
+   "demand_other_va": 18529,
    "hvac_va": 4600,
-   "demand_va": 23014,
-   "amps": 110.6,
+   "demand_va": 23129,
+   "amps": 111.2,
    "feeder_ocpd": 125,
    "panel_bus": 125,
    "panel": "U-303",
@@ -133,22 +138,23 @@
    "number": "304",
    "name": "Studio Unit",
    "level": "L3",
-   "area": 592.9,
+   "area": 670.1,
+   "area_cond": 592.9,
    "tons": 1.5,
-   "gen_ltg_va": 1779,
+   "gen_ltg_va": 2010,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 30295,
-   "demand_other_va": 18118,
+   "general_va": 30526,
+   "demand_other_va": 18211,
    "hvac_va": 3600,
-   "demand_va": 21718,
-   "amps": 104.4,
+   "demand_va": 21811,
+   "amps": 104.9,
    "feeder_ocpd": 110,
    "panel_bus": 125,
    "panel": "U-304",
    "panel_xy": [
-    -21.74,
-    9.71
+    -20.99,
+    17.25
    ],
    "panel_level": "L3",
    "feeder": "U-304"
@@ -157,16 +163,17 @@
    "number": "306",
    "name": "Live/Work Unit",
    "level": "L3",
-   "area": 1145.4,
+   "area": 1244.1,
+   "area_cond": 1145.4,
    "tons": 3.0,
-   "gen_ltg_va": 3436,
+   "gen_ltg_va": 3732,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 31952,
-   "demand_other_va": 18781,
+   "general_va": 32248,
+   "demand_other_va": 18899,
    "hvac_va": 6600,
-   "demand_va": 25381,
-   "amps": 122.0,
+   "demand_va": 25499,
+   "amps": 122.6,
    "feeder_ocpd": 125,
    "panel_bus": 125,
    "panel": "U-306",
@@ -181,16 +188,17 @@
    "number": "307",
    "name": "Live/Work Unit",
    "level": "L3",
-   "area": 1105.2,
+   "area": 1219.1,
+   "area_cond": 1105.2,
    "tons": 2.5,
-   "gen_ltg_va": 3315,
+   "gen_ltg_va": 3657,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 31831,
-   "demand_other_va": 18733,
+   "general_va": 32173,
+   "demand_other_va": 18869,
    "hvac_va": 5600,
-   "demand_va": 24333,
-   "amps": 117.0,
+   "demand_va": 24469,
+   "amps": 117.6,
    "feeder_ocpd": 125,
    "panel_bus": 125,
    "panel": "U-307",
@@ -205,16 +213,17 @@
    "number": "308",
    "name": "Live/Work Unit",
    "level": "L3",
-   "area": 583.1,
+   "area": 653.4,
+   "area_cond": 583.1,
    "tons": 1.5,
-   "gen_ltg_va": 1749,
+   "gen_ltg_va": 1960,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 30265,
-   "demand_other_va": 18106,
+   "general_va": 30476,
+   "demand_other_va": 18190,
    "hvac_va": 3600,
-   "demand_va": 21706,
-   "amps": 104.4,
+   "demand_va": 21790,
+   "amps": 104.8,
    "feeder_ocpd": 110,
    "panel_bus": 125,
    "panel": "U-308",
@@ -229,16 +238,17 @@
    "number": "309",
    "name": "Live/Work Unit",
    "level": "L3",
-   "area": 766.0,
+   "area": 874.9,
+   "area_cond": 766.0,
    "tons": 2.0,
-   "gen_ltg_va": 2298,
+   "gen_ltg_va": 2625,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 30814,
-   "demand_other_va": 18326,
+   "general_va": 31141,
+   "demand_other_va": 18456,
    "hvac_va": 4600,
-   "demand_va": 22926,
-   "amps": 110.2,
+   "demand_va": 23056,
+   "amps": 110.8,
    "feeder_ocpd": 125,
    "panel_bus": 125,
    "panel": "U-309",
@@ -253,16 +263,17 @@
    "number": "403",
    "name": "Live/Work Unit",
    "level": "L4",
-   "area": 839.9,
+   "area": 935.9,
+   "area_cond": 839.9,
    "tons": 2.0,
-   "gen_ltg_va": 2520,
+   "gen_ltg_va": 2808,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 31036,
-   "demand_other_va": 18414,
+   "general_va": 31324,
+   "demand_other_va": 18529,
    "hvac_va": 4600,
-   "demand_va": 23014,
-   "amps": 110.6,
+   "demand_va": 23129,
+   "amps": 111.2,
    "feeder_ocpd": 125,
    "panel_bus": 125,
    "panel": "U-403",
@@ -277,22 +288,23 @@
    "number": "404",
    "name": "Studio Unit",
    "level": "L4",
-   "area": 592.9,
+   "area": 670.1,
+   "area_cond": 592.9,
    "tons": 1.5,
-   "gen_ltg_va": 1779,
+   "gen_ltg_va": 2010,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 30295,
-   "demand_other_va": 18118,
+   "general_va": 30526,
+   "demand_other_va": 18211,
    "hvac_va": 3600,
-   "demand_va": 21718,
-   "amps": 104.4,
+   "demand_va": 21811,
+   "amps": 104.9,
    "feeder_ocpd": 110,
    "panel_bus": 125,
    "panel": "U-404",
    "panel_xy": [
-    -21.74,
-    9.71
+    -20.99,
+    17.25
    ],
    "panel_level": "L4",
    "feeder": "U-404"
@@ -301,18 +313,19 @@
    "number": "405",
    "name": "Live/Work Loft Unit",
    "level": "L4",
-   "area": 1480.1,
-   "tons": 3.5,
-   "gen_ltg_va": 4440,
+   "area": 1206.5,
+   "area_cond": 1066.3,
+   "tons": 2.5,
+   "gen_ltg_va": 3620,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 32956,
-   "demand_other_va": 19183,
-   "hvac_va": 7600,
-   "demand_va": 26783,
-   "amps": 128.8,
-   "feeder_ocpd": 150,
-   "panel_bus": 225,
+   "general_va": 32136,
+   "demand_other_va": 18854,
+   "hvac_va": 5600,
+   "demand_va": 24454,
+   "amps": 117.6,
+   "feeder_ocpd": 125,
+   "panel_bus": 125,
    "panel": "U-405",
    "panel_xy": [
     -5.46,
@@ -325,22 +338,23 @@
    "number": "406",
    "name": "Two Story Studio Unit",
    "level": "L4",
-   "area": 875.3,
+   "area": 979.0,
+   "area_cond": 850.9,
    "tons": 2.0,
-   "gen_ltg_va": 2626,
+   "gen_ltg_va": 2937,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 31142,
-   "demand_other_va": 18457,
+   "general_va": 31453,
+   "demand_other_va": 18581,
    "hvac_va": 4600,
-   "demand_va": 23057,
-   "amps": 110.8,
+   "demand_va": 23181,
+   "amps": 111.4,
    "feeder_ocpd": 125,
    "panel_bus": 125,
    "panel": "U-406",
    "panel_xy": [
     -18.76,
-    14.5
+    14.0
    ],
    "panel_level": "L4",
    "feeder": "U-406"
@@ -349,16 +363,17 @@
    "number": "407",
    "name": "Live/Work Unit",
    "level": "L4",
-   "area": 1145.7,
+   "area": 1244.5,
+   "area_cond": 1145.7,
    "tons": 3.0,
-   "gen_ltg_va": 3437,
+   "gen_ltg_va": 3734,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 31953,
-   "demand_other_va": 18781,
+   "general_va": 32250,
+   "demand_other_va": 18900,
    "hvac_va": 6600,
-   "demand_va": 25381,
-   "amps": 122.0,
+   "demand_va": 25500,
+   "amps": 122.6,
    "feeder_ocpd": 125,
    "panel_bus": 125,
    "panel": "U-407",
@@ -373,16 +388,17 @@
    "number": "408",
    "name": "Live/Work Unit",
    "level": "L4",
-   "area": 1105.2,
+   "area": 1219.1,
+   "area_cond": 1105.2,
    "tons": 2.5,
-   "gen_ltg_va": 3315,
+   "gen_ltg_va": 3657,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 31831,
-   "demand_other_va": 18733,
+   "general_va": 32173,
+   "demand_other_va": 18869,
    "hvac_va": 5600,
-   "demand_va": 24333,
-   "amps": 117.0,
+   "demand_va": 24469,
+   "amps": 117.6,
    "feeder_ocpd": 125,
    "panel_bus": 125,
    "panel": "U-408",
@@ -397,16 +413,17 @@
    "number": "409",
    "name": "Live/Work Unit",
    "level": "L4",
-   "area": 582.9,
+   "area": 653.4,
+   "area_cond": 582.9,
    "tons": 1.5,
-   "gen_ltg_va": 1749,
+   "gen_ltg_va": 1960,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 30265,
-   "demand_other_va": 18106,
+   "general_va": 30476,
+   "demand_other_va": 18190,
    "hvac_va": 3600,
-   "demand_va": 21706,
-   "amps": 104.4,
+   "demand_va": 21790,
+   "amps": 104.8,
    "feeder_ocpd": 110,
    "panel_bus": 125,
    "panel": "U-409",
@@ -421,16 +438,17 @@
    "number": "410",
    "name": "Live/Work Unit",
    "level": "L4",
-   "area": 767.6,
+   "area": 876.9,
+   "area_cond": 767.6,
    "tons": 2.0,
-   "gen_ltg_va": 2303,
+   "gen_ltg_va": 2631,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 30819,
-   "demand_other_va": 18328,
+   "general_va": 31147,
+   "demand_other_va": 18459,
    "hvac_va": 4600,
-   "demand_va": 22928,
-   "amps": 110.2,
+   "demand_va": 23059,
+   "amps": 110.9,
    "feeder_ocpd": 125,
    "panel_bus": 125,
    "panel": "U-410",
@@ -445,22 +463,23 @@
    "number": "504",
    "name": "Studio Unit",
    "level": "L5",
-   "area": 592.9,
+   "area": 670.1,
+   "area_cond": 592.9,
    "tons": 1.5,
-   "gen_ltg_va": 1779,
+   "gen_ltg_va": 2010,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 30295,
-   "demand_other_va": 18118,
+   "general_va": 30526,
+   "demand_other_va": 18211,
    "hvac_va": 3600,
-   "demand_va": 21718,
-   "amps": 104.4,
+   "demand_va": 21811,
+   "amps": 104.9,
    "feeder_ocpd": 110,
    "panel_bus": 125,
    "panel": "U-504",
    "panel_xy": [
-    -21.74,
-    9.71
+    -20.99,
+    17.25
    ],
    "panel_level": "L5",
    "feeder": "U-504"
@@ -469,16 +488,17 @@
    "number": "506",
    "name": "Live/Work Unit",
    "level": "L5",
-   "area": 1105.2,
+   "area": 1219.1,
+   "area_cond": 1105.2,
    "tons": 2.5,
-   "gen_ltg_va": 3315,
+   "gen_ltg_va": 3657,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 31831,
-   "demand_other_va": 18733,
+   "general_va": 32173,
+   "demand_other_va": 18869,
    "hvac_va": 5600,
-   "demand_va": 24333,
-   "amps": 117.0,
+   "demand_va": 24469,
+   "amps": 117.6,
    "feeder_ocpd": 125,
    "panel_bus": 125,
    "panel": "U-506",
@@ -493,16 +513,17 @@
    "number": "507",
    "name": "Live/Work Unit",
    "level": "L5",
-   "area": 914.5,
+   "area": 1059.4,
+   "area_cond": 914.5,
    "tons": 2.5,
-   "gen_ltg_va": 2744,
+   "gen_ltg_va": 3178,
    "sa_laundry_va": 4500.0,
    "appliance_va": 24016,
-   "general_va": 31260,
-   "demand_other_va": 18504,
+   "general_va": 31694,
+   "demand_other_va": 18678,
    "hvac_va": 5600,
-   "demand_va": 24104,
-   "amps": 115.9,
+   "demand_va": 24278,
+   "amps": 116.7,
    "feeder_ocpd": 125,
    "panel_bus": 125,
    "panel": "U-507",
@@ -521,8 +542,29 @@
     "105"
    ],
    "use": "retail",
-   "area": 1484.8,
-   "lighting_va": 2821,
+   "area": 1760.8,
+   "area_cond": 1484.8,
+   "lighting_va": 3346,
+   "pockets": [
+    {
+     "doors": [
+      "105B"
+     ],
+     "ft2": 51.4
+    },
+    {
+     "doors": [
+      "105A"
+     ],
+     "ft2": 51.4
+    }
+   ],
+   "track_va": 400,
+   "track_demand_va": 500.0,
+   "show_window_ft": 22.73,
+   "show_window_va": 4546,
+   "show_window_demand_va": 5682.5,
+   "show_window_outlets": 2,
    "receptacles": 12,
    "receptacle_va": 2160,
    "receptacle_demand_va": 2160,
@@ -531,17 +573,18 @@
    "kitchen_connected_va": 0,
    "kitchen_demand_va": 0,
    "kitchen_factor": null,
-   "other_va": 2188,
+   "other_va": 2187.5,
    "motor25_va": 2188,
    "misc_va": 1500,
-   "demand_va": 17419,
-   "amps": 48.3,
-   "feeder_ocpd": 50,
+   "misc_demand_va": 1875.0,
+   "demand_va": 24501,
+   "amps": 68.0,
+   "feeder_ocpd": 70,
    "panel_bus": 100,
    "level": "L1 - Block 37",
    "panel_xy": [
-    -21.74,
-    4.0
+    -20.99,
+    4.33
    ]
   },
   {
@@ -550,8 +593,29 @@
     "108"
    ],
    "use": "retail",
-   "area": 2303.4,
-   "lighting_va": 4377,
+   "area": 2586.2,
+   "area_cond": 2303.4,
+   "lighting_va": 4914,
+   "pockets": [
+    {
+     "doors": [
+      "108A"
+     ],
+     "ft2": 51.4
+    },
+    {
+     "doors": [
+      "108B"
+     ],
+     "ft2": 51.4
+    }
+   ],
+   "track_va": 650,
+   "track_demand_va": 812.5,
+   "show_window_ft": 29.9,
+   "show_window_va": 5980,
+   "show_window_demand_va": 7475.0,
+   "show_window_outlets": 2,
    "receptacles": 16,
    "receptacle_va": 2880,
    "receptacle_demand_va": 2880,
@@ -560,17 +624,18 @@
    "kitchen_connected_va": 0,
    "kitchen_demand_va": 0,
    "kitchen_factor": null,
-   "other_va": 3500,
+   "other_va": 3500.0,
    "motor25_va": 3500,
    "misc_va": 1500,
-   "demand_va": 26257,
-   "amps": 72.9,
-   "feeder_ocpd": 80,
+   "misc_demand_va": 1875.0,
+   "demand_va": 35456,
+   "amps": 98.4,
+   "feeder_ocpd": 100,
    "panel_bus": 100,
    "level": "L1 - Block 43",
    "panel_xy": [
-    39.76,
-    4.0
+    39.74,
+    2.08
    ]
   },
   {
@@ -579,8 +644,29 @@
     "109"
    ],
    "use": "retail",
-   "area": 1132.6,
-   "lighting_va": 2152,
+   "area": 1382.4,
+   "area_cond": 1132.6,
+   "lighting_va": 2627,
+   "pockets": [
+    {
+     "doors": [
+      "109B"
+     ],
+     "ft2": 51.4
+    },
+    {
+     "doors": [
+      "109C"
+     ],
+     "ft2": 51.4
+    }
+   ],
+   "track_va": 300,
+   "track_demand_va": 375.0,
+   "show_window_ft": 14.35,
+   "show_window_va": 2870,
+   "show_window_demand_va": 3587.5,
+   "show_window_outlets": 1,
    "receptacles": 13,
    "receptacle_va": 2340,
    "receptacle_demand_va": 2340,
@@ -589,12 +675,13 @@
    "kitchen_connected_va": 0,
    "kitchen_demand_va": 0,
    "kitchen_factor": null,
-   "other_va": 1750,
+   "other_va": 1750.0,
    "motor25_va": 1750,
    "misc_va": 1500,
-   "demand_va": 14742,
-   "amps": 40.9,
-   "feeder_ocpd": 45,
+   "misc_demand_va": 1875.0,
+   "demand_va": 19554,
+   "amps": 54.3,
+   "feeder_ocpd": 60,
    "panel_bus": 100,
    "level": "L1 - Block 43",
    "panel_xy": [
@@ -608,8 +695,23 @@
     "301"
    ],
    "use": "office",
-   "area": 2424.7,
-   "lighting_va": 3152,
+   "area": 2760.1,
+   "area_cond": 2424.7,
+   "lighting_va": 3588,
+   "pockets": [
+    {
+     "doors": [
+      "301C"
+     ],
+     "ft2": 50.1
+    }
+   ],
+   "track_va": 0,
+   "track_demand_va": 0.0,
+   "show_window_ft": 0.0,
+   "show_window_va": 0,
+   "show_window_demand_va": 0.0,
+   "show_window_outlets": 0,
    "receptacles": 30,
    "receptacle_va": 5400,
    "receptacle_demand_va": 5400,
@@ -618,17 +720,18 @@
    "kitchen_connected_va": 0,
    "kitchen_demand_va": 0,
    "kitchen_factor": null,
-   "other_va": 3062,
+   "other_va": 3062.5,
    "motor25_va": 3062,
    "misc_va": 1500,
-   "demand_va": 25365,
-   "amps": 70.4,
+   "misc_demand_va": 1875.0,
+   "demand_va": 26176,
+   "amps": 72.7,
    "feeder_ocpd": 80,
    "panel_bus": 100,
    "level": "L3",
    "panel_xy": [
-    -51.01,
-    4.0
+    -50.26,
+    0.59
    ]
   },
   {
@@ -637,8 +740,23 @@
     "401"
    ],
    "use": "office",
-   "area": 2325.3,
-   "lighting_va": 3023,
+   "area": 2644.4,
+   "area_cond": 2325.3,
+   "lighting_va": 3438,
+   "pockets": [
+    {
+     "doors": [
+      "401B"
+     ],
+     "ft2": 50.1
+    }
+   ],
+   "track_va": 0,
+   "track_demand_va": 0.0,
+   "show_window_ft": 0.0,
+   "show_window_va": 0,
+   "show_window_demand_va": 0.0,
+   "show_window_outlets": 0,
    "receptacles": 28,
    "receptacle_va": 5040,
    "receptacle_demand_va": 5040,
@@ -647,17 +765,18 @@
    "kitchen_connected_va": 0,
    "kitchen_demand_va": 0,
    "kitchen_factor": null,
-   "other_va": 3062,
+   "other_va": 3062.5,
    "motor25_va": 3062,
    "misc_va": 1500,
-   "demand_va": 24875,
-   "amps": 69.0,
-   "feeder_ocpd": 70,
+   "misc_demand_va": 1875.0,
+   "demand_va": 25665,
+   "amps": 71.2,
+   "feeder_ocpd": 80,
    "panel_bus": 100,
    "level": "L4",
    "panel_xy": [
-    -51.01,
-    4.0
+    -50.26,
+    2.58
    ]
   },
   {
@@ -666,8 +785,23 @@
     "501"
    ],
    "use": "office",
-   "area": 2233.6,
-   "lighting_va": 2904,
+   "area": 2539.3,
+   "area_cond": 2233.6,
+   "lighting_va": 3301,
+   "pockets": [
+    {
+     "doors": [
+      "501B"
+     ],
+     "ft2": 50.1
+    }
+   ],
+   "track_va": 0,
+   "track_demand_va": 0.0,
+   "show_window_ft": 0.0,
+   "show_window_va": 0,
+   "show_window_demand_va": 0.0,
+   "show_window_outlets": 0,
    "receptacles": 27,
    "receptacle_va": 4860,
    "receptacle_demand_va": 4860,
@@ -676,17 +810,18 @@
    "kitchen_connected_va": 0,
    "kitchen_demand_va": 0,
    "kitchen_factor": null,
-   "other_va": 2844,
+   "other_va": 2843.8,
    "motor25_va": 2844,
    "misc_va": 1500,
-   "demand_va": 23482,
-   "amps": 65.2,
+   "misc_demand_va": 1875.0,
+   "demand_va": 24255,
+   "amps": 67.3,
    "feeder_ocpd": 70,
    "panel_bus": 100,
    "level": "L5",
    "panel_xy": [
-    -47.27,
-    4.0
+    -46.85,
+    0.75
    ]
   },
   {
@@ -697,43 +832,77 @@
     "200"
    ],
    "use": "restaurant",
-   "area": 1924.9,
-   "lighting_va": 2887,
-   "receptacles": 21,
-   "receptacle_va": 3780,
-   "receptacle_demand_va": 3780,
+   "area": 2354.8,
+   "area_cond": 1924.9,
+   "lighting_va": 3532,
+   "pockets": [
+    {
+     "doors": [
+      "101C"
+     ],
+     "ft2": 51.1
+    },
+    {
+     "doors": [
+      "101B"
+     ],
+     "ft2": 51.1
+    },
+    {
+     "doors": [
+      "101A"
+     ],
+     "ft2": 6.2
+    },
+    {
+     "doors": [
+      "102A"
+     ],
+     "ft2": 69.9
+    }
+   ],
+   "track_va": 0,
+   "track_demand_va": 0.0,
+   "show_window_ft": 0.0,
+   "show_window_va": 0,
+   "show_window_demand_va": 0.0,
+   "show_window_outlets": 0,
+   "receptacles": 22,
+   "receptacle_va": 3960,
+   "receptacle_demand_va": 3960,
    "tons": 8.0,
    "hvac_va": 14000,
    "kitchen_connected_va": 79900,
    "kitchen_demand_va": 51935,
    "kitchen_factor": 0.65,
-   "other_va": 25783,
+   "other_va": 25783.0,
    "motor25_va": 3500,
-   "misc_va": 1500,
-   "demand_va": 99885,
-   "amps": 277.3,
+   "misc_va": 2000,
+   "misc_demand_va": 2500.0,
+   "demand_va": 101710,
+   "amps": 282.3,
    "feeder_ocpd": 300,
    "panel_bus": 400,
    "level": "L1 - Block 35",
    "panel_xy": [
-    -58.56,
-    30.0
+    -81.45,
+    24.79
    ]
   }
  ],
  "house": [
   {
    "tag": "HL",
-   "desc": "House lighting on LP-H: P02 Machine RM, P03 Machine RM, P04 Storage",
-   "va": 144,
-   "demand_va": 180,
+   "desc": "House lighting on LP-H: P02 Machine RM, P03 Machine RM, P04 Storage, P01A Booster pump room",
+   "va": 169,
+   "demand_va": 211,
    "note": "LTG-01 luminaires / 0.9 pf, x 1.25 (210.19, continuous); the egress lighting (garage, P05 and 107, lobby, corridors, stairs) is on LP-EM, in ELI"
   },
   {
    "tag": "XL",
    "desc": "Exterior lighting on LP-H: Pocket park 104, Green roof hardscape R100, Outdoor covered dining 103, Bandstand R101",
-   "va": 763,
-   "demand_va": 954,
+   "va": 718,
+   "demand_va": 898,
    "note": "LTG-01 luminaires / 0.9 pf, x 1.25 (continuous); the exit-landing sconces are on LP-EM, in ELI"
   },
   {
@@ -741,7 +910,7 @@
    "desc": "Central lighting inverter ELI-1, 6 kVA: all LP-EM loads (egress lighting of the garage, P05 and 107, lobby, corridors and stairs, exit-landing sconces, exit signs)",
    "va": 7500,
    "demand_va": 7500,
-   "note": "input at full output plus recharge, continuous; covers every LP-EM load, the garage general lighting taken at its Table 220.12 minimum: 3,092 VA + 1.25 x 2,943 VA (other LP-EM luminaires) = 6,771 VA, plus the exit signs at about 2 W each"
+   "note": "input at full output plus recharge, continuous; covers every LP-EM load, the garage general lighting taken at its Table 220.12 minimum (0.3 VA/ft2 on 11,426 ft2, the 220.11 outside dimensions): 3,428 VA + 1.25 x 3,198 VA (other LP-EM luminaires) = 7,425 VA, plus the exit signs at about 2 W each"
   },
   {
    "tag": "FA",
@@ -801,7 +970,7 @@
   },
   {
    "tag": "CV",
-   "desc": "Corridor make-up air ERV",
+   "desc": "Corridor make-up air ERV (roof)",
    "va": 3000,
    "demand_va": 3000,
    "note": ""
@@ -860,9 +1029,9 @@
   {
    "name": "MC-R",
    "from_": "MSB",
-   "load_va": 279988,
-   "amps": 777.2,
-   "load_a": 777.2,
+   "load_va": 281145,
+   "amps": 780.4,
+   "load_a": 780.4,
    "ocpd": 800,
    "sets": 3,
    "size": "300",
@@ -873,8 +1042,8 @@
    "fill_in2": 2.029,
    "length": 20,
    "vd_pct": 0.27,
-   "vd_total_feeder": 0.62,
-   "vd_total_raw": 0.6156356383538881,
+   "vd_total_feeder": 0.63,
+   "vd_total_raw": 0.6278044052016553,
    "isc_a": 104548,
    "phase": "3",
    "note": "220.84 demand of all units; meter center bus in P05"
@@ -882,9 +1051,9 @@
   {
    "name": "U-202",
    "from_": "MC-R",
-   "load_va": 23013,
-   "amps": 110.6,
-   "load_a": 110.6,
+   "load_va": 23135,
+   "amps": 111.2,
+   "load_a": 111.2,
    "ocpd": 125,
    "sets": 1,
    "size": "2/0",
@@ -894,9 +1063,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.783,
    "length": 169,
-   "vd_pct": 2.04,
-   "vd_total_feeder": 2.66,
-   "vd_total_raw": 2.6569256723332546,
+   "vd_pct": 2.05,
+   "vd_total_feeder": 2.68,
+   "vd_total_raw": 2.679916034981025,
    "isc_a": 6168,
    "phase": "1",
    "note": "unit 202, 120/208 V 1-ph 3-wire from 2 phases"
@@ -904,31 +1073,31 @@
   {
    "name": "U-203",
    "from_": "MC-R",
-   "load_va": 21718,
-   "amps": 104.4,
-   "load_a": 104.4,
+   "load_va": 21811,
+   "amps": 104.9,
+   "load_a": 104.9,
    "ocpd": 110,
    "sets": 1,
-   "size": "1/0",
+   "size": "2/0",
    "base_size": "2",
-   "egc": "3",
+   "egc": "2",
    "neutral": true,
    "conduit": "1-1/2",
-   "fill_in2": 0.654,
-   "length": 172,
-   "vd_pct": 2.28,
-   "vd_total_feeder": 2.89,
-   "vd_total_raw": 2.894611880143839,
-   "isc_a": 5093,
+   "fill_in2": 0.783,
+   "length": 179,
+   "vd_pct": 2.05,
+   "vd_total_feeder": 2.68,
+   "vd_total_raw": 2.676952666570567,
+   "isc_a": 5845,
    "phase": "1",
    "note": "unit 203, 120/208 V 1-ph 3-wire from 2 phases"
   },
   {
    "name": "U-204",
    "from_": "MC-R",
-   "load_va": 23037,
-   "amps": 110.8,
-   "load_a": 110.8,
+   "load_va": 23180,
+   "amps": 111.4,
+   "load_a": 111.4,
    "ocpd": 125,
    "sets": 1,
    "size": "2/0",
@@ -938,9 +1107,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.783,
    "length": 174,
-   "vd_pct": 2.1,
-   "vd_total_feeder": 2.72,
-   "vd_total_raw": 2.719510690510974,
+   "vd_pct": 2.12,
+   "vd_total_feeder": 2.74,
+   "vd_total_raw": 2.744739062882831,
    "isc_a": 6002,
    "phase": "1",
    "note": "unit 204, 120/208 V 1-ph 3-wire from 2 phases"
@@ -948,9 +1117,9 @@
   {
    "name": "U-205",
    "from_": "MC-R",
-   "load_va": 24333,
-   "amps": 117.0,
-   "load_a": 117.0,
+   "load_va": 24469,
+   "amps": 117.6,
+   "load_a": 117.6,
    "ocpd": 125,
    "sets": 1,
    "size": "1/0",
@@ -960,9 +1129,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.639,
    "length": 140,
-   "vd_pct": 2.08,
-   "vd_total_feeder": 2.69,
-   "vd_total_raw": 2.6939690229449793,
+   "vd_pct": 2.09,
+   "vd_total_feeder": 2.72,
+   "vd_total_raw": 2.7177538396141574,
    "isc_a": 6178,
    "phase": "1",
    "note": "unit 205, 120/208 V 1-ph 3-wire from 2 phases"
@@ -970,9 +1139,9 @@
   {
    "name": "U-303",
    "from_": "MC-R",
-   "load_va": 23014,
-   "amps": 110.6,
-   "load_a": 110.6,
+   "load_va": 23129,
+   "amps": 111.2,
+   "load_a": 111.2,
    "ocpd": 125,
    "sets": 1,
    "size": "2/0",
@@ -982,9 +1151,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.783,
    "length": 180,
-   "vd_pct": 2.17,
-   "vd_total_feeder": 2.79,
-   "vd_total_raw": 2.789885179212889,
+   "vd_pct": 2.19,
+   "vd_total_feeder": 2.81,
+   "vd_total_raw": 2.8129185805091996,
    "isc_a": 5815,
    "phase": "1",
    "note": "unit 303, 120/208 V 1-ph 3-wire from 2 phases"
@@ -992,9 +1161,9 @@
   {
    "name": "U-304",
    "from_": "MC-R",
-   "load_va": 21718,
-   "amps": 104.4,
-   "load_a": 104.4,
+   "load_va": 21811,
+   "amps": 104.9,
+   "load_a": 104.9,
    "ocpd": 110,
    "sets": 1,
    "size": "2/0",
@@ -1003,20 +1172,20 @@
    "neutral": true,
    "conduit": "1-1/2",
    "fill_in2": 0.783,
-   "length": 183,
-   "vd_pct": 2.09,
-   "vd_total_feeder": 2.7,
-   "vd_total_raw": 2.7016423033048764,
-   "isc_a": 5726,
+   "length": 190,
+   "vd_pct": 2.18,
+   "vd_total_feeder": 2.8,
+   "vd_total_raw": 2.802877978721729,
+   "isc_a": 5528,
    "phase": "1",
    "note": "unit 304, 120/208 V 1-ph 3-wire from 2 phases"
   },
   {
    "name": "U-306",
    "from_": "MC-R",
-   "load_va": 25381,
-   "amps": 122.0,
-   "load_a": 122.0,
+   "load_va": 25499,
+   "amps": 122.6,
+   "load_a": 122.6,
    "ocpd": 125,
    "sets": 1,
    "size": "2/0",
@@ -1026,9 +1195,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.749,
    "length": 155,
-   "vd_pct": 2.06,
-   "vd_total_feeder": 2.68,
-   "vd_total_raw": 2.6804699125309726,
+   "vd_pct": 2.07,
+   "vd_total_feeder": 2.7,
+   "vd_total_raw": 2.702238397449458,
    "isc_a": 6684,
    "phase": "1",
    "note": "unit 306, 120/208 V 1-ph 3-wire from 2 phases"
@@ -1036,9 +1205,9 @@
   {
    "name": "U-307",
    "from_": "MC-R",
-   "load_va": 24333,
-   "amps": 117.0,
-   "load_a": 117.0,
+   "load_va": 24469,
+   "amps": 117.6,
+   "load_a": 117.6,
    "ocpd": 125,
    "sets": 1,
    "size": "1/0",
@@ -1048,9 +1217,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.639,
    "length": 151,
-   "vd_pct": 2.24,
-   "vd_total_feeder": 2.86,
-   "vd_total_raw": 2.857266646019994,
+   "vd_pct": 2.25,
+   "vd_total_feeder": 2.88,
+   "vd_total_raw": 2.881964152317997,
    "isc_a": 5756,
    "phase": "1",
    "note": "unit 307, 120/208 V 1-ph 3-wire from 2 phases"
@@ -1058,9 +1227,9 @@
   {
    "name": "U-308",
    "from_": "MC-R",
-   "load_va": 21706,
-   "amps": 104.4,
-   "load_a": 104.4,
+   "load_va": 21790,
+   "amps": 104.8,
+   "load_a": 104.8,
    "ocpd": 110,
    "sets": 1,
    "size": "1",
@@ -1070,9 +1239,9 @@
    "conduit": "1-1/4",
    "fill_in2": 0.551,
    "length": 138,
-   "vd_pct": 2.34,
-   "vd_total_feeder": 2.95,
-   "vd_total_raw": 2.9536774712150073,
+   "vd_pct": 2.35,
+   "vd_total_feeder": 2.97,
+   "vd_total_raw": 2.974894220830688,
    "isc_a": 5182,
    "phase": "1",
    "note": "unit 308, 120/208 V 1-ph 3-wire from 2 phases"
@@ -1080,9 +1249,9 @@
   {
    "name": "U-309",
    "from_": "MC-R",
-   "load_va": 22926,
-   "amps": 110.2,
-   "load_a": 110.2,
+   "load_va": 23056,
+   "amps": 110.8,
+   "load_a": 110.8,
    "ocpd": 125,
    "sets": 1,
    "size": "1",
@@ -1092,9 +1261,9 @@
    "conduit": "1-1/4",
    "fill_in2": 0.551,
    "length": 111,
-   "vd_pct": 1.99,
-   "vd_total_feeder": 2.6,
-   "vd_total_raw": 2.601934799501916,
+   "vd_pct": 2.0,
+   "vd_total_feeder": 2.63,
+   "vd_total_raw": 2.6253667126006315,
    "isc_a": 6354,
    "phase": "1",
    "note": "unit 309, 120/208 V 1-ph 3-wire from 2 phases"
@@ -1102,9 +1271,9 @@
   {
    "name": "U-403",
    "from_": "MC-R",
-   "load_va": 23014,
-   "amps": 110.6,
-   "load_a": 110.6,
+   "load_va": 23129,
+   "amps": 111.2,
+   "load_a": 111.2,
    "ocpd": 125,
    "sets": 1,
    "size": "2/0",
@@ -1114,9 +1283,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.783,
    "length": 193,
-   "vd_pct": 2.33,
-   "vd_total_feeder": 2.95,
-   "vd_total_raw": 2.946914312719372,
+   "vd_pct": 2.34,
+   "vd_total_feeder": 2.97,
+   "vd_total_raw": 2.970732382059189,
    "isc_a": 5447,
    "phase": "1",
    "note": "unit 403, 120/208 V 1-ph 3-wire from 2 phases"
@@ -1124,9 +1293,9 @@
   {
    "name": "U-404",
    "from_": "MC-R",
-   "load_va": 21718,
-   "amps": 104.4,
-   "load_a": 104.4,
+   "load_va": 21811,
+   "amps": 104.9,
+   "load_a": 104.9,
    "ocpd": 110,
    "sets": 1,
    "size": "2/0",
@@ -1135,42 +1304,42 @@
    "neutral": true,
    "conduit": "1-1/2",
    "fill_in2": 0.783,
-   "length": 197,
-   "vd_pct": 2.25,
-   "vd_total_feeder": 2.86,
-   "vd_total_raw": 2.861227512645389,
-   "isc_a": 5343,
+   "length": 203,
+   "vd_pct": 2.32,
+   "vd_total_feeder": 2.95,
+   "vd_total_raw": 2.9516988021731025,
+   "isc_a": 5194,
    "phase": "1",
    "note": "unit 404, 120/208 V 1-ph 3-wire from 2 phases"
   },
   {
    "name": "U-405",
    "from_": "MC-R",
-   "load_va": 26783,
-   "amps": 128.8,
-   "load_a": 128.8,
-   "ocpd": 150,
+   "load_va": 24454,
+   "amps": 117.6,
+   "load_a": 117.6,
+   "ocpd": 125,
    "sets": 1,
-   "size": "3/0",
+   "size": "2/0",
    "base_size": "1",
-   "egc": "3",
+   "egc": "4",
    "neutral": true,
-   "conduit": "2",
-   "fill_in2": 0.901,
+   "conduit": "1-1/2",
+   "fill_in2": 0.749,
    "length": 177,
-   "vd_pct": 2.05,
-   "vd_total_feeder": 2.67,
-   "vd_total_raw": 2.670496756274671,
-   "isc_a": 6966,
+   "vd_pct": 2.27,
+   "vd_total_feeder": 2.9,
+   "vd_total_raw": 2.8995931700533357,
+   "isc_a": 5907,
    "phase": "1",
    "note": "unit 405, 120/208 V 1-ph 3-wire from 2 phases"
   },
   {
    "name": "U-406",
    "from_": "MC-R",
-   "load_va": 23057,
-   "amps": 110.9,
-   "load_a": 110.9,
+   "load_va": 23181,
+   "amps": 111.4,
+   "load_a": 111.4,
    "ocpd": 125,
    "sets": 1,
    "size": "3/0",
@@ -1180,9 +1349,9 @@
    "conduit": "2",
    "fill_in2": 0.92,
    "length": 198,
-   "vd_pct": 1.98,
-   "vd_total_feeder": 2.59,
-   "vd_total_raw": 2.594508882974252,
+   "vd_pct": 1.99,
+   "vd_total_feeder": 2.62,
+   "vd_total_raw": 2.617319983270991,
    "isc_a": 6279,
    "phase": "1",
    "note": "unit 406, 120/208 V 1-ph 3-wire from 2 phases"
@@ -1190,9 +1359,9 @@
   {
    "name": "U-407",
    "from_": "MC-R",
-   "load_va": 25381,
-   "amps": 122.0,
-   "load_a": 122.0,
+   "load_va": 25500,
+   "amps": 122.6,
+   "load_a": 122.6,
    "ocpd": 125,
    "sets": 1,
    "size": "2/0",
@@ -1202,9 +1371,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.749,
    "length": 168,
-   "vd_pct": 2.24,
-   "vd_total_feeder": 2.85,
-   "vd_total_raw": 2.853649561332922,
+   "vd_pct": 2.25,
+   "vd_total_feeder": 2.88,
+   "vd_total_raw": 2.8763113606393977,
    "isc_a": 6202,
    "phase": "1",
    "note": "unit 407, 120/208 V 1-ph 3-wire from 2 phases"
@@ -1212,9 +1381,9 @@
   {
    "name": "U-408",
    "from_": "MC-R",
-   "load_va": 24333,
-   "amps": 117.0,
-   "load_a": 117.0,
+   "load_va": 24469,
+   "amps": 117.6,
+   "load_a": 117.6,
    "ocpd": 125,
    "sets": 1,
    "size": "2/0",
@@ -1224,9 +1393,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.749,
    "length": 164,
-   "vd_pct": 2.09,
-   "vd_total_feeder": 2.71,
-   "vd_total_raw": 2.710154508207604,
+   "vd_pct": 2.11,
+   "vd_total_feeder": 2.73,
+   "vd_total_raw": 2.734029787458286,
    "isc_a": 6342,
    "phase": "1",
    "note": "unit 408, 120/208 V 1-ph 3-wire from 2 phases"
@@ -1234,9 +1403,9 @@
   {
    "name": "U-409",
    "from_": "MC-R",
-   "load_va": 21706,
-   "amps": 104.4,
-   "load_a": 104.4,
+   "load_va": 21790,
+   "amps": 104.8,
+   "load_a": 104.8,
    "ocpd": 110,
    "sets": 1,
    "size": "1/0",
@@ -1246,9 +1415,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.654,
    "length": 152,
-   "vd_pct": 2.01,
-   "vd_total_feeder": 2.63,
-   "vd_total_raw": 2.6285018446762844,
+   "vd_pct": 2.02,
+   "vd_total_feeder": 2.65,
+   "vd_total_raw": 2.6484601978748805,
    "isc_a": 5721,
    "phase": "1",
    "note": "unit 409, 120/208 V 1-ph 3-wire from 2 phases"
@@ -1256,9 +1425,9 @@
   {
    "name": "U-410",
    "from_": "MC-R",
-   "load_va": 22928,
-   "amps": 110.2,
-   "load_a": 110.2,
+   "load_va": 23059,
+   "amps": 110.9,
+   "load_a": 110.9,
    "ocpd": 125,
    "sets": 1,
    "size": "1",
@@ -1268,9 +1437,9 @@
    "conduit": "1-1/4",
    "fill_in2": 0.551,
    "length": 124,
-   "vd_pct": 2.22,
-   "vd_total_feeder": 2.83,
-   "vd_total_raw": 2.834758004118022,
+   "vd_pct": 2.23,
+   "vd_total_feeder": 2.86,
+   "vd_total_raw": 2.859605811000467,
    "isc_a": 5730,
    "phase": "1",
    "note": "unit 410, 120/208 V 1-ph 3-wire from 2 phases"
@@ -1278,9 +1447,9 @@
   {
    "name": "U-504",
    "from_": "MC-R",
-   "load_va": 21718,
-   "amps": 104.4,
-   "load_a": 104.4,
+   "load_va": 21811,
+   "amps": 104.9,
+   "load_a": 104.9,
    "ocpd": 110,
    "sets": 1,
    "size": "3/0",
@@ -1289,20 +1458,20 @@
    "neutral": true,
    "conduit": "2",
    "fill_in2": 0.92,
-   "length": 210,
-   "vd_pct": 1.98,
-   "vd_total_feeder": 2.59,
-   "vd_total_raw": 2.5925557078960084,
-   "isc_a": 5943,
+   "length": 217,
+   "vd_pct": 2.05,
+   "vd_total_feeder": 2.68,
+   "vd_total_raw": 2.67936948599528,
+   "isc_a": 5764,
    "phase": "1",
    "note": "unit 504, 120/208 V 1-ph 3-wire from 2 phases"
   },
   {
    "name": "U-506",
    "from_": "MC-R",
-   "load_va": 24333,
-   "amps": 117.0,
-   "load_a": 117.0,
+   "load_va": 24469,
+   "amps": 117.6,
+   "load_a": 117.6,
    "ocpd": 125,
    "sets": 1,
    "size": "2/0",
@@ -1312,9 +1481,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.749,
    "length": 177,
-   "vd_pct": 2.26,
-   "vd_total_feeder": 2.88,
-   "vd_total_raw": 2.8761834430130824,
+   "vd_pct": 2.27,
+   "vd_total_feeder": 2.9,
+   "vd_total_raw": 2.9009866775152138,
    "isc_a": 5907,
    "phase": "1",
    "note": "unit 506, 120/208 V 1-ph 3-wire from 2 phases"
@@ -1322,9 +1491,9 @@
   {
    "name": "U-507",
    "from_": "MC-R",
-   "load_va": 24104,
-   "amps": 115.9,
-   "load_a": 115.9,
+   "load_va": 24278,
+   "amps": 116.7,
+   "load_a": 116.7,
    "ocpd": 125,
    "sets": 1,
    "size": "1/0",
@@ -1334,9 +1503,9 @@
    "conduit": "1-1/2",
    "fill_in2": 0.639,
    "length": 132,
-   "vd_pct": 1.94,
-   "vd_total_feeder": 2.56,
-   "vd_total_raw": 2.5567654159892697,
+   "vd_pct": 1.96,
+   "vd_total_feeder": 2.58,
+   "vd_total_raw": 2.582946653020764,
    "isc_a": 6525,
    "phase": "1",
    "note": "unit 507, 120/208 V 1-ph 3-wire from 2 phases"
@@ -1344,97 +1513,97 @@
   {
    "name": "MC-C",
    "from_": "MSB",
-   "load_va": 232025,
-   "amps": 644.0,
-   "load_a": 644.0,
-   "ocpd": 700,
-   "sets": 2,
-   "size": "400",
-   "base_size": "400",
+   "load_va": 257317,
+   "amps": 714.2,
+   "load_a": 714.2,
+   "ocpd": 800,
+   "sets": 3,
+   "size": "250",
+   "base_size": "250",
    "egc": "1/0",
    "neutral": true,
-   "conduit": "3",
-   "fill_in2": 2.531,
+   "conduit": "2-1/2",
+   "fill_in2": 1.774,
    "length": 20,
    "vd_pct": 0.28,
-   "vd_total_feeder": 0.63,
-   "vd_total_raw": 0.628471653930342,
-   "isc_a": 94698,
+   "vd_total_feeder": 0.64,
+   "vd_total_raw": 0.6386167036502051,
+   "isc_a": 101227,
    "phase": "3",
    "note": "tenant meter center in P05"
   },
   {
    "name": "RP-105",
    "from_": "MC-C",
-   "load_va": 17419,
-   "amps": 48.4,
-   "load_a": 48.4,
-   "ocpd": 50,
+   "load_va": 24501,
+   "amps": 68.0,
+   "load_a": 68.0,
+   "ocpd": 70,
    "sets": 1,
-   "size": "4",
-   "base_size": "8",
-   "egc": "4",
+   "size": "3",
+   "base_size": "4",
+   "egc": "6",
    "neutral": true,
    "conduit": "1-1/4",
-   "fill_in2": 0.412,
+   "fill_in2": 0.44,
    "length": 157,
-   "vd_pct": 1.93,
-   "vd_total_feeder": 2.56,
-   "vd_total_raw": 2.557392496610348,
-   "isc_a": 2824,
+   "vd_pct": 2.23,
+   "vd_total_feeder": 2.87,
+   "vd_total_raw": 2.8677777633937183,
+   "isc_a": 3524,
    "phase": "3",
    "note": "retail tenant"
   },
   {
    "name": "RP-108",
    "from_": "MC-C",
-   "load_va": 26257,
-   "amps": 72.9,
-   "load_a": 72.9,
-   "ocpd": 80,
+   "load_va": 35456,
+   "amps": 98.4,
+   "load_a": 98.4,
+   "ocpd": 100,
    "sets": 1,
-   "size": "4",
-   "base_size": "4",
+   "size": "3",
+   "base_size": "3",
    "egc": "8",
    "neutral": true,
    "conduit": "1-1/4",
-   "fill_in2": 0.366,
-   "length": 99,
-   "vd_pct": 1.83,
-   "vd_total_feeder": 2.46,
-   "vd_total_raw": 2.4619333150780984,
-   "isc_a": 4402,
+   "fill_in2": 0.426,
+   "length": 101,
+   "vd_pct": 2.08,
+   "vd_total_feeder": 2.71,
+   "vd_total_raw": 2.7138603731431874,
+   "isc_a": 5375,
    "phase": "3",
    "note": "retail tenant"
   },
   {
    "name": "RP-109",
    "from_": "MC-C",
-   "load_va": 14742,
-   "amps": 40.9,
-   "load_a": 40.9,
-   "ocpd": 45,
+   "load_va": 19554,
+   "amps": 54.3,
+   "load_a": 54.3,
+   "ocpd": 60,
    "sets": 1,
    "size": "4",
-   "base_size": "8",
-   "egc": "4",
+   "base_size": "6",
+   "egc": "6",
    "neutral": true,
    "conduit": "1-1/4",
-   "fill_in2": 0.412,
+   "fill_in2": 0.38,
    "length": 87,
-   "vd_pct": 0.9,
-   "vd_total_feeder": 1.53,
-   "vd_total_raw": 1.5330937546464183,
-   "isc_a": 4977,
+   "vd_pct": 1.2,
+   "vd_total_feeder": 1.84,
+   "vd_total_raw": 1.8385204180310322,
+   "isc_a": 4994,
    "phase": "3",
    "note": "retail tenant"
   },
   {
    "name": "OP-301",
    "from_": "MC-C",
-   "load_va": 25365,
-   "amps": 70.4,
-   "load_a": 70.4,
+   "load_va": 26176,
+   "amps": 72.7,
+   "load_a": 72.7,
    "ocpd": 80,
    "sets": 1,
    "size": "1",
@@ -1443,21 +1612,21 @@
    "neutral": true,
    "conduit": "1-1/2",
    "fill_in2": 0.707,
-   "length": 209,
-   "vd_pct": 2.07,
-   "vd_total_feeder": 2.7,
-   "vd_total_raw": 2.697395710512433,
-   "isc_a": 4013,
+   "length": 211,
+   "vd_pct": 2.16,
+   "vd_total_feeder": 2.79,
+   "vd_total_raw": 2.794122196785282,
+   "isc_a": 3987,
    "phase": "3",
    "note": "office tenant"
   },
   {
    "name": "OP-401",
    "from_": "MC-C",
-   "load_va": 24875,
-   "amps": 69.0,
-   "load_a": 69.0,
-   "ocpd": 70,
+   "load_va": 25665,
+   "amps": 71.2,
+   "load_a": 71.2,
+   "ocpd": 80,
    "sets": 1,
    "size": "1",
    "base_size": "4",
@@ -1465,20 +1634,20 @@
    "neutral": true,
    "conduit": "1-1/2",
    "fill_in2": 0.707,
-   "length": 222,
-   "vd_pct": 2.16,
-   "vd_total_feeder": 2.78,
-   "vd_total_raw": 2.7836313692560513,
-   "isc_a": 3787,
+   "length": 223,
+   "vd_pct": 2.23,
+   "vd_total_feeder": 2.87,
+   "vd_total_raw": 2.8722379310348853,
+   "isc_a": 3781,
    "phase": "3",
    "note": "office tenant"
   },
   {
    "name": "OP-501",
    "from_": "MC-C",
-   "load_va": 23482,
-   "amps": 65.2,
-   "load_a": 65.2,
+   "load_va": 24255,
+   "amps": 67.3,
+   "load_a": 67.3,
    "ocpd": 70,
    "sets": 1,
    "size": "1",
@@ -1487,42 +1656,42 @@
    "neutral": true,
    "conduit": "1-1/2",
    "fill_in2": 0.707,
-   "length": 232,
-   "vd_pct": 2.13,
-   "vd_total_feeder": 2.75,
-   "vd_total_raw": 2.7545852527323818,
-   "isc_a": 3630,
+   "length": 235,
+   "vd_pct": 2.22,
+   "vd_total_feeder": 2.86,
+   "vd_total_raw": 2.8631173583431098,
+   "isc_a": 3595,
    "phase": "3",
    "note": "office tenant"
   },
   {
    "name": "KP-101",
    "from_": "MC-C",
-   "load_va": 99885,
-   "amps": 277.3,
-   "load_a": 277.3,
+   "load_va": 101710,
+   "amps": 282.3,
+   "load_a": 282.3,
    "ocpd": 300,
-   "sets": 1,
-   "size": "600",
-   "base_size": "300",
+   "sets": 2,
+   "size": "4/0",
+   "base_size": "1/0",
    "egc": "1",
    "neutral": true,
-   "conduit": "3-1/2",
-   "fill_in2": 3.627,
-   "length": 218,
-   "vd_pct": 2.19,
-   "vd_total_feeder": 2.81,
-   "vd_total_raw": 2.813952834562799,
-   "isc_a": 11160,
+   "conduit": "2-1/2",
+   "fill_in2": 1.451,
+   "length": 235,
+   "vd_pct": 2.18,
+   "vd_total_feeder": 2.82,
+   "vd_total_raw": 2.8189308371557806,
+   "isc_a": 13377,
    "phase": "3",
    "note": "restaurant tenant"
   },
   {
    "name": "HDP",
    "from_": "MSB",
-   "load_va": 311438,
-   "amps": 864.5,
-   "load_a": 864.5,
+   "load_va": 311413,
+   "amps": 864.4,
+   "load_a": 864.4,
    "ocpd": 1000,
    "sets": 3,
    "size": "400",
@@ -1533,11 +1702,11 @@
    "fill_in2": 2.568,
    "length": 15,
    "vd_pct": 0.19,
-   "vd_total_feeder": 0.54,
-   "vd_total_raw": 0.5352434870065713,
+   "vd_total_feeder": 0.55,
+   "vd_total_raw": 0.5462786011402615,
    "isc_a": 117160,
    "phase": "3",
-   "note": "house distribution panel, CT-metered house service (house demand less the FA tap)"
+   "note": "house distribution switchboard (fusible), CT-metered house service, fed by the 1000 A Class L fused switch in the MSB (house demand less the FA tap)"
   },
   {
    "name": "EVP",
@@ -1555,8 +1724,8 @@
    "fill_in2": 3.586,
    "length": 55,
    "vd_pct": 0.66,
-   "vd_total_feeder": 1.19,
-   "vd_total_raw": 1.1919431795949773,
+   "vd_total_feeder": 1.2,
+   "vd_total_raw": 1.2029782937286675,
    "isc_a": 35114,
    "phase": "3",
    "note": "EV charging panel in the garage: 4 EVSE circuits + 12 EV-capable spaces; heaviest line 330 A x 1.25 = 413 A (6/5/5 two-pole circuits on A-B/B-C/C-A)"
@@ -1564,7 +1733,7 @@
   {
    "name": "LP-H",
    "from_": "HDP",
-   "load_va": 26924,
+   "load_va": 26899,
    "amps": 74.7,
    "load_a": 74.7,
    "ocpd": 80,
@@ -1577,8 +1746,8 @@
    "fill_in2": 0.366,
    "length": 58,
    "vd_pct": 1.1,
-   "vd_total_feeder": 1.64,
-   "vd_total_raw": 1.6366790877699064,
+   "vd_total_feeder": 1.65,
+   "vd_total_raw": 1.6466914753392272,
    "isc_a": 7384,
    "phase": "3",
    "note": "house lighting and receptacle panel"
@@ -1599,8 +1768,8 @@
    "fill_in2": 0.675,
    "length": 51,
    "vd_pct": 0.93,
-   "vd_total_feeder": 1.46,
-   "vd_total_raw": 1.4634022550216434,
+   "vd_total_feeder": 1.47,
+   "vd_total_raw": 1.4744373691553336,
    "isc_a": 14977,
    "phase": "3",
    "note": "house mechanical panel (pumps, fans, unit heaters)"
@@ -1621,8 +1790,8 @@
    "fill_in2": 0.44,
    "length": 149,
    "vd_pct": 2.04,
-   "vd_total_feeder": 2.58,
-   "vd_total_raw": 2.575177272480461,
+   "vd_total_feeder": 2.59,
+   "vd_total_raw": 2.586212386614151,
    "isc_a": 3725,
    "phase": "3",
    "note": "roof panel for common-area heat pumps"
@@ -1643,8 +1812,8 @@
    "fill_in2": 0.654,
    "length": 245,
    "vd_pct": 2.37,
-   "vd_total_feeder": 2.9,
-   "vd_total_raw": 2.904620906113487,
+   "vd_total_feeder": 2.92,
+   "vd_total_raw": 2.915656020247177,
    "isc_a": 4217,
    "phase": "3",
    "note": "elevator 1 disconnect, 125 % FLA (620.13); conductors 430.22 (125 % x 88 A = 110 A), 175 A Class J time-delay fuses (Table 430.52, 175 % FLA, next size up)"
@@ -1665,8 +1834,8 @@
    "fill_in2": 0.398,
    "length": 145,
    "vd_pct": 2.18,
-   "vd_total_feeder": 2.71,
-   "vd_total_raw": 2.7118246663192207,
+   "vd_total_feeder": 2.72,
+   "vd_total_raw": 2.722859780452911,
    "isc_a": 4696,
    "phase": "3",
    "note": "elevator 2 disconnect, 125 % FLA (620.13); conductors 430.22 (125 % x 88 A = 110 A), 175 A Class J time-delay fuses (Table 430.52, 175 % FLA, next size up)"
@@ -1687,8 +1856,8 @@
    "fill_in2": 0.254,
    "length": 166,
    "vd_pct": 1.35,
-   "vd_total_feeder": 1.88,
-   "vd_total_raw": 1.8845794401827272,
+   "vd_total_feeder": 1.9,
+   "vd_total_raw": 1.8956145543164173,
    "isc_a": 1728,
    "phase": "3",
    "note": "central lighting inverter input (in L1 utility room 107, BC 2702.1.7.1); this fuse is the input OCPD, non-automatic switch at the inverter"
@@ -1709,8 +1878,8 @@
    "fill_in2": 0.106,
    "length": 38,
    "vd_pct": 0.58,
-   "vd_total_feeder": 2.47,
-   "vd_total_raw": 2.468208144053155,
+   "vd_total_feeder": 2.48,
+   "vd_total_raw": 2.479243258186845,
    "isc_a": 1110,
    "phase": "3",
    "note": "emergency lighting panel on the ELI-1 output (700.10); full 6 kVA inverter output; 30 A Class J output fuse (700.32); VD and fault current via the bypass"
@@ -1731,26 +1900,26 @@
    "fill_in2": 0.084,
    "length": 160,
    "vd_pct": 1.23,
-   "vd_total_feeder": 1.57,
-   "vd_total_raw": 1.5736827591538318,
+   "vd_total_feeder": 1.58,
+   "vd_total_raw": 1.584733145397366,
    "isc_a": 635,
    "phase": "1",
    "note": "Con Ed fire-alarm meter and fused disconnect ahead of the main switch (230.82(5)); FACP in the residential lobby 106"
   }
  ],
  "n_du": 21,
- "du_connected_va": 756725,
+ "du_connected_va": 759852,
  "f_220_84": 0.37,
- "du_demand_va": 279988,
- "tenant_demand_va": 232025,
- "house_demand_va": 312938,
- "hdp_demand_va": 311438,
- "service_va": 824951,
- "service_a": 2289.8,
+ "du_demand_va": 281145,
+ "tenant_demand_va": 257317,
+ "house_demand_va": 312913,
+ "hdp_demand_va": 311413,
+ "service_va": 851375,
+ "service_a": 2363.181920506904,
  "service_ocpd": 2500,
  "service_sets": 6,
  "service_size": "600",
- "service_vd": 0.34,
+ "service_vd": 0.36,
  "msb_isc": 153590,
  "msb_bus": 2500,
  "gec": "3/0",
@@ -1850,7 +2019,7 @@
   "U-504": 10000,
   "U-506": 10000,
   "U-507": 10000,
-  "MC-C": 100000,
+  "MC-C": 200000,
   "RP-105": 10000,
   "RP-108": 10000,
   "RP-109": 10000,
@@ -1878,6 +2047,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -1887,6 +2057,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -1895,7 +2066,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -1903,7 +2075,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 3",
@@ -1911,7 +2084,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -1919,8 +2093,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -1928,8 +2103,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -1937,8 +2113,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -1947,7 +2124,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -1956,7 +2134,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -1965,6 +2144,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -1974,7 +2154,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -1983,6 +2164,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -1992,7 +2174,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -2000,8 +2183,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -2009,8 +2193,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 2.0 ton (roof)",
@@ -2018,10 +2203,11 @@
     "poles": 2,
     "a": 35,
     "wire": "6",
-    "prot": "",
+    "prot": "GFCI",
+    "bkr": "GFCI",
     "run_ft": 166,
     "vd_pct": 1.44,
-    "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 166 ft, VD 1.4 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 166 ft, VD 1.4 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -2029,7 +2215,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -2038,6 +2225,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
@@ -2049,6 +2237,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -2058,6 +2247,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -2066,7 +2256,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -2074,7 +2265,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -2082,8 +2274,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -2091,8 +2284,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -2100,8 +2294,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -2110,7 +2305,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -2119,7 +2315,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -2128,6 +2325,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -2137,7 +2335,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -2146,6 +2345,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -2155,7 +2355,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -2163,8 +2364,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -2172,8 +2374,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 1.5 ton (roof)",
@@ -2181,10 +2384,11 @@
     "poles": 2,
     "a": 30,
     "wire": "8",
-    "prot": "",
-    "run_ft": 169,
-    "vd_pct": 1.71,
-    "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 169 ft, VD 1.7 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "run_ft": 176,
+    "vd_pct": 1.78,
+    "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 176 ft, VD 1.8 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -2192,7 +2396,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -2201,26 +2406,29 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
   "U-204": [
    {
     "desc": "Lighting 1",
-    "va": 386,
+    "va": 383,
     "poles": 1,
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
     "desc": "Lighting 2",
-    "va": 386,
+    "va": 383,
     "poles": 1,
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -2229,7 +2437,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -2237,7 +2446,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 3",
@@ -2245,7 +2455,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -2253,8 +2464,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -2262,8 +2474,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -2271,8 +2484,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -2281,7 +2495,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -2290,7 +2505,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -2299,6 +2515,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -2308,7 +2525,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -2317,6 +2535,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -2326,7 +2545,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -2334,8 +2554,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -2343,8 +2564,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 2.0 ton (roof)",
@@ -2352,10 +2574,11 @@
     "poles": 2,
     "a": 35,
     "wire": "6",
-    "prot": "",
+    "prot": "GFCI",
+    "bkr": "GFCI",
     "run_ft": 171,
     "vd_pct": 1.48,
-    "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 171 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 171 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -2363,7 +2586,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -2372,6 +2596,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
@@ -2383,6 +2608,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -2392,6 +2618,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -2400,7 +2627,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -2408,7 +2636,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 3",
@@ -2416,7 +2645,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -2424,8 +2654,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -2433,8 +2664,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -2442,8 +2674,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -2452,7 +2685,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -2461,7 +2695,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -2470,6 +2705,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -2479,7 +2715,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -2488,6 +2725,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -2497,7 +2735,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -2505,8 +2744,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -2514,8 +2754,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 2.5 ton (roof)",
@@ -2523,10 +2764,11 @@
     "poles": 2,
     "a": 45,
     "wire": "6",
-    "prot": "",
+    "prot": "GFCI",
+    "bkr": "GFCI",
     "run_ft": 137,
     "vd_pct": 1.48,
-    "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 137 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 137 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -2534,7 +2776,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -2543,6 +2786,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
@@ -2554,6 +2798,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -2563,6 +2808,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -2571,7 +2817,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -2579,7 +2826,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 3",
@@ -2587,7 +2835,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -2595,8 +2844,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -2604,8 +2854,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -2613,8 +2864,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -2623,7 +2875,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -2632,7 +2885,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -2641,6 +2895,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -2650,7 +2905,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -2659,6 +2915,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -2668,7 +2925,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -2676,8 +2934,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -2685,8 +2944,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 2.0 ton (roof)",
@@ -2694,10 +2954,11 @@
     "poles": 2,
     "a": 35,
     "wire": "6",
-    "prot": "",
+    "prot": "GFCI",
+    "bkr": "GFCI",
     "run_ft": 155,
     "vd_pct": 1.34,
-    "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 155 ft, VD 1.3 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 155 ft, VD 1.3 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -2705,7 +2966,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -2714,6 +2976,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
@@ -2725,6 +2988,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -2734,6 +2998,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -2742,7 +3007,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -2750,7 +3016,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -2758,8 +3025,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -2767,8 +3035,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -2776,8 +3045,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -2786,7 +3056,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -2795,7 +3066,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -2804,6 +3076,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -2813,7 +3086,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -2822,6 +3096,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -2831,7 +3106,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -2839,8 +3115,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -2848,8 +3125,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 1.5 ton (roof)",
@@ -2857,10 +3135,11 @@
     "poles": 2,
     "a": 30,
     "wire": "8",
-    "prot": "",
-    "run_ft": 158,
-    "vd_pct": 1.6,
-    "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 158 ft, VD 1.6 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "run_ft": 165,
+    "vd_pct": 1.67,
+    "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 165 ft, VD 1.7 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -2868,7 +3147,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -2877,6 +3157,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
@@ -2888,6 +3169,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -2897,6 +3179,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -2905,7 +3188,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -2913,7 +3197,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 3",
@@ -2921,7 +3206,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -2929,8 +3215,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -2938,8 +3225,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -2947,8 +3235,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -2957,7 +3246,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -2966,7 +3256,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -2975,6 +3266,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -2984,7 +3276,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -2993,6 +3286,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -3002,7 +3296,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -3010,8 +3305,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -3019,8 +3315,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 3.0 ton (roof)",
@@ -3029,6 +3326,7 @@
     "a": 60,
     "wire": "6",
     "prot": "",
+    "bkr": "",
     "run_ft": 130,
     "vd_pct": 1.69,
     "note": "440.33: MCA 36.1 A, MOCP 60 A (assumed nameplate); 130 ft, VD 1.7 %; upsized for voltage drop, EGC increased (250.122(B))"
@@ -3039,7 +3337,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -3048,6 +3347,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
@@ -3059,6 +3359,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -3068,6 +3369,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -3076,7 +3378,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -3084,7 +3387,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 3",
@@ -3092,7 +3396,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -3100,8 +3405,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -3109,8 +3415,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -3118,8 +3425,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -3128,7 +3436,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -3137,7 +3446,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -3146,6 +3456,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -3155,7 +3466,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -3164,6 +3476,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -3173,7 +3486,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -3181,8 +3495,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -3190,8 +3505,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 2.5 ton (roof)",
@@ -3199,10 +3515,11 @@
     "poles": 2,
     "a": 45,
     "wire": "6",
-    "prot": "",
+    "prot": "GFCI",
+    "bkr": "GFCI",
     "run_ft": 126,
     "vd_pct": 1.37,
-    "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 126 ft, VD 1.4 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 126 ft, VD 1.4 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -3210,7 +3527,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -3219,6 +3537,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
@@ -3230,6 +3549,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -3239,6 +3559,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -3247,7 +3568,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -3255,7 +3577,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -3263,8 +3586,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -3272,8 +3596,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -3281,8 +3606,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -3291,7 +3617,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -3300,7 +3627,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -3309,6 +3637,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -3318,7 +3647,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -3327,6 +3657,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -3336,7 +3667,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -3344,8 +3676,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -3353,8 +3686,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 1.5 ton (roof)",
@@ -3362,10 +3696,11 @@
     "poles": 2,
     "a": 30,
     "wire": "10",
-    "prot": "",
+    "prot": "GFCI",
+    "bkr": "GFCI",
     "run_ft": 113,
     "vd_pct": 1.74,
-    "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 113 ft, VD 1.7 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 113 ft, VD 1.7 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -3373,7 +3708,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -3382,6 +3718,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
@@ -3393,6 +3730,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -3402,6 +3740,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -3410,7 +3749,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -3418,7 +3758,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -3426,8 +3767,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -3435,8 +3777,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -3444,8 +3787,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -3454,7 +3798,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -3463,7 +3808,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -3472,6 +3818,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -3481,7 +3828,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -3490,6 +3838,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -3499,7 +3848,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -3507,8 +3857,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -3516,8 +3867,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 2.0 ton (roof)",
@@ -3525,10 +3877,11 @@
     "poles": 2,
     "a": 35,
     "wire": "10",
-    "prot": "",
+    "prot": "GFCI",
+    "bkr": "GFCI",
     "run_ft": 86,
     "vd_pct": 1.76,
-    "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 86 ft, VD 1.8 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 86 ft, VD 1.8 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -3536,7 +3889,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -3545,6 +3899,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
@@ -3556,6 +3911,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -3565,6 +3921,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -3573,7 +3930,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -3581,7 +3939,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 3",
@@ -3589,7 +3948,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -3597,8 +3957,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -3606,8 +3967,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -3615,8 +3977,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -3625,7 +3988,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -3634,7 +3998,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -3643,6 +4008,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -3652,7 +4018,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -3661,6 +4028,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -3670,7 +4038,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -3678,8 +4047,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -3687,8 +4057,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 2.0 ton (roof)",
@@ -3696,10 +4067,11 @@
     "poles": 2,
     "a": 35,
     "wire": "8",
-    "prot": "",
+    "prot": "GFCI",
+    "bkr": "GFCI",
     "run_ft": 142,
     "vd_pct": 1.92,
-    "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 142 ft, VD 1.9 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 142 ft, VD 1.9 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -3707,7 +4079,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -3716,6 +4089,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
@@ -3727,6 +4101,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -3736,6 +4111,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -3744,7 +4120,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -3752,7 +4129,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -3760,8 +4138,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -3769,8 +4148,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -3778,8 +4158,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -3788,7 +4169,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -3797,7 +4179,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -3806,6 +4189,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -3815,7 +4199,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -3824,6 +4209,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -3833,7 +4219,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -3841,8 +4228,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -3850,8 +4238,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 1.5 ton (roof)",
@@ -3859,10 +4248,11 @@
     "poles": 2,
     "a": 30,
     "wire": "8",
-    "prot": "",
-    "run_ft": 145,
-    "vd_pct": 1.47,
-    "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 145 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "run_ft": 152,
+    "vd_pct": 1.54,
+    "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 152 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -3870,7 +4260,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -3879,35 +4270,29 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
   "U-405": [
    {
     "desc": "Lighting 1",
-    "va": 444,
+    "va": 480,
     "poles": 1,
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
     "desc": "Lighting 2",
-    "va": 444,
+    "va": 480,
     "poles": 1,
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
-    "note": "dimmers, 65 lm/W lamps (C405.3.3)"
-   },
-   {
-    "desc": "Lighting 3",
-    "va": 444,
-    "poles": 1,
-    "a": 15,
-    "wire": "14",
-    "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -3916,7 +4301,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -3924,7 +4310,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 3",
@@ -3932,15 +4319,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
-   },
-   {
-    "desc": "Receptacles 4",
-    "va": 1080,
-    "poles": 1,
-    "a": 20,
-    "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -3948,8 +4328,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -3957,8 +4338,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -3966,8 +4348,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -3976,7 +4359,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -3985,7 +4369,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -3994,6 +4379,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -4003,7 +4389,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -4012,6 +4399,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -4021,7 +4409,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -4029,8 +4418,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -4038,19 +4428,21 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
-    "desc": "Heat pump outdoor unit, 3.5 ton (roof)",
-    "va": 7000,
+    "desc": "Heat pump outdoor unit, 2.5 ton (roof)",
+    "va": 5000,
     "poles": 2,
-    "a": 60,
+    "a": 45,
     "wire": "6",
-    "prot": "",
+    "prot": "GFCI",
+    "bkr": "GFCI",
     "run_ft": 126,
-    "vd_pct": 1.91,
-    "note": "440.33: MCA 42.1 A, MOCP 60 A (assumed nameplate); 126 ft, VD 1.9 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "vd_pct": 1.37,
+    "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 126 ft, VD 1.4 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -4058,7 +4450,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -4067,26 +4460,29 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
   "U-406": [
    {
     "desc": "Lighting 1",
-    "va": 394,
+    "va": 383,
     "poles": 1,
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
     "desc": "Lighting 2",
-    "va": 394,
+    "va": 383,
     "poles": 1,
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -4095,7 +4491,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -4103,7 +4500,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 3",
@@ -4111,7 +4509,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -4119,8 +4518,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -4128,8 +4528,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -4137,8 +4538,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -4147,7 +4549,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -4156,7 +4559,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -4165,6 +4569,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -4174,7 +4579,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -4183,6 +4589,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -4192,7 +4599,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -4200,8 +4608,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -4209,8 +4618,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 2.0 ton (roof)",
@@ -4218,10 +4628,11 @@
     "poles": 2,
     "a": 35,
     "wire": "8",
-    "prot": "",
-    "run_ft": 147,
-    "vd_pct": 1.99,
-    "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 147 ft, VD 2.0 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "run_ft": 146,
+    "vd_pct": 1.97,
+    "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 146 ft, VD 2.0 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -4229,7 +4640,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -4238,6 +4650,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
@@ -4249,6 +4662,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -4258,6 +4672,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -4266,7 +4681,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -4274,7 +4690,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 3",
@@ -4282,7 +4699,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -4290,8 +4708,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -4299,8 +4718,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -4308,8 +4728,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -4318,7 +4739,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -4327,7 +4749,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -4336,6 +4759,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -4345,7 +4769,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -4354,6 +4779,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -4363,7 +4789,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -4371,8 +4798,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -4380,8 +4808,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 3.0 ton (roof)",
@@ -4390,6 +4819,7 @@
     "a": 60,
     "wire": "6",
     "prot": "",
+    "bkr": "",
     "run_ft": 117,
     "vd_pct": 1.52,
     "note": "440.33: MCA 36.1 A, MOCP 60 A (assumed nameplate); 117 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B))"
@@ -4400,7 +4830,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -4409,6 +4840,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
@@ -4420,6 +4852,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -4429,6 +4862,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -4437,7 +4871,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -4445,7 +4880,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 3",
@@ -4453,7 +4889,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -4461,8 +4898,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -4470,8 +4908,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -4479,8 +4918,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -4489,7 +4929,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -4498,7 +4939,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -4507,6 +4949,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -4516,7 +4959,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -4525,6 +4969,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -4534,7 +4979,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -4542,8 +4988,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -4551,8 +4998,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 2.5 ton (roof)",
@@ -4560,10 +5008,11 @@
     "poles": 2,
     "a": 45,
     "wire": "8",
-    "prot": "",
+    "prot": "GFCI",
+    "bkr": "GFCI",
     "run_ft": 113,
     "vd_pct": 1.91,
-    "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 113 ft, VD 1.9 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 113 ft, VD 1.9 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -4571,7 +5020,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -4580,6 +5030,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
@@ -4591,6 +5042,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -4600,6 +5052,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -4608,7 +5061,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -4616,7 +5070,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -4624,8 +5079,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -4633,8 +5089,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -4642,8 +5099,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -4652,7 +5110,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -4661,7 +5120,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -4670,6 +5130,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -4679,7 +5140,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -4688,6 +5150,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -4697,7 +5160,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -4705,8 +5169,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -4714,8 +5179,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 1.5 ton (roof)",
@@ -4723,10 +5189,11 @@
     "poles": 2,
     "a": 30,
     "wire": "10",
-    "prot": "",
+    "prot": "GFCI",
+    "bkr": "GFCI",
     "run_ft": 100,
     "vd_pct": 1.54,
-    "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 100 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 100 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -4734,7 +5201,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -4743,6 +5211,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
@@ -4754,6 +5223,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -4763,6 +5233,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -4771,7 +5242,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -4779,7 +5251,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -4787,8 +5260,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -4796,8 +5270,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -4805,8 +5280,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -4815,7 +5291,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -4824,7 +5301,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -4833,6 +5311,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -4842,7 +5321,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -4851,6 +5331,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -4860,7 +5341,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -4868,8 +5350,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -4877,8 +5360,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 2.0 ton (roof)",
@@ -4886,10 +5370,11 @@
     "poles": 2,
     "a": 35,
     "wire": "10",
-    "prot": "",
+    "prot": "GFCI",
+    "bkr": "GFCI",
     "run_ft": 73,
     "vd_pct": 1.49,
-    "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 73 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "note": "440.33: MCA 24.0 A, MOCP 35 A (assumed nameplate); 73 ft, VD 1.5 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -4897,7 +5382,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -4906,6 +5392,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
@@ -4917,6 +5404,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -4926,6 +5414,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -4934,7 +5423,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -4942,7 +5432,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -4950,8 +5441,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -4959,8 +5451,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -4968,8 +5461,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -4978,7 +5472,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -4987,7 +5482,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -4996,6 +5492,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -5005,7 +5502,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -5014,6 +5512,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -5023,7 +5522,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -5031,8 +5531,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -5040,8 +5541,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 1.5 ton (roof)",
@@ -5049,10 +5551,11 @@
     "poles": 2,
     "a": 30,
     "wire": "8",
-    "prot": "",
-    "run_ft": 132,
-    "vd_pct": 1.34,
-    "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 132 ft, VD 1.3 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "run_ft": 139,
+    "vd_pct": 1.41,
+    "note": "440.33: MCA 18.0 A, MOCP 30 A (assumed nameplate); 139 ft, VD 1.4 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -5060,7 +5563,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -5069,6 +5573,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
@@ -5080,6 +5585,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -5089,6 +5595,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -5097,7 +5604,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -5105,7 +5613,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 3",
@@ -5113,7 +5622,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -5121,8 +5631,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -5130,8 +5641,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -5139,8 +5651,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -5149,7 +5662,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -5158,7 +5672,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -5167,6 +5682,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -5176,7 +5692,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -5185,6 +5702,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -5194,7 +5712,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -5202,8 +5721,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -5211,8 +5731,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 2.5 ton (roof)",
@@ -5220,10 +5741,11 @@
     "poles": 2,
     "a": 45,
     "wire": "8",
-    "prot": "",
+    "prot": "GFCI",
+    "bkr": "GFCI",
     "run_ft": 99,
     "vd_pct": 1.67,
-    "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 99 ft, VD 1.7 %; upsized for voltage drop, EGC increased (250.122(B))"
+    "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 99 ft, VD 1.7 %; upsized for voltage drop, EGC increased (250.122(B)); 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -5231,7 +5753,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -5240,6 +5763,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ],
@@ -5251,6 +5775,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -5260,6 +5785,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "dimmers, 65 lm/W lamps (C405.3.3)"
    },
    {
@@ -5268,7 +5794,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 2",
@@ -5276,7 +5803,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Receptacles 3",
@@ -5284,7 +5812,8 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI"
+    "prot": "AFCI",
+    "bkr": "AFCI"
    },
    {
     "desc": "Kitchen countertop SA 1",
@@ -5292,8 +5821,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Kitchen countertop SA 2",
@@ -5301,8 +5831,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(1), 210.8(A)(6)"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "210.11(C)(1), 210.8(A)(6); no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Laundry (washer)",
@@ -5310,8 +5841,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "GFCI/AFCI",
-    "note": "210.11(C)(2), 210.8(A)(10)"
+    "prot": "GFCI",
+    "bkr": "",
+    "note": "210.11(C)(2), 210.8(A)(10): GFCI receptacle; no AFCI, 210.12(A) Exc. 2"
    },
    {
     "desc": "Bathroom receptacles",
@@ -5320,7 +5852,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "210.11(C)(3)"
+    "bkr": "",
+    "note": "210.11(C)(3); GFCI receptacles"
    },
    {
     "desc": "Electric range (induction)",
@@ -5329,7 +5862,8 @@
     "a": 50,
     "wire": "8",
     "prot": "",
-    "note": ""
+    "bkr": "",
+    "note": "disconnect: breaker lock-off, 422.31(B), 110.25"
    },
    {
     "desc": "Clothes dryer",
@@ -5338,6 +5872,7 @@
     "a": 30,
     "wire": "10",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "220.54: not less than 5,000 VA; 2-pole GFCI breaker, 210.8(A)(10)"
    },
    {
@@ -5347,7 +5882,8 @@
     "a": 30,
     "wire": "10",
     "prot": "",
-    "note": "422.13: 125 %"
+    "bkr": "",
+    "note": "422.13: 125 %; disconnect: breaker lock-off, 422.31(B), (C), 110.25"
    },
    {
     "desc": "Dishwasher",
@@ -5356,6 +5892,7 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
+    "bkr": "GFCI",
     "note": "GFCI 210.8(D)"
    },
    {
@@ -5365,7 +5902,8 @@
     "a": 20,
     "wire": "12",
     "prot": "GFCI",
-    "note": "Table 430.248: 9.8 A"
+    "bkr": "GFCI",
+    "note": "Table 430.248: 9.8 A; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Microwave and hood combination",
@@ -5373,8 +5911,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "",
-    "note": ""
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Refrigerator",
@@ -5382,8 +5921,9 @@
     "poles": 1,
     "a": 20,
     "wire": "12",
-    "prot": "AFCI",
-    "note": "220.82(B)(3)(a): on a specific circuit"
+    "prot": "GFCI",
+    "bkr": "GFCI",
+    "note": "220.82(B)(3)(a): on a specific circuit; GFCI at the breaker, 210.8(A)(7)"
    },
    {
     "desc": "Heat pump outdoor unit, 2.5 ton (roof)",
@@ -5391,10 +5931,11 @@
     "poles": 2,
     "a": 45,
     "wire": "10",
-    "prot": "",
+    "prot": "GFCI",
+    "bkr": "GFCI",
     "run_ft": 54,
     "vd_pct": 1.38,
-    "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 54 ft, VD 1.4 %"
+    "note": "440.33: MCA 30.0 A, MOCP 45 A (assumed nameplate); 54 ft, VD 1.4 %; 2-pole GFCI breaker, 210.8(F)"
    },
    {
     "desc": "Heat pump air handler",
@@ -5402,7 +5943,8 @@
     "poles": 2,
     "a": 15,
     "wire": "14",
-    "prot": ""
+    "prot": "",
+    "bkr": ""
    },
    {
     "desc": "Smoke/CO alarms, ERV",
@@ -5411,6 +5953,7 @@
     "a": 15,
     "wire": "14",
     "prot": "AFCI",
+    "bkr": "AFCI",
     "note": "on a lighting circuit's area, not a GFCI circuit"
    }
   ]
@@ -5447,10 +5990,10 @@
    ],
    [
     "K5",
-    "Dishwasher, high-temp door type with booster",
+    "Dishwasher, ventless, with booster",
     18500,
     3,
-    70
+    60
    ],
    [
     "K6",
@@ -5470,7 +6013,7 @@
   "other": [
    [
     "K8",
-    "Walk-in cooler condensing unit, 1.5 hp, 208 V 1-ph",
+    "Walk-in condensing unit, 1.5 hp",
     2496,
     2,
     20,
@@ -5486,7 +6029,7 @@
    ],
    [
     "K10",
-    "Kitchen hood exhaust fan, 2 hp, 208 V 3-ph",
+    "Hood exhaust fan, 2 hp",
     2702,
     3,
     15,
@@ -5494,11 +6037,11 @@
    ],
    [
     "K11",
-    "Make-up air unit, heat pump, 7.5 ton",
+    "Make-up air unit, 7.5 ton",
     13125,
     3,
     60,
-    "assumed 1.75 kVA/ton"
+    "heat pump, assumed 1.75 kVA/ton"
    ],
    [
     "K12",
@@ -5516,6 +6059,132 @@
     20,
     "3 x 720 VA"
    ]
-  ]
+  ],
+  "hood_cp": [
+   "K14",
+   "Hood control panel (HCP), hood lights",
+   500.0,
+   1,
+   15
+  ],
+  "hood_line": [
+   "K1",
+   "K2",
+   "K3",
+   "K4"
+  ],
+  "hood": {
+   "room": "102",
+   "box": [
+    -99.07,
+    34.65,
+    -90.1,
+    41.7
+   ],
+   "wall_x": -90.104,
+   "rc": [
+    33.55,
+    34.55,
+    0.67
+   ],
+   "hcp_y": 32.5,
+   "hcp_off": 4.5,
+   "ac": [
+    29.75,
+    31.42,
+    0.67
+   ]
+  },
+  "roof": [
+   {
+    "tag": "K8",
+    "desc": "Walk-in condensing unit, 1.5 hp",
+    "va": 2496,
+    "poles": 2,
+    "a": 20,
+    "amps": 12.0,
+    "wire": "10",
+    "upsized": true,
+    "run_ft": 109,
+    "xy": [
+     -91.4,
+     40.6
+    ],
+    "vd_pct": 1.39
+   },
+   {
+    "tag": "K10",
+    "desc": "Hood exhaust fan, 2 hp",
+    "va": 2702,
+    "poles": 3,
+    "a": 15,
+    "amps": 7.5,
+    "wire": "12",
+    "upsized": false,
+    "run_ft": 128,
+    "xy": [
+     -72.0,
+     25.8
+    ],
+    "vd_pct": 1.46
+   },
+   {
+    "tag": "K11",
+    "desc": "Make-up air unit, 7.5 ton",
+    "va": 13125,
+    "poles": 3,
+    "a": 60,
+    "amps": 36.4,
+    "wire": "6",
+    "upsized": false,
+    "run_ft": 107,
+    "xy": [
+     -86.8,
+     38.4
+    ],
+    "vd_pct": 1.52
+   }
+  ],
+  "roof_level": "R2",
+  "chase": [
+   -89.6,
+   35.2
+  ],
+  "k9_off": 8.0,
+  "fan": {
+   "r": 1.0,
+   "top": 5.0,
+   "mua_half": 3.75,
+   "clear": {
+    "tall": [
+     13.25,
+     "Exterior - 10 1/4\" Rainscreen w Insultation on Metal Stud, 12.00 ft over the roof"
+    ],
+    "low": [
+     11.29,
+     "Planter Wall - Steel Plate 1/2\", 2.67 ft over the roof"
+    ],
+    "window": [
+     14.81,
+     "Window-Sliding-Double 50\" x 60\", L5"
+    ],
+    "intake": [
+     14.69,
+     "K11"
+    ],
+    "k8": [
+     23.4,
+     "K8"
+    ]
+   }
+  },
+  "roof_rec": "Kitchen roof service receptacle (GFCI, 210.63)"
+ },
+ "breaker_types": {
+  "AFCI": "combination AFCI",
+  "DF": "dual-function AFCI/GFCI",
+  "GFCI": "GFCI",
+  "CL A GFCI": "Class A GFCI, 422.5(A)",
+  "ST": "shunt trip"
  }
 }

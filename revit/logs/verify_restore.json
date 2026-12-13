@@ -1,0 +1,60 @@
+{
+ "status": "ok",
+ "script": "C:\\Users\\Public\\RVT\\py\\verify_restore.py",
+ "seconds": 46.43,
+ "result": {
+  "model": "SNW-E",
+  "links": {
+   "Snowdon Towers Sample Architectural.rvt": "loaded",
+   "Snowdon Towers Sample Structural.rvt": "loaded",
+   "Snowdon Towers Sample HVAC.rvt": "loaded",
+   "Snowdon Towers Sample Plumbing.rvt": "loaded"
+  },
+  "link_status": {
+   "Snowdon Towers Sample Architectural.rvt": "Loaded",
+   "Snowdon Towers Sample Structural.rvt": "Loaded",
+   "Snowdon Towers Sample HVAC.rvt": "Loaded",
+   "Snowdon Towers Sample Plumbing.rvt": "Loaded"
+  },
+  "sheets": 27,
+  "empty_sheets": [],
+  "placed": {
+   "E-001": 3,
+   "E-101": 2,
+   "E-102": 5,
+   "E-103": 2,
+   "E-104": 4,
+   "E-201": 2,
+   "E-202": 5,
+   "E-203": 2,
+   "E-204": 4,
+   "E-301": 3,
+   "E-302": 5,
+   "E-303": 4,
+   "E-304": 4,
+   "E-401": 2,
+   "E-501": 2,
+   "E-502": 2,
+   "E-601": 6,
+   "E-701": 3,
+   "E-602": 5,
+   "E-603": 5,
+   "E-604": 5,
+   "E-605": 5,
+   "E-606": 5,
+   "E-607": 5,
+   "E-608": 5,
+   "E-609": 5,
+   "E-610": 5
+  },
+  "counts": {
+   "luminaires": 568,
+   "devices": 640,
+   "controls": 79,
+   "fire_alarm": 104,
+   "equipment": 38,
+   "circuits": 600
+  }
+ },
+ "log_tail": []
+}
