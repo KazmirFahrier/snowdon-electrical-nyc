@@ -654,11 +654,11 @@ KITCHEN = [
 KITCHEN_OTHER = [
     # not subject to 220.56 (motors, refrigeration, ventilation). K8, K10 and K11 stand on the roof (KITCHEN_ROOF):
     # their load names end "(roof), with disconnect" (panels.py), short enough to print in full in the panel
-    # schedule's description column (sheetset.py layout check); the 2-pole K8 is 208 V 1-ph, the 3-pole K10 and K11
-    # 208 V 3-ph
+    # schedule's description column (sheetset.py layout check, 247 pt; the longest name a printed set has shown in
+    # full is 239.7 pt, so these stay near it); the 2-pole K8 is 208 V 1-ph, the 3-pole K10 and K11 208 V 3-ph
     ("K8", "Walk-in condensing unit, 1.5 hp", 2496, 2, 20, "Table 430.248: 12 A x 208"),
     ("K9", "Walk-in cooler evaporator", 360, 1, 15, ""),
-    ("K10", "Kitchen hood exhaust fan, 2 hp", 2702, 3, 15, "Table 430.250: 7.5 A"),
+    ("K10", "Hood exhaust fan, 2 hp", 2702, 3, 15, "Table 430.250: 7.5 A"),
     ("K11", "Make-up air unit, 7.5 ton", 13125, 3, 60, "heat pump, assumed 1.75 kVA/ton"),
     ("K12", "Ice machine", 1440, 1, 20, ""),
     ("K13", "Reach-in refrigerators (3), cord and plug", 2160, 1, 20, "3 x 720 VA"),
@@ -688,7 +688,7 @@ assert not (HOOD["box"][0] <= KITCHEN_CHASE[0] <= HOOD["box"][2] and HOOD["box"]
             <= HOOD["box"][3]), "the chase for the roof circuits is under the hood"
 assert math.dist(KITCHEN_ROOF["K10"], KITCHEN_ROOF["K11"]) >= 5.0, "make-up air unit K11 within 5 ft of fan K10"
 # K9, the walk-in cooler's evaporator: a junction box on the kitchen wall nearest its walk point (devices.py), K9_OFF
-# above the floor, over the walk-in, which the architectural model does not have (hood RFI of COORD-01)
+# above the floor, high on the wall clear of the counters; the architectural model has no walk-in (hood RFI of COORD-01)
 K9_OFF = 8.0
 
 

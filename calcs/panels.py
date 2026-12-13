@@ -369,9 +369,11 @@ for i, d in enumerate(dev):
         continue          # joins a scheduled branch circuit of its panel (unit bathroom GFCI: unit panels below)
     # in a dwelling unit a floor box is a general-purpose receptacle (the loft of unit 405, at its guard: 210.52(A)(3))
     # and joins the room's receptacle circuits; a room's devices on another story (that loft, L5) get circuits of their
-    # own
+    # own. Elsewhere a room's equipment on another level stays in the room's group (the kitchen equipment on the roof,
+    # design.KITCHEN_ROOF), so its circuits keep their order on the panel (K8 to K13 on KP-101).
     kind = "DUP" if d["kind"] == "FBOX" and d["circuit"].startswith("U-") else d["kind"]
-    by[(d["circuit"], d["room"], kind, d["level"])].append(i)
+    lvl = d["level"] if d["room"] in D.LOFTS or d["room"] not in D.ROOMS else D.ROOMS[d["room"]]["level"]
+    by[(d["circuit"], d["room"], kind, lvl)].append(i)
 for (panel, room, kind, lvl), idx in sorted(by.items()):
     if panel in ("HDP",) or kind in ("PANEL", "DISC"):
         continue

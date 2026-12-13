@@ -115,10 +115,14 @@ def breaker_type_text():
     codes in use, in the order of design.BKR."""
     used = {c.get("bkr") for p in PAN.values() for c in p["circuits"] if c.get("bkr")}
     codes = [k for k in S["breaker_types"] if k in used]
+    # the last sentence holds while every GFCI circuit without a breaker code is a receptacle circuit
+    rec = [c["desc"] for p in PAN.values() for c in p["circuits"] if c.get("prot") == "GFCI" and not c.get("bkr")
+           and "receptacle" not in (c["desc"] + " " + (c.get("note") or "")).lower()]
+    assert not rec, f"GFCI circuits without a breaker code that are not receptacle circuits: {rec[:5]}"
     return ("2.7 Breaker types: the panel schedules (E-601 to E-610) print the type in brackets after the load name "
             "where the breaker gives the protection: " + "; ".join(f"[{k}] {S['breaker_types'][k]}" for k in codes)
-            + ". A circuit without a code has a standard thermal-magnetic breaker; where its loads need GFCI "
-            "protection, GFCI receptacles give it.\n")
+            + ". A breaker without a code is a standard thermal-magnetic breaker; on a circuit without a code whose "
+            "loads need GFCI protection, GFCI receptacles give it.\n")
 
 
 def unit_bus_text():

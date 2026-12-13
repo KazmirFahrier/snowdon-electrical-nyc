@@ -1077,7 +1077,7 @@ for tag, desc, va, poles, brk, note in D.KITCHEN_OTHER:
     kw, where = {}, ""
     if tag == "K9":
         # the walk-in evaporator: a junction box on the kitchen wall nearest its walk point, facing the room (place.py
-        # keeps a box with a facing on its wall), K9_OFF above the floor, over the walk-in cooler; the architectural
+        # keeps a box with a facing on its wall), K9_OFF above the floor, clear of the counters; the architectural
         # model has no walk-in (hood RFI of COORD-01). Its walk point stays in kx, so the receptacles keep their spacing
         wx, wy = wall_point("102", x, y)
         kw = dict(off=D.K9_OFF, rot=round(math.atan2(-(x - wx), y - wy), 5) + 0.0)

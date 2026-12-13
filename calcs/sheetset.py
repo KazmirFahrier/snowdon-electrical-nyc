@@ -2414,7 +2414,7 @@ def kitchen_note():
     return (f"{n}. CAFE KITCHEN 102 (ENLARGED PLAN): EACH KITCHEN EQUIPMENT CONNECTION (K{allk[0]} TO K{allk[-1]}, "
             "EQUIPMENT CONNECTION SCHEDULE E-601) AND GFCI RECEPTACLE IS TAGGED WITH ITS CIRCUIT ON THE ENLARGED PLAN; "
             "THE BLOCK 35 PLAN SHOWS THE KITCHEN OUTLETS AND CONNECTIONS WITHOUT CIRCUIT TAGS."
-            + (f" {join(f'K{k}' for k in roof)} ARE ON THE ROOF: NOTE {n + 3}." if roof else ""))
+            + (f" {join(f'K{k}' for k in roof).upper()} ARE ON THE ROOF: NOTE {n + 3}." if roof else ""))
 
 
 def kitchen_roof_note(n):
@@ -2451,9 +2451,9 @@ def kitchen_roof_note(n):
             "DISCONNECT "
             f"WITHIN SIGHT OF EACH, ON THE ROOF BESIDE IT (430.102(B) FOR {fan}; 440.14 FOR {mua} AND {cu}; 110.25). "
             f"{fan} AND {mua} START AND STOP AT THE HCP (NOTE {n - 2}). {evap}, THE WALK-IN COOLER EVAPORATOR: A "
-            f"JUNCTION BOX ON THE {side} WALL OF THE KITCHEN, +{D.K9_OFF * 12:.0f} IN, OVER THE WALK-IN, WHICH THE "
-            "ARCHITECTURAL MODEL DOES NOT SHOW; THE WALK-IN, THE CHASE AND THE ROOF EQUIPMENT ARE IN THE HOOD RFI "
-            "(COORD-01). NO ROOF POWER PLAN IS PART OF THIS SET.")
+            f"JUNCTION BOX ON THE {side} WALL OF THE KITCHEN, +{D.K9_OFF * 12:.0f} IN; THE ARCHITECTURAL MODEL DOES "
+            "NOT SHOW THE WALK-IN. THE WALK-IN, THE CHASE AND THE ROOF EQUIPMENT ARE IN THE HOOD RFI (COORD-01). NO "
+            "ROOF POWER PLAN IS PART OF THIS SET.")
 
 
 def wall_behind(e):

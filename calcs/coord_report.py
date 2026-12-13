@@ -501,10 +501,10 @@ def hood_rfi():
                     "roof; the linked models have no such chase and no walk-in cooler, for which the set assumes the "
                     f"evaporator {evap} junction box on the {side} wall of the kitchen at +{kit['k9_off'] * 12:.0f} in")
         act.append("Architect and kitchen consultant to show the walk-in cooler (size, location, door) and confirm or "
-                   f"move the {evap} box; architect to provide the chase from the kitchen to the roof beside the "
-                   "grease duct enclosure, which may contain no other ducts, piping or wiring (MC 506.3.11), for the "
-                   "circuits "
-                   f"and the walk-in refrigerant piping; HVAC to confirm {fan} and {mua} on the roof: the fan's outlet "
+                   f"move the {evap} box; architect to provide a chase from the kitchen to the roof for the circuits "
+                   "and the walk-in refrigerant piping, beside the grease duct enclosure and not in it (the enclosure "
+                   "may contain no other ducts, piping or wiring; MC 506.3.11); HVAC to confirm "
+                   f"{fan} and {mua} on the roof: the fan's outlet "
                    f"{wall_ft:.1f} ft from the nearest wall and {mua_ft:.0f} ft from the make-up air intake, where MC "
                    "506.3.13.3 asks 10 ft, or 5 ft where the outlet discharges away from them; where they cannot stand "
                    "there, HVAC and the architect to choose the spot, and the disconnects and circuits follow.")
