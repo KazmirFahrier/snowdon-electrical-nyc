@@ -20,7 +20,8 @@ import overhead as OH  # noqa: E402  the floor under a point and the lowest thin
 import panels as P  # noqa: E402
 import strobes as ST  # noqa: E402  the amber CO visual appliances: their walls, coverage and ratings
 import walls as WL  # noqa: E402
-from annotate import FA_SHAPE, FACING, local_rect  # noqa: E402  plan symbols at the size b2_families.py draws them
+# plan symbols at the size b2_families.py draws them
+from annotate import FA_SHAPE, FACING, bbox, corners, local_rect, overlap  # noqa: E402
 
 ROOT = D.ROOT
 ARCH = D.ARCH
@@ -140,28 +141,36 @@ def along_outline(num, px, py, ux, uy, dist):
     return None
 
 
-def pocket_control_spot(key, num, typ, px, py, ux, uy):
+def pocket_control_spot(key, num, typ, px, py, ux, uy, keep=()):
     """The wall control of a room with no room element whose wall from its door is shorter than the 2.5 ft that
     control_spot takes along it (utility closet 101A, 2.95 by 2.1 ft): 2.5 ft along its outline from the door's point
-    on it, round the corner onto the next wall, facing into the room there, on whichever side of the door that is
-    clear of the walls of the linked plan (off_wall, up to 0.5 ft) and of the door swing, backed by a wall: (x, y,
-    rot), or None."""
+    on it, round the corner onto the next wall, facing into the room there, on a side of the door where it is clear
+    of the walls of the linked plan (off_wall, up to 0.5 ft) and of the door swing, backed by a wall: the first such
+    side whose plan symbol is clear of the symbols in keep (boxes: the room's luminaires and ceiling sensors; in 101A
+    the vacancy sensor is east of the luminaire, and a switch on the east wall was drawn on it), else the first such
+    side. (x, y, rot), or None."""
     lvl = L.room(num)["level"]
     rect = local_rect(dict(cat="control", family="SNW Lighting Control", type=typ))
+    found = []
     for sgn in (1.0, -1.0):
         at = along_outline(num, px, py, sgn * ux, sgn * uy, 2.5)
         if at is None:
             continue
-        x, y, rot = at
-        a = off_wall(key, lvl, num, x, y, rot, rect, log=False)
-        if a[2] is None or math.hypot(a[0] - x, a[1] - y) > 0.5:
+        x0, y0, rot = at
+        a = off_wall(key, lvl, num, x0, y0, rot, rect, log=False)
+        if a[2] is None or math.hypot(a[0] - x0, a[1] - y0) > 0.5:
             continue
-        if a[2]:
-            WALL_MOVES.append((key, round(a[0] - x, 2), round(a[1] - y, 2)))
-            x, y = a[0], a[1]
+        x, y = (a[0], a[1]) if a[2] else (x0, y0)
         if not WL.in_door(lvl, x, y, rot, rect) and WL.backed(lvl, x, y, rot, rect) and in_front(num, x, y, rot):
-            return x, y, rot
-    return None
+            found.append((x, y, rot, bool(a[2]), x0, y0))
+    clear = [f for f in found if not any(overlap(bbox(corners(dict(x=f[0], y=f[1], rot=f[2]), rect)), b)
+                                         for b in keep)]
+    if not found:
+        return None
+    x, y, rot, moved, x0, y0 = (clear or found)[0]
+    if moved:
+        WALL_MOVES.append((key, round(x - x0, 2), round(y - y0, 2)))
+    return x, y, rot
 
 
 def outline_gap(num, x, y):
@@ -624,8 +633,13 @@ for s in LT["spaces"] + [dict(number=u["number"], controls="dimmer") for u in LT
         spot = None
         if pk and outline_gap(num, cx, cy) > 0.05:
             # a room with no room element whose wall from the door is shorter than 2.5 ft (utility closet 101A): the
-            # control goes round the corner, at the usual point of entrance (NEC 210.70(C)), inside the room
-            spot = pocket_control_spot(f"ctrl:{num}", num, typ, px, py, ux, uy)
+            # control goes round the corner, at the usual point of entrance (NEC 210.70(C)), inside the room, its
+            # symbol clear of those of the room's luminaires (placed above) and ceiling sensors (placed below, at
+            # lighting.py's sensor points)
+            sens = local_rect(dict(cat="control", family="SNW Lighting Control", type="Occupancy sensor"))
+            keep = [bbox(corners(e, local_rect(e))) for e in ELEMS if e["key"].startswith(f"ltg:{num}:")] + \
+                [bbox(corners(dict(x=x, y=y, rot=0.0), sens)) for x, y in L.sensor_points(s)]
+            spot = pocket_control_spot(f"ctrl:{num}", num, typ, px, py, ux, uy, keep)
             if spot is None:
                 print(f"place.py: ctrl:{num}: no spot 2.5 ft along the outline of {num} from its door")
         if spot is not None:
