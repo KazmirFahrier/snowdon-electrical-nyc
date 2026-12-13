@@ -50,9 +50,10 @@ in line with a troffer tag, the exit:31 label stacked on the ext:ent:13 tag on E
 only kept off the text lines of the others. What is still left over a wall, a door swing or ambiguous is listed in
 annot["on_walls"], annot["on_doors"] and annot["ambiguous"]; a device, load or panel block outside its element's room,
 or whose leader runs across a wall of the linked plan, and a fire alarm label outside the room its device is in or
-mounted on, in annot["astray"] (View.astray: the cafe receptacle tags of E-202.1 sat beyond the storefront and across
-the restroom corridor walls, the tamper switch labels of stair S3 across its north wall; when this was written only
-dev:231 on E-204.2 was left, the heat pump air handler in a loft closet too small for its tag). A block is placed
+mounted on, or across a wall from its device, in annot["astray"] (View.astray: the cafe receptacle tags of E-202.1 sat
+beyond the storefront and across the restroom corridor walls, the tamper switch labels of stair S3 across its walls,
+the kitchen 102 CO and STA labels across the island partition from their devices on E-302.2; when this was written
+only dev:231 on E-204.2 was left, the heat pump air handler in a loft closet too small for its tag). A block is placed
 astray only where its room has no clear spot.
 
 A leader is modelled as Revit draws a straight attached leader: from the end of the tag line nearest the element,
@@ -497,6 +498,7 @@ class View:
         self.room_away = {}                     # room number: (x, y, d), its tag point d or more from (x, y) (place())
         self.ident = {}                         # what each element's tag reads (ambiguity test in place_block)
         self.shade = {}                         # luminaires: 1 shaded (emergency), 0 not (nearer_other, leadered)
+        self.lum_box = set()                    # luminaire symbol boxes: PEN_BELOW at a corner below one (candidates)
         self.front = {}                         # wall-mounted fire alarm devices: a point 0.5 ft in front (astray)
         self.groups = {}                        # circuit label carrier: the members of its group in order (carrier)
         self.tagged = []
@@ -517,6 +519,7 @@ class View:
                                     e["params"].get("cd") if e["cat"] == "fa" else None)
             if e["cat"] == "luminaire":
                 self.shade[e["key"]] = int(e["params"].get("SNW_Emergency", 0) or 0)
+                self.lum_box.add(b)
             if e["cat"] == "fa" and e["params"].get("wall"):
                 self.front[e["key"]] = (e["x"] - 0.5 * math.sin(e["rot"]), e["y"] + 0.5 * math.cos(e["rot"]))
             self.idx.add(grow(b, 0.5 * self.s), "sym", e["key"])
@@ -889,10 +892,8 @@ class View:
         return False
 
     # -------------------------------------------------------------------------------------------- element blocks
-    def candidates(self, sym, hw, hh, normal, rings, leader=True, square=False):
-        """Block centres around a symbol box, cheapest first: (cost, gap, cx, cy). square: a luminaire block, charged
-        PEN_BELOW at a corner below its symbol; leader: a spot farther than NEAR gets a leader (place_block), so it is
-        not: the leader says whose block it is."""
+    def candidates(self, sym, hw, hh, normal, rings):
+        """Block centres around a symbol box, cheapest first: (cost, gap, cx, cy)."""
         s = self.s
         cx0, cy0 = (sym[0] + sym[2]) / 2, (sym[1] + sym[3]) / 2
         out = []
@@ -920,7 +921,9 @@ class View:
                     cosang = ux * normal[0] + uy * normal[1]
                     pen = (1.0 - cosang) * 6.0 + (20.0 if cosang < -0.3 else 0.0)
                 else:                                   # above first, as the old tags were; square on first
-                    corner = square and uy < 0.0 and abs(x - cx0) > hw / 2 and not (leader and g > NEAR)
+                    # a luminaire's block (lum_box) at a corner below it pays PEN_BELOW, where it has no leader (a
+                    # spot farther than NEAR gets one in place_block, and the leader says whose block it is)
+                    corner = uy < 0.0 and g <= NEAR and abs(x - cx0) > hw / 2 and sym in self.lum_box
                     pen = (1.0 - uy) * 3.0 + abs(ux) * (PEN_BELOW if corner else PEN_SIDE)
                 cost = g + pen + (LEADER_COST if g > NEAR else 0.0)
                 out.append((cost, g, x, y))
@@ -951,12 +954,11 @@ class View:
         # (E-304.2: the roof deck rooms of Green Roof Hardscape, 1.08 ft above R2, round the heat detectors at the roof
         # elevator landings)
         home = self.encl_of.get(own) or self.home(sym, level) or (self.home(sym) if level is not None else None)
-        lum = self.ident.get(own, ("",))[0] == "luminaire"
-        ambig = AMBIG_COST if lum else AMBIG_DEV
+        ambig = AMBIG_COST if self.ident.get(own, ("",))[0] == "luminaire" else AMBIG_DEV
         # a power or fire alarm block stays in its element's room where a spot there is clear (astray)
         power = self.ident.get(own, ("",))[0] in ("panel", "device", "load", "fa")
         best = spare = stray = None
-        cands = self.candidates(sym, hw, hh, normal, rings, ends is not None, lum)
+        cands = self.candidates(sym, hw, hh, normal, rings)
         for cost, g, x, y in cands:
             if best is not None and cost >= best[0]:
                 break
@@ -1120,11 +1122,24 @@ class View:
         return False
 
     def fa_astray(self, own, sym, level, cx, cy):
-        """True when the point (cx, cy) of the label of fire alarm device own is in no room the device is in or
-        mounted on: the toilet room of an amber CO strobe there (encl_of), the room of its symbol, the room a
-        wall-mounted device faces (front). A device in no room of the export (stair S3 but on L2) keeps its label
-        out of the rooms of its level as well: the tamper switch labels of the S3 landings sat across the stair's
-        north wall, in the corridors of L2 to L5 and in the garage (E-301.1, E-302.1, E-303, E-304)."""
+        """True when the point (cx, cy) of the label of fire alarm device own is across a wall from the device
+        (across_wall, from the point in front of a wall-mounted device, else from its symbol centre), or in no room
+        the device is in or mounted on: the toilet room of an amber CO strobe there (encl_of), the room of its
+        symbol, the room a wall-mounted device faces (front). A device in no room of the export (stair S3 but on L2)
+        keeps its label out of the rooms of its level as well: the tamper switch labels of the S3 landings sat across
+        the stair's north wall, in the corridors of L2 to L5 and in the garage (E-301.1, E-302.1, E-303, E-304). The
+        rooms alone miss two cases the wall test catches: on L1 the S3 tamper switch label sat across the stair's
+        south wall, and neither the stair nor the vestibule beyond is a room of the export (fa:25 on E-302.4); in
+        kitchen 102 the CO and STA labels of the two devices on the south face of the island partition, which is a
+        hole in the room, sat in the north aisle (fa:38 and fa:39 on E-302.2). A front point in a wall band gives way
+        to the symbol centre: the outdoor heat detectors of the roof landings keep rot 0 (place.py), which points into
+        the hoistway wall they hang on (E-304.2)."""
+        p = self.front.get(own)
+        if p is None or any(WL.in_poly(p[0], p[1], self.band_poly[i])
+                            for bb, kind, i, seg in self.bands.hits((p[0], p[1], p[0], p[1]))):
+            p = centre(sym)
+        if self.across_wall(p, (cx, cy)):
+            return True
         enc = self.encl_of.get(own)
         if enc is not None:
             return not in_loops(cx, cy, enc["loops"])
@@ -1137,6 +1152,19 @@ class View:
         if rooms:
             return not any(in_loops(cx, cy, r["loops"]) for r in rooms)
         return self.room_of(cx, cy, level) is not None
+
+    def across_wall(self, p, q):
+        """True when the segment pq runs through a wall band of the plan, in at one side and out at the other, for
+        half a point or more, as a leader is tested in astray(). Door openings count as walls. A band the segment
+        starts or ends in does not count: the device is in that wall, or the label is over it, which on_wall lists."""
+        ln = math.hypot(q[0] - p[0], q[1] - p[1])
+        if ln < 1e-9:
+            return False
+        for bb, kind, i, seg in self.bands.hits(bbox([p, q])):
+            part = clip_seg(p, q, self.band_poly[i])
+            if part is not None and part[0] > 0.0 and part[1] < 1.0 and (part[1] - part[0]) * ln >= 0.5 * self.s:
+                return True
+        return False
 
     def inside_own(self, e, hw, hh):
         """Centre of a panel's body if the tag fits inside it with a margin, else None."""
@@ -1497,7 +1525,7 @@ class View:
             hh = (TAG_H + NOTE_H) * s / 2
             pick = order[0]
             for e in order[:12]:
-                cands = self.candidates(self.sym[e["key"]], hw, hh, None, RINGS[:3], square=True)
+                cands = self.candidates(self.sym[e["key"]], hw, hh, None, RINGS[:3])
                 if any(self.in_view(b) and not self.blocked(b) for b in
                        ((x - hw, y - hh, x + hw, y + hh) for _, _, x, y in cands[:60])):
                     pick = e
