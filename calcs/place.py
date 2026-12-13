@@ -114,6 +114,70 @@ def control_spot(key, num, typ, cx, cy, px, py, rot):
     return cx, cy
 
 
+def along_outline(num, px, py, ux, uy, dist):
+    """(x, y, rot): the point `dist` ft along the outline of room num from (px, py) on it, setting off along (ux, uy)
+    (wall_snap's direction of that edge, or its reverse) and turning at the corners, and the rotation that faces a
+    wall element there into the room (wall_snap)."""
+    for loop in L.loops_xy(num):
+        n = len(loop)
+        for i in range(n):
+            (x0, y0), (x1, y1) = loop[i], loop[(i + 1) % n]
+            ln = math.hypot(x1 - x0, y1 - y0)
+            if ln < 1e-9 or abs((px - x0) * (y1 - y0) - (py - y0) * (x1 - x0)) / ln > 1e-3 or \
+                    not -1e-3 <= ((px - x0) * (x1 - x0) + (py - y0) * (y1 - y0)) / ln <= ln + 1e-3:
+                continue
+            fwd = (x1 - x0) * ux + (y1 - y0) * uy > 0
+            pts = loop if fwd else loop[::-1]
+            k = (i + 1) % n if fwd else (n - 1 - i) % n       # index in pts of the corner ahead
+            x, y, left = px, py, dist
+            for _ in range(n):
+                nx_, ny_ = pts[k]
+                d = math.hypot(nx_ - x, ny_ - y)
+                if d >= left:
+                    x, y = x + (nx_ - x) * left / d, y + (ny_ - y) * left / d
+                    return x, y, wall_snap(num, x, y)[2]
+                x, y, left, k = nx_, ny_, left - d, (k + 1) % n
+    return None
+
+
+def pocket_control_spot(key, num, typ, px, py, ux, uy):
+    """The wall control of a room with no room element whose wall from its door is shorter than the 2.5 ft that
+    control_spot takes along it (utility closet 101A, 2.95 by 2.1 ft): 2.5 ft along its outline from the door's point
+    on it, round the corner onto the next wall, facing into the room there, on whichever side of the door that is
+    clear of the walls of the linked plan (off_wall, up to 0.5 ft) and of the door swing, backed by a wall: (x, y,
+    rot), or None."""
+    lvl = L.room(num)["level"]
+    rect = local_rect(dict(cat="control", family="SNW Lighting Control", type=typ))
+    for sgn in (1.0, -1.0):
+        at = along_outline(num, px, py, sgn * ux, sgn * uy, 2.5)
+        if at is None:
+            continue
+        x, y, rot = at
+        a = off_wall(key, lvl, num, x, y, rot, rect, log=False)
+        if a[2] is None or math.hypot(a[0] - x, a[1] - y) > 0.5:
+            continue
+        if a[2]:
+            WALL_MOVES.append((key, round(a[0] - x, 2), round(a[1] - y, 2)))
+            x, y = a[0], a[1]
+        if not WL.in_door(lvl, x, y, rot, rect) and WL.backed(lvl, x, y, rot, rect) and in_front(num, x, y, rot):
+            return x, y, rot
+    return None
+
+
+def outline_gap(num, x, y):
+    """Distance from (x, y) to the outline of room num."""
+    best = None
+    for loop in L.loops_xy(num):
+        for i in range(len(loop)):
+            (x0, y0), (x1, y1) = loop[i], loop[(i + 1) % len(loop)]
+            dx, dy = x1 - x0, y1 - y0
+            ln2 = dx * dx + dy * dy
+            t = 0.0 if ln2 < 1e-12 else max(0.0, min(1.0, ((x - x0) * dx + (y - y0) * dy) / ln2))
+            d = math.hypot(x - x0 - t * dx, y - y0 - t * dy)
+            best = d if best is None else min(best, d)
+    return best
+
+
 def room_dims(num):
     loops = L.loops_xy(num)
     xs = [p[0] for p in loops[0]]
@@ -557,7 +621,17 @@ for s in LT["spaces"] + [dict(number=u["number"], controls="dimmer") for u in LT
             typ = "Switch"
         else:
             typ = "LV station"
-        cx, cy = control_spot(f"ctrl:{num}", num, typ, cx, cy, px, py, rot)      # clear of the walls (LBL)
+        spot = None
+        if pk and outline_gap(num, cx, cy) > 0.05:
+            # a room with no room element whose wall from the door is shorter than 2.5 ft (utility closet 101A): the
+            # control goes round the corner, at the usual point of entrance (NEC 210.70(C)), inside the room
+            spot = pocket_control_spot(f"ctrl:{num}", num, typ, px, py, ux, uy)
+            if spot is None:
+                print(f"place.py: ctrl:{num}: no spot 2.5 ft along the outline of {num} from its door")
+        if spot is not None:
+            cx, cy, rot = spot
+        else:
+            cx, cy = control_spot(f"ctrl:{num}", num, typ, cx, cy, px, py, rot)      # clear of the walls (LBL)
         # 44 in above the room's floor: its level plus its base offset (Retail 108 stands 3'-6" below its level); a
         # room with no room element, the floor of the room its door opens from
         zf = room_floor(num)
@@ -1278,9 +1352,9 @@ OUT = dict(elements=ELEMS, circuits=CIRCUITS,
            # left out)
            mep_moves=[dict(key=k, dx=dx, dy=dy, what=w) for k, dx, dy, w in CEILING_MOVES + MEP_MOVES if w],
            # the rooms with no room element that the lighting design lights (lighting.py pocket_rooms), for the labels
-           # of their luminaires and controls (annotate.py encl_of): level, outline loops, the doors into them and the
-           # room those open from
-           pockets={num: dict(level=pk["level"], loops=pk["loops"], doors=pk["doors"], of=pk["of"])
+           # of their luminaires and controls (annotate.py encl_of, pocket_rooms: a toilet room takes no other tag):
+           # name, level, outline loops, the doors into them and the room those open from
+           pockets={num: dict(name=pk["name"], level=pk["level"], loops=pk["loops"], doors=pk["doors"], of=pk["of"])
                     for num, pk in L.pockets().items()})
 if __name__ == "__main__":
     json.dump(OUT, open(os.path.join(ROOT, "data", "place.json"), "w"), indent=0)

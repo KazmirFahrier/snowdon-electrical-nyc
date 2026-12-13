@@ -420,7 +420,12 @@ def ceiling_devices(placed):
             continue
         depth = OH.FA_DEPTH[FA_SHAPE.get(e["type"], "round")] if e["cat"] == "fa" else OH.CONTROL_DEPTH
         ref = L.floor_ref(e["level"], e["x"], e["y"])
-        if e["type"] in walls and e["params"].get("room") in L.ROOMS:
+        if e["params"].get("encl") in L.pockets():
+            # a device of a room with no room element (params encl: the toilet rooms of retail 108, 3'-6" below their
+            # level) is measured from that room's floor, the floor of the room its door opens from, as place.py
+            # room_floor places it; floor_ref takes the level there, as the toilet rooms are in no room of the model
+            ref = L.pockets()[e["params"]["encl"]]["floor"]
+        elif e["type"] in walls and e["params"].get("room") in L.ROOMS:
             # a further STA of a room (place.py cover_rooms, params room) is measured from the floor of its room, which
             # the toilet rooms off it share, as place.py co_floor does: the toilet rooms of retail 108 are in no room of
             # its level, and floor_ref would take the level, 3'-6" over their floor
@@ -714,6 +719,43 @@ def kitchen_section(w):
       "C405.3.2(2)).\n")
 
 
+# what of the linked models is in a room with no room element (lighting.pocket_mep), counted by kind
+MEP_COUNT = {"duct": "duct run", "flex_duct": "flex duct", "duct_fitting": "duct fitting", "pipe": "pipe run",
+             "pipe_fitting": "pipe fitting"}
+LINK_NAME = {"HVAC": "HVAC", "Plumbing": "plumbing"}
+
+
+def mep_list(items):
+    """'exhaust air: 2 duct runs and 1 duct fitting; domestic cold water: 7 pipe runs, 5 pipe fittings and a Ball
+    Valve - 2-6 Inch 1"': what of the linked models is in a room (lighting.pocket_mep contents), by the first system
+    of each element; the runs and fittings counted, anything else named by its family and type."""
+    by = {}
+    for m in items:
+        by.setdefault((m["system"].split(",")[0].strip() or "no system").lower(), []).append(m)
+    out = []
+    for sys_, ms in by.items():
+        n = Counter(m["kind"] for m in ms if m["kind"] in MEP_COUNT)
+        parts = [f"{n[k]} {MEP_COUNT[k]}{'s' if n[k] > 1 else ''}" for k in MEP_COUNT if n[k]]
+        parts += [f"a {m['family']} {m['type']}".strip() for m in ms if m["kind"] not in MEP_COUNT]
+        out.append(f"{sys_}: {_and(parts)}")
+    return "; ".join(out)
+
+
+def plain(name):
+    """A room name as the text writes it: lower case, without accents ('Café' -> 'cafe')."""
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFKD", name.lower()) if not unicodedata.combining(c))
+
+
+def equip_name(m):
+    """'the Water Heater - Tankless 0.6 Gallon of the linked plumbing model (element 1426502; its connectors domestic
+    cold water, domestic hot water, exhaust air and power), 3.9 to 6.5 ft over the floor'."""
+    systems = [x.strip().lower() for x in m["system"].split(",") if x.strip()]
+    return (f"the {m['family']} {m['type']} of the linked {LINK_NAME.get(m['link'], m['link'])} model (element "
+            f"{m['id']}" + (f"; its connectors {_and(systems)}" if systems else "") + f"), {m['z0']:.1f} to "
+            f"{m['z1']:.1f} ft over the floor")
+
+
 def pocket_section(w):
     """The rooms the architectural model has no room element for (lighting.py pocket_rooms; lighting.json spaces
     'pocket' and pockets_unlit): each one's door, area, what is over it, type, results, panel and controls, why it has
@@ -778,8 +820,9 @@ def pocket_section(w):
           f"{pas['pocket']['doors'][0]}, the type K landing light): an exit-access passage, lit as a corridor of Table "
           f"C405.3.2(2). Its {pas['count']} luminaire is egress lighting on LP-EM (BC 1008.3), shaded on the plans: "
           f"type {pas['type']}, the stair luminaire, on its longer wall {pas['mount_ft']:.1f} ft over the floor as on "
-          "the stairs, since the room has no ceiling and the structure over it is up to "
-          f"{pas['pocket']['height']:.1f} ft away on average. {pas['avg_fc']} fc average and {pas['min_fc']} fc "
+          "the stairs, since the room has no ceiling: the M1 floor and the cafe stair landing over it are "
+          f"{pas['pocket']['height']:.1f} ft over its floor on average. {pas['avg_fc']} fc average and "
+          f"{pas['min_fc']} fc "
           f"minimum at {pas['workplane_ft'] * 12:.0f} in on normal power (BC 1205.3.2: 10 fc average); on the "
           f"inverter alone {e['avg_fc']} fc average, {e['min_fc']} fc minimum on the floor, max/min {e['max_min']} "
           "(BC 1008.3.5). Its integral bi-level sensor (C405.2.1 item 15, corridors; C405.2.1.1 exception 1) takes it "
@@ -787,18 +830,56 @@ def pocket_section(w):
           "1008.2.3), and its listed UL 924 bypass takes it to full output when normal power fails.\n")
     pump = next((s for s in pk if s["panel"] == "LP-H"), None)
     if pump:
+        # the booster pump set is the design's (design.py house load BP, devices.json motor connection in the room);
+        # the linked plumbing model has only the domestic water main there (lighting.json pocket contents)
+        bp = next(h for h in D.HOUSE if h[0] == "BP")
+        _dp = os.path.join(ROOT, "data", "devices.json")
+        lp_ = [[(q[0], q[1]) for q in lp] for lp in pump["pocket"]["loops"]]
+        mot = [d for d in (json.load(open(_dp)).get("power", []) if os.path.exists(_dp) else [])
+               if d["kind"] == "MOTOR" and d["level"] == pump["level"] and
+               L.inside(np.array([d["x"]]), np.array([d["y"]]), lp_)[0]]
+        linked = pump["pocket"].get("contents", [])
         w(f"{pump['name']} {pump['number']} ({pump['area']:.1f} ft2 behind garage door "
-          f"{pump['pocket']['doors'][0]}) holds the domestic water booster pump of the linked plumbing model: "
-          "equipment requiring servicing, so a lighting outlet at or near it and a point of control at the usual "
-          f"point of entry (NEC 210.70(C)). Its {pump['count']} type {pump['type']}, the vapor-tight back-of-house "
-          f"luminaire, is chain-hung {pump['mount_ft']:.1f} ft over the floor as in storage P04 and the elevator "
-          f"machine rooms, {pump['target_fc']:.0f} fc at {pump['workplane_ft']:.1f} ft as the other mechanical "
-          "rooms, on house lighting panel LP-H. A room of 300 ft2 or less enclosed by full-height walls, it has a "
-          "vacancy sensor (C405.2.1 item 17; manual on, off within 15 minutes, C405.2.1.1) whose switch is beside "
-          "its door.\n")
+          f"{pump['pocket']['doors'][0]}) houses the {bp[1][0].lower() + bp[1][1:]} of the design (house load "
+          f"{bp[0]}, CALC-01)"
+          + (f", its motor connection in the room ({mot[0]['note']}, on {mot[0]['circuit']})" if mot else "")
+          + ". " + (f"The linked plumbing model shows only the domestic water main there ({mep_list(linked)}, "
+                    f"{min(m['z0'] for m in linked):.1f} to {max(m['z1'] for m in linked):.1f} ft over the floor), "
+                    "not the pump set. " if linked else "The linked plumbing model shows nothing there. ")
+          + "The pumps are equipment requiring servicing, so a lighting outlet at or near them and a point of control "
+          f"at the usual point of entry (NEC 210.70(C)). Its {pump['count']} type {pump['type']}, the vapor-tight "
+          f"back-of-house luminaire, is chain-hung {pump['mount_ft']:.1f} ft over the floor as in storage P04 and the "
+          f"elevator machine rooms, {pump['target_fc']:.0f} fc at {pump['workplane_ft']:.1f} ft as the other "
+          "mechanical rooms, on house lighting panel LP-H. A room of 300 ft2 or less enclosed by full-height walls, "
+          "it has a vacancy sensor (C405.2.1 item 17; manual on, off within 15 minutes, C405.2.1.1) whose switch is "
+          "beside its door.\n")
+    for s in [s for s in pk if s["name"] == L.CLOSET_NAME]:
+        p = s["pocket"]
+        eq = [m for m in p.get("contents", []) if m["kind"] in L.EQUIP_KINDS and m["share"] >= 0.5]
+        rest = [m for m in p.get("contents", []) if m not in eq]
+        over = (f"in the ceiling the model has {p['height']:.1f} ft over its floor" if p["ceiling"] else
+                f"chain-hung {s['mount_ft']:.1f} ft over its floor from the structure")
+        w(f"{s['name']} {s['number']} ({s['area']:.1f} ft2 behind door {p['doors'][0]} of "
+          f"{plain(L.room(p['of'])['name'])} {p['of']}) holds {_and([equip_name(m) for m in eq])}"
+          + (f", with {mep_list(rest)}" if rest else "") + ". Equipment requiring servicing: a lighting outlet at or "
+          "near it and a point of control at the usual point of entrance (NEC 210.70(C)). BC 1205.1 asks for "
+          "artificial light in every room and space, and its exception 2 (under 40 ft2, used exclusively for storage "
+          "or for mechanical facilities containing no rotating or moving parts, no combustion equipment and no other "
+          "hazardous equipment) is not taken: nothing in the export shows that the equipment has no moving parts, no "
+          "combustion and nothing else hazardous" + (", and it has an exhaust air connection, a vent" if any(
+              "exhaust air" in m["system"].lower() for m in eq) else "") + ". "
+          f"Its {s['count']} type {s['type']} ({TYPES[s['type']]['mount']}) is {over}, clear of the equipment, "
+          f"ducts and pipes by {OH.MEP_CLEAR * 12:.0f} in or more (Clear of the linked HVAC and plumbing, below): "
+          f"{s['avg_fc']} fc average and {s['min_fc']} fc minimum at {s['workplane_ft']:.1f} ft "
+          f"({s['target_fc']:.0f} fc as the other mechanical rooms). A room of 300 ft2 or less enclosed by full-height "
+          "walls, it has a vacancy sensor on its ceiling (C405.2.1 item 17; manual on, off within 15 minutes, "
+          "C405.2.1.1) and its switch inside the door, on the wall beside it, and it is on a lighting circuit of "
+          f"{plain(L.room(p['of'])['name'])} {p['of']} on {s['panel']}, ahead of that room's controls.\n")
     for u in unlit:
         w(f"Closet {', '.join(u['doors'])} ({u['ft2']:.1f} ft2, off room {u['of']}) has no luminaire: a "
-          f"{u['reason']}. Only the domestic water pipes and an exhaust duct of the linked models are in it.\n")
+          f"{u['reason']}. "
+          + (f"What of the linked models is in it: {mep_list(u['contents'])}." if u.get("contents") else
+             "Nothing of the linked models is in it.") + "\n")
 
 
 def daylight_check():
@@ -847,9 +928,18 @@ def main():
     assert not [s["number"] for s in LT["spaces"] if not s.get("to_deck") and s["number"] in L.ROOMS and
                 "Open" in str(L.ROOMS[s["number"]]["params"].get("Ceiling Finish"))], \
         "a room the architect leaves open to the structure (Ceiling Finish Open) is not computed to the deck"
+    # the rooms whose calculation grid is finer than the first of lighting.GRID_STEPS (calc_grid), by grid
+    fine = {}
+    for s_ in LT["spaces"]:
+        g_ = L.calc_grid(L.loops_xy(s_["number"]))[2]
+        if g_ != L.GRID_STEPS[0][0]:
+            fine.setdefault(g_, []).append(s_["number"])
+    g0, i0 = L.GRID_STEPS[0]
     w("One method for every room: point-by-point horizontal illuminance from the luminaires' LM-63 photometric files "
-      "on a 2 ft grid 2 ft in from the walls (a 1 ft grid 1 ft in where that leaves fewer than 4 points, in the "
-      "smallest rooms; 1 ft in for the egress path), plus a uniform interreflected component from the "
+      f"on a {g0:g} ft grid {i0:g} ft in from the walls (where that leaves fewer than {L.GRID_MIN} points, in the "
+      "smallest rooms, the grid and its inset halve until it does not: "
+      + "; ".join(f"{g_:g} ft in {_and(sorted(ns))}" for g_, ns in sorted(fine.items(), reverse=True))
+      + "; 1 ft in for the egress path), plus a uniform interreflected component from the "
       "integrating-sphere estimate. Under a ceiling of the model that component takes the ceiling at 80 % (walls "
       "50 %, floor 20 %), its cavity to 1 ft over the luminaires, or the room's height where that is lower. Every room "
       f"open to the structure (no ceiling of the model over more than {L.OPEN_SHARE * 100:.0f} % of its floor) is "
@@ -1076,8 +1166,9 @@ def main():
         "within 15 minutes of vacancy; manual-on or 50 % auto-on where required. Include the manual-on sensors in "
         + _and(mon) + (f"; the switches of elevator machine rooms {_and(mr)} are at the point of entry (NEC "
                        "620.23(B))" if mr else "")
-        + (f"; the switch of {_and(serv)} is at its door, its luminaire at the equipment (NEC 210.70(C))" if serv
-           else "")
+        + ((f"; the switches of {_and(serv)} are at their doors, their luminaires at the equipment (NEC 210.70(C))"
+            if len(serv) > 1 else f"; the switch of {serv[0]} is at its door, its luminaire at the equipment (NEC "
+            "210.70(C))") if serv else "")
         + (f"; the sensors of toilet rooms {_and(auto)} turn the light on as someone enters, with no manual control "
            "(C405.2.1.1 exception 1)" if auto else "") + ".",
         *([f"Electrical rooms {_and(man)}: lighting on a manual switch only, with no occupant sensor or time switch "

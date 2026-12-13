@@ -499,6 +499,19 @@ class View:
             boxes.setdefault(k, [[(p[0], p[1]) for p in lp] for lp in pk["loops"]])
         self.encl_of = {e["key"]: dict(number=e["params"]["encl"], level=e["level"], loops=boxes[e["params"]["encl"]])
                         for e in place["elements"] if e["key"] in self.sym and e["params"].get("encl") in boxes}
+        # those rooms on this view (number, outline loops, plan box, toilet room): a block in one that is not its
+        # element's room costs ROOM_COST more (wall_cost), as one outside its element's room does, and a toilet room
+        # takes no block but its own (place_block: foreign_toilet), so it never reads as the place of another
+        # element. On E-102.1, with the cafe's secondary daylight zone label on the cafe floor and its leaders up
+        # past the foot of the cafe stair, the tag of the stair light had taken toilet room 101B and put the toilet
+        # room's own tag out in the cafe; the stair light and closet 101A's light, too small a room for its tag, now
+        # have their tags in service passage 102A, whose entrance light (ext:ent:1) and own light G are tagged north
+        # of the exterior wall (sheetset.py AREAS: the Block 35 crop runs 3.45 ft past its face)
+        self.pocket_rooms = []
+        for k, pk in place.get("pockets", {}).items():
+            if pk["level"] in self.levels:
+                lp_ = [[(p[0], p[1]) for p in lp] for lp in pk["loops"]]
+                self.pocket_rooms.append((k, lp_, bbox([p for lp in lp_ for p in lp]), pk.get("name") == "Toilet room"))
         import lofts as LF                      # the straight loft stairs, which the export does not have either
         self.keep_out = []                      # (x, y, radius): spiral stairs, from their centre poles
         self.stair_boxes = []                   # plan boxes of the straight loft stairs in the rooms (lofts.STAIRS)
@@ -694,11 +707,25 @@ class View:
         return None
 
     def wall_cost(self, b, home=None):
-        """Extra cost of a text box that crosses a room boundary line, or that sits outside the element's room."""
+        """Extra cost of a text box that crosses a room boundary line, or that sits outside the element's room; and
+        again for one in a room with no room element (pocket_rooms) that is not the element's own."""
         c = WALL_COST if any(True for _ in self.walls.hits(b)) else 0.0
-        if home is not None and not in_loops((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, home["loops"]):
+        cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+        if home is not None and not in_loops(cx, cy, home["loops"]):
+            c += ROOM_COST
+        mine = home.get("number") if home is not None else None
+        if any(k != mine and pb[0] <= cx <= pb[2] and pb[1] <= cy <= pb[3] and in_loops(cx, cy, lp)
+               for k, lp, pb, _ in self.pocket_rooms):
             c += ROOM_COST
         return c
+
+    def foreign_toilet(self, b, home=None):
+        """True when a text box sits (its centre) in a toilet room with no room element (pocket_rooms) that is not
+        the element's own: a toilet room takes its own tags only, so it never reads as the place of another's."""
+        cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+        mine = home.get("number") if home is not None else None
+        return any(wc and k != mine and pb[0] <= cx <= pb[2] and pb[1] <= cy <= pb[3] and in_loops(cx, cy, lp)
+                   for k, lp, pb, wc in self.pocket_rooms)
 
     def on_wall(self, boxes):
         """True when a line of text (boxes) lies over a wall band of the linked plan by more than half a point. The
@@ -877,7 +904,7 @@ class View:
             if best is not None and cost >= best[0]:
                 break
             b = (x - hw, y - hh, x + hw, y + hh)
-            if not self.in_view(b) or self.blocked(b):
+            if not self.in_view(b) or self.blocked(b) or self.foreign_toilet(b, home):
                 continue
             c = cost + self.wall_cost(b, home)
             order, segs = lines, []

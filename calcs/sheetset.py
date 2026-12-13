@@ -281,10 +281,20 @@ def crop(x0, y0, x1, y1, m=3.0):
 
 
 # ------------------------------------------------------------------------------------------------ plan views
+# The Block 35 street crop runs 3.45 ft past the north face of the exterior wall (y 42.75), 1.4 ft more than the 3 ft
+# margin: on the lighting plan the entrance light at the door of service passage 102A (ext:ent:1) and the passage's
+# own light are tagged there, outside, as two lines (type over circuit); the passage, beside the cafe stair and
+# closet 101A, takes the tags of their lights (annotate.py pocket_rooms). The Block 37 crop runs 1.4 ft farther south
+# of the storefronts of retail 105 and lobby 106 (to y -32.8) for the same reason: the tag of the type K entrance
+# light at lobby door 106D (ext:ent:9) sits outside on the sidewalk, so the exit sign over that door (exit:27) and
+# the entrance light at door 106C (ext:ent:8) are tagged in the lobby without their leaders crossing (with 13
+# pendants in the lobby they had crossed). The views of the Block 35 crop (E-102.1, E-202.1, E-302.2) are 0.0875 in
+# (0.7 ft at 1/8 in) higher on their sheets, and those of the Block 37 crop (E-102.2, E-202.2, E-302.3) 0.0875 in
+# lower (LAYOUT), so their grids stay where they were.
 AREAS = {
     "GAR": [("Parking", crop(-109.5, -29.5, 69.8, 40.8), 96, "PARKING GARAGE")],
-    "STR": [("L1 - Block 35", crop(-111.5, -29.2, -49.8, 41.8), 96, "STREET LEVEL - BLOCK 35 (CAFE 101, KITCHEN 102, DINING 103, POCKET PARK 104)"),
-            ("L1 - Block 37", crop(-49.0, -28.4, 8.9, 42.8), 96, "STREET LEVEL - BLOCK 37 (RETAIL 105, LOBBY 106, UTILITY 107)"),
+    "STR": [("L1 - Block 35", crop(-111.5, -29.2, -49.8, 43.2), 96, "STREET LEVEL - BLOCK 35 (CAFE 101, KITCHEN 102, DINING 103, POCKET PARK 104)"),
+            ("L1 - Block 37", crop(-49.0, -29.8, 8.9, 42.8), 96, "STREET LEVEL - BLOCK 37 (RETAIL 105, LOBBY 106, UTILITY 107)"),
             ("L1 - Block 43", crop(3.8, -30.4, 70.6, 41.7), 96, "STREET LEVEL - BLOCK 43 (RETAIL 108, 109)")],
     "OFF": [("L4", crop(-110.4, -8.3, -50.0, 41.7), 48, "OFFICE 401")],
     "RES": [("L4", crop(-49.0, -29.6, 70.6, 41.7), 96, "LEVEL 4 RESIDENTIAL (UNITS 403-410)"),
@@ -1626,6 +1636,17 @@ def daylight_plans():
                 floors.append((A.bbox([p for lp in r["loops"] for p in lp]), r["loops"]))
                 for p, q in A.loop_segs(r["loops"]):
                     walls.add(A.bbox([p, q]), "wall", r["number"], (p, q))
+        # the rooms with no room element (place.json pockets, lighting.json pockets_unlit: the toilet rooms 101B and
+        # 101C of cafe 101...) are no rooms of the export, so neither a room's floor a label may sit on nor floor that
+        # no room takes: a label keeps out of them (hard; the cafe label had gone into toilet room 101C and pushed its
+        # tag out into the cafe), and a leader crosses their outlines as it does a room's (walls)
+        for k_, pk_ in list(PLACE.get("pockets", {}).items()) + [
+                (u["doors"][0], u) for u in LT.get("pockets_unlit", [])]:
+            if pk_.get("level") in lv:
+                lp_ = [[tuple(p[:2]) for p in lp] for lp in pk_["loops"]]
+                hard.add(A.bbox([p for lp in lp_ for p in lp]), "pocket", "pocket:" + k_)
+                for p, q in A.loop_segs(lp_):
+                    walls.add(A.bbox([p, q]), "wall", k_, (p, q))
         recs, regs = [], []
         for dz in mine:
             rec = dict(view=key, room=dz["number"], status=dz["status"], lines=[], labels=[])
@@ -1705,10 +1726,12 @@ def daylight_plans():
             else:
                 left.append((rec, r))
         # 2. the zones left: one label for each room and label text, outside every zone, off the walls and doors,
-        # with a leader to each of its zones ending 1/8 in on the sheet inside it (lead_ends). The label sits on a
-        # room's floor; failing that on floor inside the building that no room takes (a stair, a vestibule:
-        # enclosed, room outlines on three sides of each corner of it at least), not over a notch in the outline
-        # or outside. Cost: leader lengths, 20 ft more for each wall a
+        # with a leader to each of its zones ending 1/8 in on the sheet inside it (lead_ends). The label sits on its
+        # own room's floor; failing that inside another zone of its own room, wholly (cafe 101, all of it in its
+        # zones: its secondary label beside the two small secondary zones by the cafe stair, not in a toilet room or
+        # out on covered dining 103); failing that on another room's floor; failing that on floor inside the building
+        # that no room takes (a stair, a vestibule: enclosed, room outlines on three sides of each corner of it at
+        # least), not over a notch in the outline or outside. Cost: leader lengths, 20 ft more for each wall a
         # leader crosses (the label stays in its own room where it can), 50 ft for text, 1000 ft for a room tag (it
         # would move off the leader), 10 ft for a symbol or a line of another room or a track. Leaders up to
         # 1 1/2 in on the sheet, then 4 1/2 in.
@@ -1729,7 +1752,11 @@ def daylight_plans():
             ends = [lead_ends(r, 9.0 * s, hard) for r in rr]
             zb = A.bbox([p for r in rr for lp in r["loops"] for p in lp])
             best = None
-            for lim, any_floor in ((108.0 * s, False), (108.0 * s, True), (324.0 * s, False), (324.0 * s, True)):
+            own = aroom.get(room)
+            for lim, where in ((108.0 * s, "own"), (108.0 * s, "own zone"), (108.0 * s, "floor"), (108.0 * s, "any"),
+                               (324.0 * s, "own"), (324.0 * s, "own zone"), (324.0 * s, "floor"), (324.0 * s, "any")):
+                if where.startswith("own") and own is None:
+                    continue
                 i0, i1 = int(math.floor((zb[0] - lim - hw) / step)), int(math.ceil((zb[2] + lim + hw) / step))
                 j0, j1 = int(math.floor((zb[1] - lim - hh) / step)), int(math.ceil((zb[3] + lim + hh) / step))
                 for i in range(i0, i1 + 1):
@@ -1738,13 +1765,18 @@ def daylight_plans():
                         g = (cx - hw - pad, cy - hh - pad, cx + hw + pad, cy + hh + pad)
                         if not clear(g, False) or any(True for _ in walls.hits(g)) or any(True for _ in doors.hits(g)):
                             continue
-                        if not any(A.overlap(fb, g) and A.in_loops(cx, cy, fl) for fb, fl in floors) and not (
-                                any_floor and enclosed(g)):
+                        if where.startswith("own"):
+                            if not A.in_loops(cx, cy, own["loops"]):
+                                continue
+                        elif not any(A.overlap(fb, g) and A.in_loops(cx, cy, fl) for fb, fl in floors) and not (
+                                where == "any" and enclosed(g)):
                             continue
                         near = [k_ for k_, b_ in enumerate(rbox) if A.overlap(b_, g)]
-                        if any(A.in_loops(x_, y_, regs[k_][1]["loops"]) for k_ in near
-                               for x_, y_ in ((g[0], g[1]), (g[2], g[1]), (g[2], g[3]), (g[0], g[3]), (cx, cy))) \
-                                or any(A.seg_hits_box(p, q, g) for k_ in near for p, q in regs[k_][2]):
+                        if any(A.seg_hits_box(p, q, g) for k_ in near for p, q in regs[k_][2]):
+                            continue
+                        zin = [k_ for k_ in near if any(A.in_loops(x_, y_, regs[k_][1]["loops"]) for x_, y_ in (
+                            (g[0], g[1]), (g[2], g[1]), (g[2], g[3]), (g[0], g[3]), (cx, cy)))]
+                        if zin and not (where == "own zone" and all(regs[k_][0]["room"] == room for k_ in zin)):
                             continue
                         leaders, cost = [], 0.0
                         for E in ends:
@@ -2933,13 +2965,13 @@ VP_MARGIN = (1.007, 1.007, 1.507, 1.507)                  # left, bottom, right,
 VP_MARGIN_KEY = {"E-401.1": (1.529, 1.007, 1.508, 1.535)}
 LAYOUT = {
     "E-101.1": (18.5, 18.0), "E-201.1": (18.5, 18.0),
-    "E-102.1": (7.05, 19.0), "E-102.2": (18.12, 19.11), "E-102.3": (29.51, 18.92), "E-102.4": (7.76, 8.4),
-    "E-202.1": (7.05, 19.0), "E-202.2": (18.12, 19.11), "E-202.3": (29.51, 18.92), "E-202.4": (8.23, 7.82),
+    "E-102.1": (7.05, 19.0875), "E-102.2": (18.12, 19.0225), "E-102.3": (29.51, 18.92), "E-102.4": (7.76, 8.4),
+    "E-202.1": (7.05, 19.0875), "E-202.2": (18.12, 19.0225), "E-202.3": (29.51, 18.92), "E-202.4": (8.23, 7.82),
     "E-103.1": (11.12, 16.5), "E-203.1": (11.12, 16.5),
     "E-104.1": (10.67, 19.5), "E-104.2": (26.0, 19.5), "E-204.1": (10.67, 19.5), "E-204.2": (26.0, 19.5),
     "E-104.3": (26.0, 7.6), "E-204.3": (26.0, 7.6),
     "E-301.1": (14.38, 21.5), "E-301.2": (9.0, 8.9),
-    "E-302.1": (22.69, 8.6), "E-302.2": (7.05, 22.65), "E-302.3": (18.12, 22.76), "E-302.4": (29.51, 22.57),
+    "E-302.1": (22.69, 8.6), "E-302.2": (7.05, 22.7375), "E-302.3": (18.12, 22.6725), "E-302.4": (29.51, 22.57),
     "E-303.1": (14.38, 22.95), "E-303.2": (14.38, 9.7), "E-303.3": (31.6, 25.9),
     "E-304.1": (14.38, 22.95), "E-304.2": (14.38, 9.78),
     "E-401.1": (9.58, 15.5),
