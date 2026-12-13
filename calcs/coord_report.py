@@ -217,13 +217,15 @@ issues.append((LG.KITCHEN_RFI, "Cafe kitchen 102 is open to the structure in the
                "Code 81.17(e)(2) requires the walls and ceilings of such rooms to be smooth, non-absorbent, hard, "
                "impermeable, light colored and easily cleanable, and exposed utility service lines and pipes to be "
                "installed so they do not obstruct or prevent cleaning of the floors, walls or ceilings.", "102",
-               "NYC Health Code 81.17(e)(2), 81.19(a)",
-               "Architect to confirm the ceiling of 102 against 81.17(e)(2): the exposed deck, joists, ducts and pipes "
-               f"finished light colored, LRV {LG.TO_DECK[LG.KITCHEN][0] * 100:.0f} or more, and installed so they do "
-               "not obstruct cleaning, coordinated with the HVAC and plumbing designs, or a cleanable ceiling at least "
-               "as reflective. The kitchen lighting depends on it: the 81.19(a) results of the type D2 luminaires "
-               "(E-102 kitchen note, LTG-01) take that finish over the whole height to the deck, and a darker one "
-               "needs the kitchen lighting rechecked.", "Architect", "Open"))
+               "NYC Health Code 81.17(e)(2)",
+               "Architect to confirm the ceiling of 102 against 81.17(e)(2): the exposed deck and joists finished "
+               "smooth, light colored and easily cleanable, or a cleanable ceiling at the structure over the ducts "
+               "and pipes, with the ducts and pipes installed so they do not obstruct cleaning, coordinated with the "
+               "HVAC and plumbing designs. The electrical design does not depend on the answer: the type D2 "
+               "luminaires hang on aircraft cable from the structure under the ductwork either way, and their "
+               "81.19(a) results (E-102 kitchen note, LTG-01) take the exposed structure unpainted, "
+               f"{LG.TO_DECK[LG.KITCHEN][0] * 100:.0f} % reflectance over the whole height to the deck, so a "
+               "light-colored finish or ceiling only adds light.", "Architect", "Open"))
 assert issues[-1][0] == f"RFI-{len(issues):02d}", f"lighting.KITCHEN_RFI is not the next RFI, RFI-{len(issues):02d}"
 # found while setting the exit signs over the heads of their doors (LTG-01, lighting.py door_mep): linked ducts and
 # pipes that hang in front of an exit door below the head of its frame, within 1 ft of the opening

@@ -2245,8 +2245,9 @@ NOTES["ltg"] += f"\n{NOTES['ltg'].count(chr(10)) + 1}. " + ceilings_note()
 def kitchen_ltg_note(n):
     """Lighting note n of E-102, the lighting plan of cafe kitchen 102 (lighting.py KITCHEN): its luminaires and how
     they meet NYC Health Code Article 81 zone by zone (lighting.json spaces 'kitchen', LTG-01), what the hood's own
-    lights must do over the cook line, the lighting power, and the ceiling finish the results take, which the RFI to
-    the architect asks to confirm (lighting.KITCHEN_RFI, TO_DECK; COORD-01)."""
+    lights must do over the cook line, the lighting power, the exposed structure the results take (lighting.TO_DECK:
+    unpainted, so they do not depend on its finish) and the RFI to the architect on that finish (lighting.KITCHEN_RFI,
+    COORD-01)."""
     import lighting as L
     sp = next(s for s in LT["spaces"] if s["number"] == L.KITCHEN)
     k = sp["kitchen"]
@@ -2265,17 +2266,18 @@ def kitchen_ltg_note(n):
         f"COUNTER GETS AT LEAST 50 FC AT {ft_in(prep[0]['wp'])} (81.19(a)(1)): "
         f"{min(z['min'] for z in prep):.1f} FC MINIMUM, {min(z['avg'] for z in prep):.1f} TO "
         f"{max(z['avg'] for z in prep):.1f} FC AVERAGE, MAX/MIN {max(z['max_min'] for z in prep):.1f} OR LESS; THE "
-        "POT SINK AND THE OTHER WARE AND HAND WASHING, STORAGE AND AISLES AT LEAST 20 FC 30 IN ABOVE THE FLOOR "
-        f"(81.19(a)(2)): {min(z['min'] for z in wash):.1f} FC MINIMUM. THE TYPE I HOOD OVER THE COOK LINE (THE WEST "
+        "POT SINK AND THE OTHER WARE AND HAND WASHING AND STORAGE AREAS (81.19(a)(2)), AND THE AISLES, AT LEAST 20 FC "
+        f"30 IN ABOVE THE FLOOR: {min(z['min'] for z in wash):.1f} FC MINIMUM. THE TYPE I HOOD OVER THE COOK LINE (THE WEST "
         "ALCOVE, E-202.4) HAS ITS OWN LIGHTS, BY THE HOOD MANUFACTURER AND LISTED WITH THE HOOD FOR USE IN IT, "
         "SHIELDED AND ENCASED (81.19(b)). THEY GIVE AT LEAST 50 FC AT THE COOKING SURFACES OF K1 TO K4 (81.19(a)(1)), "
         "SHOWN BY PHOTOMETRY IN THE HOOD SUBMITTAL, AND ARE NOT LIGHTING POWER (NYCECC C405.3.1 ITEM 8). NO GENERAL "
         f"LUMINAIRE IS WITHIN {k['hood_clear'] * 12:.0f} IN OF THE HOOD (THE NEAREST {k['hood_gap']:.1f} FT), AND THE "
         f"HOOD AREA IS LEFT OUT OF THE CALCULATION. {sp['watts']:.0f} W, {sp['lpd']:.2f} W/FT2 AGAINST "
         f"{sp['lpd_allow']:.2f} W/FT2 (FOOD PREPARATION AREA). THE ROOM IS OPEN TO THE STRUCTURE AS THE ARCHITECT "
-        "SHOWS IT. THE RESULTS TAKE THE EXPOSED DECK, JOISTS, DUCTS AND PIPES FINISHED LIGHT COLORED, "
-        f"LRV {deck['rho'][0] * 100:.0f} OR MORE, AS 81.17(e)(2) REQUIRES; {L.KITCHEN_RFI} ASKS THE ARCHITECT TO "
-        "CONFIRM THAT FINISH (COORD-01). A DARKER FINISH NEEDS THE KITCHEN LIGHTING RECHECKED.")
+        "SHOWS IT. THE RESULTS TAKE THE EXPOSED DECK, JOISTS, DUCTS AND PIPES AS THEY COME, UNPAINTED, "
+        f"{deck['rho'][0] * 100:.0f} % REFLECTANCE; THE LIGHT-COLORED FINISH OF 81.17(e)(2) ONLY ADDS LIGHT, SO THEY "
+        f"DO NOT DEPEND ON IT. THAT FINISH IS {L.KITCHEN_RFI} TO THE ARCHITECT (COORD-01). THE LUMINAIRES HANG UNDER "
+        "THE DUCTWORK EITHER WAY.")
 
 
 # E-102, the street level plans with the kitchen: the lighting notes and the kitchen note

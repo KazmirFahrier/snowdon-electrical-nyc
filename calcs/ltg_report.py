@@ -654,7 +654,8 @@ def mounting_section(w):
 def kitchen_section(w):
     """Cafe kitchen 102, lit as a kitchen (lighting.py KITCHEN, KITCHEN_ZONES, HOOD; lighting.json spaces 'kitchen'):
     NYC Health Code Article 81 zone by zone, the type and how it hangs, the hood over the cook line with its own
-    lights, the lighting power, and the RFI on the ceiling finish (lighting.KITCHEN_RFI, COORD-01)."""
+    lights, the lighting power, the exposed structure the results take (lighting.TO_DECK: unpainted, so they do not
+    depend on its finish) and the RFI on that finish (lighting.KITCHEN_RFI, COORD-01)."""
     sp = SP[L.KITCHEN]
     k = sp["kitchen"]
     t = TYPES[sp["type"]]
@@ -677,12 +678,12 @@ def kitchen_section(w):
       f"{sp['mount_ft']:.2f} ft above the floor, in {len(rows)} rows over the front edges of the counters, where a "
       "cook stands (" + ", ".join(f"{n} at y {y:.2f}" for y, n in sorted(rows.items(), reverse=True)) + "), each "
       "clear of the linked ducts and pipes. The room is open to the structure as the architect shows it. The results "
-      "below take the exposed deck, joists, ducts and pipes over it finished light colored, as 81.17(e)(2) requires "
-      f"of a kitchen's ceiling: {deck['rho'][0] * 100:.0f} % reflectance (walls {deck['rho'][1] * 100:.0f} %, floor "
+      "below take the exposed deck, joists, ducts and pipes over it as they come, unpainted: "
+      f"{deck['rho'][0] * 100:.0f} % reflectance (walls {deck['rho'][1] * 100:.0f} %, floor "
       f"{deck['rho'][2] * 100:.0f} %), the reflected light taken over the whole {deck['cavity_ft']:.2f} ft to the "
-      f"deck, not 1 ft over the luminaires as under a ceiling. {L.KITCHEN_RFI} asks the architect to confirm that "
-      "finish (COORD-01): the 81.19(a) results depend on it, and a darker finish needs the kitchen lighting "
-      "rechecked.\n")
+      "deck, not 1 ft over the luminaires as under a ceiling. Any finish the Health Code allows over them is light "
+      f"colored (81.17(e)(2)) and only adds light, so the 81.19(a) results do not depend on it; {L.KITCHEN_RFI} asks "
+      "the architect for that finish (COORD-01), and the luminaires hang under the ductwork either way.\n")
     w(f"The cook line (K1 to K4) is under the Type I hood over the whole west alcove (x {hood[0]:.2f} to "
       f"{hood[2]:.2f}, y {hood[1]:.2f} to {hood[3]:.2f}; drawn on E-202.4). Its own lights light the cook line, and "
       "the documents require of them (E-102 kitchen note, 26 51 00 3.1): by the hood manufacturer and listed with the "
@@ -744,25 +745,30 @@ def main():
     w("# LTG-01 Lighting report\n")
     w(f"Snowdon Towers, Brooklyn NY (assumed site). **{NOTE}.**\n")
     w("## Method\n")
+    # the rooms computed to the deck (lighting.TO_DECK), all at one reflectance for the exposed structure
+    DECK = [s for s in LT["spaces"] if s.get("to_deck")]
+    rhos = {tuple(s["to_deck"]["rho"]) for s in DECK}
+    assert DECK and len(rhos) == 1, "the rooms open to the structure are taken at one reflectance (lighting.OPEN_RHO)"
+    DECK_RHO = rhos.pop()
     w("Point-by-point horizontal illuminance on a 2 ft grid, 2 ft in from the walls (1 ft for the egress path), from "
       "the luminaires' LM-63 photometric files, plus a uniform interreflected component from the integrating-sphere "
       "estimate (ceiling 80 %, walls 50 %, floor 20 %), its cavity to 1 ft over the luminaires, as under a ceiling. "
-      "The rooms this design takes open to the structure are computed to the deck instead, over their whole height, "
-      "with the reflectance of what is exposed overhead: " + "; ".join(
-          f"{s['number']} {s['name'].lower()} {s['to_deck']['cavity_ft']:.2f} ft at "
-          f"{s['to_deck']['rho'][0] * 100:.0f} %"
-          + (" (the light-colored finish of its exposed structure that 81.17(e)(2) requires, "
-             f"{L.KITCHEN_RFI})" if s["number"] == L.KITCHEN else " (an unpainted deck and galvanized ducts)")
-          for s in LT["spaces"] if s.get("to_deck")) + ". The other rooms open to the structure (" + ", ".join(
+      "The rooms this design takes open to the structure are computed to the deck instead, over their whole height ("
+      + "; ".join(f"{s['number']} {s['name'].lower()} {s['to_deck']['cavity_ft']:.2f} ft" for s in DECK)
+      + "), with the deck, joists, ducts and pipes exposed overhead as they come, unpainted: "
+      f"{DECK_RHO[0] * 100:.0f} % (walls {DECK_RHO[1] * 100:.0f} %, floor {DECK_RHO[2] * 100:.0f} %). Over kitchen "
+      "102 any finish the Health Code allows is light colored (81.17(e)(2), "
+      f"{L.KITCHEN_RFI}) and only adds light. The other rooms open to the structure (" + ", ".join(
           s["number"] for s in LT["spaces"] if not s.get("to_deck") and
           "Open" in str(L.ROOMS[s["number"]]["params"].get("Ceiling Finish"))) + ") keep the convention of "
-      "the earlier design, a reflecting plane of 80 % 1 ft over the luminaires: their targets are IES "
-      "recommendations, not code minimums, and the convention reads high where the structure over them is tall or "
-      "dark. Light loss factor "
+      "the earlier design, a reflecting plane of 80 % 1 ft over the luminaires; their targets are IES "
+      "recommendations, not code minimums. Light loss factor "
       f"{LT['llf']} (LED depreciation 0.90 x dirt 0.95). Room outlines come from the rooms in Autodesk's architectural "
-      "model. DIALux evo was in the proposal; the hand method replaces its radiosity solution and gives slightly "
-      "conservative averages in rooms with dark finishes. The photometric files are generic distributions written for "
-      "this study (lighting/ies), to be replaced by the manufacturer's files at submittal.\n")
+      "model. DIALux evo was in the proposal; the hand method replaces its radiosity solution. Under a ceiling it "
+      "gives slightly conservative averages in rooms with dark finishes; under a tall or dark structure the 80 % "
+      "plane gives higher averages than the structure itself would, which is why the rooms this design opens are "
+      "taken to the deck. The photometric files are generic distributions written for this study (lighting/ies), to "
+      "be replaced by the manufacturer's files at submittal.\n")
     _np = os.path.join(ROOT, "data", "nudges.json")
     _nl = sum(1 for k in (json.load(open(_np)) if os.path.exists(_np) else {}) if k.startswith(("ltg:", "unit_ltg:")))
     w(f"Layouts are coordinated with the linked structure, ducts and pipes in the Revit model (COORD-01): {_nl} "

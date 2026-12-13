@@ -177,19 +177,21 @@ LIMITER_STEP = 50
 # lighting power. No general luminaire's body comes within HOOD_CLEAR of the hood (asserted), and the alcove is left
 # out of the calculation of the general lighting. The general lighting is type D2 (gasketed,
 # enclosed, 81.19(b); on aircraft cable, easily cleanable, 81.17(e)(3)) in three rows, each luminaire running along a
-# counter over its front edge, where a cook stands: three over the north counter (its prep tables and the pot sink),
-# three over the counter along the south face of the core partition, four over the south counters, clear of the
-# K9 evaporator's junction box hung 8 ft up 2 ft off the south wall (devices.py). The partition stands full height
-# (an inner loop of the room outline), so a row lights only its own side of it (evaluate: walls). Ten D2 (380 W) are
-# within the space's allowance (Food preparation area 0.92 W/ft2, 398.7 W): the points are the insertions, each body
-# 0.75 ft south of its point (local_rect), and the photometry of a designed layout takes each luminaire at the middle
-# of its body, turned as it is placed (photo_xy). The room is open to the structure, as the architect shows it (no
-# ceiling): the reflected light is taken over the whole height to the deck, the exposed deck, joists, ducts and pipes
-# at the light-colored finish 81.17(e)(2) requires, LRV 0.70 or more (TO_DECK). That finish is the design basis of the
-# 81.19(a) results and an RFI to the architect (KITCHEN_RFI, COORD-01, E-102 kitchen note); a darker one needs the
-# kitchen lighting redone.
+# counter over its front edge, where a cook stands: three over the north counter (the west one 0.6 ft off the hood,
+# over the west end of the prep tables; the east one over the pot sink and on past the counter's end, over the aisle
+# to door 102A in the northeast corner), three over the counter along the south face of the core partition, four over
+# the south counters, clear of the K9 evaporator's junction box hung 8 ft up 2 ft off the south wall (devices.py).
+# The partition stands full height (an inner loop of the room outline), so a row lights only its own side of it
+# (evaluate: walls). Ten D2 (380 W) are within the space's allowance (Food preparation area 0.92 W/ft2, 398.7 W): the
+# points are the insertions, each body 0.75 ft south of its point (local_rect), and the photometry of a designed
+# layout takes each luminaire at the middle of its body, turned as it is placed (photo_xy). The room is open to the
+# structure, as the architect shows it (no ceiling): the reflected light is taken over the whole height to the deck,
+# with the exposed deck, joists, ducts and pipes as they come, unpainted (TO_DECK). A light-colored finish over them,
+# which 81.17(e)(2) asks of a kitchen's ceiling and the RFI to the architect is about (KITCHEN_RFI, COORD-01, E-102
+# kitchen note), only adds light: the 81.19(a) results do not depend on the answer, and the luminaires hang under
+# the ductwork either way.
 FIXED = {"P05": [(57.2, -21.0), (57.2, -13.0), (62.0, -16.0), (57.2, -4.0), (62.0, -4.0)],
-         "102": [(-87.0, 40.35), (-80.6, 40.35), (-74.2, 40.35), (-84.6, 33.35), (-78.8, 33.35), (-73.0, 33.35),
+         "102": [(-87.5, 40.35), (-80.6, 40.35), (-71.4, 40.35), (-84.6, 33.35), (-78.8, 33.35), (-73.0, 33.35),
                  (-87.6, 28.35), (-83.2, 28.35), (-76.4, 28.35), (-72.5, 28.35)]}
 KITCHEN = "102"
 HOOD = (-99.07, 34.65, -90.10, 41.70)      # the Type I hood: the whole west alcove of 102, 9.0 ft by 7.05 ft
@@ -207,10 +209,12 @@ KITCHEN_ZONES = [
 # The rooms this design opens to the structure (no ceiling in the model: OPEN1) are computed to the deck: the cavity of
 # the uniform interreflected component (illum.interreflected) is the room's own height, to the underside of the
 # structure, not 1 ft over the luminaires as under a ceiling, and the exposed deck, joists, ducts and pipes over them
-# have the reflectance given here (overhead, walls, floor). Kitchen 102: the light-colored finish 81.17(e)(2)
-# requires, LRV 0.70 or more, which KITCHEN_RFI asks the architect to confirm; retail 105: an unpainted deck and
-# galvanized ducts, 50 %. The other rooms keep the method of the earlier design (evaluate).
-TO_DECK = {"102": (0.70, 0.50, 0.20), "105": (0.50, 0.50, 0.20)}
+# are taken as they come, unpainted: steel deck and joists, galvanized ducts, the cavities between them trapping
+# light, OPEN_RHO (overhead, walls, floor). In kitchen 102 any finish the Health Code allows over them is light
+# colored (81.17(e)(2)), so whatever the architect answers (KITCHEN_RFI) it only adds light: the 81.19(a) results do
+# not depend on it. The other rooms keep the method of the earlier design (evaluate).
+OPEN_RHO = (0.30, 0.50, 0.20)
+TO_DECK = {"102": OPEN_RHO, "105": OPEN_RHO}
 # coordination moves found in the Revit model check (calcs/nudges.py -> data/nudges.json)
 _NP = os.path.join(ROOT, "data", "nudges.json")
 NUDGE = json.load(open(_NP)) if os.path.exists(_NP) else {}
@@ -1908,7 +1912,9 @@ if __name__ == "__main__":
     general = sum(d["watts"] for d in DESIGN.values()) + sum(s["watts"] for s in st)
     trk = sum(a["trk_w"] for a in acc)
     tclp = general + trk
-    allow = sum(d["allowance_w"] for d in DESIGN.values()) + sum(s["allowance_w"] for s in st)
+    # the space-by-space allowance as CALC-01 adds it up (workbook.py: area x allowance, row by row), from each
+    # space's area as listed (0.1 ft2), kept unrounded so the percentages print as CALC-01 shows them
+    allow = sum(d["lpd_allow"] * d["area"] for d in DESIGN.values()) + sum(s["lpd_allow"] * s["area"] for s in st)
     used = min(trk, extra)
     allow_total = allow + used
     egr = [egress(n, k) for n, k in EM_EVERY.items()] + [cafe_egr]
@@ -1919,8 +1925,8 @@ if __name__ == "__main__":
     ent["sconces"] = entrance_sconces(signs, ent["doors"])
     assert len(ent["sconces"]) == ent["count"], "one type K sconce per exterior exit door"
     out = dict(llf=LLF, spaces=list(DESIGN.values()), stairs=st, accent=acc, retail_extra_allowance=round(extra, 1),
-               accent_w=acc_w, general_w=general, trk_w=trk, tclp_w=tclp, allowance_w=round(allow, 1),
-               retail_extra_used_w=round(used, 1), allowance_total_w=round(allow_total, 1),
+               accent_w=acc_w, general_w=general, trk_w=trk, tclp_w=tclp, allowance_w=round(allow, 3),
+               retail_extra_used_w=round(used, 1), allowance_total_w=round(allow_total, 3),
                pct_of_allowance=round(100 * tclp / allow_total, 1), pct_general=round(100 * general / allow, 1),
                egress=egr, exit_signs=signs, units=units, exterior=ext, daylight=DL)
     json.dump(out, open(os.path.join(ROOT, "data", "lighting.json"), "w"), indent=1)
