@@ -554,8 +554,8 @@ class View:
         # element. On E-102.1, with the cafe's secondary daylight zone label on the cafe floor and its leaders up
         # past the foot of the cafe stair, the tag of the stair light had taken toilet room 101B and put the toilet
         # room's own tag out in the cafe; the stair light and closet 101A's light, too small a room for its tag, now
-        # have their tags in service passage 102A, whose entrance light (ext:ent:1) and own light G are tagged north
-        # of the exterior wall (sheetset.py AREAS: the Block 35 crop runs 3.45 ft past its face)
+        # have their tags in service passage 102A, whose own light G may be tagged north of the exterior wall
+        # (sheetset.py AREAS: the Block 35 crop runs 3.45 ft past its face)
         self.pocket_rooms = []
         for k, pk in place.get("pockets", {}).items():
             if pk["level"] in self.levels:
@@ -1098,7 +1098,8 @@ class View:
         hw = (max(text_w(t) for t, _ in lines) + 1.0) * s / 2
         hh = sum(TAG_H if kd == "tag" else NOTE_H for _, kd in lines) * s / 2
         sb = self.sym[e["key"]]
-        cx, cy, order, segs, ok = self.place_block(sb, hw, hh, None, rings, None, e["key"], lines, None, e["level"])
+        cx, cy, order, segs, ok = self.place_block(sb, hw, hh, None, rings, None, e["key"], lines, None, e["level"],
+                                                   e["key"] in self.fine)
         boxes = self.line_boxes(cx, cy, hh, order)
         tb = tag_line(boxes, order)
         left = self.on_wall(boxes) or self.on_door(boxes) or \
@@ -1597,7 +1598,8 @@ class View:
         hh = (TAG_H + NOTE_H) * s / 2
         sb = self.sym[e["key"]]
         ends = [(e["x"], e["y"]), centre(sb)]
-        cx, cy, order, segs, ok = self.place_block(sb, hw, hh, None, RINGS, None, e["key"], lines, ends, e["level"])
+        cx, cy, order, segs, ok = self.place_block(sb, hw, hh, None, RINGS, None, e["key"], lines, ends, e["level"],
+                                                   e["key"] in self.fine)
         if not ok or segs:
             return False
         boxes = self.line_boxes(cx, cy, hh, order)
@@ -1724,9 +1726,9 @@ def place(out):
     # door 101D no spot in the cafe: clean with the room tag 4 ft farther). The best run is kept.
     def trouble(v):
         """The blocks run v leaves over a wall, a door swing, ambiguous or in a conflict, and those whose leader
-        crosses another leader or runs through another element's symbol."""
+        crosses another leader, runs through another element's symbol or lands along a side of its element."""
         keys = v.left_over(astray=False) | {o for pair in v.crossings() for o in pair} | \
-            {o for o, _ in v.leaders_through()}
+            {o for o, _ in v.leaders_through()} | set(v.flat)
         return {k for k in keys if k in v.sym}
 
     def refine(i, b):

@@ -1047,7 +1047,8 @@ def main():
       "emergency luminaires alone and no interreflection credit; that is stricter than BC 1008.3.5, which applies "
       "along the egress path. Emergency luminaires: corridors, "
       + (f"service passage {pas['number']} on the kitchen's way out (its one luminaire; the exit sign over door "
-         f"{pas['pocket']['doors'][0]} and the type K light on the landing outside mark that way), " if pas and
+         f"{pas['pocket']['doors'][0]} marks that way, and the door, opening into the passage, has no exterior "
+         f"landing and so no type K sconce), " if pas and
          pas.get("em_every") else "") +
       "the residential lobby, all stairs and the garage, "
       "the electrical rooms P05 (it holds the service disconnect) and 107 (it holds the central inverter ELI-1 and "
@@ -1074,8 +1075,10 @@ def main():
       "discharge doors and the cafe door 101D to the pocket park (BC 1008.3.2 item 5).\n")
     w(f"Exit signs (BC 1013.1): {len(signs)} edge-lit LED signs on LP-EM, one circuit per level: "
       f"{sum(1 for s in signs if s['kind'] == 'exit')} over the stair doors on every level and the exterior exit doors "
-      "at street level, including 101D, and a directional sign at the head of the cafe stair on M1, where the exit "
-      "is out of sight from the mezzanine.\n")
+      "at street level, including 101D"
+      + (f" and kitchen door {pas['pocket']['doors'][0]} to the service passage" if pas else "") +
+      ", and a directional sign at the head of the cafe stair on M1, where the exit is out of sight from the "
+      "mezzanine.\n")
     em = PN.get("LP-EM", {})
     em_ckts = [c for c in em.get("circuits", []) if c.get("vd_pct") is not None]
     inv = next((c["va"] for c in PN.get("ELI-1", {}).get("circuits", []) if c.get("kind") == "feeder"), 6000)

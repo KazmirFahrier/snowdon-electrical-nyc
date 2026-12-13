@@ -30,6 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARCH = json.load(open(os.path.join(ROOT, "data", "export_Architectural.json")))
 ROOMS = {r["number"]: r for r in ARCH["rooms"]}
 POCKET = {}         # the rooms that have no room element in the model, by number (pocket_rooms; load_pockets)
+UNLIT = []          # the closets of them left unlit (pocket_rooms), set by the main block
 LLF = 0.85          # LLD 0.90 (L80 at 60,000 h, 50,000 h service) x LDD 0.95 (clean, 2-year cleaning), rounded
 
 # number: (LPD space type, luminaire, mounting height ft, work plane ft, target avg fc, target min fc,
@@ -1829,12 +1830,16 @@ def exit_signs():
 def exterior_exit_doors():
     """Exterior exit doors at street level, including the stair discharge doors in the curtain wall (S22A, S31B):
     each gets an emergency wall sconce at the landing (BC 1008.3.2 item 5). Width from the type name; single store
-    doors taken as 3 ft and double store doors as 6 ft."""
+    doors taken as 3 ft and double store doors as 6 ft. A door of an exterior type that opens into a room of the
+    building with no room element (pocket_rooms: kitchen door 102A into the service passage behind it) has no
+    exterior landing: the room's own luminaire on LP-EM is its egress lighting, so it takes no sconce and no entrance
+    allowance (C405.5.2), and the exit sign over it stays (exit_signs)."""
     import re
+    inner = {m for p in list(POCKET.values()) + UNLIT for m in p["doors"]}
     out = []
     for d in ARCH["doors"]:
         mark = door_mark(d)
-        if not d["level"].startswith("L1"):
+        if not d["level"].startswith("L1") or mark in inner:
             continue
         if not ("Exterior" in d["type"] or "Storefront" in d["type"] or "Store" in d["family"]
                 or "Revolving" in d["family"] or mark in OUTSIDE_DOORS):
@@ -2136,8 +2141,9 @@ SERVICE_CONTROLS = ("vacancy sensor: manual on, off within 15 min (C405.2.1.1); 
 POCKET_ROOMS = {
     # door mark -> the room behind it: number, name, the SPACES fields, wall (its luminaire on a wall of the room at
     # its height, as the stair luminaires are: wall_spot), em (every n-th luminaire on LP-EM, EM_EVERY).
-    # The room behind kitchen door 102A is on the kitchen's way out as the set draws it (the exit sign over 102A, the
-    # type K landing light): a service passage of the exit access (the RFI of COORD-01 asks the architect what it
+    # The room behind kitchen door 102A is on the kitchen's way out as the set draws it (the exit sign over 102A; the
+    # door opens into the room, so no exterior landing and no type K sconce: exterior_exit_doors): a service passage
+    # of the exit access (the RFI of COORD-01 asks the architect what it
     # is), a corridor of Table C405.3.2(2), with one luminaire on LP-EM as its egress lighting (BC 1008.3; 1008.3.5
     # checked on it alone on the floor). It is lit to BC 1205.3.2, 10 fc average at 30 in, as a room the size of a
     # toilet room is (the public corridors of the floors above take 10 fc on the floor: SPACES), its floor well over

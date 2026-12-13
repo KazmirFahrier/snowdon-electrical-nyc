@@ -282,8 +282,9 @@ def crop(x0, y0, x1, y1, m=3.0):
 
 # ------------------------------------------------------------------------------------------------ plan views
 # The Block 35 street crop runs 3.45 ft past the north face of the exterior wall (y 42.75), 1.4 ft more than the 3 ft
-# margin: on the lighting plan the entrance light at the door of service passage 102A (ext:ent:1) and the passage's
-# own light are tagged there, outside, as two lines (type over circuit); the passage, beside the cafe stair and
+# margin: on the lighting plan the light of service passage 102A could be tagged there, outside, as two lines (type
+# over circuit; the type K entrance light that stood at door 102A, also tagged there, is gone: the door opens into the
+# passage, lighting.py exterior_exit_doors); the passage, beside the cafe stair and
 # closet 101A, takes the tags of their lights (annotate.py pocket_rooms). The Block 37 crop runs 1.4 ft farther south
 # of the storefronts of retail 105 and lobby 106 (to y -32.8) for the same reason: the tag of the type K entrance
 # light at lobby door 106D (ext:ent:9) sits outside on the sidewalk, so the exit sign over that door (exit:27) and

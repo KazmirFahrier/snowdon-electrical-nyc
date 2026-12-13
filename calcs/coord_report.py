@@ -115,7 +115,9 @@ w(f"Elements checked: {C['checked']}. Hard clashes: {FIRST_RUN} in the first run
   f"device and box high on a wall clear of the ducts, pipes, air terminals and equipment of the linked HVAC and "
   f"plumbing models before the model is built (LTG-01, clear of the linked HVAC and plumbing; calcs/place.py stops "
   f"the build on one that is not), those two sconces among them, so the moves the check found for them, for exit sign "
-  f"102A and for the recessed luminaires of the earlier design ceilings of 102 and 105 are gone. This model has "
+  f"102A and for the recessed luminaires of the earlier design ceilings of 102 and 105 are gone, as is the 1 ft drop "
+  f"of the entrance light at door 102A: that door opens into the service passage behind it, which has its own "
+  f"emergency luminaire, so it has no exterior landing and no sconce (LTG-01). This model has "
   f"{len(cl)} ({len(NUDGE)} moves in all: {n_l} luminaires and the track run, {n_w} wall-mounted items and devices, "
   f"{n_p} panel{'' if n_p == 1 else 's'}). Dedicated spaces checked: "
   f"{sum(1 for z in zones if z['kind'].startswith('dedicated'))}.")
