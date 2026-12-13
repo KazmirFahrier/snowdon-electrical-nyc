@@ -30,6 +30,11 @@ MAX_REC = 6                  # receptacle outlets per 20 A circuit (6 x 180 VA)
 # egress luminaires on the inverter (LTG-01): space -> every n-th luminaire of its layout on LP-EM (1 = all)
 EM_EVERY = {s["number"]: s["em_every"] for s in LT["spaces"] if s.get("em_every")}
 EM_SPACES = tuple(EM_EVERY)
+# the circuit note of an appliance NEC 2020 422.5(A) lists (item: its number there), the Revit circuit Comments: Class A
+# GFCI protection in one of the places 422.5(B) allows for a hard-wired appliance (reports.py lists them in 26 24 16,
+# sheetset.py in power note 2). Its load name ends ", Class A GFCI", as the Revit panel schedule prints it.
+GFCI_422 = ("Class A GFCI, 422.5(A){item}: {poles}-pole Class A GFCI breaker, or a listed Class A device in the supply "
+            "circuit or factory-installed in the {where} (422.5(B))")
 
 PANELS = OrderedDict()
 
@@ -383,8 +388,12 @@ for (panel, room, kind, lvl), idx in sorted(by.items()):
                 ckt(panel, "Domestic water booster pump set (duplex, 7.5 hp each)", 24.2 * 208 * math.sqrt(3), 3, 60,
                     "motor", [dict(src="dev", i=i)], note="one pump running; control panel")
             elif "sump" in d["note"]:
-                ckt(panel, "Sump / ejector pump control panel (duplex, 2 hp each)", 7.5 * 208 * math.sqrt(3), 3, 20,
-                    "motor", [dict(src="dev", i=i)])
+                # Class A GFCI for the sump pumps, NEC 2020 422.5(A)(6) (as the dishwasher K5 below), at the breaker
+                # that feeds their control panel; the name short enough to print in full in the panel schedule's
+                # description column (sheetset.py layout check)
+                ckt(panel, "Sump / ejector pumps (duplex, 2 hp each), Class A GFCI",
+                    7.5 * 208 * math.sqrt(3), 3, 20, "motor", [dict(src="dev", i=i)], prot="GFCI",
+                    note=GFCI_422.format(item="(6)", poles=3, where="control panel"))
     elif kind == "JBOX" and panel == "KP-101":
         for i in idx:
             d = dev[i]
@@ -393,6 +402,23 @@ for (panel, room, kind, lvl), idx in sorted(by.items()):
             if k:
                 # the poles come from design.py as they are, so the panel schedule, the E-601 note and CALC-01 agree
                 assert k[3] in (2, 3), f"{k[0]} is a 208 V load: 2 or 3 poles"
+                if k[0] in D.HOOD_LINE:
+                    # the cook line under the hood (E-202 note): a shunt-trip breaker, which the hood control panel
+                    # trips when the hood's fire-extinguishing system discharges, reset by hand (NYC FC 904.3.8.3, BC
+                    # 904.12.2); the load name says so, as the Revit panel schedule prints it
+                    ckt(panel, f"{k[0]} {k[1]}, shunt trip", k[2], k[3], k[4], "kitchen", [dict(src="dev", i=i)],
+                        prot="shunt trip", volts=208,
+                        note="shunt-trip breaker, 120 V coil from the HCP, tripped on hood fire-extinguishing system "
+                             "discharge (FC 904.3.8.3), manual reset; fed through its appliance contactor (MC 506.5.6)")
+                    continue
+                if "dishwasher" in k[1].lower():
+                    # Class A GFCI: NEC 2020 422.5(A)(7), not amended by NYC, takes in every dishwasher rated 150 V or
+                    # less to ground and 60 A or less, single- or 3-phase (208Y/120 V: 120 V to ground), at the
+                    # branch-circuit breaker or a device in the supply circuit (422.5(B)(1), (2)) or factory installed
+                    # in the machine (422.5(B)(5)); the breaker no larger than the unit's marking (design.py)
+                    ckt(panel, f"{k[0]} {k[1]}, Class A GFCI", k[2], k[3], k[4], "kitchen", [dict(src="dev", i=i)],
+                        prot="GFCI", volts=208, note=GFCI_422.format(item="(7)", poles=k[3], where="unit"))
+                    continue
                 ckt(panel, f"{k[0]} {k[1]}", k[2], k[3], k[4], "kitchen", [dict(src="dev", i=i)], volts=208)
                 continue
             k = next(k for k in D.KITCHEN_OTHER if k[0] == tag)
@@ -505,6 +531,15 @@ for t in D.TENANT:
         n, desc = t["show_window_outlets"], "Show-window receptacles (210.62)"
         ckt(p, desc, 180 * n, 1, 20, "rec", joined(p, desc),
             note=f"{n} within 18 in of the top of the show window ({t['show_window_ft']:.2f} ft of storefront)")
+# the kitchen hood control panel (design.HOOD_CP; devices.py places it beside the hood): its own KP-101 circuit, after
+# the tenant circuits so the slots of the others stay (b4_circuits.py numbers the slots in this order), not
+# shunt-tripped, as it runs exhaust fan K10 through a discharge; continuous (the hood lights), counted with the sign
+# and controls circuits in CALC-01 (design.tenant_record misc)
+_hcp = f"{D.HOOD_CP[0]} {D.HOOD_CP[1]}"
+assert len(joined("KP-101", _hcp)) == 1, "one placed hood control panel in kitchen 102 (devices.py)"
+ckt("KP-101", _hcp, D.HOOD_CP[2], D.HOOD_CP[3], D.HOOD_CP[4], "other", joined("KP-101", _hcp),
+    note="hood lights and K10/K11 starters' controls, shunt output to the K1-K4 breakers; not shunt-tripped; "
+         "continuous")
 
 # ------------------------------------------------------------------------------------------------
 # House panels: remaining house loads

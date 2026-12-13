@@ -207,7 +207,8 @@ tn = sheet("Tenants", "Commercial tenants: NEC Part III (one Con Edison meter ea
             "Receptacle VA (office: max with 1 VA/ft2, 220.14(K))", "Receptacle demand (T220.44)", "HVAC tons",
             "HVAC VA (1.75 kVA/ton)", "Kitchen demand VA (220.56)",
             "Other motors + 25 % of largest motor-compressor VA (430.24, 440.33)",
-            "Sign (220.14(F)) and controls VA", "Demand VA (track, show window, sign and controls x 1.25)",
+            "Sign (220.14(F)), controls and HCP VA",
+            "Demand VA (track, show window, sign, controls and HCP x 1.25)",
             "Amps 3-ph 208 V", "OCPD A (selected)", "Check"],
            [8, 10, 9, 10, 10, 12, 12, 10, 12, 14, 12, 8, 11, 12, 14, 11, 13, 9, 10, 8])
 tn.row_dimensions[4].height = 100        # every header in full (up to seven lines)
@@ -270,7 +271,10 @@ _tb = [ln for t in [
     f"Column P: the sign circuit of each tenant, {D.SIGN_VA:,.0f} VA (220.14(F); 600.5(A): an outlet at each "
     "entrance, the offices too, whose entrances open off the floor corridors that visitors use, not service "
     f"corridors), and the {D.CONTROLS_VA:.0f} VA lighting controls, EMS and fire/smoke damper circuit. Both are "
-    "continuous (600.5(C) for the sign; the controls are always on): 125 % in column Q."]
+    "continuous (600.5(C) for the sign; the controls are always on): 125 % in column Q. KP-101 also the "
+    f"{D.HOOD_CP[2]:,.0f} VA {D.HOOD_CP[0]} circuit of the kitchen hood control panel, HCP (hood lights and the "
+    "controls that start the exhaust fan and the make-up air unit; not shunt-tripped; an allowance), continuous: "
+    "125 % in column Q."]
     for ln in textwrap.wrap(t, 100)]
 tn.cell(row=k0, column=8, value="Floor area, show window, sign and display track basis:").font = BOLD
 for i, ln in enumerate(_tb):

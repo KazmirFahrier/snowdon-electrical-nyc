@@ -187,7 +187,7 @@ CONTROL = {"Switch": (-0.2, 0.0, 0.2, 1.0), "Dimmer": (-0.3, 0.0, 0.3, 1.2), "LV
            "Occupancy sensor": (-0.5, -0.5, 0.5, 0.5), "Photosensor": (-0.45, -0.45, 0.45, 0.45)}
 FA_BOX = {"round": (-0.25, -0.25, 0.25, 0.25), "box_s": (-0.25, -0.15, 0.25, 0.15), "box_m": (-0.6, -0.15, 0.6, 0.15),
           "box_l": (-1.25, -0.25, 1.25, 0.25)}
-FA_SHAPE = {"DD": "box_s", "WF": "box_s", "TS": "box_s", "STA": "box_s", "FACP": "box_l", "ANN": "box_m"}
+FA_SHAPE = {"DD": "box_s", "WF": "box_s", "TS": "box_s", "STA": "box_s", "MM": "box_s", "FACP": "box_l", "ANN": "box_m"}
 EQUIP = {"SNW Panelboard 3PH": (1.67, 0.5), "SNW Panelboard 1PH": (1.25, 0.33), "SNW Switchboard MSB": (12.0, 3.0),
          "SNW Meter Center MC-R": (8.0, 1.0), "SNW Meter Center MC-C": (4.0, 1.0),
          "SNW Distribution Switchboard HDP": (6.0, 2.0), "SNW Central Lighting Inverter": (3.0, 2.0)}
@@ -434,7 +434,7 @@ def circuit_text(place):
 class View:
     """One plan view: obstacles, walls and the placement of its text."""
 
-    def __init__(self, spec, place, rooms, ckt, zones, tracks=(), doors=(), grids=(), daylight=()):
+    def __init__(self, spec, place, rooms, ckt, zones, tracks=(), doors=(), grids=(), daylight=(), hoods=()):
         self.spec = spec
         self.kind = spec["kind"]
         self.level = spec["level"]
@@ -528,6 +528,18 @@ class View:
                         self.idx.add(bbox([ld[:2], ld[2:]]), "line", own, (tuple(ld[:2]), tuple(ld[2:])))
                 for ln in dz["lines"]:
                     self.idx.add(bbox([ln[:2], ln[2:]]), "line", own, (tuple(ln[:2]), tuple(ln[2:])))
+        # the kitchen hoods (sheetset.py HOODS), drawn by b5_views.py on the enlarged power plan of their room: the
+        # labels are text, the dashed outline is lines and the release cabinet and contactor enclosure on the wall
+        # beside the hood are symbols, so no tag, room tag or leader is placed on them
+        for hd in (hoods if self.kind == "pwr" else ()):
+            if hd["view"] == spec["name"].split()[0]:
+                own = "hood:" + hd["room"]
+                for lb in hd["labels"]:
+                    self.take(tuple(lb["box"]), own)
+                for ln in hd["lines"]:
+                    self.idx.add(bbox([ln[:2], ln[2:]]), "line", own, (tuple(ln[:2]), tuple(ln[2:])))
+                for hb in hd.get("boxes", ()):
+                    self.idx.add(grow(tuple(hb), 0.5 * self.s), "sym", own)
         # doors of the linked architecture (the box takes in the leaf and its swing): room tags keep off them, and
         # tags and labels pay DOOR_COST. A door shows where the background view of the plan's level shows it
         # (walls.py), so the stair doors hosted on the next landing count too.
@@ -1363,11 +1375,15 @@ DEV_MARKS = (("Sign outlet (600.5(A))", "SIGN"), ("Show-window receptacle (210.6
 
 def dev_mark(e):
     """Second line under (or over) a device tag, as the E-001 legend marks them: EV (EVSE) or EVC (EV-capable) and the
-    space; SIGN for the sign outlet over a tenant entrance (600.5(A)), SW for a show-window receptacle (210.62)."""
+    space; SIGN for the sign outlet over a tenant entrance (600.5(A)), SW for a show-window receptacle (210.62); HCP for
+    the kitchen hood control panel, an equipment connection numbered with the kitchen's (devices.py: K<n> Hood control
+    panel (HCP))."""
     note = e["params"].get("SNW_DeviceNote", "")
     if e["type"] in ("EVSE", "EV-capable box"):
         m = re.search(r"space (P\d+)", note)
         return ("EV " if e["type"] == "EVSE" else "EVC ") + (m.group(1) if m else "")
+    if re.match(r"K\d+ Hood control panel \(HCP\)", note):
+        return "HCP"
     return next((mark for head, mark in DEV_MARKS if note.startswith(head)), None)
 
 
@@ -1376,8 +1392,8 @@ GRID_NAME = re.compile(r"^([0-9]+|[A-Z](\.[0-9])?)$")   # the column grids b5_un
 
 def place(out):
     """Add "annot" to every plan view of the sheet set (sheetset.py OUT) and label points to its zones. The display
-    track runs (out["tracks"]), the daylight zone labels (out["daylight"]) and the linked doors and column grids are
-    obstacles as View describes."""
+    track runs (out["tracks"]), the daylight zone labels (out["daylight"]), the kitchen hoods (out["hoods"]) and the
+    linked doors and column grids are obstacles as View describes."""
     place_ = json.load(open(os.path.join(DATA, "place.json")))
     arch = json.load(open(os.path.join(DATA, "export_Architectural.json")))
     rooms = [r for r in arch["rooms"] if r.get("loops") and r.get("area", 0) > 0]
@@ -1390,7 +1406,7 @@ def place(out):
         """A fresh View of every plan view, for one placement run (a View keeps the state of its run). The devices of
         a room drawn whole on an enlarged power plan are left to it (leave_to_enlarged), the same in every run."""
         views = [View(spec, place_, rooms, ckt, out.get("zones", []), out.get("tracks", []), arch.get("doors", []),
-                      grids, out.get("daylight", [])) for spec in out["views"]]
+                      grids, out.get("daylight", []), out.get("hoods", [])) for spec in out["views"]]
         left = leave_to_enlarged(views)
         if not enlarged:
             enlarged.extend(left)

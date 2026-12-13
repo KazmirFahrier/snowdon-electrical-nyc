@@ -254,6 +254,196 @@ for key, items in sorted(by_el.items(), key=lambda kv: (-len(kv[1]), kv[0])):
                        " / ".join(["Electrical"] + trades), "Open"))
     n += 1
 
+
+def hood_rfi():
+    """The kitchen hood (calcs/design.py HOOD, the E-202 kitchen hood note) against the linked models. What the linked
+    HVAC and plumbing models put inside its footprint from the floor to the ceiling of its room, but the hood's own
+    parts: the plumbing fixtures where the cook line is and the piping and ductwork beside them, and, listed apart, a
+    riser that goes on up through the ceiling (the hood, its grease duct and the cook line cannot share the space
+    with it). The hood, grease duct and fans the linked HVAC model does not have. And the heat and moisture of the
+    ventless dishwasher, which the E-202 hood note leaves to the kitchen HVAC design in place of a Type II hood (NYC MC
+    507.3): asked always, so the note's reference to this RFI holds."""
+    kit = json.load(open(os.path.join(ROOT, "data", "design.json"))).get("kitchen", {})
+    hood = kit.get("hood")
+    if not hood:
+        return None
+    desc = {k[0]: k[1].lower() for k in kit["appliances"] + kit["other"]}
+
+    def tag(word):
+        return next(t for t, d in desc.items() if word in d)
+
+    line, fan, mua, dw = kit["hood_line"], tag("exhaust fan"), tag("make-up air"), tag("dishwasher")
+    arch = json.load(open(os.path.join(ROOT, "data", "export_Architectural.json")))
+    room = next(r for r in arch["rooms"] if r["number"] == hood["room"])
+    z0 = next(lv["elev"] for lv in arch["levels"] if lv["name"] == room["level"])
+    z1 = z0 + (room.get("height") or 10.0)
+    bx = hood["box"]
+    mep = json.load(open(os.path.join(ROOT, "data", "export_mep.json")))["links"]
+    own = ("hood", "grease", "kitchen", "make-up", "makeup")        # the hood's own parts, once HVAC draws them
+
+    def words(e):
+        return " ".join(str(e.get(k) or "") for k in ("family", "type", "system")).lower()
+
+    def inside(e):
+        (ax, ay, az), (bx_, by, bz) = e["bbox"]
+        return bx_ > bx[0] and ax < bx[2] and by > bx[1] and ay < bx[3] and bz > z0 and az < z1
+
+    def touch(a, b, tol=0.05):
+        (a0, a1), (b0, b1) = a["bbox"], b["bbox"]
+        return all(a0[k] <= b1[k] + tol and b0[k] <= a1[k] + tol for k in range(3))
+
+    def and_join(xs):
+        xs = list(xs)
+        return "".join(xs) if len(xs) < 2 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+    def name(e):
+        s = e["family"] if "floor sink" in str(e["family"]).lower() else e["type"]
+        return str(s).replace("Plumb_", "").replace("_TM", "").replace(" Connection", "").lower()
+
+    els = [(disc, e) for disc, es in mep.items() for e in es if e.get("bbox") and inside(e)
+           and not (disc == "HVAC" and any(k in words(e) for k in own))]
+    # the elements that touch, as runs (union-find); a run with a part above the ceiling is a riser
+    up = list(range(len(els)))
+
+    def root(i):
+        while up[i] != i:
+            i = up[i]
+        return i
+
+    for i in range(len(els)):
+        for j in range(i):
+            if touch(els[i][1], els[j][1]):
+                up[root(i)] = root(j)
+    runs = defaultdict(list)
+    for i, de in enumerate(els):
+        runs[root(i)].append(de)
+    risers = [r for r in runs.values() if max(e["bbox"][1][2] for _, e in r) > z1 + 0.5]
+    in_riser = {id(e) for r in risers for _, e in r}
+    fix = sorted(set(name(e) for _, e in els if e["kind"] == "plumbing_fixture"))
+    kind_word = {"pipe": "piping", "pipe_fitting": "piping", "pipe_accessory": "piping", "duct": "ductwork",
+                 "duct_fitting": "ductwork", "flex_duct": "ductwork", "air_terminal": "air terminals"}
+    other = defaultdict(set)              # (discipline, what) -> its systems
+    for disc, e in els:
+        if e["kind"] != "plumbing_fixture" and id(e) not in in_riser:
+            other[(disc, kind_word.get(e["kind"], e["kind"].replace("_", " ")))].update(
+                s.strip().lower() for s in str(e.get("system") or "").split(",") if s.strip())
+
+    def stuff(disc):
+        return and_join(f"{and_join(sorted(s))} {w}".strip() for (d, w), s in sorted(other.items()) if d == disc)
+
+    import walls as WL                    # wall bands of the linked plans (calcs/walls.py)
+    st = json.load(open(os.path.join(ROOT, "data", "export_Structural.json")))
+
+    def face(p):
+        """What the room's outline is at the point p: "the wall" where a wall band of the room's level is there;
+        else "the column at grid 2/E" where beams of the linked structural model frame into a grid intersection
+        within 2 ft (a room-bounding column); else None (a room separation line, say). Only a wall can take a
+        riser moved into it."""
+        if any(WL.poly_hits_box(c, (p[0] - 0.1, p[1] - 0.1, p[0] + 0.1, p[1] + 0.1))
+               for c, _ in WL.bands(room["level"])):
+            return "the wall"
+        gs, best = st.get("grids", []), None
+        for i, g in enumerate(gs):
+            for h in gs[:i]:
+                (ax, ay), (ux, uy) = g["p0"][:2], (g["p1"][0] - g["p0"][0], g["p1"][1] - g["p0"][1])
+                (cx, cy), (vx, vy) = h["p0"][:2], (h["p1"][0] - h["p0"][0], h["p1"][1] - h["p0"][1])
+                den = ux * vy - uy * vx
+                if abs(den) < 1e-9:
+                    continue
+                t, u = ((cx - ax) * vy - (cy - ay) * vx) / den, ((cx - ax) * uy - (cy - ay) * ux) / den
+                ix, iy = ax + t * ux, ay + t * uy
+                if 0 <= t <= 1 and 0 <= u <= 1 and math.hypot(ix - p[0], iy - p[1]) <= 2.0 and (
+                        best is None or math.hypot(ix - p[0], iy - p[1]) < best[0]):
+                    best = (math.hypot(ix - p[0], iy - p[1]), ix, iy, "/".join(sorted((g["name"], h["name"]))))
+        if best and sum(math.hypot(f["loc"][k][0] - best[1], f["loc"][k][1] - best[2]) <= 0.5
+                        for f in st.get("framing", []) if f.get("loc") for k in ("p0", "p1")) >= 2:
+            return f"the column at grid {best[3]}"
+        return None
+
+    def riser(r):
+        """(what the riser is, its text, and the nearest face of the room's outline to it: ft, its side and the
+        point)"""
+        es = [e for _, e in r]
+        lo = [min(e["bbox"][0][k] for e in es) for k in range(3)]
+        hi = [max(e["bbox"][1][k] for e in es) for k in range(3)]
+        top = max(es, key=lambda e: e["bbox"][1][2])
+        sysn = str(top.get("system") or "").split(",")[0].strip().lower()
+        what = "stack" if any(k in sysn for k in ("sanitary", "vent", "storm", "waste")) else "riser"
+        edge = [n for n, a, b, v in (("west", lo[0], hi[0], bx[0]), ("south", lo[1], hi[1], bx[1]),
+                                     ("east", lo[0], hi[0], bx[2]), ("north", lo[1], hi[1], bx[3])) if a < v < b]
+        # the nearest face of the room's outline (walls, columns), sampled every 0.05 ft
+        near = (9e9, "", None)
+        for loop in room.get("loops") or []:
+            for (px, py, *_), (qx, qy, *_) in zip(loop, loop[1:] + loop[:1]):
+                n_ = max(1, int(math.hypot(qx - px, qy - py) / 0.05))
+                for t in range(n_ + 1):
+                    x, y = px + (qx - px) * t / n_, py + (qy - py) * t / n_
+                    d = math.hypot(max(lo[0] - x, 0.0, x - hi[0]), max(lo[1] - y, 0.0, y - hi[1]))
+                    if d < near[0]:
+                        cx, cy = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2
+                        side = (("east" if x > cx else "west") if abs(x - cx) > abs(y - cy)
+                                else ("north" if y > cy else "south"))
+                        near = (d, side, (x, y))
+        text = (f"a {' '.join(w for w in (str(top.get('type') or '').lower(), sysn) if w)} {what} of the linked "
+                f"{r[0][0] if r[0][0] == 'HVAC' else r[0][0].lower()} model rises "
+                + (f"on the hood's {' and '.join(edge)} edge" if edge else "inside the hood")
+                + f" (x {lo[0]:.2f} to {hi[0]:.2f}, y {lo[1]:.2f} to {hi[1]:.2f}) from "
+                + ("the floor" if lo[2] <= z0 + 0.1 else f"{lo[2] - z0:.1f} ft above the floor")
+                + f" up through the ceiling, to {hi[2] - z0:.1f} ft above {room['level']}")
+        return what, text, near
+
+    hvac = [e for e in mep.get("HVAC", []) if e["kind"] == "mech_equipment" and any(
+        k in (str(e["family"]) + " " + str(e["type"])).lower() for k in ("hood", "kitchen", "make-up", "makeup"))]
+    said, act, by = [], [], []
+    if fix:
+        said.append("the linked plumbing model puts the " + and_join(fix) + " in the alcove, under the hood, where the "
+                    "cook line is" + (", with " + stuff("Plumbing") if stuff("Plumbing") else ""))
+        act.append("Architect to confirm the kitchen layout, the cook line under the hood in the alcove, and move the "
+                   + ("sinks" if all("sink" in f for f in fix) else "plumbing fixtures")
+                   + " out of the alcove; plumbing to follow with their piping.")
+        by += ["Architect", "Plumbing"]
+    elif stuff("Plumbing"):
+        said.append(f"the linked plumbing model runs {stuff('Plumbing')} through the alcove, under the hood")
+        act.append("Plumbing to route its piping out of the alcove, clear of the hood and the cook line.")
+        by.append("Plumbing")
+    if stuff("HVAC"):
+        said.append(f"the linked HVAC model runs {stuff('HVAC')} through the alcove, under the hood")
+        act.append(f"HVAC to route its {stuff('HVAC')} clear of the hood and the cook line.")
+        by.append("HVAC")
+    for r in risers:
+        what, text, (d, side, p) = riser(r)
+        said.append(text)
+        disc = r[0][0]
+        at = face(p) if d <= 0.5 else None       # the room's outline beside it: a wall takes it, a column does not
+        act.append(f"{disc} to move the {what} out of the hood's footprint"
+                   + (f" or into the wall {d * 12:.0f} in to its {side} (the architect to enclose it there)"
+                      if at == "the wall" else f" ({at} is {d * 12:.0f} in to its {side})" if at else "")
+                   + ", or HVAC to notch the hood around it, the hood still over the cook line with its 6 in "
+                   "overhang on the open sides (MC 507.4.1).")
+        by += [disc] + (["Architect"] if at == "the wall" else []) + ["HVAC"]
+    if not hvac:
+        said.append(f"the linked HVAC model has no Type I hood, grease duct, hood exhaust fan ({fan}) or make-up air "
+                    f"unit ({mua})")
+        act.append(f"HVAC to add the hood, its grease duct, {fan} and {mua}, controlled as the E-202 kitchen hood note "
+                   "describes.")
+    said.append(f"the ventless dishwasher {dw} at the ware-washing counter has no Type II hood, on the E-202 kitchen "
+                "hood note's condition that its heat and moisture gain to the room is in the kitchen HVAC design")
+    act.append(f"HVAC to include the heat and moisture gain of {dw} to the room in the kitchen HVAC design and "
+               "confirm it, from the approved unit's data (a typical 208 V ventless door-type machine with booster "
+               "gives about 3,500 Btu/h sensible and 4,300 Btu/h latent; MC 507.3).")
+    by.append("HVAC")
+    order = ("Architect", "Plumbing", "HVAC")
+    return (f"Type I hood over the west alcove of cafe kitchen {hood['room']} (E-202 kitchen hood note: the cook line "
+            f"{line[0]} to {line[-1]} under it, no other connection or receptacle): " + "; ".join(said) + ".",
+            hood["room"], "NYC MC 506.5.6, 507.2, 507.3" + (", 507.4.1" if risers else "") + ", 508.1", " ".join(act),
+            " / ".join(sorted(set(by), key=lambda b: (order.index(b) if b in order else len(order), b))), "Open")
+
+
+_hood = hood_rfi()
+if _hood:
+    issues.append((f"RFI-{n:02d}",) + _hood)
+    n += 1
+
 w("## Issue log")
 w("")
 w("| No. | Issue | Location | Reference | Action | By | Status |")

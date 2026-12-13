@@ -21,6 +21,8 @@ Fire alarm basis (2022 NYC Building Code, read December 2026):
     coverage of each space calls for (1 RCNY 3616-08 6.4.1.1) and rates them all (strobes.py).
   * Sprinkler waterflow and valve supervisory switches report to the FACP (903.4); one exterior
     waterflow alarm device at the Fire Department connection (903.4.2).
+  * 904.3.5 and 907.4.4: the fire-extinguishing system of the cafe kitchen hood is monitored by the fire alarm system
+    (NYC FC 904.3.5 too): a monitor module on its release switch, a discharge an alarm signal (907.5 item 4).
   * Elevator recall (ASME A17.1 2.27.3.2) from the lobby and machine-room detectors; heat detectors in
     the hydraulic elevator machine rooms only where sprinklered (shunt trip not used for hydraulic). A landing
     open to the outdoors (the roof landings on the green roof) gets a weatherproof heat detector instead of a
@@ -438,6 +440,18 @@ for u in D.UNITS:
         fa("SCO", LEVEL_ABOVE[lvl], lx, ly, f"photoelectric smoke/CO alarm, UL 217 8th ed. and UL 2034, loft story, "
                                             f"unit {num} (907.2.11.1 item 3)", keep=keep, cook_ft=cook)
 
+# The fire-extinguishing system of the kitchen hood of Cafe Kitchen 102 (design.HOOD) on the fire alarm system: NYC FC
+# 904.3.5 (commercial cooking systems are left out of central-station monitoring of their own, but where a building
+# fire alarm system is installed every indoor fire-extinguishing system but domestic cooking ones is monitored by it),
+# BC 904.3.5 and 907.4.4. An addressable monitor module on the wall over the system's release cabinet RC, facing into
+# the kitchen, on a contact of its release switch: a discharge is an alarm signal (BC 907.5 item 4; E-301 note). Added
+# after the other devices so their place.json keys (fa:<n>) stay; the further amber CO strobes place.py adds come
+# after it.
+_rc = D.HOOD["rc"]
+fa("MM", ROOMS[D.HOOD["room"]]["level"], D.HOOD["wall_x"] + 0.17, (_rc[0] + _rc[1]) / 2,
+   "monitor module, kitchen hood fire-extinguishing system release switch, over the release cabinet "
+   "(FC 904.3.5, BC 907.4.4)", rot=-math.pi / 2)
+
 # -----------------------------------------------------------------------------------------------
 # Power devices in the detailed areas
 # -----------------------------------------------------------------------------------------------
@@ -754,11 +768,13 @@ def clear_of(num, x, y, a, avoid, gap=2.0, step=3.0):
     return x, y
 
 
-def off_walls(num, x, y, need):
+def off_walls(num, x, y, need, quiet=False):
     """Move a point of room num until it is at least need ft from every segment of the room's boundary. perim()
     offsets each point from the wall it walks along only, so a point near a corner can sit on the next wall: the K2
     range box was 0.22 ft from the north wall of kitchen 102 and printed on the wall line of E-202 (K7 0.23 ft, K11
-    0.65 ft from the walls beside them). Each step moves the point straight away from the nearest segment."""
+    0.65 ft from the walls beside them). Each step moves the point straight away from the nearest segment. Where no
+    such point is found the point stays where it was: printed, or with quiet returned as None (the kitchen layout
+    tries points that it may not use)."""
     import lighting as L
     import numpy as np
     loops = L.loops_xy(num)
@@ -783,6 +799,8 @@ def off_walls(num, x, y, need):
             break
         x, y = qx + (x - qx) * need / d, qy + (y - qy) * need / d
     if nearest(x, y)[0] < need - 0.01 or not L.inside(np.array([x]), np.array([y]), loops)[0]:
+        if quiet:
+            return None
         print(f"devices.py: no point {need} ft clear of the walls of room {num} near ({x0_:.2f}, {y0_:.2f})")
         return x0_, y0_
     return x, y
@@ -840,17 +858,128 @@ for num in ("105", "108", "109"):
 kp101 = next(t["panel_xy"] for t in D.TENANT if t["panel"] == "KP-101")
 for x, y, a in perim("101", 12.0, 1.0, avoid=[kp101]):
     pw("DUP", ROOMS["101"]["level"], x, y, "KP-101", "duplex receptacle, dining", "101")
-# kitchen equipment connection boxes: every 5 ft around the room, 2 ft out from the walls (all of them: off_walls)
-kx = [(*off_walls("102", x, y, 2.0), a)
-      for x, y, a in perim("102", 5.0, 2.0, over_casework=True)[:len(D.KITCHEN) + len(D.KITCHEN_OTHER)]]
-for (tag, desc, va, poles, brk), (x, y, a) in zip(D.KITCHEN, kx):
-    pw("JBOX", ROOMS["102"]["level"], x, y, "KP-101", f"{tag} {desc}: {va / 1000:.1f} kW, {brk} A {poles}-pole", "102")
-for (tag, desc, va, poles, brk, note), (x, y, a) in zip(D.KITCHEN_OTHER, kx[len(D.KITCHEN):]):
+# Cafe Kitchen 102 and its Type I hood (design.HOOD: the whole west alcove; E-202 note). Kitchen equipment connection
+# boxes stand on the points of a 5 ft walk round the room, 2 ft out from the walls (all of them: off_walls), in list
+# order; the kitchen receptacles on every other point of an 8 ft walk, 1 ft out. The hood decides three things:
+#  * the cook line under it (design.HOOD_LINE, K1 to K4) takes the walk points under the hood, in walk order, and only
+#    the cook line is under it: no other connection and no receptacle (the hood's fire-extinguishing system shuts off
+#    the power under it, E-202 note);
+#  * the dishwasher K5 is at the ware-washing counter (design.WARE_WASH), not under the hood;
+#  * nothing stands on the floor in front of the hood controls on the west wall beside the alcove (design.HOOD_CTRL:
+#    the release cabinet, the hood control panel and the appliance contactors, their 3 ft of working space).
+# Every other connection keeps the walk point of its place in the list where that point is fit for it (kx_fit: 2 ft
+# clear of the walls, out of the hood and the controls' space, KX_GAP or more from the kitchen receptacles that stay),
+# else it takes the first fit walk point that no connection has, in walk order (K6, whose point is in front of the
+# controls, goes to the east end of the north counter run). Then each receptacle point under the hood or in front of
+# the controls moves to a point of a 4 ft walk (1 ft out, as the 8 ft one) that is out of them, KX_GAP or more from
+# every connection, RECEPT_GAP or more from the other receptacles, with no wall nearer than its own (off_corner) and
+# not on a wall the kitchen shares with another room (shared_wall: the cafe's CO detector and strobe are on the far
+# face of the south partition, and a receptacle back to back with them crowds their symbols); over a counter where
+# there is one; the one farthest from the receptacles already placed (the two under the hood went to the north counter
+# run). The receptacles keep their order, so their device numbers stay.
+def in_box(x, y, b):
+    return b[0] <= x <= b[2] and b[1] <= y <= b[3]
+
+
+HOOD_BOX = D.HOOD["box"]
+KX_GAP = 1.5           # ft between a kitchen connection box and a kitchen receptacle (the points here, before the snap)
+RECEPT_GAP = 3.0       # ft between two kitchen receptacles, a moved one and the others
+KITCHEN_COUNTERS = D.CASEWORK["102"]
+_kx_walk = []          # 5 ft walk: (x, y) 2 ft clear of the walls, or None where off_walls finds no such point
+for _x, _y, _a in perim("102", 5.0, 2.0, over_casework=True):
+    _kx_walk.append(off_walls("102", _x, _y, 2.0, quiet=True))
+_kr_walk = [(_x, _y) for _x, _y, _a in perim("102", 8.0, 1.0, over_casework=True)]
+
+
+def at_counter(x, y):
+    """True where a kitchen receptacle at (x, y) is at a counter: its wall point within 0.25 ft of KITCHEN_COUNTERS."""
+    wx, wy = wall_point("102", x, y)
+    return any(x0 - 0.25 <= wx <= x1 + 0.25 and y0 - 0.25 <= wy <= y1 + 0.25 for x0, y0, x1, y1 in KITCHEN_COUNTERS)
+
+
+def kitchen_clear(x, y):
+    """True where a kitchen device point is out of the hood and of the floor in front of the hood controls."""
+    return not in_box(x, y, HOOD_BOX) and not in_box(x, y, D.HOOD_CTRL)
+
+
+def shared_wall(x, y):
+    """True where the kitchen wall behind a receptacle at (x, y) is shared with another room: the floor 1.5 ft past
+    the face of that wall (wall_point) is a room of the level other than 102."""
+    import lighting as L
+    wx, wy = wall_point("102", x, y)
+    d = math.hypot(wx - x, wy - y)
+    if d < 1e-6:
+        return False
+    r = L.room_at(ROOMS["102"]["level"], wx + (wx - x) / d * 1.5, wy + (wy - y) / d * 1.5)
+    return r is not None and r != "102"
+
+
+def off_corner(x, y):
+    """True where a walk point 1 ft out from its wall has no other wall nearer (the point beside the pier at the east
+    end of the north counter run is on the pier's face, where place.py would snap the receptacle round the corner)."""
+    wx, wy = wall_point("102", x, y)
+    return math.hypot(wx - x, wy - y) >= 0.95
+
+
+_kr0 = _kr_walk[::2]
+kr = [p for p in _kr0 if kitchen_clear(*p)]          # the receptacles that stay; the moved ones join after the Ks
+
+
+def kx_fit(i):
+    p = _kx_walk[i]
+    return p is not None and kitchen_clear(*p) and all(math.hypot(p[0] - r[0], p[1] - r[1]) >= KX_GAP for r in kr)
+
+
+_tags = [k[0] for k in D.KITCHEN + D.KITCHEN_OTHER]
+_under = [i for i, p in enumerate(_kx_walk) if p is not None and in_box(*p, HOOD_BOX)]
+assert len(_under) >= len(D.HOOD_LINE), f"{len(_under)} walk points under the hood of 102 for {D.HOOD_LINE}"
+kx = dict(zip(D.HOOD_LINE, (_kx_walk[i] for i in _under)))
+kx.update(D.WARE_WASH)
+
+
+def _kx_taken(i):
+    return any(math.hypot(_kx_walk[i][0] - q[0], _kx_walk[i][1] - q[1]) < 0.5 for q in kx.values())
+
+
+for _j, _t in enumerate(_tags):            # its own point, where that is fit
+    if _t not in kx and _j < len(_kx_walk) and kx_fit(_j) and not _kx_taken(_j):
+        kx[_t] = _kx_walk[_j]
+for _t in _tags:                            # else the first fit walk point no connection has
+    if _t not in kx:
+        _i = next((i for i in range(len(_kx_walk)) if kx_fit(i) and not _kx_taken(i)), None)
+        assert _i is not None, f"no fit point of the 5 ft walk of kitchen 102 for {_t}"
+        kx[_t] = _kx_walk[_i]
+assert all(in_box(*kx[t], HOOD_BOX) == (t in D.HOOD_LINE) for t in _tags), \
+    "the cook line, and only the cook line, is under the hood of kitchen 102"
+# the receptacles that move, in their order on the 8 ft walk
+_kr4 = [(_x, _y) for _x, _y, _a in perim("102", 4.0, 1.0, over_casework=True)]
+_kr_out = []
+for _p in _kr0:
+    if kitchen_clear(*_p):
+        _kr_out.append(_p)
+        continue
+    _placed = [q for q in _kr0 if kitchen_clear(*q)] + [q for q in _kr_out if q not in _kr0]
+    _pool = [q for q in _kr4 if kitchen_clear(*q) and not shared_wall(*q) and off_corner(*q)
+             and all(math.hypot(q[0] - k[0], q[1] - k[1]) >= KX_GAP for k in kx.values())
+             and all(math.hypot(q[0] - r[0], q[1] - r[1]) >= RECEPT_GAP for r in _placed)]
+    _pool = [q for q in _pool if at_counter(*q)] or _pool
+    assert _pool, "no point of the 4 ft walk of kitchen 102 for a receptacle out of the hood and its controls' space"
+    _kr_out.append(max(_pool, key=lambda q: min((math.hypot(q[0] - r[0], q[1] - r[1]) for r in _placed),
+                                                 default=0.0)))
+kr = _kr_out
+for tag, desc, va, poles, brk in D.KITCHEN:
+    # the cook line under the hood: each on a shunt-trip breaker of KP-101 (panels.py, E-202 note); the dishwasher
+    # on Class A GFCI protection (panels.py, NEC 422.5(A)(7))
+    st = (", shunt trip" if tag in D.HOOD_LINE else
+          ", Class A GFCI (422.5(A)(7))" if "dishwasher" in desc.lower() else "")
+    pw("JBOX", ROOMS["102"]["level"], *kx[tag], "KP-101", f"{tag} {desc}: {va / 1000:.1f} kW, {brk} A {poles}-pole{st}",
+       "102")
+for tag, desc, va, poles, brk, note in D.KITCHEN_OTHER:
     # the walk-in evaporator is fed at its coil, high on the wall (8 ft); at the 2 ft default its box sat under the
     # kitchen shelving of the linked model and did not print on E-202
     kw = {"off": 8.0} if tag == "K9" else {}
-    pw("JBOX", ROOMS["102"]["level"], x, y, "KP-101", f"{tag} {desc}: {va / 1000:.1f} kVA, {brk} A {poles}-pole", "102",
-       **kw)
+    pw("JBOX", ROOMS["102"]["level"], *kx[tag], "KP-101", f"{tag} {desc}: {va / 1000:.1f} kVA, {brk} A {poles}-pole",
+       "102", **kw)
 # kitchen receptacles (GFCI, 210.8(B)(2)). Those on a wall with a counter or work table of the linked model in front
 # of them go above it at +44 in (E-701 detail 2: receptacle above counter); at the +18 in default they sat under the
 # counters and sinks, which hid part of their symbols on E-202 (the receptacles behind the sinks on the north wall).
@@ -858,10 +987,8 @@ for (tag, desc, va, poles, brk, note), (x, y, a) in zip(D.KITCHEN_OTHER, kx[len(
 # boxes (x0, y0, x1, y1) of the north counter and sink run and the two south work tables, read from the linked model
 # on E-202 (the export has no casework: design.CASEWORK); a receptacle is at a counter when its wall point is within
 # 0.25 ft of one.
-KITCHEN_COUNTERS = D.CASEWORK["102"]
-for x, y, a in perim("102", 8.0, 1.0, over_casework=True)[::2]:
-    wx, wy = wall_point("102", x, y)
-    if any(x0 - 0.25 <= wx <= x1 + 0.25 and y0 - 0.25 <= wy <= y1 + 0.25 for x0, y0, x1, y1 in KITCHEN_COUNTERS):
+for x, y in kr:
+    if at_counter(x, y):
         pw("GFCI", ROOMS["102"]["level"], x, y, "KP-101",
            "GFCI duplex, kitchen, +44 in above the counter (210.8(B)(2))", "102", off=round(44 / 12, 3))
     else:
@@ -1747,6 +1874,16 @@ for _t in D.TENANT:
            rot=round(_rot, 5), off=round(_z - D.LEVEL_ELEV[_lv], 4), ckt=SIGN_CKT, door=_e["mark"], entry="elevator",
            door_head=round(_e["door"]["bbox"][1][2], 4), lid=None if _lid is None else round(_lid, 4), on=_on,
            aff=round(_z + BODY_H / 2 - floor_under(_lv, _x, _y), 4))
+# the hood control panel of Cafe Kitchen 102 (design.HOOD_CP: the hood lights and the controls that start exhaust fan
+# K10 and make-up air unit K11, through which the hood's fire-extinguishing system trips the cook line; E-202 note),
+# after every other device so their device numbers stay: on the west wall of the kitchen beside the hood, between the
+# release cabinet and the appliance contactors, facing into the room, the body pulled off the wall as place.py pulls
+# a surface box it snaps (0.27 ft), on a KP-101 circuit of its own (panels.py), not shunt-tripped
+_h, _cp = D.HOOD, D.HOOD_CP
+pw("JBOX", ROOMS[_h["room"]]["level"], _h["wall_x"] + 0.27, _h["hcp_y"], "KP-101",
+   f"{_cp[0]} {_cp[1]}: {_cp[2] / 1000:.1f} kVA, {_cp[4]} A {_cp[3]}-pole, not shunt-tripped; wall, "
+   f"+{_h['hcp_off'] * 12:.0f} in AFF", _h["room"], rot=-math.pi / 2, off=_h["hcp_off"], ckt=f"{_cp[0]} {_cp[1]}")
+assert len(POWER[-1]["note"]) <= 120, "the HCP note is cut at 120 characters on the model (place.py)"
 # the show windows of the stores for the E-202 note: the top of each (the head of its storefront glazing) and the
 # upper tier of glazing over it, which is not part of it (upper_glazing)
 SHOW_WINDOWS = {_t["panel"]: dict(top=round(max(r["top"] for r in glazed_runs(_t["rooms"])), 4),

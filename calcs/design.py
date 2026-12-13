@@ -279,6 +279,33 @@ assert PANEL_TOP <= TOP_HANDLE, "240.24(A): panel top over 6 ft 7 in"
 CASEWORK = {"102": [(-99.07, 39.3, -71.0, 41.7), (-90.1, 25.45, -83.0, 28.0), (-82.2, 25.45, -70.52, 28.45)],
             "101": [(-89.72, 19.87, -85.09, 21.37), (-85.09, 18.39, -83.6, 22.13), (-89.28, 24.8, -84.27, 25.63),
                     (-80.22, 22.17, -77.23, 24.81), (-76.98, 21.19, -70.99, 24.81)]}
+# The kitchen hood of Cafe Kitchen 102 (E-202 note; drawn dashed on the enlarged plan E-202.4 from sheetset.py HOODS):
+# a Type I hood listed to UL 710 over the cook line HOOD_LINE, with a UL 300 wet chemical fire-extinguishing system
+# (NYC FC 904.3.8.1, BC 904.12). Its canopy takes the whole west alcove of the room, wall to wall, open to the kitchen
+# along x -90.10: the footprint the lighting keeps its general luminaires out of. Beside it on the west wall of the
+# kitchen (wall_x, facing east; free from the south work table's end at y 28.0 to the alcove at 34.65), going south
+# from the alcove: the release cabinet RC of the fire-extinguishing system (y from, y to along the wall, depth;
+# devices.py puts the fire alarm monitor module MM over it), the hood control panel HCP (devices.py: a placed
+# equipment connection, HOOD_CP, its center hcp_y along the wall and hcp_off ft above the floor) and the appliance
+# contactor enclosure AC (one contactor for each appliance of the cook line). The other kitchen connections and the
+# receptacles keep off the floor in front of them (HOOD_CTRL: the 3 ft working space in front of the 8 in deep
+# enclosures, NEC 110.26(A), half a foot past AC) and out of the hood.
+HOOD = dict(room="102", box=(-99.07, 34.65, -90.10, 41.70), wall_x=-90.104,
+            rc=(33.55, 34.55, 0.67), hcp_y=32.50, hcp_off=4.5, ac=(29.75, 31.42, 0.67))
+HOOD_LINE = ("K1", "K2", "K3", "K4")
+HOOD_CTRL = (HOOD["wall_x"], 29.25, HOOD["wall_x"] + 0.67 + 3.0, HOOD["box"][1])
+# K5, the dishwasher, a ventless door-type machine (KITCHEN): at the ware-washing counter on the north counter run, west
+# of the cafe triple sink of the linked plumbing model (its connection at x -75.0 to -74.25), not under the hood
+WARE_WASH = {"K5": (-80.52, 39.70)}
+assert not any(HOOD["box"][0] <= x <= HOOD["box"][2] and HOOD["box"][1] <= y <= HOOD["box"][3]
+               for x, y in WARE_WASH.values()), "the ware-washing spot is under the hood"
+
+
+def hood_boxes(level):
+    """Plan boxes (x0, y0, x1, y1) of the kitchen hoods on `level` (strobes.py keeps the CO strobes out of them)."""
+    return [HOOD["box"]] if ROOMS[HOOD["room"]]["level"] == level else []
+
+
 BATHROOM = ("Toilet", "Bath", "Restroom", "Washroom", "Shower")
 _SPOT = {}
 _CTRL = {}
@@ -592,7 +619,12 @@ KITCHEN = [
     ("K2", "Induction range, 4 hob with oven", 14000, 3, 50),
     ("K3", "Fryer, 50 lb", 14000, 3, 50),
     ("K4", "Griddle, 36 in", 10800, 3, 40),
-    ("K5", "Dishwasher, high-temp door type with booster", 18500, 3, 70),
+    # K5: the breaker no larger than the maximum protective device marked on the unit (NEC 422.11(A), 110.3(B)): a
+    # typical maker's data for a 208 V 3-phase ventless door-type machine with booster of this size (about 53.5 A)
+    # gives a 60 A minimum supply circuit ampacity and a 60 A maximum protective device. Class A GFCI protection (NEC
+    # 422.5(A)(7)): panels.py, its load name "K5 <this>, Class A GFCI" short enough to print in full in the panel
+    # schedule's description column (sheetset.py layout check).
+    ("K5", "Dishwasher, ventless, with booster", 18500, 3, 60),
     ("K6", "Espresso machine, 208 V 1-ph", 5600, 2, 35),
     ("K7", "Heat-pump water heater, commercial, 6 kW backup", 6000, 3, 25),
 ]
@@ -605,6 +637,11 @@ KITCHEN_OTHER = [
     ("K12", "Ice machine", 1440, 1, 20, ""),
     ("K13", "Reach-in refrigerators (3), cord and plug", 2160, 1, 20, "3 x 720 VA"),
 ]
+# The hood control panel HCP (HOOD): the hood lights and the controls that start the exhaust fan K10 and the make-up
+# air unit K11, 120 V, on a circuit of its own that the hood's fire-extinguishing system does not trip, as it must run
+# K10 through a discharge (E-202 note). An allowance, continuous (the hood lights are on whenever the kitchen works),
+# counted with the sign and controls circuits of the tenant at 125 % (tenant_record misc).
+HOOD_CP = ("K14", "Hood control panel (HCP), hood lights", 500.0, 1, 15)
 
 
 def laid_out_yokes():
@@ -696,7 +733,8 @@ def tenant_record(panel, rooms, use, ft2_ton):
     motors = [hvac] + ([k[2] for k in KITCHEN_OTHER if "hp" in k[1] or "unit" in k[1]] if use == "restaurant" else [])
     motor25 = 0.25 * max(motors)
     other += motor25
-    misc = SIGN_VA + CONTROLS_VA                         # sign (220.14(F)) and controls circuits
+    # sign (220.14(F)) and controls circuits; the restaurant's kitchen hood control panel too (HOOD_CP)
+    misc = SIGN_VA + CONTROLS_VA + (HOOD_CP[2] if use == "restaurant" else 0.0)
     total = ltg + track_dem + 1.25 * sw + rec_demand + hvac + kitchen_dem + other + 1.25 * misc
     amps = total / (SQ3 * V)
     ocpd = nec.std_ocpd_at_least(amps)
@@ -1160,12 +1198,15 @@ SVC_CAP = svc_capacity()
 
 
 def summary():
+    # service_a is stored unrounded: the sheets, SPEC-01 and the MSB schedule note print it to the ampere, and a value
+    # stored to 0.1 A was rounded twice (2,362.53 A stored as 2,362.5 printed 2,362 A in the E-001 design criteria, the
+    # E-601 demand note and SPEC-01, while the E-601 service demand note and CALC-01 printed 2,363 A)
     s = dict(
         assumptions=ASSUMPTIONS,
         units=UNITS, tenants=TENANT, house=HOUSE_ROWS, feeders=FEEDERS,
         n_du=N_DU, du_connected_va=round(DU_CONNECTED), f_220_84=F_220_84, du_demand_va=round(DU_DEMAND),
         tenant_demand_va=round(TENANT_DEMAND), house_demand_va=round(HOUSE_DEMAND), hdp_demand_va=round(hdp_load),
-        service_va=round(SERVICE_VA), service_a=round(SERVICE_A, 1), service_ocpd=SVC_OCPD,
+        service_va=round(SERVICE_VA), service_a=SERVICE_A, service_ocpd=SVC_OCPD,
         service_sets=SVC_SETS, service_size=SVC_SIZE, service_vd=round(SVC_VD, 2), msb_isc=round(MSB_ISC),
         msb_bus=MSB_BUS, gec=GEC, util_fault=UTIL_FAULT, service_len=SERVICE_LEN,
         dob_plan_review=SVC_CAP["plan_review"], svc_capacity=SVC_CAP,
@@ -1182,7 +1223,7 @@ def summary():
         ev=dict(evse=N_EVSE, capable=N_EV_CAPABLE, va_each=EVSE_VA),
         aic=EQUIP_AIC,
         unit_circuits={u["panel"]: unit_branch_circuits(u) for u in UNITS},
-        kitchen=dict(appliances=KITCHEN, other=KITCHEN_OTHER),
+        kitchen=dict(appliances=KITCHEN, other=KITCHEN_OTHER, hood_cp=HOOD_CP, hood_line=HOOD_LINE, hood=HOOD),
     )
     return s
 
