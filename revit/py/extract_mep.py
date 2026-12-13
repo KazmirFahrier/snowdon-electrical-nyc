@@ -1,8 +1,10 @@
 # Export the ducts, pipes, air terminals and equipment of the linked HVAC and plumbing models as bounding boxes: what
-# hangs under the structure over a room, so the design ceilings of rooms with recessed luminaires (lighting.py) can be
-# set under it and the luminaires kept clear of it. For each element: category, family and type name, level, bounding
-# box in the electrical model's coordinates (the link transform is applied) and, for ducts and pipes, the end points of
-# the centerline. Runs in the open SNW-E model. Writes C:\Users\Public\RVT\data\export_mep.json.
+# hangs under the structure over a room, so the layout scripts keep the luminaires, ceiling devices, exit signs and
+# boxes high on a wall clear of it (calcs/overhead.py mep_hits and mep_free, used by lighting.py and place.py), the
+# dwelling-unit smoke and CO alarms clear of the supply registers (devices.py supply_zones), and COORD-01 checks what
+# the linked models draw at the kitchen hood (coord_report.py). For each element: category, family and type name,
+# level, bounding box in the electrical model's coordinates (the link transform is applied) and, for ducts and pipes,
+# the end points of the centerline. Runs in the open SNW-E model. Writes C:\Users\Public\RVT\data\export_mep.json.
 import clr
 clr.AddReference("RevitAPI")
 import io

@@ -8,7 +8,9 @@ flags any row where its own result disagrees with the selection.
 Run: python3 calcs/workbook.py   -> calcs/CALC-01.xlsx (then soffice converts it to PDF)
 """
 import json
+import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -57,6 +59,7 @@ def sheet(name, title, cols, widths=None):
     for i, w in enumerate(widths or [14] * len(cols), 1):
         ws.column_dimensions[get_column_letter(i)].width = w
     ws.freeze_panes = "A5"
+    HEADS.append((ws, 4, 45))
     return ws
 
 
@@ -66,6 +69,170 @@ def put(ws, r, values, inputs=()):
         c.border = BOX
         if i in inputs:
             c.fill = INFILL
+
+
+# ------------------------------------------------------------------------------------------------
+# Print fit. LibreOffice prints a cell's text no wider than the cell and the empty cells to its right (a filled
+# neighbour cuts it off, a number too wide prints as ###) and a wrapped cell no taller than its row; it sizes a row to
+# its wrapped text only when the row has no height of its own and the cell is not merged. Text widths from the advance
+# widths (1/1000 em, ASCII 32 to 126) of the fonts the PDF is printed in: Carlito (Calibri metrics) for plain cells,
+# Caladea Bold (Cambria metrics) for the bold labels and headers (a Font(bold=True) names no font). A unit of column
+# width is the digit width of 11 pt Calibri (507/1000 em). At 100 % within 1 % of the widths in CALC-01.pdf; on a page
+# fitted to its width the font size is rounded and the text prints up to 2 % wider against its columns (ROOM).
+# ------------------------------------------------------------------------------------------------
+ADV = {False: [int(v) for v in """226 326 401 498 507 715 682 221 303 303 498 498 250 306 252 386 507 507 507 507 507 507
+507 507 507 507 268 268 498 498 498 463 894 579 544 533 615 488 459 631 623 252 319 520 420 855 646 662 517 673 543 459
+487 642 567 890 519 487 468 307 386 307 498 498 291 479 525 423 525 498 305 471 525 230 239 455 230 799 525 527 525 525
+349 391 335 525 452 715 433 453 395 314 460 314 498""".split()],
+       True: [int(v) for v in """220 335 422 618 543 976 740 251 408 408 453 592 232 337 232 505 592 592 592 592 592 592
+592 592 592 592 280 280 592 592 592 452 921 652 651 573 705 578 551 646 722 350 341 682 551 846 679 695 614 695 662 513
+639 676 634 961 619 604 566 368 505 368 592 371 285 535 591 469 597 531 326 520 597 314 302 592 308 890 604 569 597 591
+461 459 365 597 531 798 525 531 479 393 320 393 592""".split()]}
+PAD = 0.4               # the cell's margins, 1 pt each side, units of column width (5.6 pt)
+ROOM = 1.025            # text against its columns on a page fitted to its width
+HEADS = []              # header rows (sheet, row, lowest height pt): wrapped and sized by head() once the sheets are built
+
+
+def text_w(s, bold=False, size=11):
+    """Width s may take in print, units of column width (ROOM included)."""
+    a = ADV[bool(bold)]
+    return sum(a[ord(ch) - 32] if 32 <= ord(ch) < 127 else 600 for ch in str(s)) * (size or 11) / 11 / 507 * ROOM
+
+
+def colw(ws, col):
+    d = ws.column_dimensions.get(get_column_letter(col))
+    return d.width if d is not None and d.width else 8.43       # 8.43: the default width of a column
+
+
+def line_h(n, bold=False):
+    """Row height in pt that shows n lines of wrapped 11 pt text (line pitch 12.8 pt bold, 11 pt plain)."""
+    return 13 * n + 6 if bold else 11.5 * n + 3.5
+
+
+def n_lines(s, width, bold=False):
+    """Lines s takes wrapped in a cell width units wide: LibreOffice breaks at spaces and after a hyphen that is not
+    followed by a digit (not after a slash)."""
+    n = 0
+    for para in str(s).split("\n"):
+        n, line = n + 1, ""
+        for word in para.split(" "):
+            for j, p in enumerate(re.split(r"(?<=-)(?=\D)", word)):
+                t = line + (" " if j == 0 and line else "") + p
+                if line and text_w(t, bold) > width - PAD:
+                    n, line = n + 1, p
+                else:
+                    line = t
+    return n
+
+
+def head(ws, row, low=45):
+    """Header row: each header wrapped, its column at least as wide as its longest word (no word broken) and the row as
+    tall as the most lines, low pt at least."""
+    span_of = {(m.min_row, m.min_col): m.max_col for m in ws.merged_cells.ranges}
+    most = 1
+    for c in ws[row]:
+        if not isinstance(c.value, str) or not c.value:
+            continue
+        bold = bool(c.font.b)
+        c.alignment = Alignment(wrap_text=True, vertical="center")
+        last = span_of.get((row, c.column), c.column)
+        width = sum(colw(ws, k) for k in range(c.column, last + 1))
+        word = max(text_w(p, bold) for w in c.value.split() for p in re.split(r"(?<=-)(?=\D)", w)) + PAD
+        if word > width:
+            ws.column_dimensions[get_column_letter(last)].width = colw(ws, last) + math.ceil((word - width) * 10) / 10
+            width = sum(colw(ws, k) for k in range(c.column, last + 1))
+        most = max(most, n_lines(c.value, width, bold))
+    ws.row_dimensions[row].height = max(ws.row_dimensions[row].height or 0, low, line_h(most, True))
+
+
+def fit(ws, col, rows, cap=None):
+    """Widen column col until each text of rows in it prints in full on one line, running on into the empty cells to
+    its right as LibreOffice prints it; a text that would need more than cap units wraps instead (its row grows)."""
+    last = ws.max_column
+    need = {}
+    for r in rows:
+        c = ws.cell(row=r, column=col)
+        if not isinstance(c.value, str) or not c.value or c.value.startswith("="):
+            continue
+        run, k = 0.0, col + 1
+        while k <= last and ws.cell(row=r, column=k).value in (None, ""):
+            run += colw(ws, k)
+            k += 1
+        if k <= last:                   # a filled cell to its right (else it runs on past the table)
+            need[r] = text_w(c.value, c.font.b) + PAD - run
+    width = max([colw(ws, col)] + [n for n in need.values() if cap is None or n <= cap])
+    ws.column_dimensions[get_column_letter(col)].width = math.ceil(width * 10) / 10
+    for r, n in need.items():
+        if n > width:
+            ws.cell(row=r, column=col).alignment = Alignment(wrap_text=True)
+
+
+def span(ws, row, c0, c1, wrap=False):
+    """Merge columns c0 to c1 of row into one cell; wrapped, the row is made as tall as its lines (LibreOffice sizes no
+    row to a merged cell)."""
+    ws.merge_cells(start_row=row, start_column=c0, end_row=row, end_column=c1)
+    c = ws.cell(row=row, column=c0)
+    if wrap and isinstance(c.value, str):
+        c.alignment = Alignment(wrap_text=True)
+        n = n_lines(c.value, sum(colw(ws, k) for k in range(c0, c1 + 1)), c.font.b)
+        if n > 1:
+            ws.row_dimensions[row].height = max(ws.row_dimensions[row].height or 15, line_h(n, c.font.b))
+
+
+def widen(ws, c0, c1, need):
+    """Columns c0 to c1 together at least need units wide (the last of them takes the rest)."""
+    have = sum(colw(ws, k) for k in range(c0, c1 + 1))
+    if need > have:
+        ws.column_dimensions[get_column_letter(c1)].width = colw(ws, c1) + math.ceil((need - have) * 10) / 10
+
+
+def shown(v, fmt):
+    """The text LibreOffice prints for value v in number format fmt (near enough to measure)."""
+    if isinstance(v, bool):
+        return str(v).upper()
+    if not isinstance(v, (int, float)):
+        return str(v)
+    if fmt == "General":
+        return f"{v:.10g}"
+    pct = fmt.endswith("%")
+    dec = len(fmt.rstrip("%").split(".")[1]) if "." in fmt else 0
+    return f"{v * 100 if pct else v:{',' if ',' in fmt else ''}.{dec}f}" + ("%" if pct else "")
+
+
+def print_check(vals=None):
+    """The cells of the workbook that would not print in full (the rules above). vals: the workbook with the formula
+    results (LibreOffice's calculation); without it the formula cells are not checked."""
+    cut = []
+    for ws in wb.worksheets:
+        span_of = {(m.min_row, m.min_col): m.max_col for m in ws.merged_cells.ranges}
+        last = ws.max_column
+        for row in ws.iter_rows():
+            for c in row:
+                v = c.value
+                if isinstance(v, str) and v.startswith("="):
+                    v = vals[ws.title][c.coordinate].value if vals is not None else None
+                if v is None or v == "":
+                    continue
+                t = shown(v, c.number_format)
+                bold, c1 = bool(c.font.b), span_of.get((c.row, c.column), c.column)
+                width = sum(colw(ws, k) for k in range(c.column, c1 + 1))
+                if c.alignment.wrap_text:
+                    h = ws.row_dimensions[c.row].height
+                    n = n_lines(t, width, bold)
+                    if n > 1 and (h is not None or c1 > c.column) and (h or 15) + 0.5 < line_h(n, bold):
+                        cut.append(f"{ws.title}!{c.coordinate} {n} lines in {h or 15:g} pt: {t[:50]!r}")
+                    continue
+                need = text_w(t, bold, c.font.sz) + PAD
+                if isinstance(v, str) and c1 == c.column:
+                    k = c1 + 1
+                    while need > width and k <= last and ws.cell(row=c.row, column=k).value in (None, ""):
+                        width += colw(ws, k)
+                        k += 1
+                    if k > last:
+                        continue                # runs on past the table: the print range grows to take it
+                if need > width:
+                    cut.append(f"{ws.title}!{c.coordinate} {need:.1f} units in {width:.1f}: {t[:50]!r}")
+    return cut
 
 
 # ------------------------------------------------------------------------------------------------
@@ -134,6 +301,7 @@ r2 = r1 + 8
 tb.cell(row=r2, column=1, value="Table 220.12 (2020) VA/ft2, 125 % included").font = BOLD
 for i, (k, v) in enumerate(nec.UNIT_LOAD.items()):
     put(tb, r2 + 1 + i, [k, v])
+fit(tb, 1, range(5, tb.max_row + 1))
 
 # ------------------------------------------------------------------------------------------------
 # Criteria
@@ -181,6 +349,7 @@ for i, a in enumerate(D.DU_APPL):
     un.cell(row=r + 3 + i, column=1, value=a[0])
     un.cell(row=r + 3 + i, column=2, value=a[1])
     un.cell(row=r + 3 + i, column=6, value=a[2])
+fit(un, 2, range(r + 3, r + 3 + len(D.DU_APPL)))       # each name in full before its VA in column F
 # the floor area basis beside the appliance list, in columns H to N: one row per line, no wider than those columns, so
 # the notes neither widen the printed page (fitToWidth) nor run onto a page of their own (a unit and its area joined by
 # a no-break space)
@@ -211,7 +380,6 @@ tn = sheet("Tenants", "Commercial tenants: NEC Part III (one Con Edison meter ea
             "Demand VA (track, show window, sign, controls and HCP x 1.25)",
             "Amps 3-ph 208 V", "OCPD A (selected)", "Check"],
            [8, 10, 9, 10, 10, 12, 12, 10, 12, 14, 12, 8, 11, 12, 14, 11, 13, 9, 10, 8])
-tn.row_dimensions[4].height = 100        # every header in full (up to seven lines)
 r = 5
 TEN_ROW = {}
 for t in D.TENANT:
@@ -230,14 +398,27 @@ put(tn, r, ["Total", "", f"=SUM(C5:C{r - 1})", "", "", f"=SUM(F5:F{r - 1})", f"=
 TEN_TOTAL_ROW = r
 k0 = r + 3
 tn.cell(row=k0, column=1, value="Restaurant kitchen (KP-101), 220.56").font = BOLD
-put(tn, k0 + 1, ["Tag", "Equipment", "kW", "Poles", "Breaker A"])
-for i, k in enumerate(D.KITCHEN):
-    put(tn, k0 + 2 + i, [k[0], k[1], k[2] / 1000, k[3], k[4]], inputs=(3,))
-ke = k0 + 1 + len(D.KITCHEN)
-put(tn, ke + 1, ["", "Connected kW", f"=SUM(C{k0 + 2}:C{ke})"])
-put(tn, ke + 2, ["", "Demand factor (T220.56, 7 units)", nec.t220_56(len(D.KITCHEN))])
-put(tn, ke + 3, ["", "Two largest kW", f"=LARGE(C{k0 + 2}:C{ke},1)+LARGE(C{k0 + 2}:C{ke},2)"])
-put(tn, ke + 4, ["", "Kitchen demand kW = max(connected x factor, two largest)", f"=MAX(C{ke + 1}*C{ke + 2},C{ke + 3})"])
+# the list in columns A to G, beside the notes in H to T (one row per line, so no row of the list may grow): each name
+# over columns B to E, which together are as wide as the longest name (column E takes the rest), its kW in F and its
+# breaker in G ("50 A 3-pole", as devices.py writes it); the demand rows with their names over A to E
+kitems = [(k[0], k[1], "", "", "", k[2] / 1000, f"{k[4]} A {k[3]}-pole") for k in D.KITCHEN]
+ke = k0 + 1 + len(kitems)
+ksum = [("Connected kW", f"=SUM(F{k0 + 2}:F{ke})"),
+        (f"Demand factor (T220.56, {len(kitems)} units)", nec.t220_56(len(kitems))),
+        ("Two largest kW", f"=LARGE(F{k0 + 2}:F{ke},1)+LARGE(F{k0 + 2}:F{ke},2)"),
+        ("Kitchen demand kW = max(connected x factor, two largest)", f"=MAX(F{ke + 1}*F{ke + 2},F{ke + 3})")]
+put(tn, k0 + 1, ["Tag", "Equipment", "", "", "", "kW", "Breaker"])
+for i, k in enumerate(kitems):
+    put(tn, k0 + 2 + i, k, inputs=(6,))
+    tn.cell(row=k0 + 2 + i, column=7).alignment = Alignment(horizontal="center")     # clear of the kW and the notes
+for i, (name, v) in enumerate(ksum):
+    put(tn, ke + 1 + i, [name, "", "", "", "", v])
+widen(tn, 2, 5, max(text_w(k[1]) for k in kitems) + PAD)
+widen(tn, 1, 5, max(text_w(s[0]) for s in ksum) + PAD)
+for rr in range(k0 + 1, ke + 1):
+    span(tn, rr, 2, 5)
+for rr in range(ke + 1, ke + 1 + len(ksum)):
+    span(tn, rr, 1, 5)
 # the floor area, show window, sign and track basis beside the kitchen list, in columns H to T: one row per line, no
 # wider than those columns (as the Units notes), a name and its value joined by a no-break space
 _pk = "; ".join(f"{t['panel']} " + ", ".join(f"{'/'.join(p_['doors'])} {p_['ft2']:,.0f}" for p_ in t["pockets"])
@@ -290,6 +471,7 @@ for h in D.HOUSE_ROWS:
     r += 1
 put(hs, r, ["Total", "", "", f"=SUM(D5:D{r - 1})"])
 HOUSE_TOTAL_ROW = r
+fit(hs, 2, range(5, r), cap=60)          # a load longer than the column wraps
 
 # ------------------------------------------------------------------------------------------------
 # Service
@@ -343,7 +525,7 @@ for i, (a, b, c) in enumerate(rows):
 # ------------------------------------------------------------------------------------------------
 fd = sheet("Feeders", "Feeders: conductors, EGC, conduit, voltage drop (Chapter 9 Table 9, pf 0.9)",
            ["Feeder", "From", "Phases", "Load VA", "Amps", "OCPD A", "Sets", "Phase cond.", "EGC", "Conduit (EMT)",
-            "Length ft", "R ohm/kft", "X ohm/kft", "Ze = R pf + X sin", "VD %", "Upstream VD %", "Service+feeder VD %",
+            "Length ft", "R ohm/kft", "X ohm/kft", "Ze = R pf + X sin", "VD %", "Upstream VD %", "Service + feeder VD %",
             "Branch budget %", "Total VD %", "Check <= 5 %", "Ampacity A", "Check ampacity (215.2(A)(1), 240.4(B))",
             "Load A for ampacity", "Note"],
            [9, 9, 6, 10, 8, 7, 5, 8, 6, 8, 8, 8, 8, 9, 7, 8, 9, 8, 8, 8, 9, 12, 10, 60])
@@ -381,6 +563,7 @@ for f in D.FEEDERS:
     if isinstance(upstream, float):
         fd.cell(row=r, column=16).number_format = "0.000"       # the entered service drop, shown as 0.345
     r += 1
+fit(fd, 2, range(5, r))
 
 # ------------------------------------------------------------------------------------------------
 # Branch-circuit voltage drop (C405.11: service + feeder + branch <= 5 %)
@@ -414,8 +597,7 @@ put(bv, e0 + 1, ["Circuit", "Panel", "VA", "Load A", "Amp-ft to the worst lumina
                  "VD % in panels.json (LTG-01)", "Check VD % = panels.json"])
 for col in range(1, 19):
     bv.cell(row=e0 + 1, column=col).font = BOLD
-    bv.cell(row=e0 + 1, column=col).alignment = Alignment(wrap_text=True, vertical="center")
-bv.row_dimensions[e0 + 1].height = 45
+HEADS.append((bv, e0 + 1, 45))
 eli_out = next(c for c in PAN["ELI-1"]["circuits"] if c["kind"] == "feeder")
 fr = e0 + 2
 put(bv, fr, ["ELI-1 output feeder to LP-EM, at the inverter's full output", "ELI-1", eli_out["va"],
@@ -443,6 +625,7 @@ put(bv, r, ["Worst", "", "", "", "", "", "", "", "", "", "", f"=MAX(L{fr + 1}:L{
             f"=MAX(N{fr + 1}:N{r - 1})"])
 for col in (1, 12, 14):
     bv.cell(row=r, column=col).font = BOLD
+fit(bv, 1, range(fr, r))                 # each circuit's name in full
 for i, t in enumerate([
         "Method (both tables): Chapter 9 Table 9 effective Z for copper in steel conduit at pf 0.9, Ze = R x 0.9 + "
         "X x 0.436. Service and feeder drops from the Feeders sheet (column Q). C405.11 limit 5 % combined; design "
@@ -487,6 +670,7 @@ for f in D.FEEDERS:
                 rating, f'=IF(L{r}*1000>=K{r},"OK","CHECK")'], inputs=(5, 12))
     frow[f["name"]] = r
     r += 1
+fit(ft, 1, range(5, r))
 ft.cell(row=r + 1, column=1, value=("Single-phase unit feeders: line-to-line fault taken as 0.866 x the 3-phase "
                                     "value at the meter center, then the 1-phase point-to-point factor (2 L I / C n V)."))
 ft.cell(row=r + 2, column=1, value=("Ratings: MSB 200 kA; every other bus fully rated at the next standard rating "
@@ -558,6 +742,7 @@ for i, (a, b, c) in enumerate(rows):
     put(ep, 5 + i, [a, b, c], inputs=(2,) if b != "" and not str(b).startswith("=") else ())
 ep.cell(row=25, column=2).number_format = "0.0%"
 ep.cell(row=32, column=2).number_format = "#,##0"
+fit(ep, 1, range(5, 5 + len(rows)))
 
 # ------------------------------------------------------------------------------------------------
 # Coordination
@@ -597,6 +782,8 @@ pairs = [
 ]
 for i, (a, b, m, rr, req) in enumerate(pairs):
     put(co, 5 + i, [a, b, m, rr, req, f'=IF(D{5 + i}>=E{5 + i},"OK","CHECK")'])
+for col in (1, 2, 3):
+    fit(co, col, range(5, 5 + len(pairs)))
 co.cell(row=6 + len(pairs), column=1, value=("Ratio requirement taken as 2:1 for Class L and Class J time-delay fuses (typical "
                                  "of manufacturers' published selectivity-ratio tables); confirm against the chosen "
                                  "manufacturer's table at submittal."))
@@ -638,6 +825,7 @@ put(lg, A0, ["Room", "Retail accent track (C405.3.2.2.1 item 1)", "Luminaire", "
              "Track ft", "Heads W", "Allowance W", "8 W/lf x track", "Limiter W", "Check TRK"])
 for col in range(1, 13):
     lg.cell(row=A0, column=col).font = BOLD
+HEADS.append((lg, A0, 15))
 ra = A0 + 1
 ACC_ROW = {}
 for a in LT["accent"]:
@@ -684,17 +872,26 @@ if "allowance_total_w" in LT:
     put(lg, end, ["Cross-check: TCLP and allowance in LTG-01 (data/lighting.json)", "", "", "", "", LT["tclp_w"],
                   "", "", LT["allowance_total_w"], "", "",
                   f'=IF(AND(ABS(F{end}-F{TC})<=1,ABS(I{end}-I{TC + 1})<=1),"OK","CHECK")'])
+    for col in (6, 9):
+        lg.cell(row=end, column=col).number_format = "#,##0"        # as the TCLP and allowance it checks
 ex = LT["exterior"]
 r2 = end + 3
 lg.cell(row=r2, column=1, value="Exterior lighting, Lighting Zone 2 (Table C405.5.2(2))").font = BOLD
-put(lg, r2 + 1, ["Area", "Basis", "Luminaire", "Qty", "W each", "Watts", "", "", "Allowance W"])
+# each area over columns A and B (a long name wraps there), the basis of its allowance after the allowance (J to M)
+put(lg, r2 + 1, ["Area", "", "Luminaire", "Qty", "W each", "Watts", "", "", "Allowance W", "Basis"])
 for i, it in enumerate(ex["items"]):
-    put(lg, r2 + 2 + i, [it["area"], it["basis"], it["type"], it["count"], TYPES[it["type"]]["w"],
-                         f"=D{r2 + 2 + i}*E{r2 + 2 + i}", "", "", it["allowance"]])
+    put(lg, r2 + 2 + i, [it["area"], "", it["type"], it["count"], TYPES[it["type"]]["w"],
+                         f"=D{r2 + 2 + i}*E{r2 + 2 + i}", "", "", it["allowance"], it["basis"]])
 e_last = r2 + 1 + len(ex["items"])
+HEADS.append((lg, r2 + 1, 15))
+for rr in range(r2 + 1, e_last + 1):
+    span(lg, rr, 1, 2, wrap=True)
+    span(lg, rr, 10, 13, wrap=True)
 put(lg, e_last + 1, ["Base site allowance", "", "", "", "", "", "", "", ex["base_allowance"]])
 put(lg, e_last + 2, ["Total", "", "", "", "", f"=SUM(F{r2 + 2}:F{e_last})", "", "", f"=SUM(I{r2 + 2}:I{e_last + 1})"])
 
+for hw, hr, hl in HEADS:             # with the columns as wide as the sheets made them
+    head(hw, hr, hl)
 for w in wb.worksheets:
     w.sheet_view.zoomScale = 90
     w.page_setup.orientation = "landscape"
@@ -702,6 +899,10 @@ for w in wb.worksheets:
     w.page_setup.fitToHeight = 0
     w.sheet_properties.pageSetUpPr.fitToPage = True
     w.oddFooter.center.text = "CALC-01  &A  page &P of &N   " + NOTE
+# the Fault sheet on one page, its notes under the table: its notes set the width of the page, and as the columns move
+# against the end of the notes the width-fitted size moves by up to a column, enough to push the notes onto a page of
+# their own; fitted to one page tall as well, the size is the smaller of the two
+ft.page_setup.fitToHeight = 1
 wb.save(OUT)
 print("wrote", OUT)
 
@@ -724,6 +925,7 @@ def size_format(v):
 
 
 SOFFICE = shutil.which("soffice")
+vals = None
 if SOFFICE:
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([SOFFICE, f"-env:UserInstallation=file://{tmp}/profile", "--headless", "--calc", "--convert-to",
@@ -744,3 +946,9 @@ if SOFFICE:
                             n += 1
             wb.save(OUT)
             print("number formats set on", n, "formula cells")
+
+# every label and value of CALC-01.pdf in full (the formula results only when LibreOffice calculated them above)
+cut = print_check(vals)
+print(f"print check: {len(cut)} cells cut" + ("" if vals is not None else " (formula results not checked)"))
+for c in cut:
+    print("   cut:", c)
