@@ -1156,11 +1156,31 @@ def sta_text():
     return where, rates, sorted(STA_ENCL)
 
 
+def sta_passages():
+    """The rooms off the rooms with CO detection that have no STA as service passages or storage rooms, not areas
+    occupied on a regular basis (strobes.passages: behind a door of an exterior type, enclosed, no other door or
+    opening; the room behind kitchen door 102A), for E-301 note 7 and SPEC-01 (NFPA 720 6.5.2.1): [(room number, door
+    marks, ft2 inside the walls)]."""
+    import strobes as ST
+    return [(num, E["doors"], E["ft2"]) for num in sorted(PLACE.get("sta_rooms", {})) for E in ST.passages(num)]
+
+
+STA_PASS = sta_passages()
+
+
+def pass_text(cap=False):
+    """'the room behind door 102A of cafe kitchen 102 (70 ft2)' for each of STA_PASS, joined (cap: sheet case)."""
+    t = join([f"the room behind door{'s' * (len(m) > 1)} {join(m)} of {D.ROOMS[num]['name'].lower()} {num} "
+              f"({ft2:.0f} ft2)" for num, m, ft2 in STA_PASS]).replace("é", "e")
+    return sheet_case(t) if cap else t
+
+
 def co_note():
     """E-301 note 7: CO detection, a detector in every HVAC zone of each room (devices.json zone); the amber visual
     appliances, one by each detector and the further ones that cover the room and its toilet rooms, with their ratings
-    (place.json cover, encl, cd; strobes.py); the spaces without them (place.json sta_rooms: the closets, the stair),
-    as NFPA 720 6.5.2.1 asks; all on a wall at the heights of devices.json (cl_in, E-701.2)."""
+    (place.json cover, encl, cd; strobes.py); the spaces without them (place.json sta_rooms: the closets, the stair;
+    STA_PASS: the room behind kitchen door 102A), as NFPA 720 6.5.2.1 asks; all on a wall at the heights of
+    devices.json (cl_in, E-701.2)."""
     co = [f for f in FA if f["kind"] == "CO"]
     rooms = sorted({m.group(1) for f in co for m in [re.search(r"room (\d+)", f["note"])] if m})
     zoned = {}
@@ -1193,7 +1213,7 @@ def co_note():
             "VISUAL APPLIANCE (STROBE, STA) MARKED CARBON MONOXIDE WITHIN 10 FT (915-01(g)). THE AMBER CO VISIBLE "
             "NOTIFICATION COVERS THE WHOLE FLOOR OF EACH OF THESE ROOMS (1 RCNY 3616-08 6.4.1.1; NFPA 720 6.5.1.2)" +
             (f". THIS INCLUDES THE SINGLE-USER TOILET ROOMS OFF THEM, BEHIND DOORS {join(toilets).upper()}: THEY ARE "
-             "OCCUPIABLE (NFPA 720 3.3.18)" if toilets else "") +
+             "OCCUPIED ON A REGULAR BASIS, SO OCCUPIABLE AREAS (NFPA 720 6.5.1.2, 3.3.19)" if toilets else "") +
             ". EVERY POINT IS IN SIGHT OF AN STA, NO WALL BETWEEN, AND WITHIN THE ROOM SIZE OF ITS RATING IN NFPA 720 "
             "TABLE 6.5.5.4.1(a), TAKEN AS THE GREATER OF THE POINT'S DISTANCE OUT FROM THE STA'S WALL AND TWICE ITS "
             "DISTANCE ALONG THAT WALL (6.5.5.4.3 TO 6.5.5.4.5)" +
@@ -1201,6 +1221,10 @@ def co_note():
              if further else "") + "." +
             (f" NO STA IS IN CLOSET{'S' * (len(closets) > 1)} {join(closets).upper()}: A CLOSET IS NOT AN OCCUPIABLE "
              "AREA (NFPA 720 6.5.1.2, A.6.5.1.2)." if closets else "") +
+            (f" NO STA IS IN {pass_text(True)}: " + ("A SERVICE PASSAGE OR STORAGE ROOM, NOT AN AREA" if
+                                                      len(STA_PASS) == 1 else
+                                                      "SERVICE PASSAGES OR STORAGE ROOMS, NOT AREAS") +
+             " OCCUPIED ON A REGULAR BASIS (NFPA 720 6.5.1.2, 3.3.19)." if STA_PASS else "") +
             (" NONE IS ON THE CAFE STAIR IN 101 OR UNDER ITS FLIGHT: THE STAIR IS A PASSAGE TO MEZZANINE 200, NOT AN "
              "AREA OCCUPIED ON A REGULAR BASIS (3.3.19), THE SPACE UNDER ITS FLIGHT IS CLOSED, AND THE FLOOR AT ITS FOOT "
              "IS COVERED." if stair else "") +

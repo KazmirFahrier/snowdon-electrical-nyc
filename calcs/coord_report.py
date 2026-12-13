@@ -484,6 +484,128 @@ if _hood:
     issues.append((f"RFI-{n:02d}",) + _hood)
     n += 1
 
+
+def body_mid(e):
+    """Plan centre of the body of luminaire e of place.json (annotate.local_rect, turned as placed). The body of the
+    SNW Luminaire family lies off its insertion point (local_rect: to the family's -y side), so the insertion point of
+    a luminaire on a wall is behind the wall face (lighting.py wall_spot, place_body)."""
+    from annotate import corners, local_rect
+    c = corners(dict(e, rot=e.get("rot") or 0.0), local_rect(e))
+    return sum(p[0] for p in c) / 4, sum(p[1] for p in c) / 4
+
+
+def on_encl_floor(E, zf, x, y):
+    """True where (x, y) is on the floor of the enclosed room E (strobes.enclosures, its floor at elevation zf) out to
+    its walls: a floor point of E (strobes.in_encl: the lattice point nearest (x, y), or one next to that) is seen
+    from (x, y) across no wall that bounds a space on that floor (strobes._barriers, each line run on its half width
+    past both ends, as the walls that block an STA's light). The floor points of E stop strobes.EDGE short of its
+    walls, so the body of a luminaire on a wall of the room, its centre a quarter of a foot off the wall face, may be
+    nearest a lattice point that is not one of them; a point past a wall of E is not seen from any of them."""
+    import numpy as np
+    import strobes as ST
+    s = ST.FLOOR_STEP
+    i0, j0 = ST._lattice(x), ST._lattice(y)
+    near = sorted(((i * s + s / 2, j * s + s / 2) for i in (i0 - 1, i0, i0 + 1) for j in (j0 - 1, j0, j0 + 1)
+                   if (i, j) in E["cells"]), key=lambda q: math.hypot(q[0] - x, q[1] - y))
+    if not near:
+        return False
+    b = ST._barriers(zf)
+    ln = np.hypot(b[:, 2] - b[:, 0], b[:, 3] - b[:, 1])
+    ux, uy = (b[:, 2] - b[:, 0]) / ln, (b[:, 3] - b[:, 1]) / ln
+    ax, ay, bx, by = b[:, 0] - ux * b[:, 4], b[:, 1] - uy * b[:, 4], b[:, 2] + ux * b[:, 4], b[:, 3] + uy * b[:, 4]
+
+    def side(px, py, qx, qy, rx, ry):           # which side of the line p-q the point r is on
+        return (qx - px) * (ry - py) - (qy - py) * (rx - px)
+    for qx, qy in near:
+        if not np.any((side(ax, ay, bx, by, x, y) * side(ax, ay, bx, by, qx, qy) < 0) &
+                      (side(x, y, qx, qy, ax, ay) * side(x, y, qx, qy, bx, by) < 0)):
+            return True
+    return False
+
+
+def passage_rfis():
+    """The rooms the set takes as service passages (strobes.passages: behind a door of an exterior type of a room with
+    CO detection, enclosed in the architectural model with no other door or opening: the room behind kitchen door
+    102A). The door is of an exterior type, but the model shows no way on out of the room. The set takes the door as
+    the way out of its room through a service passage, with its exit sign and type K landing light (lighting.json) and
+    the room's luminaire (place.json, on the panel of its circuit), and leaves the room without an amber CO strobe as a
+    service passage or storage room, not an area occupied on a regular basis (NFPA 720 6.5.1.2, 3.3.19; E-301 note 7).
+    The architect is asked to show the door out of the room or say what the room is: a storage room takes no egress
+    (BC 1016.2 item 5), so the door's exit sign and landing light go and the room's luminaire goes to the normal power
+    of the tenant (its panel, design.TENANT); a room occupied on a regular basis takes an amber CO strobe, at the
+    lowest wall setting whose room size takes in the room (strobes.rating). The room's luminaires are those whose
+    bodies are on its floor (body_mid, on_encl_floor): the luminaire on a wall of the room has its insertion point in
+    the wall. Where lighting.json lights the room (a space whose pocket has the door) and none is found, that is an
+    error; a room with no luminaire is reported in the log and the RFI says nothing of its lighting."""
+    import design as D
+    import strobes as ST
+
+    def both(xs):
+        xs = list(xs)
+        return "" if not xs else xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+    lt = json.load(open(os.path.join(ROOT, "data", "lighting.json")))
+    doors = {(d["params"].get("Mark") or [""])[0]: d for d in D.ARCH.get("doors", [])}
+    ckt = {k: c for c in P["circuits"] for k in c.get("keys", [])}
+    out = []
+    for num in sorted(P.get("sta_rooms", {})):
+        z, zf = LG.LEVEL_ELEV[D.ROOMS[num]["level"]], ST._floor(num)
+        for E in ST.passages(num):
+            m, one = both(E["doors"]), len(E["doors"]) == 1
+            room = f"{D.ROOMS[num]['name'].lower().replace('é', 'e')} {num}"
+            tl = sorted({doors[k]["type"] for k in E["doors"] if k in doors})
+            ext = lt.get("exterior", {}).get("items", [])
+            land = sorted({it["type"] for it in ext if set(it.get("doors") or []) & set(E["doors"])})
+            sign = any(s["mark"] in E["doors"] for s in lt.get("exit_signs", []))
+            drawn = ([f"the exit sign over {m}"] if sign else []) + \
+                ([f"the type {both(land)} landing light{'s' * (len(land) > 1)} of {m}"] if land else [])
+            # the room's luminaires: their bodies on its floor, the exit signs and the door's landing lights
+            # (lighting.json sconces, wherever they stand) left out, as they are on the door's own list
+            at_door = [(s["level"], s["x"], s["y"]) for it in ext for s in it.get("sconces") or []
+                       if s.get("mark") in E["doors"]]
+            lums = [e for e in P["elements"] if e["cat"] == "luminaire" and e.get("type") != "Type X" and
+                    abs(LG.LEVEL_ELEV.get(e["level"], 1e9) - z) < 1.0 and on_encl_floor(E, zf, *body_mid(e)) and
+                    not any(lv == e["level"] and math.hypot(e["x"] - x, e["y"] - y) < 0.5 for lv, x, y in at_door)]
+            lit = sorted(s["number"] for s in lt.get("spaces", []) if s.get("count") and
+                         set((s.get("pocket") or {}).get("doors") or []) & set(E["doors"]))
+            assert lums or not lit, (f"COORD-01: lighting.json lights the room behind {m} (space {both(lit)}), but no "
+                                     "luminaire of place.json has its body on the room's floor")
+            if not lums:
+                print(f"COORD-01: no luminaire in the room behind {m} (place.json), so its RFI says nothing of its "
+                      "lighting")
+            on = sorted({ckt[e["key"]]["panel"] for e in lums if e["key"] in ckt})
+            if lums:
+                drawn.append(f"the room's type {both(sorted({e['type'].replace('Type ', '') for e in lums}))} "
+                             f"luminaire{'s' * (len(lums) > 1)}" + (f" on {both(on)}" if on else ""))
+            gone = [s for s in drawn if not s.startswith("the room's")]
+            normal = [p for p in on if p != E["panel"]]
+            then = (([both(gone) + (" is" if len(gone) == 1 else " are") + " deleted"] if gone else []) +
+                    ([f"the room's luminaire{'s' * (len(lums) > 1)} {'go' if len(lums) > 1 else 'goes'} to normal "
+                      f"power ({E['panel']})"] if normal else []))
+            cd = ST.rating(max(E["box"][2] - E["box"][0], E["box"][3] - E["box"][1]))
+            issue = (f"Door{'' if one else 's'} {m} of {room} {'is' if one else 'are'} "
+                     + (f"of the exterior type{'s' * (len(tl) > 1)} {both(tl)}" if tl else "of an exterior type")
+                     + f", but {'it opens' if one else 'they open'} into an enclosed room of {E['ft2']:.0f} ft2 that "
+                     "has no room element, and the architectural model shows no other door or opening out of that "
+                     f"room. The set takes {m} as the way out of {num} through a service passage"
+                     + (" (" + both(drawn) + ")" if drawn else "") + ", and the room has no amber CO strobe: a "
+                     "service passage or storage room is not an area occupied on a regular basis (NFPA 720 6.5.1.2, "
+                     "3.3.19; E-301 note 7).")
+            act = ("Architect to show the door out of the room, or to say what the room is. If it is a storage room, "
+                   f"egress cannot pass through it (BC 1016.2 item 5) and {m} "
+                   + ("is no exit access door" if one else "are no exit access doors")
+                   + (": " + both(then) if then else "") + ". If it is occupied on a regular basis, an amber CO "
+                   f"strobe ({cd} cd, the lowest wall setting that covers the room, NFPA 720 Table 6.5.5.4.1(a)) is "
+                   "added in it.")
+            out.append((issue, f"{num}, behind door {m}", "BC 1013.1, 1016.2 item 5; NFPA 720 3.3.19, 6.5.1.2", act,
+                        "Architect", "Open"))
+    return out
+
+
+for _p in passage_rfis():
+    issues.append((f"RFI-{n:02d}",) + _p)
+    n += 1
+
 w("## Issue log")
 w("")
 w("| No. | Issue | Location | Reference | Action | By | Status |")
