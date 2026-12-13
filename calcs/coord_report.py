@@ -224,7 +224,7 @@ issues.append((LG.KITCHEN_RFI, "Cafe kitchen 102 is open to the structure in the
                "HVAC and plumbing designs. The electrical design does not depend on the answer: the type D2 "
                "luminaires hang on aircraft cable from the structure under the ductwork either way, and their "
                "81.19(a) results (E-102 kitchen note, LTG-01) take the exposed structure unpainted, "
-               f"{LG.TO_DECK[LG.KITCHEN][0] * 100:.0f} % reflectance over the whole height to the deck, so a "
+               f"{LG.OPEN_RHO[0] * 100:.0f} % reflectance over the whole height to the deck, so a "
                "light-colored finish or ceiling only adds light.", "Architect", "Open"))
 assert issues[-1][0] == f"RFI-{len(issues):02d}", f"lighting.KITCHEN_RFI is not the next RFI, RFI-{len(issues):02d}"
 # found while setting the exit signs over the heads of their doors (LTG-01, lighting.py door_mep): linked ducts and

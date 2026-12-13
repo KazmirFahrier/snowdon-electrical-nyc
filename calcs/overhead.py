@@ -635,8 +635,10 @@ def fit(x, y, z_floor, h, depth, pts=None, zone=True, at_head=False, outdoor=Fal
     luminaire) where that is a ceiling of the model, so it is in the ceiling the model has, and at h elsewhere
     (lighting.py stops the build on a recessed luminaire that is not in a ceiling of the model). A recessed type
     (recessed=True) in a ceiling of the model has its face at the ceiling and its body above it, up to what is over
-    the ceiling (its face lower where the space above is shallower than the body). Returns dict(z insertion elevation,
-    h above the floor, head, what is overhead where it sets the height ("" where not), capped)."""
+    the ceiling where it is over the body (the members themselves, no joist zone: the body goes up between the joists
+    of a bay, as place.py's height check takes it), its face lower where the space above is shallower than the body
+    (lighting.py design_space moves it off the member). Returns dict(z insertion elevation, h above the floor, head,
+    what is overhead where it sets the height ("" where not), capped)."""
     head, what = head_at(x, y, z_floor, pts, zone=zone, outdoor=outdoor)
     z, capped = z_floor + h, False
     ceiling = what.startswith("ceiling ")
@@ -644,7 +646,7 @@ def fit(x, y, z_floor, h, depth, pts=None, zone=True, at_head=False, outdoor=Fal
     if head is not None and (on or z + depth > head + 1e-6):
         z, capped = head - depth, True
         if recessed and ceiling:
-            over, _ = head_at(x, y, z_floor, pts, zone=zone, ceilings=False, outdoor=outdoor)
+            over, _ = head_at(x, y, z_floor, pts, zone=False, ceilings=False, outdoor=outdoor)
             z = head if over is None else min(head, over - depth)
     return dict(z=z, h=z - z_floor, head=head, what=what if capped else "", capped=capped)
 

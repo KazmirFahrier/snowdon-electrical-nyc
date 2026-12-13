@@ -20,7 +20,8 @@ import overhead as OH  # noqa: E402  the floor under a point and the lowest thin
 import panels as P  # noqa: E402
 import strobes as ST  # noqa: E402  the amber CO visual appliances: their walls, coverage and ratings
 import walls as WL  # noqa: E402
-from annotate import FA_SHAPE, FACING, local_rect  # noqa: E402  plan symbols at the size b2_families.py draws them
+# plan symbols at the size b2_families.py draws them
+from annotate import FA_SHAPE, FACING, bbox, corners, local_rect, overlap  # noqa: E402
 
 ROOT = D.ROOT
 ARCH = D.ARCH
@@ -71,7 +72,7 @@ WALL_MOVES = []
 def off_wall(key, level, room, x, y, rot, rect, log=True):
     import numpy as np
     inside = None
-    if room in ROOMS:
+    if room in ROOMS or room in L.pockets():
         loops = L.loops_xy(room)
         fx, fy = -math.sin(rot) * 0.5, math.cos(rot) * 0.5
 
@@ -96,7 +97,7 @@ def control_spot(key, num, typ, cx, cy, px, py, rot):
     beside the door. Such a control is kept clear of the walls (off_wall) where a move of up to 0.5 ft does it, else
     it goes to the same spot on the other side of the door where that is clear of the walls and the door swing, backed
     by a wall and facing into its room, else to the nearest clear spot on either side."""
-    lvl = ROOMS[num]["level"]
+    lvl = L.room(num)["level"]
     rect = local_rect(dict(cat="control", family="SNW Lighting Control", type=typ))
     a = off_wall(key, lvl, num, cx, cy, rot, rect, log=False)
     if a[2] is False:
@@ -112,6 +113,78 @@ def control_spot(key, num, typ, cx, cy, px, py, rot):
             return pick[0], pick[1]
     print(f"place.py: {key} is in a wall of the linked plan and no clear spot was found near it")
     return cx, cy
+
+
+def along_outline(num, px, py, ux, uy, dist):
+    """(x, y, rot): the point `dist` ft along the outline of room num from (px, py) on it, setting off along (ux, uy)
+    (wall_snap's direction of that edge, or its reverse) and turning at the corners, and the rotation that faces a
+    wall element there into the room (wall_snap)."""
+    for loop in L.loops_xy(num):
+        n = len(loop)
+        for i in range(n):
+            (x0, y0), (x1, y1) = loop[i], loop[(i + 1) % n]
+            ln = math.hypot(x1 - x0, y1 - y0)
+            if ln < 1e-9 or abs((px - x0) * (y1 - y0) - (py - y0) * (x1 - x0)) / ln > 1e-3 or \
+                    not -1e-3 <= ((px - x0) * (x1 - x0) + (py - y0) * (y1 - y0)) / ln <= ln + 1e-3:
+                continue
+            fwd = (x1 - x0) * ux + (y1 - y0) * uy > 0
+            pts = loop if fwd else loop[::-1]
+            k = (i + 1) % n if fwd else (n - 1 - i) % n       # index in pts of the corner ahead
+            x, y, left = px, py, dist
+            for _ in range(n):
+                nx_, ny_ = pts[k]
+                d = math.hypot(nx_ - x, ny_ - y)
+                if d >= left:
+                    x, y = x + (nx_ - x) * left / d, y + (ny_ - y) * left / d
+                    return x, y, wall_snap(num, x, y)[2]
+                x, y, left, k = nx_, ny_, left - d, (k + 1) % n
+    return None
+
+
+def pocket_control_spot(key, num, typ, px, py, ux, uy, keep=()):
+    """The wall control of a room with no room element whose wall from its door is shorter than the 2.5 ft that
+    control_spot takes along it (utility closet 101A, 2.95 by 2.1 ft): 2.5 ft along its outline from the door's point
+    on it, round the corner onto the next wall, facing into the room there, on a side of the door where it is clear
+    of the walls of the linked plan (off_wall, up to 0.5 ft) and of the door swing, backed by a wall: the first such
+    side whose plan symbol is clear of the symbols in keep (boxes: the room's luminaires and ceiling sensors; in 101A
+    the vacancy sensor is east of the luminaire, and a switch on the east wall was drawn on it), else the first such
+    side. (x, y, rot), or None."""
+    lvl = L.room(num)["level"]
+    rect = local_rect(dict(cat="control", family="SNW Lighting Control", type=typ))
+    found = []
+    for sgn in (1.0, -1.0):
+        at = along_outline(num, px, py, sgn * ux, sgn * uy, 2.5)
+        if at is None:
+            continue
+        x0, y0, rot = at
+        a = off_wall(key, lvl, num, x0, y0, rot, rect, log=False)
+        if a[2] is None or math.hypot(a[0] - x0, a[1] - y0) > 0.5:
+            continue
+        x, y = (a[0], a[1]) if a[2] else (x0, y0)
+        if not WL.in_door(lvl, x, y, rot, rect) and WL.backed(lvl, x, y, rot, rect) and in_front(num, x, y, rot):
+            found.append((x, y, rot, bool(a[2]), x0, y0))
+    clear = [f for f in found if not any(overlap(bbox(corners(dict(x=f[0], y=f[1], rot=f[2]), rect)), b)
+                                         for b in keep)]
+    if not found:
+        return None
+    x, y, rot, moved, x0, y0 = (clear or found)[0]
+    if moved:
+        WALL_MOVES.append((key, round(x - x0, 2), round(y - y0, 2)))
+    return x, y, rot
+
+
+def outline_gap(num, x, y):
+    """Distance from (x, y) to the outline of room num."""
+    best = None
+    for loop in L.loops_xy(num):
+        for i in range(len(loop)):
+            (x0, y0), (x1, y1) = loop[i], loop[(i + 1) % len(loop)]
+            dx, dy = x1 - x0, y1 - y0
+            ln2 = dx * dx + dy * dy
+            t = 0.0 if ln2 < 1e-12 else max(0.0, min(1.0, ((x - x0) * dx + (y - y0) * dy) / ln2))
+            d = math.hypot(x - x0 - t * dx, y - y0 - t * dy)
+            best = d if best is None else min(best, d)
+    return best
 
 
 def room_dims(num):
@@ -157,6 +230,20 @@ def in_front(num, x, y, rot, d=0.5):
 ROOMS_ON, FLOOR_SUNK, floor_ref = L.ROOMS_ON, L.FLOOR_SUNK, L.floor_ref
 
 
+def encl(num):
+    """The params of an element in a room with no room element (lighting.py POCKET, pocket_rooms): encl, that room,
+    which its label keeps to (annotate.py encl_of; place.json pockets)."""
+    return {"encl": num} if num not in ROOMS and num in L.pockets() else {}
+
+
+def room_floor(num):
+    """The floor of room num (elevation): its level plus its Base Offset; a room with no room element, the floor of
+    the room its door opens from (lighting.py pocket_rooms)."""
+    if num not in ROOMS and num in L.pockets():
+        return L.pockets()[num]["floor"]
+    return L.daylight.room_base(ROOMS[num], L.LEVEL_ELEV)
+
+
 def body(e):
     """(plan rectangle in the element's axes, height of its body above the insertion point) of a placed element."""
     if e["cat"] == "luminaire":
@@ -171,6 +258,9 @@ def body(e):
 # is over it is lower (mounts: floor, h, and "off", the offset above the level the element is placed on); place.py
 # takes that offset. A layout without mounts keeps the space's one height above its level.
 EM = P.EM_EVERY
+# the luminaires of the rooms lit from their wall (lighting.py POCKET_ROOMS wall: service passage 102A, its stair
+# luminaire G on its wall as on the stairs), checked and drawn as the other wall luminaires (WALL_KEYS)
+POCKET_WALL = tuple(f"ltg:{s['number']}:" for s in LT["spaces"] if (s.get("pocket") or {}).get("wall"))
 for s in LT["spaces"]:
     num, t = s["number"], s["type"]
     rot = s.get("rot")
@@ -182,7 +272,7 @@ for s in LT["spaces"]:
     mts = s.get("mounts") or [dict(off=s["mount_ft"])] * len(s["points"])
     for i, ((x, y), m) in enumerate(zip(s["points"], mts)):
         el(f"ltg:{num}:{i}", "luminaire", "SNW Luminaire", f"Type {t}", s["level"], x, y, m["off"], m.get("rot", rot),
-           SNW_Emergency=1 if num in EM and i % EM[num] == 0 else 0)
+           SNW_Emergency=1 if num in EM and i % EM[num] == 0 else 0, **encl(num))
 for u in LT["units"]:
     # level and height of each (lighting.py unit_layout, unit_mount): the unit story on its level, the loft of unit 405
     # on L5; each on the furred ceiling or the structure over it, or a pendant 8'-6" above its floor in a two-story
@@ -230,7 +320,7 @@ def spot_ok(level, room, rect, keep=None):
     body inside the outline it stays in (the loft floor it is under or over) and its center clear of the areas it
     keeps out of (boxes [x0, y0, x1, y1, ft]: the cooktop's area of exclusion, the doors inside the unit, the
     partitions of its story, so it stays in the unit's main space)."""
-    loops = L.loops_xy(room) if room in ROOMS and ROOMS[room].get("loops") else None
+    loops = L.loops_xy(room) if (room in ROOMS and ROOMS[room].get("loops")) or room in L.pockets() else None
     keep = keep or {}
     within, avoid = keep.get("within"), keep.get("avoid", [])
 
@@ -508,11 +598,22 @@ CTRL_OFF = 44 / 12.0
 CTRL_NOTE = 250       # a control's note is its room's whole control string, daylight clause included (lighting.py);
 #                       no schedule shows the notes of lighting controls, so they are not cut to 120 like the others
 CTRL_DONE = set()
-for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["number"], controls="dimmer") for u in LT["units"]]:
+
+
+def wall_control(ctl):
+    """A space has a wall control by its door (an LV station, switch or dimmer) unless the integral sensors of its
+    luminaires are its only control, as on the stairs (garage P01, service passage 102A), or its sensor has no manual
+    control (the toilet rooms: C405.2.1.1 exception 1)."""
+    return "integral" not in ctl and "no manual control" not in ctl
+
+
+for s in LT["spaces"] + [dict(number=u["number"], controls="dimmer") for u in LT["units"]]:
     num = s["number"]
-    for d in ARCH["doors"]:
+    pk = L.pockets().get(num) if num not in ROOMS else None
+    for d in ARCH["doors"] if wall_control(s.get("controls", "")) else []:
         mark = L.door_mark(d)
-        if not mark.startswith(num) or num in CTRL_DONE or num not in ROOMS:
+        # a room of the model: a door whose mark starts with its number; a room with no room element: the door into it
+        if not ((mark in pk["doors"]) if pk else (mark.startswith(num) and num in ROOMS)) or num in CTRL_DONE:
             continue
         if L.door_xy(d) is None:
             continue
@@ -529,25 +630,41 @@ for s in [x for x in LT["spaces"] if x["number"] != "P01"] + [dict(number=u["num
             typ = "Switch"
         else:
             typ = "LV station"
-        cx, cy = control_spot(f"ctrl:{num}", num, typ, cx, cy, px, py, rot)      # clear of the walls (LBL)
-        # 44 in above the room's floor: its level plus its base offset (Retail 108 stands 3'-6" below its level)
-        zf = L.daylight.room_base(ROOMS[num], L.LEVEL_ELEV)
-        off = CTRL_OFF + (zf - L.LEVEL_Z[ROOMS[num]["level"]] if zf is not None else 0.0)
-        el(f"ctrl:{num}", "control", "SNW Lighting Control", typ, ROOMS[num]["level"], cx, cy, round(off, 3), rot,
-           SNW_DeviceNote=ctl[:CTRL_NOTE])
+        spot = None
+        if pk and outline_gap(num, cx, cy) > 0.05:
+            # a room with no room element whose wall from the door is shorter than 2.5 ft (utility closet 101A): the
+            # control goes round the corner, at the usual point of entrance (NEC 210.70(C)), inside the room, its
+            # symbol clear of those of the room's luminaires (placed above) and ceiling sensors (placed below, at
+            # lighting.py's sensor points)
+            sens = local_rect(dict(cat="control", family="SNW Lighting Control", type="Occupancy sensor"))
+            keep = [bbox(corners(e, local_rect(e))) for e in ELEMS if e["key"].startswith(f"ltg:{num}:")] + \
+                [bbox(corners(dict(x=x, y=y, rot=0.0), sens)) for x, y in L.sensor_points(s)]
+            spot = pocket_control_spot(f"ctrl:{num}", num, typ, px, py, ux, uy, keep)
+            if spot is None:
+                print(f"place.py: ctrl:{num}: no spot 2.5 ft along the outline of {num} from its door")
+        if spot is not None:
+            cx, cy, rot = spot
+        else:
+            cx, cy = control_spot(f"ctrl:{num}", num, typ, cx, cy, px, py, rot)      # clear of the walls (LBL)
+        # 44 in above the room's floor: its level plus its base offset (Retail 108 stands 3'-6" below its level); a
+        # room with no room element, the floor of the room its door opens from
+        zf = room_floor(num)
+        lvl = L.room(num)["level"]
+        off = CTRL_OFF + (zf - L.LEVEL_Z[lvl] if zf is not None else 0.0)
+        el(f"ctrl:{num}", "control", "SNW Lighting Control", typ, lvl, cx, cy, round(off, 3), rot,
+           SNW_DeviceNote=ctl[:CTRL_NOTE], **encl(num))
         CTRL_DONE.add(num)
         break
     ctl = s.get("controls", "")
     # ceiling occupancy sensors on the ceiling of their room, as the ceiling fire alarm devices
-    for j, (x, y) in enumerate(L.sensor_points(s) if num in ROOMS else []):
-        lvl = ROOMS[num]["level"]
+    for j, (x, y) in enumerate(L.sensor_points(s) if num in ROOMS or pk else []):
+        lvl = L.room(num)["level"]
         rect, depth = body(dict(cat="control", family="SNW Lighting Control", type="Occupancy sensor"))
-        m = OH.on_ceiling(x, y, rect, L.daylight.room_base(ROOMS[num], L.LEVEL_ELEV), depth,
-                          ok=spot_ok(lvl, num, rect), h=s.get("mount_ft", 9.0))
+        m = OH.on_ceiling(x, y, rect, room_floor(num), depth, ok=spot_ok(lvl, num, rect), h=s.get("mount_ft", 9.0))
         if m["moved"]:
             CEILING_MOVES.append((f"os:{num}:{j}", round(m["x"] - x, 2), round(m["y"] - y, 2), m["off"]))
         el(f"os:{num}:{j}", "control", "SNW Lighting Control", "Occupancy sensor", lvl,
-           m["x"], m["y"], round(m["z"] - L.LEVEL_Z[lvl], 3), SNW_DeviceNote=ctl[:CTRL_NOTE])
+           m["x"], m["y"], round(m["z"] - L.LEVEL_Z[lvl], 3), SNW_DeviceNote=ctl[:CTRL_NOTE], **encl(num))
 # A space with no door of its own gets its LV station where people come in. Mezzanine dining 200 opens onto the top
 # landing of the cafe stair (lighting.py CAFE_STAIR), so its station goes on its own wall nearest that landing: the
 # manual dimming control within the room (C405.2.3.1) and the daylight calibration from within the space (C405.2.4.1
@@ -776,7 +893,7 @@ def co_others(lvl, skip=()):
     return [ST.plan_box(e["x"], e["y"], e["rot"], local_rect(e)) for e in ELEMS
             if e["level"] == lvl and e["key"] not in skip and e["params"].get("Comments") != "SCHEDULE LOAD"
             and (e["cat"] in ("device", "control", "fa", "panel", "load")
-                 or e["key"].startswith(("exit:", "ext:ent:", "stair:")))]
+                 or e["key"].startswith(("exit:", "ext:ent:", "stair:") + POCKET_WALL))]
 
 
 def co_clear(others, num=None, heights=None):
@@ -1030,9 +1147,10 @@ assert all(c["a"] <= P.EM_A for c in CIRCUITS if c["panel"] == "LP-EM" and c["ki
 # off_wall and control_spot could not move, and anything placed on a wall that is not moved at all. The load
 # connections that only stand for a circuit in a row in front of their panel (SCHEDULE LOAD) are left out, and so
 # are the luminaires that are mounted on a wall (WALL_KEYS: the exit signs over their doors, the landing sconces at
-# the exterior exit doors and the stair lights on the stair walls), whose symbols are drawn on the wall they hang
-# on: those are counted only. Every other luminaire (the room luminaires, ceiling types) is reported.
-WALL_KEYS = ("exit:", "ext:ent:", "stair:")
+# the exterior exit doors, the stair lights on the stair walls and the one on the wall of service passage 102A,
+# POCKET_WALL), whose symbols are drawn on the wall they hang on: those are counted only. Every other luminaire (the
+# room luminaires, ceiling types) is reported.
+WALL_KEYS = ("exit:", "ext:ent:", "stair:") + POCKET_WALL
 IN_WALL, ON_WALL = [], []
 for e in ELEMS:
     if e["params"].get("Comments") == "SCHEDULE LOAD":
@@ -1246,7 +1364,12 @@ OUT = dict(elements=ELEMS, circuits=CIRCUITS,
            # the ceiling devices, high boxes and devices in a duct or pipe moved off the linked MEP (LTG-01 Mounting
            # heights): key, plan move ft, what it moved off (the ceiling devices moved off a beam or joist only are
            # left out)
-           mep_moves=[dict(key=k, dx=dx, dy=dy, what=w) for k, dx, dy, w in CEILING_MOVES + MEP_MOVES if w])
+           mep_moves=[dict(key=k, dx=dx, dy=dy, what=w) for k, dx, dy, w in CEILING_MOVES + MEP_MOVES if w],
+           # the rooms with no room element that the lighting design lights (lighting.py pocket_rooms), for the labels
+           # of their luminaires and controls (annotate.py encl_of, pocket_rooms: a toilet room takes no other tag):
+           # name, level, outline loops, the doors into them and the room those open from
+           pockets={num: dict(name=pk["name"], level=pk["level"], loops=pk["loops"], doors=pk["doors"], of=pk["of"])
+                    for num, pk in L.pockets().items()})
 if __name__ == "__main__":
     json.dump(OUT, open(os.path.join(ROOT, "data", "place.json"), "w"), indent=0)
     from collections import Counter

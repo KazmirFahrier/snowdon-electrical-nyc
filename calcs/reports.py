@@ -473,12 +473,14 @@ WHERE = {"Parking area, interior": "garage", "Stairwell": "stair", "Corridor": "
 
 def integral_text():
     """The luminaires that have integral occupancy sensors (photometry TYPES integral_sensor) and where they are
-    (lighting.json spaces and stairs), e.g. 'integral bi-level sensors in the garage and stair luminaires (types D
-    and G)'."""
+    (lighting.json spaces and stairs), e.g. 'integral bi-level sensors in the garage, service passage and stair
+    luminaires (types D and G)'."""
     integ = {}
     for sp in LT["spaces"] + LT["stairs"]:
         if TYPES[sp["type"]].get("integral_sensor"):
-            integ.setdefault(sp["type"], set()).add(WHERE.get(sp["space"], sp["space"].lower()))
+            # a room with no room element by its name (service passage 102A), not as the corridors
+            integ.setdefault(sp["type"], set()).add(sp["name"].lower() if sp.get("pocket") else
+                                                    WHERE.get(sp["space"], sp["space"].lower()))
     where = sorted({w_ for ws in integ.values() for w_ in ws})
     return (f"integral bi-level sensors in the {SS.join(where)} luminaires (type{'s' if len(integ) > 1 else ''} "
             f"{SS.join(sorted(integ))})" if integ else "no luminaire with an integral sensor")

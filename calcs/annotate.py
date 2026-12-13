@@ -134,6 +134,14 @@ SHUFFLES = 12         # shuffled element orders per view, each run both ways, wh
 ASTRAY_SHUFFLES = 12  # more of them while the best run still leaves a block astray (the cafe receptacles of E-202.1,
 #                       nine 4.4 ft apart along the storefront, whose tags take two rows: clean at the 13th seed)
 SHUFFLE = 6.0         # how far a shuffle moves an element in the crowd order (crowd counts plus 0 to SHUFFLE)
+# the finer search (place(): refine) of a view whose best run still leaves trouble: rings between those of RINGS and
+# spots every FINE_STEP points along each ring, not every 3 (the exit:25 block on E-102, between the storefront wall
+# of Retail 105, its vestibule door swing and the edge of the view, where no spot of the coarser grid fits), and a
+# leader across another leader costs FINE_CROSS, what View.score charges for it, not LEADER_CROSS
+FINE_RINGS = (PAD, 2.5, 3.5, 4.75, NEAR, 7.5, 9.0, 11.0, 13.0, 15.5, 18.0, 21.0, 24.0, 27.5, 31.0, 35.5, 40.0, 46.0,
+              52.0, 59.0, 66.0)
+FINE_STEP = 1.0
+FINE_CROSS = 30.0
 OFF_VIEW = 3.0        # ft in front of a wall device or panel: a point outside the crop means it faces a room off the view
 LEADER_GAP = 0.5      # clear space a leader keeps from text
 ROOM_SYM = 18.0       # points: room tags keep this far from symbols where the room has a spot that does
@@ -458,6 +466,7 @@ class View:
         self.leader_list = []                   # (owner, segments, own line boxes the leader must not cross)
         self.sym = {}
         self.room_away = {}                     # room number: (x, y, d), its tag point d or more from (x, y) (place())
+        self.fine = set()                       # elements whose blocks get the finer search (run; place(): refine)
         self.ident = {}                         # what each element's tag reads (ambiguity test in place_block)
         self.tagged = []
         self.off_view = []                      # wall devices and panels left untagged: they face a room off the view
@@ -481,12 +490,28 @@ class View:
         self.rooms = [r for r in rooms if r["level"] in self.levels]
         # an amber CO strobe in a toilet room off its room (place.py: params encl, the toilet room's door; place.json
         # sta_rooms boxes, the plan box of its floor), which is no room of the export: that toilet room is the room
-        # its label keeps to (place_block), not the room on the far side of the wall
-        boxes = {k: b for r in place.get("sta_rooms", {}).values() for k, b in r.get("boxes", {}).items()}
-        self.encl_of = {e["key"]: dict(number=e["params"]["encl"], level=e["level"],
-                                       loops=[[(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])]])
-                        for e in place["elements"] if e["key"] in self.sym and e["params"].get("encl") in boxes
-                        for b in [boxes[e["params"]["encl"]]]}
+        # its label keeps to (place_block), not the room on the far side of the wall. So too the luminaires and
+        # controls of the rooms with no room element that the lighting design lights (place.json pockets: their
+        # outlines; lighting.py pocket_rooms)
+        boxes = {k: [[(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])]]
+                 for r in place.get("sta_rooms", {}).values() for k, b in r.get("boxes", {}).items()}
+        for k, pk in place.get("pockets", {}).items():
+            boxes.setdefault(k, [[(p[0], p[1]) for p in lp] for lp in pk["loops"]])
+        self.encl_of = {e["key"]: dict(number=e["params"]["encl"], level=e["level"], loops=boxes[e["params"]["encl"]])
+                        for e in place["elements"] if e["key"] in self.sym and e["params"].get("encl") in boxes}
+        # those rooms on this view (number, outline loops, plan box, toilet room): a block in one that is not its
+        # element's room costs ROOM_COST more (wall_cost), as one outside its element's room does, and a toilet room
+        # takes no block but its own (place_block: foreign_toilet), so it never reads as the place of another
+        # element. On E-102.1, with the cafe's secondary daylight zone label on the cafe floor and its leaders up
+        # past the foot of the cafe stair, the tag of the stair light had taken toilet room 101B and put the toilet
+        # room's own tag out in the cafe; the stair light and closet 101A's light, too small a room for its tag, now
+        # have their tags in service passage 102A, whose entrance light (ext:ent:1) and own light G are tagged north
+        # of the exterior wall (sheetset.py AREAS: the Block 35 crop runs 3.45 ft past its face)
+        self.pocket_rooms = []
+        for k, pk in place.get("pockets", {}).items():
+            if pk["level"] in self.levels:
+                lp_ = [[(p[0], p[1]) for p in lp] for lp in pk["loops"]]
+                self.pocket_rooms.append((k, lp_, bbox([p for lp in lp_ for p in lp]), pk.get("name") == "Toilet room"))
         import lofts as LF                      # the straight loft stairs, which the export does not have either
         self.keep_out = []                      # (x, y, radius): spiral stairs, from their centre poles
         self.stair_boxes = []                   # plan boxes of the straight loft stairs in the rooms (lofts.STAIRS)
@@ -628,8 +653,9 @@ class View:
                     return False
         return True
 
-    def leader_cost(self, segs, own):
-        """A leader that crosses other symbols or leaders costs extra (it never crosses text: leader_clear)."""
+    def leader_cost(self, segs, own, cross=LEADER_CROSS):
+        """A leader that crosses other symbols or leaders costs extra (it never crosses text: leader_clear); cross:
+        the cost of each leader it crosses."""
         c = 0.0
         seen = set()
         for p, q in segs:
@@ -640,7 +666,7 @@ class View:
                     c += LEADER_SYM
                     seen.add((kind, owner))
                 elif kind == "leader" and segs_cross(p, q, seg[0], seg[1]):
-                    c += LEADER_CROSS
+                    c += cross
                     seen.add((kind, owner))
         return c
 
@@ -681,11 +707,25 @@ class View:
         return None
 
     def wall_cost(self, b, home=None):
-        """Extra cost of a text box that crosses a room boundary line, or that sits outside the element's room."""
+        """Extra cost of a text box that crosses a room boundary line, or that sits outside the element's room; and
+        again for one in a room with no room element (pocket_rooms) that is not the element's own."""
         c = WALL_COST if any(True for _ in self.walls.hits(b)) else 0.0
-        if home is not None and not in_loops((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, home["loops"]):
+        cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+        if home is not None and not in_loops(cx, cy, home["loops"]):
+            c += ROOM_COST
+        mine = home.get("number") if home is not None else None
+        if any(k != mine and pb[0] <= cx <= pb[2] and pb[1] <= cy <= pb[3] and in_loops(cx, cy, lp)
+               for k, lp, pb, _ in self.pocket_rooms):
             c += ROOM_COST
         return c
+
+    def foreign_toilet(self, b, home=None):
+        """True when a text box sits (its centre) in a toilet room with no room element (pocket_rooms) that is not
+        the element's own: a toilet room takes its own tags only, so it never reads as the place of another's."""
+        cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+        mine = home.get("number") if home is not None else None
+        return any(wc and k != mine and pb[0] <= cx <= pb[2] and pb[1] <= cy <= pb[3] and in_loops(cx, cy, lp)
+                   for k, lp, pb, wc in self.pocket_rooms)
 
     def on_wall(self, boxes):
         """True when a line of text (boxes) lies over a wall band of the linked plan by more than half a point. The
@@ -794,16 +834,17 @@ class View:
         return False
 
     # -------------------------------------------------------------------------------------------- element blocks
-    def candidates(self, sym, hw, hh, normal, rings):
-        """Block centres around a symbol box, cheapest first: (cost, gap, cx, cy)."""
+    def candidates(self, sym, hw, hh, normal, rings, step=3.0):
+        """Block centres around a symbol box, cheapest first: (cost, gap, cx, cy). step: points between the spots
+        along each ring."""
         s = self.s
         cx0, cy0 = (sym[0] + sym[2]) / 2, (sym[1] + sym[3]) / 2
         out = []
+        step *= s
         for g in rings:
             gg = g * s
             X0, X1 = sym[0] - gg - hw, sym[2] + gg + hw
             Y0, Y1 = sym[1] - gg - hh, sym[3] + gg + hh
-            step = 3.0 * s
             nx = max(1, int(round((X1 - X0) / step)))
             ny = max(1, int(round((Y1 - Y0) / step)))
             pts = set()
@@ -838,10 +879,11 @@ class View:
         return None
 
     def place_block(self, sym, hw, hh, normal, rings=RINGS, own_inside=None, own=None, lines=(), ends=None,
-                    level=None):
+                    level=None, fine=False):
         """Free spot for a block of text lines (hw x hh half sizes, ft) near a symbol: (cx, cy, order, segs, ok).
         order: the lines top first; segs: the leader segments, empty without a leader. ends: the points a leader
-        runs to (None: the block never has a leader, as a text note)."""
+        runs to (None: the block never has a leader, as a text note). fine: the finer search (FINE_RINGS up to the
+        last of rings, FINE_STEP; a leader across another leader costs FINE_CROSS)."""
         lines = list(lines)
         if own_inside is not None:                     # a label that fits inside its own symbol goes there
             b = (own_inside[0] - hw, own_inside[1] - hh, own_inside[0] + hw, own_inside[1] + hh)
@@ -856,12 +898,13 @@ class View:
         ambig = AMBIG_COST if self.ident.get(own, ("",))[0] == "luminaire" else AMBIG_DEV
         power = self.ident.get(own, ("",))[0] in ("panel", "device", "load")
         best = spare = stray = None
-        cands = self.candidates(sym, hw, hh, normal, rings)
+        cands = self.candidates(sym, hw, hh, normal, tuple(g for g in FINE_RINGS if g <= rings[-1]), FINE_STEP) \
+            if fine else self.candidates(sym, hw, hh, normal, rings)
         for cost, g, x, y in cands:
             if best is not None and cost >= best[0]:
                 break
             b = (x - hw, y - hh, x + hw, y + hh)
-            if not self.in_view(b) or self.blocked(b):
+            if not self.in_view(b) or self.blocked(b) or self.foreign_toilet(b, home):
                 continue
             c = cost + self.wall_cost(b, home)
             order, segs = lines, []
@@ -876,7 +919,7 @@ class View:
             tc = self.text_cost(boxes)                 # over a wall or a door swing (N10)
             c += tc
             if segs:
-                c += self.leader_cost(segs, own)
+                c += self.leader_cost(segs, own, FINE_CROSS if fine else LEADER_CROSS)
                 lums = self.leader_luminaires(segs, own)
                 if any(box_gap(b, lb) < LUM_CLEAR * self.s for lb in lums):
                     if spare is None or c < spare[0]:  # it sits on that luminaire: kept only for when no other
@@ -958,7 +1001,7 @@ class View:
         sb = self.sym[e["key"]]
         ends = [(e["x"], e["y"]), ((sb[0] + sb[2]) / 2, (sb[1] + sb[3]) / 2)] if leader else None
         cx, cy, order, segs, ok = self.place_block(sb, hw, hh, normal, rings, own, e["key"], lines, ends,
-                                                   e["level"])
+                                                   e["level"], e["key"] in self.fine)
         self.cost += self.last_cost
         boxes = self.line_boxes(cx, cy, hh, order)
         # what is left where no better spot was found: annot "on_walls", "on_doors", "ambiguous" and "astray",
@@ -1215,13 +1258,14 @@ class View:
             if lead is not None:                # the leader is an obstacle for the tags placed later
                 self.add_leader("room:" + r["number"], [((x, y), tuple(lead[1]))])
 
-    def run(self, order=0, first=(), shuffle=0):
+    def run(self, order=0, first=(), shuffle=0, fine=()):
         """Place everything: room tags, zone labels, then the element blocks: panel tags, device tags, fire alarm
         labels and luminaire tags (those with a circuit label first), each group the most crowded elements first
         (order 0) or the least crowded first (order 1). first: elements placed before all the others, in the same
         order (place() uses it for what an earlier run left on a wall, a door swing or ambiguous). shuffle: a seed
-        that adds 0 to SHUFFLE to each element's crowd count, so elements of about the same crowd swap places."""
-        self.order, self.first, self.shuffle = order, set(first), shuffle
+        that adds 0 to SHUFFLE to each element's crowd count, so elements of about the same crowd swap places. fine:
+        elements whose blocks get the finer search (place_block; place(): refine)."""
+        self.order, self.first, self.shuffle, self.fine = order, set(first), shuffle, set(fine)
         self.place_rooms()                   # first: a room tag can go anywhere in its room, a tag only near its element
         for z in self.zones:
             self.place_zone_label(z)
@@ -1467,6 +1511,38 @@ def place(out):
     # run again with that room tag kept 1 ft farther from the element than the best run put it (room_away), then 2 ft,
     # up to ROOM_AWAY ft, until a run is clean (the cafe 101 tag on E-202.1, which left the tag of the sign outlet over
     # door 101D no spot in the cafe: clean with the room tag 4 ft farther). The best run is kept.
+    def trouble(v):
+        """The blocks run v leaves over a wall, a door swing, ambiguous or in a conflict, and those whose leader
+        crosses another leader or runs through another element's symbol."""
+        keys = v.left_over(astray=False) | {o for pair in v.crossings() for o in pair} | \
+            {o for o, _ in v.leaders_through()}
+        return {k for k in keys if k in v.sym}
+
+    def refine(i, b):
+        """For run b of view i, which still leaves trouble (above): runs with those blocks (and the ones b placed
+        first) placed first again and every block of the view searched on the finer grid (FINE_RINGS, FINE_STEP,
+        FINE_CROSS), in both orders and SHUFFLES shuffled orders; then, up to RETRIES rounds in all, the same with the
+        trouble the best run still leaves placed first too: the best run. (Computed to the deck, lobby 106 takes 13
+        luminaires; the exit sign and entrance light tags along the storefronts of 105 and 106 on E-102 then found no
+        clear spot on the coarser grid, and the first clear spots found had their leaders crossing.)"""
+        best_ = b
+        first = set(b.first)
+        fine = set(b.sym)
+        for _ in range(RETRIES):
+            more = trouble(best_) - first
+            if not more:
+                break
+            first |= more
+            for seed in range(SHUFFLES + 1):
+                for order in (0, 1):
+                    if not trouble(best_):
+                        return best_
+                    cur = fresh(i, b.room_away)
+                    cur.run(order, first, seed, fine)
+                    if cur.score() < best_.score():
+                        best_ = cur
+        return best_
+
     for i, b in enumerate(best):
         best[i] = b0 = improve(i, b)
         for step in range(1, ROOM_AWAY + 1):
@@ -1476,6 +1552,8 @@ def place(out):
             cur = improve(i, both(i, away), away)
             if cur.score() < best[i].score():
                 best[i] = cur
+        if trouble(best[i]):
+            best[i] = refine(i, best[i])
     summary = []
     tagged, off_view = set(), []
     for v in best:

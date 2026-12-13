@@ -53,11 +53,12 @@ TYPES = {
                lm=5200, w=38, dist=("direct", 1.6, 0.7), mount="pendant", cct=4000, base="D"),
     "E": dict(desc="LED track head, retail accent, 25 deg", lm=1200, w=12, dist=("direct", 14.0, 14.0),
               mount="track", cct=3000),
-    # G is the stairs' luminaire, with the integral bi-level sensor that controls it there (the stairs have no other
-    # control). G1 is the same luminaire without it, for the corridors of L2 to L5, whose networked room controller,
+    # G is the egress luminaire of the stairs and of service passage 102A (on its wall, as on the stairs; lighting.py
+    # POCKET_ROOMS), with the integral bi-level sensor that controls it there (they have no other control), on the
+    # inverter. G1 is the same luminaire without it, for the corridors of L2 to L5, whose networked room controller,
     # with its ceiling occupancy sensor, reduces them 50 % (C405.2.1.4, C405.2.1.5) and dims those in a daylight zone
     # (C405.2.4) by 0-10 V: one control system for each luminaire
-    "G": dict(desc="LED surface wrap 4 ft, stairs, integral bi-level sensor, UL 924 bypass", lm=2400, w=20,
+    "G": dict(desc="LED surface wrap 4 ft, egress, integral bi-level sensor, UL 924 bypass", lm=2400, w=20,
               dist=("direct", 1.0, 0.8), mount="surface", cct=3500, integral_sensor=True),
     "G1": dict(desc="LED surface wrap 4 ft, corridors, 0-10 V dimming, no integral sensor", lm=2400, w=20,
                dist=("direct", 1.0, 0.8), mount="surface", cct=3500, base="G"),
