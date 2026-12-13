@@ -70,6 +70,17 @@ def attempt(label, fn, *a):
         return None
 
 
+def hidden_none(v):
+    """Set the view's Show Hidden Lines to None (stored as 0); raise if the parameter is missing or reads otherwise."""
+    for p in v.Parameters:
+        if p.Definition.Name == "Show Hidden Lines" and not p.IsReadOnly:
+            p.Set(0)
+            if p.AsValueString() != "None":
+                raise Exception("Show Hidden Lines reads %s after setting 0" % p.AsValueString())
+            return
+    raise Exception("no writable Show Hidden Lines parameter")
+
+
 # ------------------------------------------------------------------------------------------------ cleanup
 t = tx("delete old SNW views")
 old = [v.Id for v in FilteredElementCollector(d).OfClass(View)
@@ -516,6 +527,10 @@ for spec in S["views"]:
     v.Scale = int(spec["scale"])
     v.DetailLevel = ViewDetailLevel.Medium
     attempt("discipline", setattr, v, "Discipline", ViewDiscipline.Electrical)
+    # Show Hidden Lines = None.  With "By Discipline" Revit cuts a 1/32 in gap in a device or luminaire symbol wherever a
+    # line of the linked casework crosses it (the K2 box and two counter receptacles on E-202, a kitchen D2 on E-102);
+    # None draws the symbols whole and changed nothing else on those sheets in a test export.
+    attempt("hidden lines", hidden_none, v)
     p = v.get_Parameter(BuiltInParameter.VIEW_DESCRIPTION)
     if p is not None:
         p.Set(spec["title"])
