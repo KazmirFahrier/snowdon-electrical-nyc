@@ -311,13 +311,14 @@ for i, a in enumerate(D.ASSUMPTIONS, 1):
     put(cr, 4 + i, [i, a])
     cr.cell(row=4 + i, column=2).alignment = Alignment(wrap_text=True)
 extra = [
-    "Voltage drop design budget: branch circuits 2 %, service + feeders 3 % (C405.11 limit 5 % combined).",
+    "Voltage drop design budget: branch circuits 2 %, service + feeders 3 % (limit 5 % combined: NYC EC "
+    "210.19(A) and 215.2(A)(1); NYCECC C405.11).",
     "Conductor selection: 240.4(B) next-size-up rule up to 800 A; 75 C column; parallel sets 1/0 and larger (310.10(G)).",
     "Equipment grounding conductors: Table 250.122, increased in proportion where phase conductors were "
     "upsized for voltage drop (250.122(B)).",
     "Fault current: Con Edison network, 200 kA assumed at the service termination (EO-2080 design value); "
-    "infinite-bus point-to-point method, motor contribution neglected (conservative at 208 V networks it is small "
-    "next to 200 kA).",
+    "infinite-bus point-to-point method. Motor contribution is neglected: it would raise the values a little and is "
+    "small next to 200 kA.",
 ]
 for j, a in enumerate(extra, len(D.ASSUMPTIONS) + 1):
     put(cr, 4 + j, [j, a])
@@ -802,11 +803,13 @@ _MAIN = f"MSB main {D.SVC_OCPD} A Class L fuse"
 LPEM_A = max(c["a"] for c in PLC if c["panel"] == "LP-EM" and c["kind"] != "feeder")
 ELI_OUT_A = next((c["a"] for c in PLC if c["panel"] == "ELI-1" and c["kind"] == "feeder"), 30)
 _LPEM = f"LP-EM branch {LPEM_A} A Class J fuses (largest in the model circuits)"
+# the service device (1200 A or more) and the next device below it, at 0.1 s and above
+_SVC_COORD = "NYC EC 230.96; fuse selectivity ratio table"
 _ELI_IN = f"HDP {_FB['ELI-1']['ocpd']} A Class J fuse (ELI-1 input)"
 pairs = [
-    (_MAIN, _fuse("HDP", "L"), "fuse selectivity ratio table", f"={D.SVC_OCPD}/{_FB['HDP']['ocpd']}", 2.0),
-    (_MAIN, _fuse("MC-R", "L"), "fuse selectivity ratio table", f"={D.SVC_OCPD}/{_FB['MC-R']['ocpd']}", 2.0),
-    (_MAIN, _fuse("MC-C"), "fuse selectivity ratio table", f"={D.SVC_OCPD}/{_FB['MC-C']['ocpd']}", 2.0),
+    (_MAIN, _fuse("HDP", "L"), _SVC_COORD, f"={D.SVC_OCPD}/{_FB['HDP']['ocpd']}", 2.0),
+    (_MAIN, _fuse("MC-R", "L"), _SVC_COORD, f"={D.SVC_OCPD}/{_FB['MC-R']['ocpd']}", 2.0),
+    (_MAIN, _fuse("MC-C"), _SVC_COORD, f"={D.SVC_OCPD}/{_FB['MC-C']['ocpd']}", 2.0),
     (_fuse("HDP", "L"), _fuse("EVP"), "fuse selectivity ratio table (L to J)",
      f"={_FB['HDP']['ocpd']}/{_FB['EVP']['ocpd']}", 2.0),
     (_fuse("HDP", "L"), f"EL-1 / EL-2 {D.ELEV_FUSE} A Class J time-delay fuses",

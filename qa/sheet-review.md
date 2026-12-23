@@ -154,7 +154,7 @@ result. It confirmed 22 findings, fixed in two more rounds:
 
 Final build (2026-12-13): 0 model clashes after two downlights in toilet rooms 101B and 101C moved 6 in off a joist,
 0 differences between the panel schedules and CALC-01, every annotated view clear of walls, door swings and other
-labels (one device label in unit 405 sits just outside its room, accepted), and 11 open RFIs in COORD-01. A final check
-of the exported set confirmed the three outside review points and the items above. One cosmetic point remains: on
-E-304 the outlines of the Level 5 plan viewport and the matrix viewport overlap by 0.07 in, with nothing drawn in the
-overlap.
+labels (one device label in unit 405 sits just outside its room, accepted), and 11 RFIs in COORD-01 (10 open, RFI-02
+closed). A final check of the exported set confirmed the three outside review points and the items above. One cosmetic
+point remains: on E-304 the outlines of the Level 5 plan viewport and the matrix viewport overlap by 0.07 in, with
+nothing drawn in the overlap.

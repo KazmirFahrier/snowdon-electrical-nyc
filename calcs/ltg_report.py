@@ -336,6 +336,26 @@ def _and(xs):
     return " and ".join([", ".join(xs[:-1]), xs[-1]] if len(xs) > 1 else xs)
 
 
+def whole_floor_text():
+    """The average of the open-plan offices over their whole floor, beside the average of the calculation grid, which
+    leaves out the strip along the walls (lighting.GRID_STEPS)."""
+    rows = []
+    for s in LT["spaces"]:
+        if s["space"] != "Office, open plan":
+            continue
+        loops, r = L.loops_xy(s["number"]), L.ROOMS[s["number"]]
+        args = (loops, s["points"], s["type"], s["mount_ft"], s["workplane_ft"], r["area"], r["perimeter"],
+                s["to_deck"]["cavity_ft"])
+        kw = dict(zs=[m["h"] for m in s["mounts"]], rho=tuple(s["to_deck"]["rho"]))
+        assert abs(float(np.mean(L.evaluate(*args, **kw)[0])) - s["avg_fc"]) < 0.06, f"{s['number']}: not the table's"
+        whole = float(np.mean(L.evaluate(*args, grid=L.grid_pts(loops, 0.5, 0.0), **kw)[0]))
+        rows.append((s["number"], s["avg_fc"], whole))
+    return (f"The averages are of the calculation grid, which leaves out the {L.GRID_STEPS[0][1]:g} ft along the walls, "
+            "the darkest part of a room. Over the whole floor, by the same calculation on a 0.5 ft grid, the open-plan "
+            f"offices {_and([n for n, _, _ in rows])} average {_and([f'{w:.0f}' for _, _, w in rows])} fc, against "
+            f"{_and([f'{a:.0f}' for _, a, _ in rows])} fc on the grid.")
+
+
 def _set_by(how, mts):
     """What sets the height of the luminaires of a row that are not at their design height, and how they meet it: what
     is over them, or the linked MEP (mep_dz: hung that much lower, MEP_CLEAR under a duct or pipe; lighting.py
@@ -1027,6 +1047,7 @@ def main():
          "1205.3.2, the average every room needs)" if pas else "") +
       ", the electrical and mechanical rooms 30 fc at 2.5 ft; the kitchen by work zone to NYC Health Code 81.19(a) "
       "(below).\n")
+    w(whole_floor_text() + "\n")
     for f in figs:
         w(f"![{f}](figures/{f})\n")
     kitchen_section(w)
