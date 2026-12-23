@@ -30,7 +30,7 @@ schedules and schedules come out of a Revit 2027 model that was built entirely b
 | Fire alarm | addressable FACP on a service-side tap with its own grounding electrode conductor (NYC EC 760.33(A)), on the lobby 106 wall with its NAC power supply and the annunciator by the entrance; plans for every level, a riser with its NACs, loads and relays, and a sequence of operation matrix; elevator recall from smoke detection at all 14 elevator landings and the machine rooms, with heat detectors in the hoistway pits; photoelectric smoke/CO alarms listed to UL 217 8th edition and UL 2034 in the units; CO detection with amber CO strobes designed for coverage in the commercial spaces (BC 915, 1 RCNY 915-01, NFPA 720) |
 | Interior lighting power | 65.2 % of the NYCECC allowance: 10,717 W, including 1,350 W of retail display track on current limiters (Eq 4-9), against 16,435 W (space-by-space plus the retail display allowance, C405.3.2.2.1); demand-response dimming for the 11,904 ft2 of office and retail (C405.2.8) |
 | Renewable energy | green roof and occupied terraces cover 87 % of the roof, so NYCECC C405.15.1 exception 2 applies: 322,505 kWh of off-site renewable energy (C405.15.2), net of a voluntary 10.3 kW DC array on the upper roofs |
-| Coordination | clash check in Revit against the linked structure, HVAC and plumbing: 97 hard clashes in the first run and 0 in the last; the layout scripts keep every luminaire, ceiling device and high box clear of the linked ducts, pipes and framing before the model is built, and 12 coordination moves found by a search in the model remain; NEC 110.26 working space clear at all 7 items in P05, the fire alarm switch included; dedicated space clear at 36 of 38 panels, with a duct tee above U-309 and U-410; 11 open RFIs to the other trades in COORD-01 |
+| Coordination | clash check in Revit against the linked structure, HVAC and plumbing: 97 hard clashes in the first run and 0 in the last; the layout scripts keep every luminaire, ceiling device and high box clear of the linked ducts, pipes and framing before the model is built, and 12 coordination moves found by a search in the model remain; NEC 110.26 working space clear at all 7 items in P05, the fire alarm switch included; dedicated space clear at 36 of 38 panels, with a duct tee above U-309 and U-410; 11 RFIs to the other trades in COORD-01, 10 open and RFI-02 closed |
 
 ## Revit model in numbers
 
@@ -136,9 +136,9 @@ stay in that private folder only.
   roof: green roof and occupied terraces are 87 % of it, so the building complies through off-site renewable energy
   (C405.15.2) and keeps a smaller voluntary array.
 - **Emergency lighting is a photometric check, not a circuit assignment.** Every garage luminaire was on the
-  inverter, but nobody had checked the light along the path to the exits: 0.7 fc average and 86:1, against 1 fc and
-  40:1. The layout routine now checks the egress path of every emergency space and adds luminaires until it passes
-  (the garage went from 13 to 30).
+  inverter, but nobody had checked the light along the path to the exits: 0.7 fc average on the path from electrical
+  room P05 to stair S3 and 86:1, against 1 fc and 40:1. The layout routine now checks the egress path of every
+  emergency space and adds luminaires until it passes (the garage went from 13 to 30).
 - **Every landing is a story.** Snowdon Towers splits the street floor into three levels plus a mezzanine, and some
   units have loft stories. Checks that run per story (a smoke detector in each elevator lobby, a smoke alarm on each
   story of a unit) have to run on each of those levels, or devices land on the wrong one.

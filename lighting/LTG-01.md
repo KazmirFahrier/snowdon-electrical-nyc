@@ -191,6 +191,8 @@ Retail display track (type E heads, 12 W, on their own control per C405.2.5): 10
 
 Targets: open office 30-40 fc at 2.5 ft (IES RP-1), retail sales 30 fc ambient plus accent (RP-2), parking garage 5 fc average with 1 fc minimum at the floor (RP-20 basic), corridors 10 fc, the toilet rooms 15 fc at 30 in (the IES recommendation for the wash area of a restroom), service passage 102A 10 fc at 30 in (NYC BC 1205.3.2, the average every room needs), the electrical and mechanical rooms 30 fc at 2.5 ft; the kitchen by work zone to NYC Health Code 81.19(a) (below).
 
+The averages are of the calculation grid, which leaves out the 2 ft along the walls, the darkest part of a room. Over the whole floor, by the same calculation on a 0.5 ft grid, the open-plan offices 301, 401 and 501 average 36, 35 and 33 fc, against 40, 38 and 36 fc on the grid.
+
 ![LTG-office-401.png](figures/LTG-office-401.png)
 
 ![LTG-retail-108.png](figures/LTG-retail-108.png)

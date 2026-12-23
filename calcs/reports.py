@@ -2,6 +2,7 @@
 the numbers agree with CALC-01 and the drawings.  Run: python3 calcs/reports.py
 """
 import json
+import math
 import os
 import sys
 from collections import Counter
@@ -134,6 +135,33 @@ def unit_bus_text():
     return f"copper bus {std} A" + (f" ({'; '.join(other)})" if other else "")
 
 
+def mcr_entrance_text():
+    """QA-01: the residential meter center under 110.26(C)(2), as the MSB is. Its bus is 1200 A or more and it is over
+    6 ft wide, so with one entrance to the room it needs twice the depth of working space, 110.26(C)(2)(b), or a clear
+    way out, (a). E-401 draws the 3 ft of 110.26(A). True of the plan while the text stands: the doubled space is inside
+    the room, off the body of every other item in P05 and off the MSB's own 6 ft space."""
+    w, dep, ws, _ = SS.EQUIP_P05["MC-R"]
+    assert PAN["MC-R"]["bus_a"] >= 1200 and w > 6 and ws == 3.0, "MC-R is not under 110.26(C)(2), or is drawn deeper"
+
+    def box(name, d0, d1):
+        """The plan rectangle in front of an item of P05, from d0 to d1 ft off its back."""
+        e = next(e for e in SS.PLACE["elements"] if e["cat"] == "panel" and e["params"]["panel_name"] == name)
+        c, s, h = math.cos(e["rot"]), math.sin(e["rot"]), SS.EQUIP_P05[name][0] / 2
+        return [(e["x"] + a * c - d * s, e["y"] + a * s + d * c) for a, d in ((-h, d0), (h, d0), (h, d1), (-h, d1))]
+
+    room = next(r for r in json.load(open(os.path.join(ROOT, "data", "export_Architectural.json")))["rooms"]
+                if r["number"] == "P05")
+    twice = box("MC-R", dep, dep + 2 * ws)
+    msb = SS.EQUIP_P05["MSB"]
+    others = [box(n, 0, q[1]) for n, q in SS.EQUIP_P05.items() if n not in ("MC-R", "FA-SW")]
+    others.append(box("MSB", msb[1], msb[1] + msb[2]))
+    assert all(OH._poly_in(x, y, room["loops"][0]) for x, y in twice), "6 ft in front of MC-R is not inside P05"
+    assert min(OH._poly_gap(twice, b) for b in others) > 0, "something stands in the 6 ft in front of MC-R"
+    return (f"MC-R ({PAN['MC-R']['bus_a']} A bus, {w:g} ft wide) comes under 110.26(C)(2) too, and the plan is clear for "
+            f"the same {2 * ws:g} ft in front of it, but E-401 draws {ws:g} ft and COORD-01 tests {ws:g} ft: both to "
+            "change with the next model build.")
+
+
 def submittal_rows(sub_a=125):
     """QA-01 bus and main-breaker rows for a submitted load center with a sub_a bus and main, checked panel by
     panel against the unit schedules (408.30: bus not less than the 220.82 calculated load)."""
@@ -179,13 +207,14 @@ def capacity_text():
 
 
 def vd_text():
-    """NYCECC C405.11 in SPEC-01: the limit, then only what CALC-01 checks (feeders, roof heat-pump and LP-EM
-    branch circuits where design.json and panels.json carry their drops)."""
+    """The voltage-drop limit in SPEC-01 (NYC EC 210.19(A), 215.2(A)(1); NYCECC C405.11), then only what CALC-01
+    checks (feeders, roof heat-pump and LP-EM branch circuits where design.json and panels.json carry their drops)."""
     roof, em = SS.vd_branches()
     br = ["the roof heat-pump branch circuits"] * bool(roof) + ["the LP-EM branch circuits"] * bool(em)
-    t = ("Voltage drop: service, feeder and branch circuit together 5 % or less (NYCECC C405.11); the design budget is "
-         "3 % for service and feeders and 2 % for branch circuits. Checked: every feeder to its panel (E-502; CALC-01, "
-         "Feeders)" + (f", and {SS.join(br)} (CALC-01, Branch VD)" if br else ""))
+    t = ("Voltage drop: service, feeder and branch circuit together 5 % or less (NYC EC 210.19(A), "
+         "215.2(A)(1); NYCECC C405.11); the design budget is 3 % for service and feeders and 2 % for branch circuits. "
+         "Checked: every feeder to its panel (E-502; CALC-01, Feeders)"
+         + (f", and {SS.join(br)} (CALC-01, Branch VD)" if br else ""))
     if roof:
         top = max(roof, key=lambda r: r["total"])
         t += (f". Roof heat-pump totals {min(r['total'] for r in roof):.1f} to {top['total']:.1f} % (worst "
@@ -241,6 +270,9 @@ def bod():
       "switch; the switchboard submittal documents the fuse location, arcing current and setting (240.67(A)), and the "
       f"system is performance tested at installation (240.67(C)). {capacity_text()} The one-line follows DOB's content "
       "list either way.\n")
+    w("Fire pump: none is included. The sprinkler hydraulics are outside this study; if the fire protection design needs "
+      "a pump, it has its own supply under NEC Article 695 and counts in the capacity above at 125 % of its full-load "
+      "current (NYC EC 110.2(C)(1)). The booster pump of the house load is for domestic water.\n")
     w(f"Available fault current: {S['util_fault'] / 1000:.0f} kA symmetrical assumed at the service termination, the "
       "design value of Con Edison's 120/208 V network buses (EO-2080). Con Edison gives the actual value on written "
       f"request; it sets every interrupting rating, so it is stated on E-501. At the switchboard: "
@@ -289,13 +321,21 @@ def bod():
       f"feeder lengths; it is not an electrical room and is not drawn on the plans); their sizes are set by voltage "
       f"drop ({sz[0]} to {sz[-1]} AWG Cu for {min(f['ocpd'] for f in UF)}-{max(f['ocpd'] for f in UF)} A). "
       f"{vd_text()}\n")
+    w("Air-conditioner receptacle outlets: the NYC EC asks for one on its own circuit in every living room, bedroom, "
+      "dining room or similar room of a dwelling unit (210.52(J), 210.11(C)(5); 1,500 VA each, 220.14(N)), except in "
+      "rooms served by a central air conditioning system. None are provided: each unit has its own heat pump with an air "
+      "handler, taken as the central system of that exception. To be confirmed: the mechanical design serves every such "
+      "room, and DOB accepts a system for one dwelling unit as central.\n")
     w(f"Selective coordination. Emergency system (700.32): the ELI-1 input device is a non-automatic switch, so its "
       f"overcurrent device is the {F['ELI-1']['ocpd']} A Class J fuse in HDP. The pairs are the {F['HDP']['ocpd']} A "
       f"Class L HDP feeder fuses over the {F['ELI-1']['ocpd']} A Class J ELI-1 input fuse, the {F['ELI-1']['ocpd']} A "
       f"Class J input fuse (normal operation) over the {SS.EM_BR} A Class J LP-EM branch fuses, and the {SS.ELI_OUT} A "
       f"Class J ELI-1 output fuse over the {SS.EM_BR} A Class J LP-EM branch fuses. Elevators, two driving-machine "
       f"disconnects on one source (620.62): {S['elev_fuse']} A Class J time-delay fuses under the {F['HDP']['ocpd']} A "
-      f"Class L HDP fuses and the {S['service_ocpd']} A Class L service fuses. All pairs use fuse ratios of 2:1 or more "
+      f"Class L HDP fuses and the {S['service_ocpd']} A Class L service fuses. Service device of 1200 A or more over the "
+      f"next device downstream, at 0.1 s and above (NYC EC 230.96): the {S['service_ocpd']} A Class L service fuses over "
+      f"the {F['HDP']['ocpd']} A HDP, {F['MC-R']['ocpd']} A MC-R and {F['MC-C']['ocpd']} A MC-C Class L fuses. All "
+      "pairs use fuse ratios of 2:1 or more "
       "(CALC-01, Coordination sheet).\n")
     w("## 6. EV charging (BC 406.4.10, LL55/2024)\n")
     ev_n = S["ev"]["evse"] + S["ev"]["capable"]
@@ -778,14 +818,15 @@ def qa():
          "circuit is in the model with the same load (qa/panel-check.md). Their totals are connected load; the "
          "demand calculation is in CALC-01 (note on E-601).", panels_ok),
         ("Feeder sizes, breakers and fault-current ratings agree between E-501, E-502, E-601 and CALC-01.", True),
-        ("Voltage drop, service + feeder + branch 5 % or less (C405.11): feeders on E-502 and in CALC-01" + (
+        ("Voltage drop, service + feeder + branch 5 % or less (NYC EC 210.19(A), 215.2(A)(1); C405.11): feeders on E-502 "
+         "and in CALC-01" + (
             f"; {SS.join(vd_br)} branch circuits in CALC-01 (Branch VD)" if vd_br else "")
          + (f", worst roof heat-pump total {max(r['total'] for r in roof):.1f} %" if roof else "")
          + ("" if em_vd else "; LP-EM branch circuits not yet checked") + ".",
          bool(roof) and bool(em_vd) and all(r["total"] <= 5 for r in roof)),
         ("Working spaces drawn on E-401 per 110.26(A); 6 ft working space at the 2500 A MSB in place of a second "
          "entrance (110.26(C)(2)(b)); no foreign systems in the dedicated space (110.26(E), COORD-01). Open: the door "
-         "to P05 must open out with panic hardware (110.26(C)(3)), RFI-01 to the architect.", False),
+         "to P05 must open out with panic hardware (110.26(C)(3)), RFI-01 to the architect; " + mcr_entrance_text(), False),
         (f"Interior lighting power: general lighting {lp['pct_general']:.1f} % of the space-by-space allowance; with "
          f"the retail display track (TRK {lp['trk_w']:,.0f} W) {lp['tclp_w']:,.0f} W = {lp['pct_of_allowance']:.1f} % "
          "of the allowance (C405.3.2.2, C405.3.2.2.1); dwelling-unit efficacy; controls per C405.2.",
@@ -835,7 +876,8 @@ def qa():
     w(f"**Answer (engineer):** No. The {u['size']} size is set by voltage drop, not ampacity. The feeder is {u['length']} ft "
       f"long from the meter center; at the 220.82 demand of {u['amps']:.0f} A, 1 AWG gives about "
       f"{vd1:.1f} % drop, which with the {up:.1f} % upstream and the 2 % branch budget is {vd1 + up + 2:.1f} %, over "
-      f"the 5 % NYCECC C405.11 limit. Keep {u['size']} Cu with the #{u['egc']} equipment grounding conductor, "
+      f"the 5 % limit (NYC EC 215.2(A)(1); NYCECC C405.11). Keep {u['size']} Cu with the #{u['egc']} equipment "
+      "grounding conductor, "
       "increased in proportion (250.122(B)), as shown on E-502 and in CALC-01, Feeders sheet.\n")
     write("qa/QA-01.md", L)
 
