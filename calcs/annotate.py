@@ -457,7 +457,8 @@ def _load(name):
 
 def circuit_text(place):
     """{element key: (panel, n, text, exact, size)}. text is PANEL/CIRCUIT as the device tags print it, with the
-    circuit numbers of the last model read (data/qa_panels.json, written by b6_qa.py; exact True). Where that file
+    circuit numbers of the last model read (data/qa_panels.json, written by b6_qa.py; exact True), found by the load
+    name of the panel schedules, breaker type included ("Lighting 1 [AFCI]"). Where that file
     has no entry, text is an estimate from the poles ("88" each, exact False). size is the text that sizes the boxes:
     text with every circuit number set to two digits, so a box fits the numbers of a rebuilt model too (circuit
     numbers stay under 100 and Arial digits are all one width). Only b5_views.py prints circuits, as the model
@@ -466,7 +467,7 @@ def circuit_text(place):
     num = {(c["panel"], c["name"]): c["ckt"] for c in qa["circuits"]}
     out = {}
     for c in place["circuits"]:
-        ck = num.get((c["panel"], c["desc"]))
+        ck = num.get((c["panel"], c.get("name", c["desc"])))
         exact = bool(ck)
         if not exact:
             ck = ",".join(["88"] * max(1, int(c.get("poles", 1))))
